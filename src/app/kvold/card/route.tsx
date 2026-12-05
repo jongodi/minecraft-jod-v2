@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { ImageResponse } from 'next/og';
 import { sharedNight } from '@/lib/night-share';
-import { BRAND, CARD, CLOUD_STEPS, brandFonts } from '@/lib/og-card';
+import { BRAND, CARD, brandFonts } from '@/lib/og-card';
 import { CardSeal } from '@/lib/og-seal';
 
 export const dynamic = 'force-dynamic';
@@ -25,12 +25,6 @@ export async function GET(req: NextRequest) {
   return new ImageResponse(
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', position: 'relative', background: `linear-gradient(180deg, ${C.night2} 0%, ${C.night} 100%)`, fontFamily: 'JOD Grotesk' }}>
-        {/* the cloud bank overhead, its underside over the night */}
-        {CLOUD_STEPS.map(([x, w, rise]) => (
-          <div key={x} style={{ position: 'absolute', left: x, top: 0, width: w, height: 18 + rise / 2, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', background: C.cloudSide }}>
-            <div style={{ display: 'flex', height: 12, background: C.cloudUnder }} />
-          </div>
-        ))}
         {/* the fire */}
         <div style={{ position: 'absolute', right: 110, bottom: 60, width: 16 * px, height: 16 * px, display: 'flex' }}>
           {night.lit && FLAME.map(([x, y, w, h, c]) => <div key={`${x}-${y}`} style={{ position: 'absolute', left: x * px, top: y * px, width: w * px, height: h * px, background: c, display: 'flex' }} />)}

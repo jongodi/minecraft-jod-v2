@@ -162,7 +162,7 @@ export default function AddressBar({ links, activeId, onDoor, always = false, st
     const key = String(i + 1);
     /* the key's numeral, written small before the name, shows while the doors have the keyboard */
     const inner = <>
-      {cls === 'b-door' && <span className="b-door__key" aria-hidden="true">{key}</span>}
+      <span className={`${cls}__key`} aria-hidden="true">{key}</span>
       <span className={`${cls}__label`}>{l.label}</span>
       {/* the count of what is new, beside the name; said after the name to a screen reader */}
       {news > 0 && <span className="b-news" aria-hidden="true">{news > 99 ? '99+' : news}</span>}

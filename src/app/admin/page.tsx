@@ -82,18 +82,12 @@ export default function AdminPage() {
 
   return (
     <div className="a">
-      <header className="a-bar">
-        <div className="a-wrap a-bar__inner">
+      {/* the rail: down the left of a wide screen, the name, the sections and the ways out; across the top of a phone (admin.css) */}
+      <header className="a-rail">
+        <div className="a-rail__head">
           <Link href="/" className="a-bar__mark" onClick={guardLeave}><Mark />JOÐ</Link>
           <h1 className="a-bar__title">Stjórnborð</h1>
-          <div className="a-bar__actions">
-            <Link href="/" className="a-btn a-btn--ghost a-btn--small" onClick={guardLeave}>Forsíðan</Link>
-            <Button tone="ghost" small onClick={logout}>Skrá út</Button>
-          </div>
         </div>
-      </header>
-
-      <main id="efni" className="a-wrap a-main">
         <nav className="a-tabs" aria-label="Hlutar stjórnborðs">
           {TABS.map(t => (
             <a key={t.id} href={`#${t.id}`} className={`a-tab${tab === t.id ? ' is-active' : ''}`} aria-current={tab === t.id ? 'page' : undefined} onClick={e => {
@@ -106,7 +100,13 @@ export default function AdminPage() {
             </a>
           ))}
         </nav>
+        <div className="a-bar__actions">
+          <Link href="/" className="a-btn a-btn--ghost a-btn--small" onClick={guardLeave}>Forsíðan</Link>
+          <Button tone="ghost" small onClick={logout}>Skrá út</Button>
+        </div>
+      </header>
 
+      <main id="efni" className="a-main">
         {tab === 'server'    && <><ServerPanel /><FramkollunPanel /><MapSyncPanel /><MapBasesPanel /></>}
         {tab === 'datapacks' && <DatapacksPanel />}
         {tab === 'gallery'   && <GalleryPanel />}

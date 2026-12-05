@@ -5,11 +5,12 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { lostLayer } from './lost';
 import { usePathname } from 'next/navigation';
-import { Campfire, ChevronIcon } from './Bits';
+import { Campfire, ChevronIcon, Mark } from './Bits';
 import { Rider } from './Figure';
-import { Town } from './Clouds';
+import { Town } from './Town';
 import { beyond, useRoster } from './roster';
-import { SERVER_IP, SITE_NAME } from './data';
+import { MAP_URL, SITE_NAME } from './data';
+import CopyAddress from './CopyAddress';
 import AmbienceToggle from '@/effects/AmbienceToggle';
 import { useAway, useBackCloses, useBackdropClose, useScrollLock } from './hooks';
 import { YuleLad, seasonClass, useSeason } from './Season';
@@ -143,7 +144,7 @@ function Footer({ season: initial, nights, signal = false, crew = '', known = fa
         <div className="b-wrap b-foot__inner">
           <Link href="/#top" prefetch={home ? false : undefined} className="b-btn b-btn--small b-foot__up">
             <ChevronIcon dir="up" className="b-foot__upchev" />
-            Upp fyrir skýin
+            Á titilskjáinn
           </Link>
 
           <div className="b-foot__camp">
@@ -159,10 +160,33 @@ function Footer({ season: initial, nights, signal = false, crew = '', known = fa
         </div>
       </div>
       <div className="b-ground" aria-hidden="true" />
-      {/* the small print, on the dark earth under the ground */}
-      <div className="b-foot__credit">
-        <p>{SITE_NAME}, frá 2024 · {SERVER_IP}</p>
-        <p className="b-foot__small">Engin tengsl við Mojang eða Microsoft. <Link href="/admin" prefetch={false} className="b-foot__admin">Stjórnborð</Link></p>
+      {/* Under the ground, the site's own footer: the name and what this is,
+          with the address to copy; every way in, each page's own; and the
+          small print. On the dark earth, in three columns on a wide screen. */}
+      <div className="b-foot__base">
+        <div className="b-wrap b-foot__cols">
+          <div className="b-foot__about">
+            <p className="b-foot__name"><Mark className="b-foot__mark" />{SITE_NAME}</p>
+            <p className="b-foot__line">Minecraft-heimur átta vina síðan sumarið 2024. Aðeins fyrir boðsgesti.</p>
+            <CopyAddress className="b-foot__copy" />
+          </div>
+          <nav className="b-foot__links" aria-label="Allar síður">
+            <h2 className="b-foot__head">Leiðir inn</h2>
+            <ul>
+              <li><Link href="/#heimur" prefetch={false}>Heimurinn</Link></li>
+              <li><a href={MAP_URL}>Heimurinn í þrívídd</a></li>
+              <li><Link href="/taflan" prefetch={false}>Taflan</Link></li>
+              <li><Link href="/crew" prefetch={false}>Eftirlýst</Link></li>
+              <li><Link href="/#hillan" prefetch={false}>Á hillunni</Link></li>
+            </ul>
+          </nav>
+          <div className="b-foot__credit">
+            <h2 className="b-foot__head">Smáa letrið</h2>
+            <p>{SITE_NAME}, frá 2024.</p>
+            <p>Engin tengsl við Mojang eða Microsoft.</p>
+            <p><Link href="/admin" prefetch={false} className="b-foot__admin">Stjórnborð</Link></p>
+          </div>
+        </div>
       </div>
 
       {duel && (

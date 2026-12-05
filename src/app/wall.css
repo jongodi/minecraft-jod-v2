@@ -8,21 +8,14 @@
    ═══════════════════════════════════════════════════════════════ */
 
 .w-page { --w-gap: clamp(1.5rem, 4vw, 2.5rem); display: grid; gap: var(--w-gap); }
-/* From 1024 px the wall is two columns: the member's poster on the left, the
-   same portrait poster the roll call hangs, only larger, so the poster pressed
-   is the poster arrived at; and everything they pinned in a column beside it,
-   where a wide poster used to leave two thirds of its paper empty. The poster
-   spans the rows of however many things stand beside it; the rows it spans
-   and nothing fills would each keep a gap, so the rows have none and each
-   thing in the right column after the first keeps its distance itself. */
+/* A wall is a profile: from 1024 px the member's poster runs across the
+   top of the page as a broadside, the whole skin on the left, the name,
+   what they are wanted for and their own lines in the middle, the places
+   they built and their numbers on the right; under it, everything they
+   pinned, in one column to read down. Below 1024 px the poster is the
+   same paper, narrower (the rules after this). */
 @media (min-width: 1024px) {
-  .w-page { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); align-items: start; column-gap: clamp(2rem, 4vw, 3.5rem); row-gap: 0; }
-  .w-page > * { grid-column: 2; margin-inline: 0; max-width: none; }
-  .w-page > :not(.w-poster) ~ :not(.w-poster) { margin-top: var(--w-gap); }
-  .w-page > .w-poster { grid-column: 1; grid-row: 1 / span 6; }
-  /* the poster rides down beside the signs (Wall.tsx sets where it holds) */
-  .w-page > .w-poster { position: sticky; top: var(--poster-top, 5.5rem); }
-  .w-page .w-wall { max-width: none; }
+  .w-page > :not(.w-poster) { max-width: 52rem; }
 }
 /* the lantern's tint laid on the night itself, solid: see-through, it let the moon and the stars through onto its words */
 .w-welcome { position: relative; max-width: 52rem; width: 100%; margin-inline: auto; padding: var(--sp-3) var(--sp-7) var(--sp-3) calc(var(--sp-4) + 4px); background: var(--night-2); box-shadow: inset 4px 0 0 var(--lamp), var(--lift-2); color: var(--text); font-size: var(--fs-md); line-height: 1.5; }
@@ -39,16 +32,17 @@
 /* ─── the poster ────────────────────────────────────────────── */
 .w-poster { max-width: 52rem; width: 100%; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); padding: clamp(1.75rem, 4vw, 2.75rem) clamp(1.25rem, 4vw, 2.5rem); }
 @media (min-width: 720px) { .w-poster { grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--sp-6); align-items: start; } }
-/* in the wall's left column: a portrait poster, the roll call's own anatomy
-   (masthead, the face in its frame, the name, then the rest under it) */
+/* the broadside: the skin down the left; the body in two columns, the
+   name and their own lines, then the places and the numbers on the right
+   (.w-poster__side) running down beside them however long either is */
 @media (min-width: 1024px) {
-  .w-poster { grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); justify-items: center; }
-  .w-poster .w-poster__skin { width: 9.5rem; }
-  .w-poster__body { width: 100%; }
-  .w-poster .w-poster__top { flex-direction: column; align-items: center; text-align: center; }
-  .w-poster__top > div:first-child { display: grid; justify-items: center; }
-  .w-poster__top > .b-inline { justify-content: center; }
-  .w-poster .w-poster__bio { margin-inline: auto; text-align: center; }
+  .w-poster { max-width: var(--wrap); grid-template-columns: 11rem minmax(0, 1fr); column-gap: clamp(2rem, 3vw, 3rem); align-items: start; }
+  .w-poster > .w-poster__skin { width: 11rem; }
+  .w-poster > .w-poster__body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(15rem, 21rem); grid-template-rows: repeat(4, auto) minmax(0, 1fr); column-gap: clamp(2rem, 3vw, 3rem); align-items: start; }
+  .w-poster .w-poster__body > * { grid-column: 1; }
+  .w-poster .w-poster__body > .w-poster__side { grid-column: 2; grid-row: 1 / -1; }
+  .w-poster .w-poster__side > .w-corner:first-child { margin-top: 0; }
+  .w-poster > .w-poster__mast { margin-bottom: var(--sp-2); }
 }
 /* On a phone the skin and the name share a row and the rest runs the paper's
    full width under them, so the first pinned sheet starts on the first
@@ -88,7 +82,7 @@
    ellipsis instead. */
 .w-poster { --name-room: calc(100cqi - 6.5rem); }              /* beside a phone's skin: 5.5rem and the gap */
 @media (min-width: 720px) { .w-poster { --name-room: calc(100cqi - 10.5rem); } }   /* beside the skin's column: 8.5rem and the gap */
-@media (min-width: 1024px) { .w-poster { --name-room: 100cqi; } }                   /* the portrait poster: the whole width */
+@media (min-width: 1024px) { .w-poster { --name-room: calc(100cqi - 11rem - 21rem - 6rem - 5rem); } }   /* the broadside's middle column: the skin, the side, the gaps and the paper's margins taken off */
 .w-poster__name {
   max-width: 100%;
   font-family: var(--font-wide);
@@ -109,7 +103,6 @@
 .w-poster__wanted > :first-child { margin-top: 0; }
 .w-poster__wanted .b-poster__alias { white-space: normal; overflow: visible; text-overflow: clip; hyphens: manual; text-wrap: balance; }
 .w-poster__wanted .b-poster__bounty { margin-top: var(--sp-1); justify-content: start; }
-@media (min-width: 1024px) { .w-poster__wanted { justify-items: center; } .w-poster__wanted .b-poster__bounty { justify-content: center; } }
 .w-poster__biorow { display: grid; gap: var(--sp-2); margin-top: var(--sp-4); }
 .w-poster__bio { display: block; margin-top: var(--sp-4); max-width: 60ch; line-height: 1.5; color: var(--ink-soft); white-space: pre-wrap; overflow-wrap: anywhere; text-align: left; }
 .w-poster__bio.is-empty { color: var(--ink-faint); }
@@ -487,7 +480,7 @@
 .w-board .w-note-card { flex: none; height: calc(100% - var(--hang)); }
 /* the notice strip in the room */
 .w-strip__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-2) var(--sp-4); margin-bottom: var(--sp-3); }
-.w-strip__title { font-family: var(--font-wide); font-weight: 850; letter-spacing: var(--track-wide); font-size: var(--fs-lg); color: var(--cloud); }
+.w-strip__title { font-family: var(--font-game); font-weight: 600; font-size: var(--fs-lg); color: var(--cloud); }
 /* the rail keeps the bars' overhang and the boards' shadow inside what it scrolls */
 .w-strip .b-rail { gap: var(--sp-3); padding: 2px 3px 6px; align-items: stretch; }
 /* in the crew's room the strip hangs under the wanted board, a step down from it */

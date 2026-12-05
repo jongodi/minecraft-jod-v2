@@ -1,7 +1,8 @@
 'use client';
 
 import PlayerHead from './PlayerHead';
-import { CREW } from './data';
+import { CREW, SITE_NAME } from './data';
+import { Mark } from './Bits';
 import { useAgo, type ServerState } from './hooks';
 import { sinceAt, DAYS_PLURAL, clockHour } from './night';
 import type { ServerLife } from '@/lib/server-state';
@@ -66,9 +67,14 @@ export default function StatusLantern({ server, packs, habit }: { server: Server
   return (
     <div className={`b-status${state}`}>
       <a href="#hopur" className="b-status__link">
-      {/* the server's light: a square of grass while it is up, the lamp flickering while it wakes or goes down, dark when out */}
-      <span className="b-status__light" aria-hidden="true" />
+      {/* The server as the game lists one: its icon, its name over the
+          line it gives, and the bars of its connection: all five in grass
+          while it is up, flickering in the lamp while it wakes or goes
+          down, dark with the redstone cross when out. */}
+      <span className="b-status__icon" aria-hidden="true"><Mark /></span>
+      <span className="b-status__ping" aria-hidden="true">{[1, 2, 3, 4, 5].map(i => <i key={i} style={{ ['--i' as string]: i }} />)}</span>
       <span className="b-status__text">
+        <span className="b-status__name">{SITE_NAME}</span>
         <span className="b-status__word" role="status" aria-live="polite">{word}</span>
         {/* How stale the answer is, and "í dag" or "í gær", are told from the
             clock, which the server read before the browser does. React keeps

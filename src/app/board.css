@@ -229,43 +229,36 @@
 /* The tabs take their own line under the title and the lede at every width.
    Beside the lede they fitted in the stand-in face and not in the pixel face,
    so they jumped under it as the font came in: a third of the screen moved. */
-/* The notice board: the eight posters hang on one long slab of the night,
-   lit along its top and held up by a post at each end that runs down past
-   it, under the edge of the clouds. Each poster stands off it by its hard
-   shadow (.b-hang). */
+/* The roll call (/crew). Two panes on a wide screen, as the board's own
+   page has: the page's head in a rail on the left that stays while the
+   posters go by (the title, what this is, the next play night, the way to
+   the board), and the posters to its right, three across, the most wanted
+   taking two columns and two rows at the head of them. On a phone the head
+   comes first and the posters two across under it. The posters hang
+   straight on the night, each standing off it by its hard shadow (.b-hang). */
 .b-rollcall {
   position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sp-5) var(--sp-3);
-  padding: var(--sp-5) var(--sp-3) var(--sp-6);
-  background: var(--night-2);
-  box-shadow: inset 0 4px 0 var(--night-4), var(--lift-2);
+  gap: var(--sp-7) var(--sp-3);   /* rows far enough apart for a lantern standing on a poster */
 }
-.b-rollcall::before, .b-rollcall::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  top: calc(var(--sp-4) * -1);
-  bottom: calc(var(--sp-8) * -1);
-  width: calc(var(--px) * 7);
-  background: var(--night-3);
-}
-.b-rollcall::before { left: calc(var(--px) * -4); }
-.b-rollcall::after { right: calc(var(--px) * -4); }
 @media (min-width: 640px) {
-  .b-rollcall { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-6) var(--sp-5); padding: var(--sp-6) var(--sp-5) var(--sp-7); }
-  .b-rollcall::before, .b-rollcall::after { width: calc(var(--px) * 9); }
-  .b-rollcall::before { left: calc(var(--px) * -6); }
-  .b-rollcall::after { right: calc(var(--px) * -6); }
+  .b-rollcall { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-7) var(--sp-5); }
+}
+@media (min-width: 1100px) {
+  .b-page:has(> .b-rollcall) { display: grid; grid-template-columns: 19rem minmax(0, 1fr); column-gap: var(--sp-7); align-items: start; }
+  .b-page:has(> .b-rollcall) > :not(.b-page__head, .b-rollcall) { grid-column: 1 / -1; }
+  .b-page:has(> .b-rollcall) > .b-page__head { position: sticky; top: calc(var(--bar-safe) + var(--sp-5)); flex-direction: column; align-items: flex-start; flex-wrap: nowrap; margin-top: 0; }
+  .b-page:has(> .b-rollcall) > .b-page__head .b-title { font-size: var(--fs-2xl); }
+  .b-page:has(> .b-rollcall) > .b-page__head .b-lede { font-size: var(--fs-md); }
 }
 .b-rollcall > .b-hang { display: grid; position: relative; }
-/* In the game now (crew/page.tsx): a lit lantern hung on a short chain over
-   the poster's corner, and its light warm on the paper, as the lantern burns
-   behind the portraits of whoever is in, in the crew's room. */
-.b-poster__lamp { position: absolute; z-index: 2; top: -3.25rem; right: calc(var(--sp-2) * -1); width: 2rem; pointer-events: none; }
-.b-poster__lamp::before { content: ''; display: block; width: var(--px); height: 1rem; margin-inline: auto; background: repeating-linear-gradient(180deg, var(--iron-light) 0 2px, transparent 2px 4px); }
-.b-poster__lamp .b-lantern { width: 2rem; height: 3rem; }
+/* In the game now (crew/page.tsx): a lit lantern standing on the poster's
+   top edge at its corner, as one stands on a block, and its light warm on the
+   paper, as the lantern burns behind the portraits of whoever is in, in the
+   crew's room. */
+.b-poster__lamp { position: absolute; z-index: 2; top: -2.25rem; right: var(--sp-3); width: 1.5rem; pointer-events: none; }
+.b-poster__lamp .b-lantern { display: block; width: 1.5rem; height: 2.25rem; }
 /* the lantern's light on the board round the poster: a pool painted once
    behind it, not a blurred shadow filtered on every frame the poster swings */
 .b-rollcall > .b-hang.is-in { isolation: isolate; }
@@ -345,7 +338,7 @@
 /* the backdrop holds focus only until a field inside can take it; no ring around the whole screen */
 .b-modal:focus { outline: none; }
 .b-modal__box { width: 100%; max-width: 22rem; padding: var(--sp-5); }
-.b-modal__title { font-family: var(--font-wide); font-weight: 850; letter-spacing: var(--track-wide); font-size: var(--fs-lg); color: var(--ink); }
+.b-modal__title { font-family: var(--font-game); font-weight: 600; font-size: var(--fs-lg); color: var(--ink); }
 .b-modal__sub { font-size: var(--fs-sm); color: var(--ink-soft); margin: var(--sp-1) 0 var(--sp-4); }
 .b-modal__actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-4); }
 .b-modal__alt { margin-top: var(--sp-3); font-size: var(--fs-sm); }

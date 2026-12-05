@@ -136,7 +136,7 @@ export default function RollCall({ initialPlayers, initialCrew = null, initialNi
     <div className="b">
       {/* the walls are the crew's room continued, so its lantern burns here too */}
       <AddressBar links={PAGE_LINKS} activeId="hopur" always />
-      <NightSky />
+      <NightSky scene="/screenshots/waterfront.webp" />
       <main id="efni" className="b-wrap b-page">
         {staleLink && (
           <p className="w-welcome" role="status">Þessi innskráningartengill er útrunninn eða þegar notaður. Fáðu nýjan í pósti undir „Þetta er ég“ á veggnum þínum, eða hjá stjórnandanum.</p>

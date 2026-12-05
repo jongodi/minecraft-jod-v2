@@ -137,6 +137,10 @@ export default function Drawer({ id, open, title, note, onClose, children }: Pro
       <div ref={body} className="b-room__body">
         {children}
       </div>
+      {/* the game's menu screens end in a way back to the game: here, back to the world */}
+      <div className="b-room__foot">
+        <button type="button" className="b-menu__btn b-room__done" onClick={onClose}>Aftur í heiminn</button>
+      </div>
     </section>
   );
 }

@@ -1,25 +1,17 @@
 'use client';
 
-import { Moon, Stars } from './Bits';
-import { CloudEdge } from './Clouds';
-import { CloudSet } from './Sky';
-import { useMoonPhase } from './Season';
+import Image from 'next/image';
 
-/** The sky over the top of every page but the home page: the evening the
-    home page goes down into, held at its turn, the last of the day low in
-    the west and the first stars over it, tonight's moon risen (src/lib/moon.ts),
-    and along its foot the underside of the cloud layer, which the page's
-    night begins under. The page's title stands in it. Nothing here moves;
-    the moon comes out once the browser knows which night it is. */
-export default function NightSky() {
-  const moon = useMoonPhase();
+/** The top of every page but the home page: a place in the world, as the
+    title screen has its panorama. Each page stands in a place of its own
+    (`scene`, one of the world's screenshots in public/screenshots): the
+    board in front of Ráðhúsið, the crew over Feneyjar at dusk, a wall
+    under the balloons. The picture fades into the page's night toward its
+    foot, and the page's title stands in it. Nothing here moves. */
+export default function NightSky({ scene = '/screenshots/the-tavern.webp' }: { scene?: string }) {
   return (
     <div className="b-nightsky" aria-hidden="true">
-      <Stars className="b-nightsky__stars" />
-      {moon !== null && <Moon phase={moon} className="b-nightsky__moon" />}
-      {/* the far clouds, grey against the dusk, drifting a few cells east with the scroll */}
-      <CloudSet tone="night" />
-      <CloudEdge className="b-nightsky__edge" />
+      <Image src={scene} alt="" fill loading="eager" sizes="100vw" className="b-nightsky__scene" />
     </div>
   );
 }

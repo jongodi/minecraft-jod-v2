@@ -2,10 +2,11 @@
 
 import { plural } from '@/lib/format';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import Image from 'next/image';
 import { NONE_AWAKE, Rider } from './Figure';
-import { CloudBank } from './Clouds';
-import { Sun } from './Bits';
 import CopyAddress from './CopyAddress';
+import Logotype from './Logotype';
+import { useBoardNews } from '@/components/board/news';
 import StatusLantern from './StatusLantern';
 import { NightLine } from './NightLine';
 import { usePlayNight, useSignal } from './night';
@@ -146,48 +147,55 @@ function Hero({ server, season, nights, packs, facts = [], sleepless = NONE_AWAK
   /* scrolled past, the hero's figures and smoke hold still (useAway) */
   const root = useRef<HTMLElement>(null);
   useAway(root);
+  /* what is new on the board, on its button as on its slot in the hotbar */
+  const fresh = useBoardNews().count ?? 0;
   return (
-    <section ref={root} id="top" className="b-hero" aria-label="Yfir skýjunum">
-      {/* A title card over the cloud layer. What a player needs comes first,
-          on the afternoon sky: one line of what this is, the address (the
-          one action), and the server's own slab beside it: whether it is on,
-          who is in, the version, the shelf and the next play night. Under
-          them the name, as wide as the page, standing in the cloud layer:
-          the back bank behind its letters, the near bank over its feet, the
-          crew who are in standing on that. The sun sinks into the clouds as
-          the page goes down, and the night comes. */}
-      <div className="b-wrap b-hero__stage">
-        <div className="b-hero__lead">
-          {/* one line says what this is and who it is for; the resource pack is the shelf's to mention */}
-          <p className="b-hero__sub">Minecraft-heimur átta vina síðan sumarið 2024. Aðeins fyrir boðsgesti.</p>
-          <CopyAddress className="b-hero__copy" />
-        </div>
-        <div className="b-hero__slab on-cloud">
-          <StatusLantern server={server} packs={packs} habit={tonight?.habit ?? nights?.habit ?? null} />
-          <NightLine initial={nights} />
-          <YuleLad season={season} spot="hero" />
+    <section ref={root} id="top" className="b-hero" aria-label="Titilskjár">
+      {/* The title screen. Behind it the world itself, as the game puts its
+          panorama behind its own: Nýibær at night, drifting slowly across.
+          Over it the name built of blocks with the splash on its corner, the
+          one line that says what this is, and the menu: the address (the one
+          action) and the four ways in. Beside the menu the server as the
+          game lists one, with the crew who are in standing on it. Scrolling
+          on is the evening coming down over the panorama, and then the
+          world. */}
+      <div className="b-hero__pano" aria-hidden="true">
+        <div className="b-hero__panoimg">
+          <Image src="/screenshots/night-sky.webp" alt="" fill loading="eager" fetchPriority="high" sizes="130vw" />
         </div>
       </div>
-      <div className="b-hero__land">
-        {/* the sun, setting into the cloud layer as the page goes down (badlands.css) */}
-        <div className="b-hero__sun" aria-hidden="true"><Sun /></div>
-        <CloudBank layer="back" />
-        {signal && <Signal />}
-        <div className="b-wrap b-hero__markwrap">
-          {/* the counters of the O and the Ð are windows, lit while someone is in */}
-          <h1 className={`b-hero__mark${home ? ' is-home' : ''}`}>
-            JO<span className="b-hero__eth">Ð</span>
-            <span className="b-hero__window b-hero__window--o" aria-hidden="true" />
-            <span className="b-hero__window b-hero__window--eth" aria-hidden="true" />
+      {signal && <Signal />}
+      <div className="b-wrap b-hero__stage">
+        <div className="b-hero__title">
+          <h1 className="b-hero__mark">
+            <span className="b-visually-hidden">JOÐ</span>
+            <Logotype home={home} />
           </h1>
-          {/* after the address and the slab in the page's order, so the one
-              action comes first to the keyboard; drawn over the Ð all the same */}
           <Splash inside={inside.length} planned={(tonight?.nights ?? []).some(n => n.phase !== 'over')} live={known} facts={facts} />
         </div>
-        <CloudBank layer="near" />
-        <div className="b-wrap b-hero__floor">
-          <Perch names={inside} known={known} awake={sleepless} />
-          <YuleLad season={season} spot="clouds" />
+        {/* one line says what this is and who it is for; the resource pack is the shelf's to mention */}
+        <p className="b-hero__sub">Minecraft-heimur átta vina síðan sumarið 2024. Aðeins fyrir boðsgesti.</p>
+        <div className="b-hero__deck">
+          <nav className="b-menu" aria-label="Valmynd">
+            <CopyAddress className="b-menu__play" />
+            <a href="#heimur" className="b-menu__btn">Heimurinn</a>
+            <a href="#taflan" className="b-menu__btn">
+              Taflan
+              {fresh > 0 && <span className="b-news" aria-hidden="true">{fresh > 99 ? '99+' : fresh}</span>}
+              {fresh > 0 && <span className="b-visually-hidden">, {fresh} {plural(fresh, 'nýtt', 'ný')}</span>}
+            </a>
+            <a href="#hopur" className="b-menu__btn">Eftirlýst</a>
+            <a href="#hillan" className="b-menu__btn">Á hillunni</a>
+          </nav>
+          <div className="b-hero__server">
+            <div className="b-hero__floor">
+              <Perch names={inside} known={known} awake={sleepless} />
+              <YuleLad season={season} spot="clouds" />
+            </div>
+            <StatusLantern server={server} packs={packs} habit={tonight?.habit ?? nights?.habit ?? null} />
+            <NightLine initial={nights} />
+            <YuleLad season={season} spot="hero" />
+          </div>
         </div>
       </div>
     </section>

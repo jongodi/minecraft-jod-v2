@@ -9,7 +9,19 @@
 /* one column of its own width: a grid left to size itself grows to its widest picture's natural size */
 .t-board { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5) var(--sp-6); align-items: start; }
 .t-board--room { padding-inline: var(--gutter); max-width: calc(var(--wrap) + var(--gutter) * 2); margin-inline: auto; }
-@media (min-width: 1100px) { .t-board { grid-template-columns: minmax(0, 1fr) 19rem; } }
+/* Two panes from 1100 px: on the left a rail that stays while the board
+   goes by (the next play night, what is wanted, what is asked), and the
+   board to its right under a strip that stays at its top (what is new, and
+   which kind to show). The room over the world (.t-board--room) keeps one
+   column under its own title, the rail beside it on the right. */
+@media (min-width: 1100px) {
+  .t-board { grid-template-columns: 19rem minmax(0, 1fr); grid-template-areas: 'side main'; column-gap: var(--sp-7); }
+  .t-board__main { grid-area: main; }
+  .t-board__side { grid-area: side; position: sticky; top: calc(var(--bar-safe) + var(--sp-5)); }
+  .t-page .t-board__head { position: sticky; top: var(--bar-safe); z-index: 4; margin-inline: calc(var(--sp-4) * -1); padding: var(--sp-3) var(--sp-4); background: rgb(from var(--night) r g b / 0.94); box-shadow: 0 1px 0 var(--line); }
+  .t-board--room { grid-template-columns: minmax(0, 1fr) 19rem; grid-template-areas: 'main side'; }
+  .t-board--room .t-board__side { top: 0; }
+}
 .t-board__main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); min-width: 0; }
 
 /* the head: how much is new, and the filters, as the hotbar's slots in a row */
@@ -266,7 +278,7 @@
 
 /* ─── Á döfinni: pinned beside the board ───────────────────────── */
 .t-board__side { display: grid; gap: var(--sp-4); align-content: start; min-width: 0; }
-.t-side__title { font-family: var(--font-wide); font-weight: 850; letter-spacing: var(--track-wide); font-size: var(--fs-lg); line-height: var(--lh-tight); color: var(--text); }
+.t-side__title { font-family: var(--font-game); font-weight: 600; font-size: var(--fs-lg); line-height: var(--lh-tight); color: var(--text); }
 .t-side__night .b-nightline { max-width: none; }
 .t-side__block { display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4) var(--sp-4); color: var(--ink); background: var(--cloud); box-shadow: inset 0 -4px 0 var(--cloud-side), var(--lift-2); }
 .t-side__kicker { font-size: var(--fs-sm); font-weight: 700; color: var(--redstone-ink); }

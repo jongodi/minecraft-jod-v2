@@ -1,6 +1,6 @@
 // What the site's pictures are drawn with, since the renderer reads no CSS
 // variables and takes woff, not woff2. Two sets: BRAND and brandFonts() are
-// the site as it is now (tokens.css: the afternoon sky over the night, the
+// the site as it is now (tokens.css: the night under the world's panorama, the
 // wide grotesk, the game's pixel face for its numbers), which the link cards
 // use; C, STRATA and cardFonts() are the letters' older faces and clays,
 // which the pictures in a letter (api/mail-art, email-design.ts) still use.
@@ -33,13 +33,6 @@ export const BRAND = {
   /* Hrekkjavaka's evening, as badlands.css turns it (.b.is-halloween) */
   hallowHigh: '#1E0F24', hallowMid: '#4A1C2E', hallowLow: '#A3421C',
 };
-
-/** The cloud bank's edge as the site draws it (Clouds.tsx): a white top face
-    stepped along its rim, its shaded side, and its underside over the night.
-    Steps as [x, width, rise] in card pixels along a 1200-wide card. */
-export const CLOUD_STEPS: [number, number, number][] = [
-  [0, 160, 24], [160, 120, 48], [280, 200, 32], [480, 140, 56], [620, 220, 24], [840, 120, 40], [960, 240, 16],
-];
 
 /** The site's faces for the link cards: the wide cut for names and titles,
     the text face for words, the game's pixel face for its numbers. */

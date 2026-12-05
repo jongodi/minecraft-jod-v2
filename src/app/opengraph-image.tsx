@@ -1,25 +1,30 @@
 import { ImageResponse } from 'next/og';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { CREW, SERVER_IP, SITE_NAME } from '@/components/badlands/data';
+import { DEPTH, FACE, LIT, RIM, ROWS, WIDTH, WINDOWS } from '@/components/badlands/Logotype';
 import { getStatus } from '@/lib/server-status';
 import { seasonAt } from '@/lib/season';
-import { MOON_COLUMNS, moonPhase } from '@/lib/moon';
-import { BRAND, CLOUD_STEPS, brandFonts } from '@/lib/og-card';
+import { BRAND, brandFonts } from '@/lib/og-card';
 
 /* Drawn afresh every minute: the card a pasted link shows wears tonight, the
-   lantern lit with who is in or dark with when it last burned, the season's
-   sky and tonight's moon, so a link in a chat says whether the server is on. */
+   windows in the name lit and the lantern burning with who is in, or dark
+   with when it last burned, so a link in a chat says whether the server is on. */
 export const revalidate = 60;
 
 export const alt = `${SITE_NAME} · Minecraft-heimurinn okkar. ${SERVER_IP}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
-/* The link preview: the hero as the page opens on it. JOÐ in the wide cut
-   on the afternoon sky, the mark and the name over it, the address and
-   tonight's lantern under it, the cloud bank across the foot with the night
-   showing under it. Same tokens as tokens.css; Satori cannot read CSS variables. */
+/* The link preview: the title screen as the page opens on it. The world's
+   panorama (a small cut of public/screenshots/night-sky, src/lib/og-panorama.jpg)
+   darkened toward its foot, JOÐ in blocks across it, the line under the name,
+   and the address and tonight's lantern where the title screen keeps its
+   menu. Same tokens as tokens.css; Satori cannot read CSS variables. */
 const C = BRAND;
-const NAME = { fontSize: 250, lineHeight: 0.86, letterSpacing: -9, fontFamily: 'JOD Grotesk Wide', fontWeight: 800, display: 'flex' } as const;
+const PANORAMA = `data:image/jpeg;base64,${await readFile(join(process.cwd(), 'src/lib/og-panorama.jpg'), 'base64')}`;
+const LOGO_W = 720;
+const LOGO_H = Math.round(LOGO_W * (ROWS + DEPTH + 2) / (WIDTH + 2));
 
 /** What the lantern says tonight: the word, the line under it and whether it burns. */
 async function tonight(): Promise<{ word: string; row: string; lit: boolean }> {
@@ -37,54 +42,37 @@ async function tonight(): Promise<{ word: string; row: string; lit: boolean }> {
 }
 
 export default async function Image() {
-  const now = new Date();
-  const season = seasonAt(now);
-  const phase = moonPhase(now);
+  const season = seasonAt(new Date());
   const lamp = await tonight();
-  /* Hrekkjavaka turns the afternoon to its purple evening, as the hero does */
-  const sky = season.halloween
-    ? `linear-gradient(180deg, ${C.hallowHigh} 0%, ${C.hallowMid} 55%, ${C.hallowLow} 100%)`
-    : `linear-gradient(180deg, ${C.skyHigh} 0%, ${C.sky} 45%, ${C.skyLow} 80%, ${C.skyHaze} 100%)`;
-  const word = season.halloween ? C.cloud : C.ink;
   const fonts = await brandFonts();
-  const BANK = 470;   /* where the cloud bank's top face lies, the night under it */
+  /* Hrekkjavaka turns the evening purple over the world, as the hero does */
+  const veil = season.halloween
+    ? 'linear-gradient(180deg, rgba(30,15,36,0.55) 0%, rgba(74,28,46,0.35) 45%, rgba(30,15,36,0.92) 100%)'
+    : 'linear-gradient(180deg, rgba(5,7,15,0.5) 0%, rgba(5,7,15,0.2) 40%, rgba(5,7,15,0.9) 100%)';
   return new ImageResponse(
     (
-      <div style={{ width: '100%', height: '100%', display: 'flex', position: 'relative', background: sky, fontFamily: 'JOD Grotesk' }}>
-        {/* tonight's moon, the game's square one in its phase (src/lib/moon.ts), pale in the day's sky */}
-        <div style={{ position: 'absolute', left: 1080, top: 48, width: 60, height: 60, display: 'flex', opacity: season.halloween ? 1 : 0.85 }}>
-          {MOON_COLUMNS[phase].flatMap((col, x) => col.map(([a, b]) => (
-            <div key={`${x}-${a}`} style={{ position: 'absolute', left: x * 6, top: (a - 1) * 6, width: 6, height: (b - a + 1) * 6, background: C.cloud, display: 'flex' }} />
-          )))}
+      <div style={{ width: '100%', height: '100%', display: 'flex', position: 'relative', background: C.night, fontFamily: 'JOD Grotesk' }}>
+        {/* eslint-disable-next-line @next/next/no-img-element -- Satori draws a plain img; next/image has no place in a picture */}
+        <img src={PANORAMA} width={1200} height={630} alt="" style={{ position: 'absolute', left: 0, top: 0, width: 1200, height: 630 }} />
+        <div style={{ position: 'absolute', left: 0, top: 0, width: 1200, height: 630, background: veil, display: 'flex' }} />
+        <div style={{ position: 'absolute', left: 0, top: 64, width: 1200, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          {/* the name in blocks, its windows lit while somebody is in (Logotype.tsx) */}
+          <svg width={LOGO_W} height={LOGO_H} viewBox={`-1 -1 ${WIDTH + 2} ${ROWS + DEPTH + 2}`} shapeRendering="crispEdges">
+            <path d={RIM} transform="translate(-1 -1)" fill="rgba(5,7,15,0.72)" />
+            <path d={FACE} transform={`translate(0 ${DEPTH})`} fill="#262E5C" />
+            <path d={FACE} transform="translate(0 1)" fill="#67729F" />
+            {lamp.lit && WINDOWS.map(w => <rect key={w.x} x={w.x} y={w.y} width={w.w} height={w.h} fill={C.lamp} />)}
+            {lamp.lit && WINDOWS.map(w => <rect key={`v${w.x}`} x={w.x + w.w / 2 - 0.25} y={w.y} width={0.5} height={w.h} fill="#3A2405" />)}
+            {lamp.lit && WINDOWS.map(w => <rect key={`h${w.x}`} x={w.x} y={w.y + w.h / 2 - 0.25} width={w.w} height={0.5} fill="#3A2405" />)}
+            <path d={FACE} fill="#E4E8F4" />
+            <path d={LIT} fill="#FFFFFF" />
+          </svg>
+          <div style={{ display: 'flex', marginTop: 28, fontSize: 34, fontWeight: 700, color: C.text }}>Minecraft-heimur átta vina síðan sumarið 2024</div>
         </div>
-        {/* the cloud bank: the night under it, its underside, its side and its stepped top face */}
-        <div style={{ position: 'absolute', left: 0, top: BANK + 40, width: 1200, height: 630 - BANK - 40, background: C.night, display: 'flex' }} />
-        {CLOUD_STEPS.map(([x, w, rise]) => (
-          <div key={x} style={{ position: 'absolute', left: x, top: BANK - rise, width: w, height: rise + 56, display: 'flex', flexDirection: 'column' }}>
-            <div style={{ display: 'flex', flexGrow: 1, background: C.cloud }} />
-            <div style={{ display: 'flex', height: 16, background: C.cloudSide }} />
-            <div style={{ display: 'flex', height: 16, background: C.cloudUnder }} />
-          </div>
-        ))}
-        {/* three windows lit in the town under the clouds */}
-        {[[132, 0], [540, 1], [1010, 2]].map(([x, i]) => (
-          <div key={i} style={{ position: 'absolute', left: x, top: 572 + (i % 2) * 14, width: 14, height: 14, background: C.lamp, display: 'flex' }} />
-        ))}
-        <div style={{ position: 'absolute', left: 80, top: 60, display: 'flex', flexDirection: 'column' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
-            <svg width="64" height="64" viewBox="0 0 32 32" shapeRendering="crispEdges">
-              <rect width="32" height="32" fill={C.sky} /><rect y="22" width="32" height="5" fill={C.cloud} /><rect y="27" width="32" height="5" fill={C.cloudUnder} />
-              <g fill={C.ink}><rect x="10" y="4" width="14" height="4" /><rect x="16" y="8" width="4" height="14" /><rect x="8" y="14" width="4" height="8" /><rect x="12" y="18" width="4" height="4" /></g>
-            </svg>
-            <div style={{ fontSize: 40, fontWeight: 700, color: word, display: 'flex' }}>{SITE_NAME} · Minecraft-heimurinn okkar</div>
-          </div>
-          <div style={{ ...NAME, color: word, marginTop: 16, marginLeft: -10 }}>JOÐ</div>
-        </div>
-        {/* the address and tonight's lantern, standing on the cloud bank */}
-        <div style={{ position: 'absolute', left: 80, top: BANK - 84, display: 'flex', alignItems: 'stretch', gap: 20 }}>
-          <div style={{ display: 'flex', alignItems: 'center', padding: '12px 24px', border: `4px solid ${C.ink}`, background: C.cloud, color: C.ink, fontWeight: 700, fontSize: 36 }}>{SERVER_IP}</div>
-          {/* the hero's lantern plate: lit or dark, with its line */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: 18, padding: '10px 22px', background: C.night2, boxShadow: `inset 0 4px 0 ${C.night4}` }}>
+        {/* the address and tonight's lantern, where the title screen keeps its menu */}
+        <div style={{ position: 'absolute', left: 0, bottom: 64, width: 1200, display: 'flex', justifyContent: 'center', alignItems: 'stretch', gap: 20 }}>
+          <div style={{ display: 'flex', alignItems: 'center', padding: '12px 28px', background: C.lamp, boxShadow: `inset 0 -6px 0 ${C.lampDeep}`, color: C.ink, fontWeight: 700, fontSize: 36 }}>{SERVER_IP}</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 18, padding: '10px 24px', background: C.night2, boxShadow: `inset 0 0 0 4px ${C.night4}` }}>
             <svg width="32" height="48" viewBox="0 0 12 18" shapeRendering="crispEdges">
               <g fill={lamp.lit ? C.ironLight : C.iron}>
                 <rect x="4" y="0" width="4" height="1" /><rect x="3" y="1" width="1" height="2" /><rect x="8" y="1" width="1" height="2" /><rect x="2" y="3" width="8" height="2" /><rect x="2" y="5" width="1" height="8" /><rect x="9" y="5" width="1" height="8" /><rect x="1" y="13" width="10" height="2" /><rect x="3" y="15" width="6" height="1" />

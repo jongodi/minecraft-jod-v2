@@ -23,16 +23,11 @@
 @keyframes b-dusk-in   { 0% { opacity: 0; } 45%, 100% { opacity: 1; } }
 @keyframes b-night-in  { 0%, 35% { opacity: 0; } 85%, 100% { opacity: 1; } }
 @keyframes b-stars-out { 0%, 50% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes b-sun-set   { 0% { transform: translateY(0); opacity: 1; } 45% { opacity: 1; } 70%, 100% { transform: translateY(var(--sun-fall, 40svh)); opacity: 0; } }
-@keyframes b-sun-fade  { 0%, 45% { opacity: 1; } 70%, 100% { opacity: 0; } }
-@keyframes b-bank-night { 0%, 18% { opacity: 0; } 62%, 100% { opacity: 1; } }
-@keyframes b-mark-night { 0%, 22% { color: var(--ink); } 62%, 100% { color: var(--cloud); } }
 @keyframes b-clouds-drift { from { transform: translateX(0); } to { transform: translateX(96px); } }
 @keyframes b-clouds-day   { 0%, 30% { opacity: 1; } 70%, 100% { opacity: 0; } }
 @keyframes b-clouds-night { 0%, 35% { opacity: 0; } 85%, 100% { opacity: 1; } }
 @supports (animation-timeline: scroll()) {
-  .b-sky__dusk, .b-sky__night, .b-sky__stars, .b-sky__moon, .b-hero__sun,
-  .b-bank > .b-bank--night, .b-hero__mark, .b-sky .b-clouds {
+  .b-sky__dusk, .b-sky__night, .b-sky__stars, .b-sky__moon, .b-sky .b-clouds {
     animation-timing-function: linear;
     animation-fill-mode: both;
     animation-timeline: scroll(root);
@@ -41,22 +36,19 @@
   .b-sky__dusk  { animation-name: b-dusk-in; }
   .b-sky__night { animation-name: b-night-in; }
   .b-sky__stars, .b-sky__moon { animation-name: b-stars-out; }
-  .b-hero__sun  { animation-name: b-sun-set; }
-  .b-bank > .b-bank--night { animation-name: b-bank-night; }
-  /* the name's ink turns to cloud white as the sky behind it darkens: in
-     ten steps, so the text is drawn again ten times over the evening and
-     not on every frame of it */
-  .b-hero__mark { animation-name: b-mark-night; animation-timing-function: steps(10, jump-end); }
   /* each set drifts and fades on its own: two layers, not a third round them */
   .b-sky .b-clouds        { animation-timing-function: steps(12, jump-end), linear; }
   .b-sky .b-clouds--day   { animation-name: b-clouds-drift, b-clouds-day; }
   .b-sky .b-clouds--night { animation-name: b-clouds-drift, b-clouds-night; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .b-hero__sun { animation-name: b-sun-fade; transform: none !important; }
   .b-sky .b-clouds--day   { animation-name: b-clouds-day; transform: none !important; }
   .b-sky .b-clouds--night { animation-name: b-clouds-night; transform: none !important; }
 }
+
+/* The game's face draws "fl" and "fi" as one glyph that reads as neither;
+   the text cut's ligatures are a nicety it does without. */
+.b { font-variant-ligatures: no-common-ligatures; }
 
 /* ─── page frame ──────────────────────────────────────────────── */
 /* Nothing on the page may push it sideways: a sign swinging on its chains,
@@ -64,10 +56,11 @@
    becomes a scroll box and the wall's poster still rides down beside the signs. */
 .b { position: relative; isolation: isolate; color: var(--text); overflow-x: clip; }
 /* room for the doors at the foot of a phone */
-@media (max-width: 759.98px) { .b { padding-bottom: calc(var(--doorbar) + var(--safe-bottom)); } }
+/* the hotbar is fixed over the foot of every screen: the page ends above it */
+.b { padding-bottom: calc(var(--doorbar) + var(--safe-bottom)); }
 .b-wrap { position: relative; z-index: 1; width: 100%; max-width: var(--wrap); margin-inline: auto; padding-inline: var(--gutter); }
 /* A title: the wide cut, heavy, set tight, the way the world's name is set. */
-.b-title { font-family: var(--font-wide); font-weight: 850; font-size: var(--fs-2xl); line-height: var(--lh-head); letter-spacing: var(--track-wide); color: var(--text); text-wrap: balance; }
+.b-title { font-family: var(--font-game); font-weight: 600; font-size: var(--fs-2xl); line-height: var(--lh-head); color: var(--text); text-wrap: balance; }
 .b-title--small { font-size: var(--fs-xl); }
 .b-lede { font-size: var(--fs-lg); line-height: 1.5; color: var(--text-soft); max-width: var(--measure); text-wrap: pretty; }
 .b-note { font-size: var(--fs-sm); color: var(--text-faint); line-height: 1.5; }
@@ -182,9 +175,9 @@
 .b-inline { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
 .b-nowrap { white-space: nowrap; }
 
-/* ─── the copy action: the address in a block of ink, and its answer ─
-   The one action of the arrival. On the sky a block of ink with the
-   address in white, its lip under it; pointed at, it lights in the lamp.
+/* ─── the copy action: the address in the lamp, and its answer ─────
+   The one action of the arrival: a block of the lamp with the address in
+   ink, standing on its lip; pressed, it sinks onto it.
    Copied, a tag of grass comes up over its corner and says so. */
 .b-copy { position: relative; display: inline-grid; justify-items: start; }
 .b-copy__btn {
@@ -196,18 +189,18 @@
   padding: var(--sp-3) var(--sp-5) calc(var(--sp-3) + var(--lip)) var(--sp-4);
   border: 0;
   border-radius: 0;
-  background: var(--ink);
-  color: var(--cloud);
-  box-shadow: inset 0 calc(var(--lip) * -1) 0 rgb(0 0 0 / 0.5);
+  background: var(--lamp);
+  color: var(--ink);
+  box-shadow: inset 0 calc(var(--lip) * -1) 0 var(--lamp-deep), var(--lift-2);
   font-family: var(--font-text);
-  font-weight: 650;
+  font-weight: 700;
   font-size: var(--fs-md);
   line-height: 1;
   text-align: left;
   cursor: pointer;
   transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
 }
-@media (hover: hover) { .b-copy__btn:hover { background: var(--lamp); color: var(--ink); box-shadow: inset 0 calc(var(--lip) * -1) 0 var(--lamp-deep); } }
+@media (hover: hover) { .b-copy__btn:hover { background: color-mix(in oklab, var(--lamp), #FFFFFF 22%); } }
 .b-copy__btn svg { width: 1.125rem; height: 1.125rem; shape-rendering: crispEdges; flex-shrink: 0; }
 .b-copy__addr { white-space: nowrap; font-variant-numeric: tabular-nums; }
 @media (min-width: 480px) { .b-copy__btn { font-size: var(--fs-lg); } }
@@ -289,7 +282,7 @@
 .b-toast > .b-paper__nail { display: none; }
 .b-toast .b-seal { margin-block: calc(var(--sp-1) * -1); }
 .b-toast__text { display: grid; gap: 2px; min-width: 0; }
-.b-toast__title { font-family: var(--font-wide); font-weight: 850; font-size: var(--fs-md); line-height: 1.15; letter-spacing: var(--track-wide); color: var(--ink); }
+.b-toast__title { font-family: var(--font-game); font-weight: 600; font-size: var(--fs-md); line-height: 1.15; color: var(--ink); }
 /* two lines at most: an advancement's name was cut to its first words on a phone */
 .b-toast__data { font-size: var(--fs-sm); line-height: 1.3; color: var(--lamp-ink); font-weight: 600; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 
@@ -345,20 +338,31 @@
 .on-cloud .is-kindling > .b-status__link > .b-status__light { background: var(--lamp-deep); box-shadow: inset 0 -3px 0 var(--lamp-ink); }
 .on-cloud .b-status__light { --lit: var(--ink-faint); }
 
-/* ─── the server's slab: what it says, in full ─────────────────────
-   Whether it is on, who is in and since when, the version, the shelf.
-   One width and height for every state, so nothing beside it moves
-   when a word changes. A press on the first part opens the crew's room,
-   on the second the shelf. */
-.b-status { display: grid; gap: var(--sp-3); color: var(--text-soft); }
-.b-status__link { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: var(--sp-1) var(--sp-3); color: inherit; text-decoration: none; }
-.b-status__link > .b-status__light { align-self: start; margin-top: 0.45rem; }
-.b-status__text { display: grid; gap: 2px; min-width: 0; }
-.b-status__word { font-family: var(--font-wide); font-weight: 850; font-size: var(--fs-lg); letter-spacing: var(--track-wide); line-height: 1.15; color: var(--text); text-decoration: underline transparent var(--px); text-underline-offset: 0.22em; transition: text-decoration-color var(--dur-1) var(--ease-out); }
-.b-status__link:focus-visible .b-status__word { text-decoration-color: currentColor; }
-@media (hover: hover) { .b-status__link:hover .b-status__word { text-decoration-color: currentColor; } }
+/* ─── the server, as the game lists one ────────────────────────────
+   One entry of the multiplayer list: the server's icon, its name over the
+   line it gives (in the game's face, as the game prints it), the bars of
+   its connection on the right. Under it the version and the shelf. One
+   size for every state, so nothing beside it moves when a word changes. A
+   press on the entry opens the crew's room, on the line under it the shelf. */
+.b-status { display: grid; gap: var(--sp-2); color: var(--text-soft); }
+.b-status__link { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) auto; align-items: start; gap: 0 var(--sp-3); color: inherit; text-decoration: none; }
+.b-status__icon { display: block; width: 3.5rem; height: 3.5rem; box-shadow: 0 0 0 1px var(--night-4); }
+.b-status__icon svg { display: block; width: 100%; height: 100%; }
+.b-status__text { grid-column: 2; grid-row: 1; display: grid; gap: 2px; min-width: 0; }
+.b-status__name { font-weight: 700; font-size: var(--fs-md); line-height: 1.2; color: var(--text); text-decoration: underline transparent var(--px); text-underline-offset: 0.22em; transition: text-decoration-color var(--dur-1) var(--ease-out); }
+.b-status__link:focus-visible .b-status__name { text-decoration-color: currentColor; }
+@media (hover: hover) { .b-status__link:hover .b-status__name { text-decoration-color: currentColor; } }
+.b-status__word { font-family: var(--font-game); font-size: var(--fs-game); line-height: 1.3; color: var(--text-soft); }
 .b-status.is-on .b-status__word { color: var(--grass); }
 .b-status.is-kindling .b-status__word { color: var(--lamp); }
+/* the connection's bars: five, rising */
+.b-status__ping { grid-column: 3; grid-row: 1; position: relative; display: flex; align-items: flex-end; gap: 2px; height: 1rem; margin-top: 0.15rem; }
+.b-status__ping i { display: block; width: 3px; height: calc(var(--i) * 3px + 1px); background: var(--night-4); }
+.b-status.is-on .b-status__ping i { background: var(--grass); box-shadow: 0 1px 0 var(--grass-deep); }
+.b-status.is-kindling .b-status__ping i { background: var(--lamp); animation: b-blink var(--dur-4) steps(1, end) infinite; animation-delay: calc(var(--i) * 120ms); }
+.b-status.is-off .b-status__ping::after { content: '×'; position: absolute; right: -2px; top: -0.55rem; font-family: var(--font-game); font-size: var(--fs-game); line-height: 1; color: var(--redstone); }
+@media (prefers-reduced-motion: reduce) { .b-status__ping i { animation: none !important; } }
+.b-hero.is-away .b-status__ping i { animation-play-state: paused; }
 /* live counts keep their width as they change, so a line that counts never shifts */
 .b-status__row { font-size: var(--fs-sm); line-height: 1.45; color: var(--text-soft); font-variant-numeric: tabular-nums; }
 .b-status__row b { font-weight: 700; color: var(--text); }
@@ -367,9 +371,9 @@
 .b-status__heads img { width: 1.25rem; height: 1.25rem; image-rendering: pixelated; }
 /* who was in when it last ran: their faces faded, as a night goes */
 .b-status__heads--then img { filter: grayscale(0.8) opacity(0.7); }
-/* The shelf's way in, under the words: the version the game is opened in
-   and what is on the shelf (it has no door in the bar, data.ts) */
-.b-status__shelf { display: flex; flex-wrap: wrap; gap: 2px var(--sp-3); padding-left: calc(0.875rem + var(--sp-3)); font-size: var(--fs-sm); line-height: 1.45; color: var(--text-soft); text-decoration: none; }
+/* The shelf's way in, under the entry: the version the game is opened in
+   and what is on the shelf, set under the name */
+.b-status__shelf { display: flex; flex-wrap: wrap; gap: 2px var(--sp-3); padding-left: calc(3.5rem + var(--sp-3)); font-size: var(--fs-sm); line-height: 1.45; color: var(--text-soft); text-decoration: none; }
 .b-status__shelfword { font-weight: 700; color: var(--lamp); text-decoration: underline var(--px); text-underline-offset: 0.2em; text-decoration-color: transparent; }
 .b-status__shelf:focus-visible .b-status__shelfword { text-decoration-color: currentColor; }
 @media (hover: hover) { .b-status__shelf:hover .b-status__shelfword { text-decoration-color: currentColor; } }
@@ -386,16 +390,17 @@
 .on-cloud .b-status__shelfword { color: var(--lamp-ink); }
 .on-cloud .b-status__new { background: var(--blossom-ink); color: var(--cloud); }
 
-/* ─── the bar: the mark, three doors, the server, the address ──────
-   Over the afternoon sky the bar is only its contents, in ink. Once the
+/* ─── the bar: the mark, the server, the address ───────────────────
+   A thin strip along the top: the mark on the left, the server and the
+   address on the right. The doors are in the hotbar at the foot of the
+   screen. Over the title screen the bar is only its contents; once the
    page moves it takes the night's own slab under it (faded in on a layer
-   of its own), and its words turn to the night's; every other page's bar
-   is solid from the start. */
+   of its own); every other page's bar is solid from the start. */
 .b-bar {
-  --bar-ink: var(--ink);
-  --bar-soft: var(--ink);   /* ink-soft is under 3:1 on the sky overhead; the door in hand is told by its bar */
-  --bar-lit: var(--ink);
-  --focus: var(--ink);
+  --bar-ink: var(--text);
+  --bar-soft: var(--text-soft);
+  --bar-lit: var(--lamp);
+  --focus: var(--lamp);
   position: fixed;
   inset-inline: 0;
   top: 0;
@@ -414,7 +419,6 @@
   transition: opacity var(--dur-2) var(--ease-out);
   pointer-events: none;
 }
-.b-bar.is-solid { --bar-ink: var(--text); --bar-soft: var(--text-soft); --bar-lit: var(--lamp); --focus: var(--lamp); }
 .b-bar.is-solid::before { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .b-bar::before { transition: none; } }
 .b-bar__inner { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); min-height: var(--bar); }
@@ -431,19 +435,16 @@
   color: var(--bar-ink);
   text-decoration: none;
 }
-.b-bar__mark svg { width: 1.75rem; height: 1.75rem; shape-rendering: crispEdges; box-shadow: 0 0 0 var(--px) var(--ink); }
-.b-bar.is-solid .b-bar__mark svg { box-shadow: none; }
+.b-bar__mark { font-family: var(--font-game); font-weight: 600; font-size: 1.5rem; letter-spacing: 0; }
+.b-bar__mark svg { width: 1.75rem; height: 1.75rem; shape-rendering: crispEdges; }
 @media (hover: hover) { .b-bar__mark:hover span { text-decoration: underline var(--px); text-underline-offset: 0.18em; } }
 /* on the narrowest phones the mark is the square alone, a full tap wide */
 @media (max-width: 399px) { .b-bar__mark span { display: none; } }
 .b-bar__end { display: flex; align-items: center; gap: var(--sp-3); min-width: 0; }
 
-/* The doors: three names, the one the visitor is behind underlined in the
-   bar's lit colour. From 760 px the bar has room for them; below, they
-   are at the foot of the screen. */
-.b-doors { display: none; align-items: stretch; gap: var(--sp-1); margin-right: auto; margin-left: var(--sp-5); }
-@media (min-width: 760px) { .b-doors { display: flex; } }
-@media (min-width: 1100px) { .b-doors { margin-left: var(--sp-7); gap: var(--sp-2); } }
+/* The doors in the bar (AddressBar.tsx) are kept in the markup's order
+   but not drawn: the doors are the hotbar's, at every width. */
+.b-doors { display: none; }
 .b-door {
   position: relative;
   display: inline-flex;
@@ -487,7 +488,6 @@
    afternoon the hero's slab says the same in full right below it, so the
    bar's waits until the bar takes its surface, keeping its width meanwhile. */
 .b-bar__status { display: inline-flex; align-items: center; gap: var(--sp-2); min-width: var(--tap); min-height: var(--tap); padding-inline: var(--sp-1); color: var(--bar-soft); text-decoration: none; transition: opacity var(--dur-2) var(--ease-out), visibility var(--dur-2); }
-.b-bar:not(.is-solid) .b-bar__status { visibility: hidden; opacity: 0; }
 .b-bar__state { min-width: 4rem; font-weight: 650; font-size: var(--fs-sm); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .b-bar__state:empty { display: none; }
 .b-bar__status.is-on .b-bar__state { color: var(--grass); }
@@ -501,38 +501,30 @@
 /* The address: a tag with the copy glyph, the address and the verb. */
 .b-bar__addr { display: inline-flex; align-items: center; flex-shrink: 0; min-width: 0; min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--bar-ink); font-family: var(--font-text); font-size: var(--fs-sm); cursor: pointer; }
 .b-bar__tag { display: inline-flex; align-items: center; gap: var(--sp-2); min-width: 0; min-height: 2.25rem; padding: 0 var(--sp-3); box-shadow: inset 0 0 0 var(--px) var(--bar-ink); transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out); }
-.b-bar.is-solid .b-bar__tag { box-shadow: inset 0 0 0 var(--px) var(--line-strong); }
+.b-bar__tag { box-shadow: inset 0 0 0 var(--px) var(--line-strong); background: rgb(from var(--pitch) r g b / 0.5); }
 .b-bar__tag svg { flex-shrink: 0; width: 1rem; height: 1rem; }
 .b-bar__ip { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .b-bar__addr b { font-weight: 700; color: var(--bar-lit); }
 @media (hover: hover) {
-  .b-bar__addr:hover .b-bar__tag { background: var(--ink); color: var(--cloud); }
-  .b-bar__addr:hover b { color: var(--cloud); }
-  .b-bar.is-solid .b-bar__addr:hover .b-bar__tag { background: var(--lamp); color: var(--ink); box-shadow: none; }
-  .b-bar.is-solid .b-bar__addr:hover b { color: var(--ink); }
+  .b-bar__addr:hover .b-bar__tag { background: var(--lamp); color: var(--ink); box-shadow: none; }
+  .b-bar__addr:hover b { color: var(--ink); }
 }
-/* On a phone on the home page the address is the hero's own button, a
-   thumb's reach below; on every other page the bar keeps it. */
+/* On a phone on the home page the address is the title screen's own
+   button, a thumb's reach below; on every other page the bar keeps it. */
 @media (max-width: 759.98px) { .b-bar--home .b-bar__addr { display: none; } }
-/* Until 1100 px the doors take the room the address's letters need: the
-   tag is the glyph and the verb (the address is still its name, and the
-   toast shows it). */
-@media (max-width: 1099.98px) {
+/* On a phone the tag is the glyph and the verb (the address is still its
+   name, and the toast shows it). */
+@media (max-width: 559.98px) {
   .b-bar__ip { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
-@media (min-width: 760px) and (max-width: 899.98px) {
-  .b-bar__mark span { display: none; }
-  .b-doors { margin-left: var(--sp-3); gap: 0; }
-  .b-door { padding-inline: var(--sp-2); }
-  .b-door::after { inset-inline: var(--sp-2); }
-  .b-bar__state { min-width: 3.25rem; }
-  .b-bar__end { gap: var(--sp-2); }
-}
 
-/* ─── the doors at the foot of a phone ─────────────────────────────
-   Three slots across the bottom of the screen, in reach of a thumb, the
-   one the visitor is behind lit along its top as the game frames the slot
-   in hand. Solid: it is the floor of the screen. */
+
+/* ─── the hotbar: the doors, at the foot of every screen ───────────
+   The game keeps what is in hand in its hotbar, centred at the foot of the
+   screen, the experience bar over it, the slot in hand framed. So do the
+   doors: one slot each, its number in the corner (the key that takes it,
+   AddressBar.tsx), the slot the visitor is behind framed in the lamp. On a
+   phone the bar runs the whole width, in reach of a thumb. */
 .b-hotbar {
   position: fixed;
   inset-inline: 0;
@@ -544,7 +536,6 @@
   background: var(--night);
   box-shadow: 0 -1px 0 var(--line);
 }
-@media (min-width: 760px) { .b-hotbar { display: none; } }
 .b-slot {
   position: relative;
   display: flex;
@@ -554,18 +545,40 @@
   min-height: calc(var(--doorbar) - var(--safe-bottom) - var(--xp));
   padding: var(--sp-1) var(--sp-2);
   color: var(--text-soft);
-  font-weight: 650;
-  font-size: var(--fs-sm);
+  font-family: var(--font-game);
+  font-weight: 600;
+  font-size: var(--fs-game);
   text-decoration: none;
 }
 .b-slot + .b-slot { box-shadow: -1px 0 0 var(--line); }
 .b-slot__label { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.b-slot .b-news { font-family: var(--font-text); }
 .b-slot::before { content: ''; position: absolute; inset: 0 var(--sp-3) auto; height: 3px; background: transparent; }
 .b-slot.is-here { color: var(--text); background: var(--night-2); }
 .b-slot.is-here::before { background: var(--lamp); }
-@media (hover: hover) { .b-slot:hover { color: var(--text); } }
+@media (hover: hover) { .b-slot:hover { color: var(--lamp); } }
 .b-slot:focus-visible { outline-offset: -4px; }
-@media (max-width: 359.98px) { .b-slot { font-size: var(--fs-xs); gap: var(--sp-1); } }
+/* the key's number, in the slot's corner as the game counts a stack */
+.b-slot__key { position: absolute; left: var(--sp-2); top: var(--sp-1); font-family: var(--font-game); font-size: var(--fs-game); line-height: 1; color: var(--text-faint); }
+@media (max-width: 759.98px) { .b-slot__key { display: none; } }
+@media (max-width: 359.98px) { .b-slot { gap: var(--sp-1); } }
+@media (min-width: 760px) {
+  .b-hotbar {
+    left: 50%;
+    right: auto;
+    bottom: calc(var(--sp-3) + var(--safe-bottom));
+    grid-template-columns: repeat(3, 10rem);
+    padding: 0;
+    background: var(--pitch);   /* solid: white paper under a see-through bar shows its words through the labels */
+    box-shadow: 0 0 0 2px var(--night-4), var(--lift-2);
+    translate: -50% 0;
+  }
+  .b-slot { min-height: 3.5rem; padding-top: var(--sp-2); }
+  .b-slot + .b-slot { box-shadow: -2px 0 0 var(--night-4); }
+  .b-slot::before { display: none; }
+  .b-slot.is-here { background: var(--night-2); box-shadow: inset 0 0 0 3px var(--lamp); color: var(--text); }
+  .b-slot.is-here .b-slot__key { color: var(--lamp); }
+}
 
 /* ─── how far down the page is ─────────────────────────────────────
    A thin line of the game's experience green that fills with the page
@@ -580,9 +593,8 @@
 }
 @keyframes b-xp-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .b-hotbar > .b-xp { grid-column: 1 / -1; }
-.b-bar > .b-xp { position: absolute; inset-inline: 0; top: 100%; height: 3px; background: transparent; opacity: 0; transition: opacity var(--dur-2) var(--ease-out); }
-.b-bar.is-solid > .b-xp { opacity: 1; }
-@media (max-width: 759.98px) { .b-bar > .b-xp { display: none; } }
+@media (min-width: 760px) { .b-hotbar > .b-xp { position: absolute; inset-inline: 0; bottom: calc(100% + 6px); height: 5px; box-shadow: 0 0 0 1px var(--pitch); } }
+.b-bar > .b-xp { display: none; }
 
 /* ─── the sky behind the home page ─────────────────────────────────
    The afternoon is the sky's own colour; the turn of the evening and the
@@ -642,191 +654,171 @@
 }
 /* the game's square sun: a white core in a pale ring */
 .b-sun__core { fill: color-mix(in oklab, var(--sun), #FFFFFF 70%); }
-
-/* ─── arrival: the afternoon over the cloud layer ──────────────────
-   A title card. At the top, on the sky, what a player needs: one line of
-   what this is, the address, and the server's slab of cloud. Under them
-   the land: the far bank of the cloud layer behind the name, the name as
-   wide as the page standing in it, the near bank in front of its feet and
-   the crew who are in standing on that. */
+/* ─── arrival: the title screen ───────────────────────────────────
+   The game opens on its title screen: a panorama of a world turning
+   slowly behind the name, a splash on the name's corner, a menu under it.
+   Ours is the same screen over our own world: Nýibær at night, drifting
+   across; JOÐ built of blocks (Logotype.tsx); the one line that says what
+   this is; and under it, side by side on a wide screen, the menu (the
+   address, then the four ways in) and the server as the game lists one.
+   Centred, as a title screen is. Scrolling on, the evening comes down over
+   the panorama (--evening), and then the world. */
 .b-hero {
-  /* the near bank's drawing, and where its top face is: 0.4 of it up from the foot (Clouds.tsx: its edge at 24 of 40) */
-  --near-h: calc(var(--fs-hero) * 0.62);
-  --near-top: calc(var(--near-h) * 0.4);
   position: relative;
   isolation: isolate;
   min-height: 100svh;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  padding-top: calc(var(--bar-safe) + clamp(var(--sp-5), 7svh, var(--sp-8)));
+  align-content: center;
+  padding-block: calc(var(--bar-safe) + var(--sp-5)) var(--sp-8);
   overflow: clip;
+  background: var(--night);
 }
-/* on a phone the doors are fixed over the foot of the screen: the afternoon ends where they begin */
-@media (max-width: 759.98px) { .b-hero { min-height: calc(100svh - var(--doorbar)); } }
+/* the hotbar floats over the foot of the panorama, as it does over the world */
+
+/* The panorama: a little wider than the screen, drifting from one side to
+   the other and back over a minute and a half, one transform on the
+   compositor. Darkened under the bar and toward the foot, where the page
+   goes on into the night; and further as the evening comes down. Still
+   under reduced motion and once scrolled past. */
+.b-hero__pano { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.b-hero__panoimg { position: absolute; inset: 0 auto 0 0; width: 118%; animation: b-pano 90s ease-in-out infinite alternate; will-change: transform; }
+.b-hero__panoimg img { object-fit: cover; object-position: 50% 60%; }
+@keyframes b-pano { from { transform: translateX(0); } to { transform: translateX(-15.25%); } }
+.b-hero.is-away .b-hero__panoimg { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .b-hero__panoimg { animation: none; transform: translateX(-7.6%); } }
+.b-hero__pano::before, .b-hero__pano::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+.b-hero__pano::before {
+  background:
+    linear-gradient(180deg, rgb(from var(--pitch) r g b / 0.7) 0, rgb(from var(--pitch) r g b / 0.15) 9rem, transparent 30%, transparent 55%, rgb(from var(--night) r g b / 0.7) 82%, var(--night) 100%),
+    radial-gradient(ellipse 60% 55% at 50% 45%, rgb(from var(--pitch) r g b / 0.45), transparent 75%);
+}
+.b-hero__pano::after { background: var(--night); opacity: calc(var(--evening) * 0.85); will-change: opacity; }
+
 .b-hero__stage {
-  z-index: 5;
+  position: relative;
+  z-index: 2;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
-  align-items: start;
-  gap: var(--sp-5) var(--sp-8);
+  justify-items: center;
+  gap: var(--sp-5);
+  text-align: center;
 }
-.b-hero__lead { display: grid; gap: var(--sp-5); justify-items: start; align-content: start; }
-/* the one line that says what this is: the text cut, heavy, in ink on the afternoon */
+
+/* The name, built of blocks, as wide as the screen lets it stand while
+   the menu still fits under it. */
+.b-hero__title { position: relative; width: min(88vw, 40rem, calc((100svh - 27rem) * 2.2)); min-width: min(88vw, 17rem); }
+.b-hero__mark { margin: 0; line-height: 0; }
+.b-logo { display: block; width: 100%; height: auto; overflow: visible; }
+.b-logo__rim   { fill: rgb(from var(--pitch) r g b / 0.72); }
+.b-logo__side2 { fill: #262E5C; }
+.b-logo__side1 { fill: #67729F; }
+.b-logo__face  { fill: #E4E8F4; }
+.b-logo__lit   { fill: #FFFFFF; }
+/* someone's home: the counters are windows lit in the lamp, with the cross of a frame */
+.b-logo__window > rect { fill: transparent; transition: fill var(--dur-3) var(--ease-out); }
+.b-logo.is-home .b-logo__window > rect:first-child { fill: var(--lamp); }
+.b-logo.is-home .b-logo__window > .b-logo__frame { fill: #3A2405; }
+
+/* the one line under the name: what this is and who it is for */
 .b-hero__sub {
-  max-width: 21ch;
-  font-weight: 650;
-  font-size: var(--fs-2xl);
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-  color: var(--ink);
+  max-width: 34ch;
+  margin-top: calc(var(--sp-2) * -1);
+  font-weight: 600;
+  font-size: var(--fs-lg);
+  line-height: 1.35;
+  color: var(--text);
+  text-shadow: 0 2px 0 rgb(from var(--pitch) r g b / 0.8);
   text-wrap: balance;
 }
-.b-hero__lead .b-copy { --focus: var(--ink); }
-/* The server's slab: a cloud hung in the sky, white on its top face with
-   the side under it in the shade, as the game draws a cloud block. */
-.b-hero__slab {
-  position: relative;
+
+/* Under the line: the menu and the server, side by side from 960 px, the
+   menu first. Each stands on a slab of the night laid over the panorama. */
+.b-hero__deck {
   display: grid;
+  grid-template-columns: minmax(0, 22rem) minmax(0, 27rem);
+  align-items: start;
   gap: var(--sp-4);
-  padding: var(--sp-4) var(--sp-5) calc(var(--sp-4) + 6px);
-  background: var(--cloud);
-  color: var(--ink);
-  box-shadow: inset 0 -6px 0 var(--cloud-side), 0 6px 0 rgb(15 20 48 / 0.16);
+  margin-top: var(--sp-2);
+  text-align: left;
 }
-.b-hero__slab > .b-lad { position: absolute; right: var(--sp-3); bottom: calc(100% - 4px); }
-@media (max-width: 899.98px) {
-  .b-hero__stage { grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); }
-  .b-hero__sub { font-size: var(--fs-xl); max-width: 24ch; }
-  .b-hero__lead { gap: var(--sp-4); }
-  .b-hero__slab { max-width: 30rem; padding-inline: var(--sp-4); }
-}
-@media (max-width: 759.98px) {
-  .b-hero__lead .b-copy, .b-hero__lead .b-copy__btn { width: 100%; max-width: 30rem; }
+@media (max-width: 959.98px) {
+  .b-hero__deck { grid-template-columns: minmax(0, 27rem); width: 100%; justify-content: center; }
+  /* the crew who are in stand on the server's top edge: room for them under the menu */
+  .b-hero__deck:has(.b-perch) { row-gap: 6.25rem; }
 }
 
-/* The land: the banks, the sun and the name, in their own stacking order:
-   the sun at the back, the far bank, the name, the near bank, the crew. */
-.b-hero__land {
+/* ─── the menu ─────────────────────────────────────────────────────
+   The title screen's buttons: the address across the top (the one action,
+   in the lamp), then the four ways in, two by two. A button is a slab of
+   the night with a lit top edge, in the game's face as the game's own
+   buttons are; pointed at, its edge and its word take the lamp. */
+.b-menu { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
+.b-menu__play { grid-column: 1 / -1; }
+.b-menu__play .b-copy__btn { width: 100%; min-height: 3.5rem; justify-content: center; font-size: var(--fs-md); }
+.b-menu__btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: 3.25rem;
+  padding: var(--sp-2) var(--sp-3);
+  background: rgb(from var(--night-2) r g b / 0.88);
+  color: var(--text);
+  font-family: var(--font-game);
+  font-weight: 600;
+  font-size: var(--fs-game-lg);
+  line-height: 1;
+  text-decoration: none;
+  box-shadow: inset 0 0 0 2px var(--night-4), inset 0 3px 0 2px rgb(255 255 255 / 0.08), var(--lift-2);
+  transition: box-shadow var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
+}
+@media (hover: hover) {
+  .b-menu__btn:hover { color: var(--lamp); background: rgb(from var(--night-3) r g b / 0.94); box-shadow: inset 0 0 0 2px var(--lamp), var(--lift-2); }
+}
+.b-menu__btn:active { translate: 0 2px; box-shadow: inset 0 0 0 2px var(--lamp), var(--lift-1); }
+.b-menu__btn .b-news { font-family: var(--font-text); }
+
+/* ─── the server, as the game lists one ────────────────────────────
+   One entry of the multiplayer list: the icon, the name over the line it
+   gives, the bars of its connection on the right, and under it the next
+   play night. The crew who are in stand on its top edge. */
+.b-hero__server {
   position: relative;
   display: grid;
-  align-content: end;
-  min-height: calc(var(--fs-hero) * 1.15);
-  margin-top: var(--sp-6);
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  background: rgb(from var(--pitch) r g b / 0.82);
+  box-shadow: inset 0 0 0 1px var(--night-4), var(--lift-2);
 }
-.b-hero__markwrap { z-index: 2; padding-bottom: max(0px, calc(var(--near-top) - var(--fs-hero) * 0.2)); }
-/* The name: the wide cut at its heaviest, as wide as the page, set tight,
-   in ink on the afternoon; it turns cloud white as the sky behind it goes
-   dark. Its feet stand a fifth of their height down in the near bank. */
-.b-hero__mark {
-  position: relative;
-  width: max-content;
-  font-family: var(--font-wide);
-  font-weight: 850;
-  font-size: var(--fs-hero);
-  line-height: 0.8;
-  letter-spacing: var(--track-hero);
-  color: color-mix(in oklab, var(--ink), var(--cloud) clamp(0%, calc((var(--evening) - 0.22) / 0.4 * 100%), 100%));
-  overflow-wrap: normal;
-  margin-left: -0.04em;   /* the J's side bearing: its stroke on the gutter's line */
-}
-/* Someone's home: the counters of the O and the Ð are windows, dark (the
-   sky through them) until the server is up with somebody in it, then lit
-   in the lamp, with the cross of a window frame. Behind the letters, so the
-   strokes frame them; placed in ems against the wide cut's own counters
-   (measured), so they hold at every size the name is set at. */
-.b-hero__window {
-  position: absolute;
-  z-index: -1;
-  top: var(--wt, 0.25em);
-  left: var(--wl, 1em);
-  width: var(--ww, 0.2em);
-  height: var(--wh, 0.3em);
-  background:
-    linear-gradient(90deg, transparent calc(50% - 0.012em), var(--ink) 0 calc(50% + 0.012em), transparent 0),
-    linear-gradient(180deg, transparent calc(50% - 0.012em), var(--ink) 0 calc(50% + 0.012em), transparent 0),
-    linear-gradient(180deg, var(--sun), var(--lamp) 85%);
-  opacity: 0;
-  transition: opacity var(--dur-3) var(--ease-out);
-  pointer-events: none;
-}
-.b-hero__mark.is-home .b-hero__window { opacity: 1; }
-.b-hero__window--o   { --wl: 0.975em; --wt: 0.194em; --ww: 0.448em; --wh: 0.388em; }
-.b-hero__window--eth { --wl: 2.025em; --wt: 0.204em; --ww: 0.345em; --wh: 0.365em; }
-/* set this tight, the Ð's bar ran into the O and the letter read as a D: a little air before it */
-.b-hero__eth { margin-left: 0.07em; }
+.b-hero__server > .b-lad { position: absolute; right: var(--sp-3); bottom: calc(100% - 4px); }
+.b-hero__server .b-nightline { padding-top: var(--sp-3); box-shadow: 0 -1px 0 var(--line); }
 
-/* the sun: high on the right of the afternoon, sinking into the cloud layer as the page goes down */
-.b-hero__sun {
-  --sun-fall: calc(var(--fs-hero) * 0.9);
-  position: absolute;
-  z-index: 0;
-  right: max(var(--gutter), calc((100vw - var(--wrap)) / 2 + var(--gutter) + 18%));
-  bottom: calc(var(--fs-hero) * 0.82);
-  width: clamp(3.5rem, 8vw, 7.5rem);
-  aspect-ratio: 1;
-  color: var(--sun);
-  transform: translateY(calc(var(--evening) / 0.7 * var(--sun-fall)));
-  opacity: clamp(0, calc((0.7 - var(--evening)) / 0.25), 1);
-  will-change: transform, opacity;
-}
-.b-hero__sun svg { display: block; width: 100%; height: 100%; shape-rendering: crispEdges; }
-@media (prefers-reduced-motion: reduce) { .b-hero__sun { transform: none; } }
-
-/* The banks. Each is drawn twice in one outline (Clouds.tsx), its night
-   copy laid over its afternoon one and faded in with the hour. A wide
-   screen and a phone have their own drawing, so a cell stays square. */
-.b-bank { position: absolute; inset-inline: 0; bottom: 0; pointer-events: none; }
-.b-bank--back { z-index: 1; height: calc(var(--fs-hero) * 0.9); bottom: calc(var(--near-top) * 0.6); }
-.b-bank--near { z-index: 3; height: var(--near-h); }
-.b-bank__draw { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.b-bank__draw--phone { display: none; }
-@media (max-width: 759.98px) {
-  .b-bank__draw--wide { display: none; }
-  .b-bank__draw--phone { display: block; }
-}
-.b-bank > .b-bank--night { opacity: clamp(0, calc((var(--evening) - 0.18) / 0.44), 1); will-change: opacity; }
-/* the afternoon: white tops, the side the sun does not reach in its cool shade; the far bank in the sky's own air */
-.b-bank--day .b-bank__top   { fill: var(--cloud); }
-.b-bank--day .b-bank__side  { fill: var(--cloud-side); }
-.b-bank--day .b-bank__under { fill: var(--cloud-under); }
-.b-bank--back .b-bank--day .b-bank__top  { fill: color-mix(in oklab, var(--cloud), var(--sky-low) 45%); }
-.b-bank--back .b-bank--day .b-bank__side { fill: color-mix(in oklab, var(--cloud-side), var(--sky) 50%); }
-.b-bank--back .b-bank--day .b-bank__under { fill: color-mix(in oklab, var(--cloud-under), var(--sky) 45%); }
-/* the night: the same clouds a shade lighter than the dark round them, their underside the night the world lies in */
-.b-bank--night .b-bank__top   { fill: #262F5A; }
-.b-bank--night .b-bank__side  { fill: var(--cloud-night); }
-.b-bank--night .b-bank__under { fill: var(--night-2); }
-.b-bank--back .b-bank--night .b-bank__top  { fill: var(--cloud-night); }
-.b-bank--back .b-bank--night .b-bank__side, .b-bank--back .b-bank--night .b-bank__under { fill: var(--cloud-night-side); }
-
-/* Reykmerki (Hero.tsx): on the day a fire is lit for, a column of the game's
-   square puffs comes up through the far bank right of the name, from the
-   fire under the clouds. The puffs are the footer fire's (.b-fire__smoke). */
+/* Reykmerki (Hero.tsx): on the day a fire is lit for, a column of the
+   game's square puffs rises behind the name from a fire somewhere in the
+   town below. The puffs are the footer fire's (.b-fire__smoke). */
 .b-hero__signal {
   position: absolute;
   z-index: 1;
-  left: max(var(--gutter), calc((100vw - var(--wrap)) / 2 + var(--gutter)));
-  bottom: calc(var(--near-top) + var(--fs-hero) * 0.3);
+  left: 50%;
+  bottom: 30%;
   width: 0;
-  height: calc(var(--fs-hero) * 0.9);
-  margin-left: calc(var(--fs-hero) * 2.42);
+  height: 55%;
+  margin-left: min(-28vw, -16rem);
   pointer-events: none;
 }
 .b-hero__signal .b-fire { position: absolute; left: 0; bottom: 0; width: 0; height: 100%; }
 .b-hero__signal .b-fire__smoke { bottom: 0; }
-@media (max-width: 759.98px) { .b-hero__signal { margin-left: calc(var(--fs-hero) * 1.52); bottom: calc(var(--near-top) + var(--fs-hero) * 0.6); } }
 
-/* ─── the crew on the clouds ───────────────────────────────────────
-   The near bank runs level over its right part (Clouds.tsx), and the crew
-   who are in stand on it at the wrap's right, the whole skin with the name
-   tag the game floats over every player. Three on a wide screen, two and
-   a count on a phone. */
-.b-hero__floor { position: absolute; inset-inline: 0; bottom: 0; z-index: 4; height: 0; pointer-events: none; }
+/* ─── the crew on the server ───────────────────────────────────────
+   The crew who are in stand on the server entry's top edge at its right,
+   the whole skin with the name tag the game floats over every player.
+   Three on a wide screen, two and a count on a phone. */
+.b-hero__floor { position: absolute; inset-inline: 0; bottom: 100%; z-index: 4; height: 0; pointer-events: none; }
 .b-perch {
-  --fig: clamp(1.75rem, 1.2rem + 1.6vw, 2.75rem);
+  --fig: clamp(1.75rem, 1.4rem + 0.9vw, 2.25rem);
   position: absolute;
-  right: var(--gutter);
-  bottom: calc(var(--near-top) - var(--px) * 2);
+  right: var(--sp-4);
+  bottom: 0;
   display: flex;
   align-items: flex-end;
   gap: calc(var(--fig) * 0.4);
@@ -839,9 +831,7 @@
   .b-perch__more--wide { display: block; }
 }
 @media (max-width: 759.98px) { .b-perch > .b-figure:nth-of-type(3) { display: none; } }
-.b-hero__floor > .b-lad--clouds { position: absolute; left: calc(var(--gutter) + var(--fs-hero) * 2.3); bottom: calc(var(--near-top) - var(--px) * 2); pointer-events: auto; }
-@media (max-width: 759.98px) { .b-hero__floor > .b-lad--clouds { left: var(--gutter); } }
-
+.b-hero__floor > .b-lad--clouds { position: absolute; left: var(--sp-4); bottom: 0; pointer-events: auto; }
 .b-figure { position: relative; display: block; width: var(--fig, 2.5rem); line-height: 0; color: inherit; text-decoration: none; }
 /* a tap target larger than a narrow figure */
 .b-figure::before { content: ''; position: absolute; inset: -0.5rem calc(var(--fig, 2.5rem) * -0.15); }
@@ -849,7 +839,7 @@
 /* pointed at or focused: a pixel outline round the figure itself, not a box round the picture */
 .b-figure:focus-visible { outline: none; }
 .b-figure:focus-visible img { filter: drop-shadow(var(--px) 0 0 var(--focus)) drop-shadow(calc(var(--px) * -1) 0 0 var(--focus)) drop-shadow(0 var(--px) 0 var(--focus)) drop-shadow(0 calc(var(--px) * -1) 0 var(--focus)); }
-.b-perch .b-figure { --focus: var(--ink); }
+.b-perch .b-figure { --focus: var(--lamp); }
 @media (hover: hover) { .b-figure:hover img { filter: drop-shadow(var(--px) 0 0 var(--cloud)) drop-shadow(calc(var(--px) * -1) 0 0 var(--cloud)) drop-shadow(0 var(--px) 0 var(--cloud)) drop-shadow(0 calc(var(--px) * -1) 0 var(--cloud)); } }
 /* One of the crew comes in while the page is looked at: they climb up onto
    the clouds in four steps of the art's pixels, the part still below the
@@ -955,12 +945,11 @@
    its logo, popping as it comes, at the Ð's upper corner. The game's own
    face and colours, with the game's dark yellow under it and round it,
    so it holds on the afternoon sky as on the letter. Still under reduced motion. */
-.b-hero__markwrap { position: relative; }
 .b-hero__splash {
   position: absolute;
   z-index: 3;
-  left: calc(var(--gutter) + var(--fs-hero) * 2.08);
-  top: calc(var(--fs-hero) * 0.04);
+  left: 90%;
+  top: 78%;
   width: 0;
   height: 0;
   pointer-events: none;
@@ -988,48 +977,29 @@
 @keyframes b-splash-pop { 0% { scale: 0.7; } 45% { scale: 1.14; } 100% { scale: 1; } }
 /* the game's swell: the splash breathes on the title screen */
 @keyframes b-splash-swell { to { scale: 1.06; } }
-.b-hero__splashbtn:focus-visible { outline: 3px solid var(--ink); outline-offset: 0; }
+.b-hero__splashbtn:focus-visible { outline: 3px solid var(--lamp); outline-offset: 0; }
 .b-hero__splashbtn:active { translate: var(--press); }
-/* on a phone the name is small, so the splash stands over the Ð's top, clear of its lit window */
-@media (max-width: 759.98px) { .b-hero__splash { left: calc(var(--gutter) + var(--fs-hero) * 2.2); top: calc(var(--fs-hero) * -0.3); } }
+/* on a phone the name is small: the splash stands over its top right corner */
+@media (max-width: 759.98px) { .b-hero__splash { left: 78%; top: 2%; } }
 @media (prefers-reduced-motion: reduce) { .b-hero__splashword { animation: none; } }
 .b-hero.is-away .b-hero__splashword { animation-play-state: paused; }
 
-/* A phone on its side has no height for a title card: the name comes down
-   a size, and the stage keeps its two columns. */
+/* A phone on its side has no height for a title screen: the name comes
+   down a size, and the menu and the server stand side by side. */
 @media (max-height: 500.98px) and (max-width: 999.98px) {
-  .b-hero { padding-top: calc(var(--bar-safe) + var(--sp-4)); }
-  .b-hero__stage { grid-template-columns: minmax(0, 1fr) minmax(0, 20rem); }
-  .b-hero__sub { font-size: var(--fs-lg); }
-  .b-hero__land { margin-top: var(--sp-4); }
+  .b-hero { padding-top: calc(var(--bar-safe) + var(--sp-3)); }
+  .b-hero__stage { gap: var(--sp-3); }
+  .b-hero__title { width: min(60vw, 22rem); }
+  .b-hero__deck { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); width: 100%; }
   .b-hero__splash { display: none; }
 }
 
-/* ─── the world: BlueMap fills the viewport under the clouds ──────
+/* ─── the world: BlueMap fills the viewport under the title screen ─
    The frame opens as a still of the home area. The viewer is an iframe
    that exists only once it has been asked for, so a visitor who never
    touches it never downloads it. */
 .b-world { position: relative; background: var(--night-2); scroll-margin-top: var(--bar-safe); }
-/* No band between the afternoon and the world: the near bank's underside
-   (Clouds.tsx) runs on over the top of it and ends in a ragged row of the
-   cloud's cells, so the world is what lies under the layer, not a picture
-   hung below it. In the page, not the held frame, so the edge goes up and
-   away as the camera comes down through the clouds. */
-.b-world { --edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 8' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Cpath d='M0 0H96V3H90V5H84V2H76V6H68V3H60V7H50V4H42V6H34V2H26V5H18V3H10V6H4V4H0Z'/%3E%3C/svg%3E"); }
-.b-world::after {
-  content: '';
-  position: absolute;
-  inset-inline: 0;
-  top: -1px;
-  z-index: 1;
-  height: clamp(1rem, 2.5vw, 2rem);
-  background: var(--night-2);
-  -webkit-mask: var(--edge) 0 0 / 100% 100% no-repeat;
-          mask: var(--edge) 0 0 / 100% 100% no-repeat;
-  pointer-events: none;
-}
-/* the whole screen has no clouds over it */
-.b-world:has(> .b-frame.is-full)::after { display: none; }
+/* no band between the title screen and the world: the panorama fades into the night the world lies in (c-hero) */
 .b-frame {
   position: relative;
   /* the shade over the still: a scrim under the title and the tools, and the
@@ -1042,8 +1012,8 @@
     transparent 62%,
     rgb(from var(--night) r g b / 0.55) 88%,
     var(--night) 100%);
-  height: calc(100svh - var(--bar-safe));
-  min-height: 34rem;
+  height: calc(100svh - var(--bar-safe) - var(--doorbar) - var(--safe-bottom));
+  min-height: min(34rem, calc(100svh - var(--bar-safe) - var(--doorbar) - var(--safe-bottom)));
   isolation: isolate;
   background: var(--night);
   overflow: clip;
@@ -1495,7 +1465,7 @@ html.is-map-full { overflow: hidden; }
 .b-boot .b-lantern { width: 1.5rem; height: 2.25rem; color: var(--ink); }
 .b-boot .b-lantern::before { display: none; }
 .b-boot .b-lantern .b-lantern__glass { fill: var(--sun); }
-.b-boot__word { font-family: var(--font-wide); font-weight: 850; font-size: var(--fs-xl); letter-spacing: var(--track-wide); line-height: 1; }
+.b-boot__word { font-family: var(--font-game); font-weight: 600; font-size: var(--fs-xl); line-height: 1; }
 /* what it does, on a dark tag under the block */
 .b-boot__sub { padding: 2px var(--sp-2) 3px; background: var(--plate); color: var(--text); font-size: var(--fs-sm); line-height: 1.45; }
 /* in place on a wide screen, the whole screen below 900 px (World's phone query) */
@@ -1834,7 +1804,6 @@ html.is-map-full { overflow: hidden; }
   /* and never taller than that room: 30 rem on a short phone (an SE, a phone on its side) ran the rail under the hotbar */
   .b-frame { height: calc(100svh - var(--bar-safe) - var(--doorbar) - var(--safe-bottom)); min-height: min(30rem, calc(100svh - var(--bar-safe) - var(--doorbar) - var(--safe-bottom))); }
   /* a tablet's doors are in the bar, so its frame runs to the foot of the screen */
-  @media (min-width: 760px) { .b-frame { height: calc(100svh - var(--bar-safe)); } }
   .b-hud { padding: var(--sp-3) var(--gutter); }
   /* the lantern in the middle already opens the viewer full screen on a phone */
   .b-hud__tools a { display: none; }
@@ -1943,32 +1912,68 @@ html.is-map-full { overflow: hidden; }
   .b-frame.is-full .b-hud__top, .b-frame:fullscreen .b-hud__top { column-gap: var(--sp-2); }
 }
 
-/* ─── the rooms: the crew and the shelf, opened over the world ──
-   A room rises from the foot of the frame and stops short of its top, so
-   the world stays in view above it. A bar across its top carries the
-   title and the way out; the room scrolls inside itself. */
+/* ─── the rooms: menu screens over the world ──────────────────────
+   The game opens its menus over the world it pauses, the world darkened
+   behind: a title centred at the top, the list in a darker band, and a
+   way back to the game at the foot. So do the rooms (Drawer.tsx): over the
+   whole frame on a wide screen, the world dim behind them; the band
+   scrolls inside itself. On a phone a room is a sheet risen from the foot,
+   which a thumb can pull back down. */
 .b-room {
   position: absolute;
-  inset-inline: 0;
-  bottom: 0;
+  inset: 0;
   z-index: 6;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  max-height: calc(100% - 5.5rem);
-  background: var(--night);
-  box-shadow: 0 -1px 0 var(--line-strong), 0 -14px 0 rgb(5 7 15 / 0.3);
-  transform: translateY(100%);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  background: rgb(from var(--pitch) r g b / 0.8);
+  opacity: 0;
+  transform: translateY(var(--sp-3));
   visibility: hidden;
-  transition: transform var(--dur-3) var(--ease-out), visibility 0s linear var(--dur-3);
+  transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out), visibility 0s linear var(--dur-2);
 }
-.b-room.is-open { transform: none; visibility: visible; transition: transform var(--dur-3) var(--ease-out), visibility 0s; }
-@media (prefers-reduced-motion: reduce) { .b-room { transition: none; } }
-@media (max-width: 899.98px) { .b-room { max-height: calc(100% - 4rem); } }
-/* the room's bar: the night's slab, as the page's bar once the page has moved */
-/* On a touch screen the bar is the room's handle (Drawer.tsx): a grip at
-   its middle says it can be pulled down. */
+.b-room.is-open { opacity: 1; transform: none; visibility: visible; transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out), visibility 0s; }
+@media (prefers-reduced-motion: reduce) { .b-room { transition: none; transform: none; } }
+.b-room__plank {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-4) calc(var(--gutter) + var(--tap) + var(--sp-3)) var(--sp-3);
+  text-align: center;
+}
+/* a room's name is the largest thing in the room, in the game's face as the game titles its screens */
+.b-room__title { font-family: var(--font-game); font-weight: 600; font-size: var(--fs-2xl); line-height: 1; color: var(--text); text-shadow: 0 3px 0 var(--pitch); }
+.b-room__note { max-width: 62ch; font-size: var(--fs-sm); color: var(--text-soft); }
+.b-room__close { position: absolute; right: var(--gutter); top: var(--sp-3); width: var(--tap); height: var(--tap); display: inline-grid; place-items: center; color: var(--lamp); background: var(--night-3); box-shadow: inset 0 0 0 2px var(--night-4); }
+.b-room__close svg { width: 1rem; height: 1rem; }
+.b-room__close:focus-visible { background: var(--lamp); color: var(--ink); }
+@media (hover: hover) { .b-room__close:hover { background: var(--lamp); color: var(--ink); } }
+/* the band: darker than the world round it, a line along either edge */
+.b-room__body { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding-block: var(--sp-5) var(--sp-6); background: rgb(from var(--pitch) r g b / 0.6); box-shadow: inset 0 1px 0 var(--line-strong), inset 0 -1px 0 var(--line-strong); scrollbar-width: thin; scrollbar-color: var(--night-4) transparent; }
+.b-room__foot { display: flex; justify-content: center; padding: var(--sp-3) var(--gutter) var(--sp-4); }
+.b-room__done { width: min(100%, 20rem); border: 0; cursor: pointer; }
+@media (max-width: 899.98px) {
+  .b-room {
+    inset: auto 0 0;
+    max-height: calc(100% - 4rem);
+    background: var(--night);
+    box-shadow: 0 -1px 0 var(--line-strong), 0 -14px 0 rgb(5 7 15 / 0.3);
+    opacity: 1;
+    transform: translateY(100%);
+    transition: transform var(--dur-3) var(--ease-out), visibility 0s linear var(--dur-3);
+  }
+  .b-room.is-open { transform: none; transition: transform var(--dur-3) var(--ease-out), visibility 0s; }
+  .b-room__plank { padding-block: var(--sp-3) var(--sp-2); }
+  .b-room__title { font-size: var(--fs-xl); }
+  .b-room__close { top: var(--sp-2); }
+  .b-room__body { padding-block: var(--sp-4) var(--sp-5); background: none; }
+  .b-room__foot { display: none; }
+}
+@media (max-width: 479.98px) { .b-room__note { display: none; } }
+/* On a touch screen the title is the room's handle (Drawer.tsx): a grip at
+   its top says it can be pulled down. */
 @media (pointer: coarse) {
-  .b-room__plank { position: relative; touch-action: none; }
+  .b-room__plank { touch-action: none; }
   .b-room__plank::before {
     content: '';
     position: absolute;
@@ -1980,25 +1985,6 @@ html.is-map-full { overflow: hidden; }
     background: var(--night-4);
   }
 }
-.b-room__plank {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2) var(--sp-4);
-  min-height: 3.25rem;
-  padding: var(--sp-2) var(--gutter);
-  background: var(--night-2);
-  box-shadow: inset 0 -1px 0 var(--line);
-}
-/* a room's name is the largest thing in the room: everything inside stops a step below */
-.b-room__title { font-family: var(--font-wide); font-weight: 850; font-size: var(--fs-xl); letter-spacing: var(--track-wide); line-height: 1; color: var(--text); white-space: nowrap; }
-.b-room__note { flex: 1 1 auto; min-width: 0; font-size: var(--fs-sm); color: var(--text-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.b-room__close { flex-shrink: 0; margin-left: auto; width: var(--tap); height: var(--tap); display: inline-grid; place-items: center; color: var(--lamp); background: var(--night-3); }
-.b-room__close svg { width: 1rem; height: 1rem; }
-.b-room__close:focus-visible { background: var(--lamp); color: var(--ink); }
-@media (hover: hover) { .b-room__close:hover { background: var(--lamp); color: var(--ink); } }
-.b-room__body { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding-block: var(--sp-5) var(--sp-6); scrollbar-width: thin; scrollbar-color: var(--night-4) transparent; }
-@media (max-width: 899.98px) { .b-room__body { padding-block: var(--sp-4) var(--sp-5); } }
-@media (max-width: 479.98px) { .b-room__note { display: none; } }
 
 /* What hangs on the night stands off it: a hard shadow straight down, the
    site's only kind. */
@@ -2052,7 +2038,7 @@ html.is-map-full { overflow: hidden; }
 .b-lb__card:active { cursor: grabbing; }
 .b-lb__card img { max-width: 100%; max-height: calc(100svh - 9rem); object-fit: contain; border: 6px solid var(--cloud); border-bottom-width: 10px; user-select: none; -webkit-user-drag: none; }
 .b-lb__bar { display: flex; justify-content: space-between; align-items: flex-end; gap: var(--sp-4); margin-top: var(--sp-4); }
-.b-lb__cap { font-family: var(--font-wide); font-weight: 850; letter-spacing: var(--track-wide); font-size: var(--fs-lg); line-height: 1.2; }
+.b-lb__cap { font-family: var(--font-game); font-weight: 600; font-size: var(--fs-lg); line-height: 1.2; }
 .b-lb__cap small { font-family: var(--font-text); font-weight: 400; letter-spacing: 0; }
 .b-lb__cap small { display: block; font-size: var(--fs-sm); color: var(--text-soft); }
 .b-lb__count { font-family: var(--font-game); font-size: var(--fs-game); color: var(--text-soft); }
@@ -2253,7 +2239,7 @@ html.is-map-full { overflow: hidden; }
 .b-night__kicker { font-weight: 700; font-size: var(--fs-sm); color: var(--blossom); }
 .b-night--over .b-night__kicker { color: var(--text-soft); }
 .b-night__top { display: grid; gap: var(--sp-1); }
-.b-night__title { font-family: var(--font-wide); font-weight: 850; letter-spacing: var(--track-wide); font-size: var(--fs-lg); line-height: 1.1; color: var(--cloud); }
+.b-night__title { font-family: var(--font-game); font-weight: 600; font-size: var(--fs-lg); line-height: 1.1; color: var(--cloud); }
 .b-night q { quotes: '„' '“'; color: var(--cloud); }
 /* an open night's times: campsites side by side on their own patches of ground, no boxes */
 .b-night__options { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--sp-6) var(--sp-5); }
@@ -2383,7 +2369,7 @@ html.is-map-full { overflow: hidden; }
 }
 .b-lad--fire .b-lad__note, .b-lad--clouds .b-lad__note { right: auto; left: 0; }
 .b-lad--hero .b-lad__note { bottom: auto; top: calc(100% + var(--sp-2)); }
-.b-lad__note b { font-family: var(--font-wide); font-weight: 850; letter-spacing: var(--track-wide); font-size: var(--fs-lg); color: var(--redstone-ink); }
+.b-lad__note b { font-family: var(--font-game); font-weight: 600; font-size: var(--fs-lg); color: var(--redstone-ink); }
 .b-lad__note small { font-size: var(--fs-sm); color: var(--ink-faint); }
 @media (prefers-reduced-motion: reduce) { .b-lad__who { transition: none; } }
 
@@ -2637,11 +2623,27 @@ html.is-map-full { overflow: hidden; }
 }
 .b-foot.is-snow .b-ground { background: linear-gradient(180deg, var(--snow) 0 4px, var(--snow-2) 4px 6px, #4A3524 6px 14px, #2E2118 14px); }
 /* the small print, on the night under the ground */
-.b-foot__credit { position: relative; z-index: 1; padding: var(--sp-5) var(--gutter) var(--sp-6); background: var(--night); text-align: center; }
-.b-foot__credit p { font-size: var(--fs-sm); color: var(--text-soft); line-height: 1.5; }
-.b-foot__credit .b-foot__small { font-size: var(--fs-sm); color: var(--text-faint); }
-/* the owner's way in: lit and underlined, since its colour alone is too close to the words round it */
-.b-foot__admin { color: var(--lamp); text-decoration: underline var(--px); text-underline-offset: 0.3em; white-space: nowrap; }
+/* ─── the footer under the ground ──────────────────────────────────
+   The site's own footer on the dark earth: the name and what this is,
+   with the address to copy; every way in; the small print. Three columns
+   on a wide screen, one under another on a phone. */
+.b-foot__base { position: relative; z-index: 1; padding-block: var(--sp-6) var(--sp-7); background: var(--pitch); box-shadow: inset 0 1px 0 var(--line); }
+/* the base runs on under the hotbar to the foot of the page, so the page ends in its dark and not in whatever the page stood on */
+.b:has(.b-foot__base) { padding-bottom: 0; }
+.b-foot__base { padding-bottom: calc(var(--sp-7) + var(--doorbar) + var(--safe-bottom)); }
+.b-foot__cols { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-6) var(--sp-7); }
+@media (max-width: 759.98px) { .b-foot__cols { grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); } }
+.b-foot__about { display: grid; gap: var(--sp-3); justify-items: start; align-content: start; }
+.b-foot__name { display: inline-flex; align-items: center; gap: var(--sp-2); font-family: var(--font-game); font-weight: 600; font-size: var(--fs-game-lg); color: var(--text); }
+.b-foot__mark { width: 2rem; height: 2rem; }
+.b-foot__line { max-width: 36ch; font-size: var(--fs-sm); line-height: 1.5; color: var(--text-soft); }
+.b-foot__copy .b-copy__btn { min-height: 2.75rem; font-size: var(--fs-md); padding-block: var(--sp-2) calc(var(--sp-2) + var(--lip)); }
+.b-foot__head { margin-bottom: var(--sp-3); font-family: var(--font-game); font-weight: 600; font-size: var(--fs-game); color: var(--text-faint); }
+.b-foot__links ul { display: grid; gap: var(--sp-1); list-style: none; padding: 0; margin: 0; }
+.b-foot__links a { display: inline-flex; align-items: center; min-height: 2.25rem; color: var(--text); font-weight: 600; font-size: var(--fs-md); text-decoration: underline transparent var(--px); text-underline-offset: 0.25em; }
+@media (hover: hover) { .b-foot__links a:hover { color: var(--lamp); text-decoration-color: currentColor; } }
+.b-foot__credit p { font-size: var(--fs-sm); line-height: 1.6; color: var(--text-faint); }
+.b-foot__admin { display: inline-flex; align-items: center; min-height: 2.25rem; color: var(--lamp); font-weight: 600; text-decoration: underline var(--px); text-underline-offset: 0.3em; white-space: nowrap; }
 @media (hover: hover) { .b-foot__admin:hover { color: var(--text); } }
 
 /* ─── effects ─────────────────────────────────────────────────── */
@@ -2690,7 +2692,7 @@ html.is-map-full { overflow: hidden; }
   overflow: hidden;
   animation: b-title-card var(--shown, 5000ms) both;
 }
-.b-title-card__big { font-family: var(--font-wide); font-weight: 850; font-size: clamp(2.25rem, 8vw, 5.5rem); line-height: 0.95; letter-spacing: var(--track-wide); color: var(--text); text-wrap: balance; }
+.b-title-card__big { font-family: var(--font-game); font-weight: 600; font-size: clamp(2.25rem, 8vw, 5.5rem); line-height: 0.95; color: var(--text); text-wrap: balance; }
 .b-title-card__small { max-width: 32ch; font-size: var(--fs-lg); line-height: 1.4; color: var(--text-soft); }
 @keyframes b-title-card {
   0%   { opacity: 0; animation-timing-function: var(--ease-step); }
@@ -2718,7 +2720,7 @@ html.is-map-full { overflow: hidden; }
   pointer-events: none;
   overflow: hidden;
 }
-@media (max-width: 759.98px) { .b-subs { bottom: calc(var(--doorbar) + var(--safe-bottom) + var(--sp-2)); } }
+.b-subs { bottom: calc(var(--doorbar) + var(--safe-bottom) + var(--sp-2)); }
 .b-subs__line {
   padding: 2px var(--sp-3);
   font-family: var(--font-game);
@@ -2739,13 +2741,11 @@ html.is-map-full { overflow: hidden; }
 .b-page { padding-block: calc(clamp(5rem, 9vw, 7rem) + var(--safe-top)) clamp(3rem, 8vw, 6rem); }
 @media (min-width: 760px) { .b-page { padding-top: calc(max(clamp(5.5rem, 9vw, 7.5rem), var(--bar) + var(--xp) + var(--sp-7)) + var(--safe-top)); } }
 
-/* The sky over the top of every page but the home page (NightSky.tsx): the
-   evening the home page goes down into, held at its turn. Darkest at the
-   top, the last of the day low in the west, the first stars, tonight's
-   moon; along its foot the ragged underside of the cloud layer, and under
-   that the page's own night. The page's title stands in it. Nothing here
-   moves but the clouds' few cells with the scroll. */
-:root { --nightsky: clamp(19rem, 14rem + 12vw, 26rem); }
+/* The place over the top of every page but the home page (NightSky.tsx):
+   one of the world's screenshots across the whole width, dimmed under the
+   bar and fading into the page's night toward its foot, where the page
+   begins. The page's title stands in it. Nothing here moves. */
+:root { --nightsky: clamp(20rem, 15rem + 14vw, 30rem); }
 .b-nightsky {
   position: absolute;
   inset-inline: 0;
@@ -2754,47 +2754,17 @@ html.is-map-full { overflow: hidden; }
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  --cpx: 6px;
+  background: var(--night);
+}
+.b-nightsky__scene { object-fit: cover; object-position: 50% 40%; opacity: 0.62; }
+.b-nightsky::after {
+  content: '';
+  position: absolute;
+  inset: 0;
   background:
-    radial-gradient(70% 55% at 12% 100%, color-mix(in oklab, var(--dusk-low), transparent 62%), transparent 70%),
-    linear-gradient(180deg, var(--sky-night-top), var(--dusk-high) 72%, var(--dusk-mid));
+    linear-gradient(180deg, rgb(from var(--pitch) r g b / 0.75) 0, rgb(from var(--pitch) r g b / 0.2) 30%, rgb(from var(--night) r g b / 0.35) 55%, var(--night) 100%),
+    linear-gradient(90deg, rgb(from var(--night) r g b / 0.7) 0, transparent 60%);
 }
-.b-nightsky__stars { position: absolute; inset: 0 0 30% 0; width: 100%; height: 70%; color: var(--star); opacity: 0.6; }
-/* tonight's moon, risen: high on the right, where the afternoon's sun stood */
-.b-nightsky__moon { position: absolute; right: max(var(--gutter), calc((100% - var(--wrap)) / 2 + var(--gutter))); top: clamp(5rem, 3.5rem + 4vw, 7rem); width: 3rem; height: 3rem; color: var(--star); animation: b-moon-out var(--dur-3) var(--ease-out) both; }
-@keyframes b-moon-out { from { opacity: 0; } }
-@media (max-width: 759.98px) { .b-nightsky__moon { width: 2.25rem; height: 2.25rem; top: 5rem; } }
-@media (prefers-reduced-motion: reduce) { .b-nightsky__moon { animation: none; } }
-/* On a wall from 760 px until it takes two columns at 1024 px, its poster
-   runs the page's whole width under the moon and would cut it across. */
-@media (min-width: 760px) and (max-width: 1023.98px) { .b-nightsky:has(~ .w-page) .b-nightsky__moon { display: none; } }
-/* the ragged edge of the layer, seen from under it: square cells, the
-   drawing's grid ten times as wide as it is deep, its foot the page's night */
-.b-edge { position: absolute; inset-inline: 0; bottom: -1px; width: 100%; aspect-ratio: 10 / 1; min-height: 2.5rem; max-height: 9rem; pointer-events: none; }
-.b-edge__draw { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.b-edge .b-bank__top   { fill: color-mix(in oklab, var(--cloud-night), var(--dusk-mid) 30%); }
-.b-edge .b-bank__side  { fill: var(--cloud-night); }
-.b-edge .b-bank__under { fill: var(--night); }
-/* The far clouds in the band, drifting east with the scroll. Never behind
-   a line of words: on a wide screen the band starts halfway across, right
-   of the title and the lede; on a phone only two are drawn, on the moon's
-   side, in the strip of sky between the title's end and the moon. */
-.b-nightsky .b-clouds { position: absolute; left: 50%; right: 0; top: 18%; height: 30%; opacity: 1; transform: none; pointer-events: none; }
-@media (max-width: 899.98px) {
-  .b-nightsky { --cpx: 4px; }
-  .b-nightsky .b-clouds { left: 0; top: 24%; height: 24%; }
-  .b-nightsky .b-cloud--1, .b-nightsky .b-cloud--2 { display: none; }
-  .b-nightsky .b-cloud--3 { left: 58%; top: 20%; }
-  .b-nightsky .b-cloud--4 { left: 70%; top: 62%; }
-}
-/* the death screen sets its title across the middle at every width, so only the moon's side's two hang there */
-.b-nightsky:has(~ .b-stray) :is(.b-cloud--1, .b-cloud--2) { display: none; }
-/* a wall below its two columns opens with the poster straight under the bar: no clouds there */
-@media (max-width: 1023.98px) { .b-nightsky:has(~ .w-page) .b-clouds { display: none; } }
-@supports (animation-timeline: scroll()) {
-  .b-nightsky .b-clouds { animation: b-clouds-drift linear both; animation-timeline: scroll(root); animation-range: 0 100svh; }
-}
-@media (prefers-reduced-motion: reduce) { .b-nightsky .b-clouds { animation: none; } }
 
 /* a sign's own link on its way to the wall (skilti/[id]): one slip while the wall comes */
 .b-hop { max-width: 24rem; padding: var(--sp-6) var(--sp-5) calc(var(--sp-5) + 4px); color: var(--ink); }
@@ -2816,11 +2786,10 @@ html.is-map-full { overflow: hidden; }
 @keyframes b-died-in { from { opacity: 0; } }
 .b-stray { position: relative; z-index: 1; display: grid; align-content: start; justify-items: center; gap: var(--sp-3); text-align: center; padding-top: clamp(6rem, 4rem + 10vh, 10rem); }
 .b-stray__title {
-  font-family: var(--font-wide);
-  font-weight: 850;
+  font-family: var(--font-game);
+  font-weight: 600;
   font-size: clamp(3rem, 1.5rem + 7vw, 6.5rem);
   line-height: 0.95;
-  letter-spacing: var(--track-hero);
   color: var(--text);
   text-shadow: 0 0.06em 0 rgb(from var(--pitch) r g b / 0.7);
   text-wrap: balance;

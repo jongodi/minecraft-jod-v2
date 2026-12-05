@@ -4,21 +4,23 @@ import { MOON_COLUMNS, MOON_CRATERS } from '@/lib/moon';
 /* Small pixel-drawn things shared across the site. Every shape is made of
    whole-unit rectangles so it stays crisp at any integer scale. */
 
-/** The logo mark: a square of the afternoon sky with a slab of cloud
-    across its foot, the game's flat cloud seen from above, and a pixel J
-    standing on it in ink. */
+/** The logo mark: the J of the title screen's name (Logotype.tsx) on a
+    square of the night, a block thick, its side in the shade below it. */
 export function Mark({ className }: { className?: string }) {
+  const j = <>
+    <rect x="10" y="5" width="14" height="4" />
+    <rect x="18" y="9" width="6" height="13" />
+    <rect x="7" y="15" width="5" height="7" />
+    <rect x="10" y="20" width="10" height="4" />
+  </>;
   return (
     <svg className={className} viewBox="0 0 32 32" aria-hidden="true" shapeRendering="crispEdges">
-      <rect width="32" height="32" fill="var(--sky)" />
-      <rect y="22" width="32" height="5" fill="var(--cloud)" />
-      <rect y="27" width="32" height="5" fill="var(--cloud-under)" />
-      <g fill="var(--ink)">
-        <rect x="10" y="4" width="14" height="4" />
-        <rect x="16" y="8" width="4" height="14" />
-        <rect x="8" y="14" width="4" height="8" />
-        <rect x="12" y="18" width="4" height="4" />
-      </g>
+      <rect width="32" height="32" fill="#121933" />
+      <g fill="#262E5C" transform="translate(0 3)">{j}</g>
+      <g fill="#67729F" transform="translate(0 1.5)">{j}</g>
+      <g fill="#E4E8F4">{j}</g>
+      <rect x="10" y="5" width="14" height="1.5" fill="#FFFFFF" />
+      <rect x="7" y="15" width="5" height="1.5" fill="#FFFFFF" />
     </svg>
   );
 }

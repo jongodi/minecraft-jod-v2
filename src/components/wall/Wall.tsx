@@ -471,7 +471,7 @@ export default function Wall({ initial, places, initialStats = null, initialLed 
   return (
     <div className="b">
       <AddressBar links={PAGE_LINKS} activeId="hopur" always />
-      <NightSky />
+      <NightSky scene="/screenshots/balloon-island.webp" />
       <main id="efni" className="b-wrap b-page w-page">
 
         {welcome && isOwner && (
@@ -556,6 +556,8 @@ export default function Wall({ initial, places, initialStats = null, initialLed 
                 numbered marks, and the key under the picture says which is
                 which; the name comes up on the lantern in hand, and one
                 place alone is named where it stands. */}
+            {/* the poster's right-hand side on a wide screen: the places they built and their numbers (wall.css) */}
+            <div className="w-poster__side">
             {corner && corner.pins.length > 0 && (
               <figure className="w-corner">
                 <figcaption className="w-corner__head"><span className="b-paper__kicker">Byggði</span> í heiminum, séð úr lofti</figcaption>
@@ -622,6 +624,7 @@ export default function Wall({ initial, places, initialStats = null, initialLed 
             )}
             {stats && <NextMarks stats={stats} />}
             {advancements && <Advancements list={advancements.list} of={advancements.of} missing={advancements.missing} mine={isOwner} />}
+            </div>
             </div>
           </div>
           {/* the poster made good: JOÐ's seal in its corner */}

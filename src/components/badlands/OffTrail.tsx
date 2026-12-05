@@ -21,7 +21,7 @@ export default function OffTrail(props: StrayProps) {
   return (
     <div className="b b-died">
       <AddressBar links={PAGE_LINKS} always />
-      <NightSky />
+      <NightSky scene="/screenshots/the-hall.webp" />
       <div className="b-died__veil" aria-hidden="true" />
       <Stray {...props} />
       <Footer />
