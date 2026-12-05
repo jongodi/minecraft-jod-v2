@@ -393,7 +393,7 @@
    is solid from the start. */
 .b-bar {
   --bar-ink: var(--ink);
-  --bar-soft: var(--ink-soft);
+  --bar-soft: var(--ink);   /* ink-soft is under 3:1 on the sky overhead; the door in hand is told by its bar */
   --bar-lit: var(--ink);
   --focus: var(--ink);
   position: fixed;

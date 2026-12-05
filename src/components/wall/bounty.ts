@@ -1,6 +1,6 @@
 /* What a wanted poster posts against a member, in one place for the two
    posters that print it: the roll call's (RollCall.tsx) and the member's own,
-   larger, at the top of their wall (Wall.tsx). DESIGN.md has the poster
+   larger, at the top of their wall (Wall.tsx). docs/design-badlands.md has the poster
    pressed be the poster arrived at; when each file worked the bounty out for
    itself, the wall went on printing play time after the roll call had moved
    to the charge a member stands highest on, and the two disagreed. Both read
