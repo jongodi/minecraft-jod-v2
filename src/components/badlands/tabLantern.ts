@@ -18,12 +18,12 @@ import type { ServerState } from './hooks';
 
 /* 16 units, two screen pixels each at 32 px: a lantern on a notched plate of
    night, so it reads on a light tab strip and a dark one. The frame in the
-   strata's white, the glass in the lantern's amber, the flame in the sun's. */
+   lantern's light iron, the glass in the lamp's amber, the flame in the sun's. */
 const LIT_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
-<path fill="#15100D" d="M1 0h14v1h1v14h-1v1H1v-1H0V1h1z"/>
-<path fill="#D1B2A1" d="M7 1h2v1h1v1h2v2h-1v6h1v3H4v-3h1V5H4V3h2V2h1zM7 2v1h2V2z"/>
-<path fill="#F2A63B" d="M6 5h4v6H6z"/>
-<path fill="#F4D394" d="M7 7h2v3H7z"/>
+<path fill="#0A0E1D" d="M1 0h14v1h1v14h-1v1H1v-1H0V1h1z"/>
+<path fill="#9AA3C2" d="M7 1h2v1h1v1h2v2h-1v6h1v3H4v-3h1V5H4V3h2V2h1zM7 2v1h2V2z"/>
+<path fill="#FFB547" d="M6 5h4v6H6z"/>
+<path fill="#FFF1B8" d="M7 7h2v3H7z"/>
 </svg>`;
 const LIT = `data:image/svg+xml,${encodeURIComponent(LIT_SVG)}`;
 const COUNT = /^\(\d+\) /;

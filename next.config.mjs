@@ -13,6 +13,10 @@ const LOCAL_COPY = existsSync(new URL('./public/bluemap-data/maps', import.meta.
 /* a base map's id (src/lib/map-bases.json), as its viewer's address names it */
 const BASE_ID = '[a-z0-9-]+';
 
+/* what the link cards draw with (src/lib/og-card.ts, brandFonts) */
+const BRAND_FONTS = './src/app/fonts/jod-grotesk-*.woff';
+const PIXEL_FONT = './node_modules/@fontsource/pixelify-sans/files/pixelify-sans-latin-400-normal.woff';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -38,18 +42,21 @@ const nextConfig = {
      renderer reads (it takes woff, not woff2), the map's still, the
      flight's stills and the screenshots the bundled gallery points at. */
   outputFileTracingIncludes: {
+    /* the site's own faces (src/app/fonts, made for the cards as woff) and the game's pixel face */
+    '/opengraph-image': [BRAND_FONTS, PIXEL_FONT],
+    '/crew/opengraph-image': [BRAND_FONTS, PIXEL_FONT],
+    '/taflan/opengraph-image': [BRAND_FONTS, PIXEL_FONT],
+    '/skilti/[id]/opengraph-image': [BRAND_FONTS, PIXEL_FONT],
     '/crew/[username]/opengraph-image': [
-      './node_modules/@fontsource/{alfa-slab-one,silkscreen,pixelify-sans}/files/*-latin-400-normal.woff',
+      BRAND_FONTS, PIXEL_FONT,
       './public/screenshots/*.webp',
     ],
-    '/kvold/card': [
-      './node_modules/@fontsource/{alfa-slab-one,silkscreen,pixelify-sans}/files/*-latin-400-normal.woff',
-    ],
+    '/kvold/card': [BRAND_FONTS, PIXEL_FONT],
     '/api/mail-art': [
       './node_modules/@fontsource/{alfa-slab-one,silkscreen,pixelify-sans}/files/*-latin-400-normal.woff',
     ],
     '/stadur/[id]/opengraph-image': [
-      './node_modules/@fontsource/{alfa-slab-one,silkscreen,pixelify-sans}/files/*-latin-400-normal.woff',
+      BRAND_FONTS, PIXEL_FONT,
       './public/screenshots/*.webp',
       './public/map-poster.webp',
       /* a place without a photo is seen from the air, on the flight's wide stills (about 4 MB) */

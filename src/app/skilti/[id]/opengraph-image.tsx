@@ -1,7 +1,6 @@
 import { ImageResponse } from 'next/og';
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { printDataUrl, skinDataUrl } from '@/lib/crew-og';
+import { BRAND, brandFonts } from '@/lib/og-card';
 import { SITE_NAME } from '@/components/badlands/data';
 import { findSign } from './page';
 
@@ -14,44 +13,41 @@ export async function generateStaticParams() {
   return [];
 }
 
-/* The sign as a card: its print large on the left when it has one, the
-   words on a board of pale oak with its dark rim, the writer's head and name
-   under them. Same tokens as tokens.css; Satori cannot read CSS variables. */
-const C = { sign: '#C4A77A', rim: '#4D3323', ink: '#1E1611', soft: '#5A4634', night: '#15100D' };
-const FONT_DIR = join(process.cwd(), 'node_modules/@fontsource');
+/* The sign as a card, as the wall hangs it: a slab of the night lit along
+   its top edge in oak, its print large on the left when it has one, the
+   words in the text face, the writer's head and name under them in the wide
+   cut. Same tokens as tokens.css; Satori cannot read CSS variables. */
+const C = BRAND;
+const OAK = '#B88A55';
 
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [display, text, sign] = await Promise.all([
-    readFile(join(FONT_DIR, 'alfa-slab-one/files/alfa-slab-one-latin-400-normal.woff')),
-    readFile(join(FONT_DIR, 'pixelify-sans/files/pixelify-sans-latin-400-normal.woff')),
-    findSign(id),
-  ]);
+  const [fonts, sign] = await Promise.all([brandFonts(), findSign(id)]);
   const photo = sign?.entry.photos[0] ?? null;
   const [print, skin] = await Promise.all([photo ? printDataUrl(photo.filename, 600) : null, sign ? skinDataUrl(sign.profile.username) : null]);
   const words = (sign?.entry.text.trim() || photo?.caption || 'Mynd af JOÐ').slice(0, 220);
   return new ImageResponse(
     (
-      <div style={{ width: '100%', height: '100%', display: 'flex', background: C.night, padding: 40, fontFamily: 'Pixelify Sans' }}>
-        <div style={{ flex: 1, display: 'flex', background: C.sign, border: `10px solid ${C.rim}` }}>
+      <div style={{ width: '100%', height: '100%', display: 'flex', background: `linear-gradient(180deg, ${C.skyNightTop} 0%, ${C.night} 100%)`, padding: 40, fontFamily: 'JOD Grotesk' }}>
+        <div style={{ flex: 1, display: 'flex', background: C.night2, boxShadow: `inset 0 10px 0 ${OAK}, 0 14px 0 rgba(5,7,15,0.6)`, paddingTop: 10 }}>
           {print && (
             // eslint-disable-next-line @next/next/no-img-element -- a card drawn by Satori
-            <img src={print} alt="" width={560} height={530} style={{ width: 560, height: 530, objectFit: 'cover', margin: 20, border: `8px solid ${C.rim}` }} />
+            <img src={print} alt="" width={560} height={510} style={{ width: 560, height: 510, objectFit: 'cover', margin: 20, border: `6px solid ${C.pitch}` }} />
           )}
-          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: 36, gap: 24 }}>
-            <div style={{ fontSize: print ? 40 : 54, lineHeight: 1.25, color: C.ink, display: 'flex' }}>{words}</div>
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center', padding: 36, gap: 28 }}>
+            <div style={{ fontSize: print ? 38 : 52, lineHeight: 1.3, color: C.text, display: 'flex' }}>{words}</div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
               {skin && (
                 // eslint-disable-next-line @next/next/no-img-element -- a card drawn by Satori
-                <img src={skin} alt="" width={48} height={48} style={{ width: 48, height: 48 }} />
+                <img src={skin} alt="" width={48} height={48} style={{ width: 48, height: 48, imageRendering: 'pixelated' }} />
               )}
-              <div style={{ fontFamily: 'Alfa Slab One', fontSize: 36, color: C.ink, display: 'flex' }}>{sign?.profile.username ?? SITE_NAME}</div>
-              <div style={{ fontSize: 26, color: C.soft, display: 'flex' }}>{SITE_NAME}</div>
+              <div style={{ fontFamily: 'JOD Grotesk Wide', fontWeight: 800, fontSize: 34, letterSpacing: -1, color: C.text, display: 'flex' }}>{sign?.profile.username ?? SITE_NAME}</div>
+              <div style={{ fontSize: 26, color: C.textSoft, display: 'flex' }}>{SITE_NAME}</div>
             </div>
           </div>
         </div>
       </div>
     ),
-    { ...size, fonts: [{ name: 'Alfa Slab One', data: display, weight: 400, style: 'normal' }, { name: 'Pixelify Sans', data: text, weight: 400, style: 'normal' }] },
+    { ...size, fonts },
   );
 }

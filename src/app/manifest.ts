@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { SITE_NAME } from '@/components/badlands/data';
 
-/* So a phone can keep the site on its home screen under the strata mark:
+/* So a phone can keep the site on its home screen under the sky mark:
    the world with three doors under a thumb, without the browser's frame. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -11,8 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: '/',
     display: 'standalone',
     orientation: 'any',
-    background_color: '#15100D',
-    theme_color: '#15100D',
+    background_color: '#0A0E1D',
+    theme_color: '#0A0E1D',
     lang: 'is',
     icons: [
       { src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },

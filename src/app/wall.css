@@ -81,8 +81,8 @@
 .w-poster__body { min-width: 0; }
 .w-poster__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--sp-3) var(--sp-5); }
 /* The name is the poster's loudest line and is never broken: it is set as
-   large as the slab allows, and no larger than its column takes it whole.
-   --name-em is its width in the slab (name-width.ts); --name-room is the
+   large as its face allows, and no larger than its column takes it whole.
+   --name-em is its width in the wide face (name-width.ts); --name-room is the
    column it stands in, measured on the poster (a size container). A name
    nobody could play under would still not break: at the floor it ends in an
    ellipsis instead. */
