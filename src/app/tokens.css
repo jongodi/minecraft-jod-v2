@@ -224,6 +224,7 @@
   --fs-hero: clamp(5.5rem, min(25vw, 40svh), 30rem);
   --fs-data:    var(--fs-sm);
   --fs-data-lg: var(--fs-xl);
+  --fs-game:    1rem;        /* 16: the game's pixel face; any smaller and its strokes break up */
   --fs-chip:    0.6875rem;   /* 11: the numeral on a tag */
   --lh-tight: 0.92;
   --lh-head:  1.08;

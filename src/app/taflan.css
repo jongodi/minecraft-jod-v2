@@ -17,34 +17,33 @@
 /* one whole line held while the board works out what is new: 1.5em of a 1.7
    line grew as the words came and shifted the board under it (CLS 0.057) */
 .t-board__news { min-height: 1lh; font-size: var(--fs-md); color: var(--text-soft); }
-.t-board__news b { color: var(--paper); font-weight: 600; }   /* a count, not a press: in the paper the status's numbers are set in */
+.t-board__news b { color: var(--text); font-weight: 700; }   /* a count, not a press */
 .t-filters { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 .t-filter {
   display: inline-flex; align-items: center; gap: var(--sp-2);
   min-height: var(--tap);
   padding: var(--sp-1) var(--sp-3);
-  color: var(--tc-white);
-  font-family: var(--font-data);
-  font-size: var(--fs-data);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  background: var(--dusk-2);
-  box-shadow: var(--bevel-in), 0 0 0 var(--px) var(--wood-dark);
+  color: var(--text-soft);
+  font-weight: 650;
+  font-size: var(--fs-sm);
+  background: var(--night-2);
+  box-shadow: inset 0 -3px 0 transparent;
+  transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
 }
-.t-filter__n { font-family: var(--font-text); font-size: var(--fs-sm); font-weight: 600; color: var(--text-faint); letter-spacing: 0; }
-@media (hover: hover) { .t-filter:hover { color: var(--paper); } }
-.t-filter:focus-visible { outline: var(--px) solid var(--lantern); outline-offset: var(--px); }
+.t-filter__n { font-family: var(--font-game); font-size: var(--fs-game); font-weight: 400; color: var(--text-faint); }
+@media (hover: hover) { .t-filter:hover { background: var(--night-3); color: var(--text); } }
+.t-filter:focus-visible { outline: var(--px) solid var(--lamp); outline-offset: var(--px); }
 .t-filter:active > * { translate: var(--press); }
-/* the filter in hand, framed in light as the game frames the slot in hand */
-.t-filter.is-on { color: var(--lantern); box-shadow: var(--bevel-in), 0 0 0 var(--px) var(--paper); }
-.t-filter.is-on .t-filter__n { color: var(--lantern); }
-.t-filter--me { color: var(--lantern); }
+/* the filter in hand: lit along its foot, as the door in hand is in the bar */
+.t-filter.is-on { background: var(--night-3); color: var(--text); box-shadow: inset 0 -3px 0 var(--lamp); }
+.t-filter.is-on .t-filter__n { color: var(--lamp); }
+.t-filter--me { color: var(--lamp); }
 
 /* the slot to put things up hangs the width of the board */
 .t-board .w-pin { max-width: none; margin-inline: 0; }
 
 /* a visitor: who the board belongs to, and their heads, each the way in */
-.t-join { display: grid; gap: var(--sp-3); padding: var(--sp-4); background: var(--pane); box-shadow: 0 0 0 var(--px) var(--wood-dark); clip-path: var(--notch); }
+.t-join { display: grid; gap: var(--sp-3); padding: var(--sp-4); background: var(--night-2); box-shadow: inset 0 4px 0 var(--night-4), var(--lift-2); }
 .t-join__text { max-width: 60ch; font-size: var(--fs-sm); line-height: var(--lh-night); color: var(--text-soft); }
 /* The crew to sign in as, each head in a slot of the game's hotbar, sunk side
    by side into one strip as the items under a sign are: a thumb's reach each
@@ -59,59 +58,47 @@
   place-items: center;
   width: var(--tap);
   height: var(--tap);
-  background: var(--dusk-2);
-  box-shadow: var(--bevel-in), 0 0 0 var(--px) var(--wood-dark);
+  background: var(--pitch);
+  box-shadow: var(--bevel-in);
 }
 .t-join__head img { display: block; width: 2rem; height: 2rem; image-rendering: pixelated; }
 /* lit up under the pointer as the game's slot is, and the head sinks while pressed */
 .t-join__head::before { content: ''; position: absolute; inset: 0; background: rgb(from var(--glint) r g b / 0.32); opacity: 0; pointer-events: none; }
 @media (hover: hover) { .t-join__head:hover::before { opacity: 1; } }
 .t-join__head:active img { translate: var(--press); }
-.t-join__head:focus-visible { z-index: 1; outline: var(--px) solid var(--lantern); outline-offset: calc(var(--px) * 3); }
+.t-join__head:focus-visible { z-index: 1; outline: var(--px) solid var(--lamp); outline-offset: calc(var(--px) * 3); }
 
 /* ─── the days ─────────────────────────────────────────────────── */
 .t-day { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
 .t-day + .t-day { margin-top: var(--sp-4); }
-/* the day, with the five clays run out beside it: the strata divide the days as they divide the hours */
+/* the day, with a rule run out beside it to the board's edge */
 .t-day__head {
   display: flex; align-items: center; gap: var(--sp-3);
-  font-family: var(--font-data);
-  font-size: var(--fs-data);
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--paper);
-  text-shadow: var(--px) var(--px) 0 var(--night);
+  font-size: var(--fs-sm);
+  font-weight: 650;
+  color: var(--text-soft);
 }
-.t-day__head::after {
-  content: '';
-  flex: 1;
-  height: calc(var(--px) * 5);
-  background: linear-gradient(180deg, var(--tc-orange) 0 20%, var(--tc-yellow) 20% 40%, var(--tc-white) 40% 60%, var(--tc-red) 60% 80%, var(--tc-brown) 80%);
-  box-shadow: var(--lift-1);
-}
+.t-day__head::after { content: ''; flex: 1; height: 2px; background: var(--line-strong); }
 .t-list { list-style: none; display: grid; gap: var(--sp-4); }
 .t-item { position: relative; min-width: 0; }
-/* paper stands off the boards by a hard shadow, on a wrapper, since the slip is cut to its notched shape */
-.t-item:not(.t-item--post) { filter: drop-shadow(0 calc(var(--px) * 2) 0 rgb(from var(--night) r g b / 0.55)); max-width: 44rem; }
+/* a slip stands off the night by the site's hard shadow, straight down */
+.t-item:not(.t-item--post) { filter: drop-shadow(0 6px 0 rgb(5 7 15 / 0.4)); max-width: 44rem; }
 
-/* Nýtt, and Til þín: paper tags pinned on the corner of what is new to the
-   one looking, or calls them by name; red ink, as the posters' rewards are */
+/* Nýtt, and Til þín: tags on the corner of what is new to the one looking,
+   in the blossom every count of something new is in, or the lamp for what
+   calls them by name */
 .t-tags { position: absolute; z-index: 2; right: var(--sp-3); top: calc(var(--sp-2) * -1); display: flex; gap: var(--sp-1); pointer-events: none; }
 .t-item--post .t-tags { top: calc(2.75rem - var(--sp-3)); }
 .t-tag {
-  padding: var(--px) var(--sp-2);
-  background: var(--paper);
-  color: var(--tc-red);
-  border: var(--px) solid var(--tc-red);
+  padding: 1px var(--sp-2) 2px;
+  background: var(--blossom);
+  color: var(--ink);
   font-size: var(--fs-sm);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.3;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   box-shadow: var(--lift-1);
 }
-.t-tag--me { background: var(--lantern); color: var(--ink); border-color: var(--lantern-deep); }
+.t-tag--me { background: var(--lamp); }
 
 /* ─── a slip the town printed ──────────────────────────────────── */
 .t-notice {
@@ -122,13 +109,8 @@
   align-items: start;
   padding: var(--sp-4) var(--sp-4) var(--sp-3);
   color: var(--ink);
-  background: var(--paper);
-  border: var(--px) solid var(--tc-brown);
-  clip-path: var(--notch);
-}
-.t-notice::before {
-  content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(60% 40% at 90% 10%, rgb(from var(--tc-brown) r g b / 0.1), transparent 70%), repeating-linear-gradient(90deg, rgb(from var(--tc-brown) r g b / 0.025) 0 1px, transparent 1px 3px);
+  background: var(--cloud);
+  box-shadow: inset 0 -4px 0 var(--cloud-side);
 }
 .t-notice > * { position: relative; }
 .t-notice .t-notice__nail { position: absolute; top: var(--sp-2); }
@@ -137,10 +119,10 @@
 .t-notice__icon .b-fire { width: 1.75rem; height: 1.75rem; margin: 0; }
 .t-notice--advancement .t-notice__icon { color: var(--online); }
 /* a round number passed is one of the game's own counts, in the red the posters print theirs in */
-.t-notice--milestone .t-notice__icon { color: var(--tc-red); }
-.t-notice--place .t-notice__icon, .t-notice--photo .t-notice__icon, .t-notice--painted .t-notice__icon, .t-notice--synced .t-notice__icon { color: var(--tc-orange); }
-/* the server's own news, from the shelf: a crate's wood, and a pack's own glyph in its own inks */
-.t-notice--version .t-notice__icon, .t-notice--shelf .t-notice__icon { color: var(--wood-light); }
+.t-notice--milestone .t-notice__icon { color: var(--redstone-ink); }
+.t-notice--place .t-notice__icon, .t-notice--photo .t-notice__icon, .t-notice--painted .t-notice__icon, .t-notice--synced .t-notice__icon { color: var(--lamp-ink); }
+/* the server's own news, from the shelf: the crate's ink, and a pack's own glyph in its own inks */
+.t-notice--version .t-notice__icon, .t-notice--shelf .t-notice__icon { color: var(--ink-soft); }
 .t-notice__icon .t-notice__glyph { width: 1.5rem; height: 1.5rem; }
 .t-notice__packs { list-style: none; display: grid; gap: var(--px); }
 .t-notice__packs li { display: flex; flex-wrap: wrap; align-items: center; gap: 0 var(--sp-2); }
@@ -155,18 +137,18 @@
    baseline from the head's foot and the name stood 3px above the words after it. */
 .t-notice__who { display: inline-flex; align-items: baseline; gap: var(--sp-1); color: var(--ink); font-weight: 600; text-decoration: none; }
 .t-notice__who img { align-self: center; width: 1rem; height: 1rem; image-rendering: pixelated; }
-@media (hover: hover) { .t-notice__who:hover { color: var(--lantern-ink); } }
+@media (hover: hover) { .t-notice__who:hover { color: var(--lamp-ink); } }
 .t-notice__heads { display: inline-flex; flex-wrap: wrap; gap: var(--px); vertical-align: middle; }
 .t-notice__heads img { width: 1rem; height: 1rem; image-rendering: pixelated; }
-.t-notice__red { color: var(--tc-red); }
+.t-notice__red { color: var(--redstone-ink); }
 .t-notice__advs { display: flex; flex-wrap: wrap; gap: var(--px) var(--sp-2); }
-/* the game's advancement colours are for its chat over the world; on paper the challenge keeps the strata's red */
+/* the game's advancement colours are for its chat over the world; on a slip the challenge keeps the posters' red */
 .t-notice .b-chat__adv { color: var(--ink); text-shadow: none; }
-.t-notice .b-chat__adv--challenge { color: var(--tc-red); }
+.t-notice .b-chat__adv--challenge { color: var(--redstone-ink); }
 .t-notice__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-3); margin-top: var(--sp-1); font-size: var(--fs-sm); color: var(--ink-faint); }
-.t-notice__go { color: var(--lantern-ink); font-weight: 600; text-decoration: none; }
+.t-notice__go { color: var(--lamp-ink); font-weight: 600; text-decoration: none; }
 @media (hover: hover) { .t-notice__go:hover { color: var(--ink); text-decoration: underline var(--px); text-underline-offset: 0.3em; } }
-.t-notice__go:focus-visible { outline: var(--px) solid var(--lantern-ink); outline-offset: var(--px); }
+.t-notice__go:focus-visible { outline: var(--px) solid var(--lamp-ink); outline-offset: var(--px); }
 /* A slip's one press (sjá kvöldið, í heiminn, the member's name) is a
    thumb's height where there is a thumb, as the frames' captions are: it was
    the height of its words, 21 px. The block margins give the extra height
@@ -177,10 +159,10 @@
   .t-notice__who { padding-block: calc((var(--tap) - 1.5em) / 2); margin-block: calc((var(--tap) - 1.5em) / -2); }
 }
 /* the map's new picture, held up beside the words like a postcard; a press holds it up larger */
-.t-notice__pic { display: block; width: 12rem; padding: 0; background: var(--paper-2); box-shadow: 0 0 0 var(--px) var(--wood-dark), 0 var(--px) 0 calc(var(--px) * 2) rgb(from var(--night) r g b / 0.12); transition: box-shadow var(--dur-2) var(--ease-out); }
+.t-notice__pic { display: block; width: 12rem; padding: 0; background: var(--cloud-side); box-shadow: 0 0 0 2px var(--ink); transition: box-shadow var(--dur-2) var(--ease-out); }
 .t-notice__pic img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
-@media (hover: hover) { .t-notice__pic:hover { box-shadow: 0 0 0 var(--px) var(--wood-dark), 0 0 0 calc(var(--px) * 2) var(--lantern-ink); } }
-.t-notice__pic:focus-visible { outline: none; box-shadow: 0 0 0 var(--px) var(--wood-dark), 0 0 0 calc(var(--px) * 2) var(--lantern-ink); }
+@media (hover: hover) { .t-notice__pic:hover { box-shadow: 0 0 0 2px var(--ink), 0 0 0 5px var(--lamp); } }
+.t-notice__pic:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--ink), 0 0 0 5px var(--lamp); }
 .t-notice__pic:active img { translate: var(--press); }
 @media (max-width: 599px) { .t-notice { grid-template-columns: 1.5rem minmax(0, 1fr); } .t-notice__pic { grid-column: 2; width: 100%; max-width: 20rem; } }
 
@@ -196,17 +178,17 @@
    not a sentence with "enn." or "vikurnar." left alone under it */
 .t-frame--empty .t-frame__line, .t-notice--empty .t-notice__line { text-wrap: balance; }
 .t-board__end { padding-top: var(--sp-4); }
-/* The red string: pinned across the board, a nail at each end, above the
-   first thing that was already there when the visitor last looked. What is
-   above it came since. */
+/* The string: pinned across the board, a nail at each end, above the first
+   thing that was already there when the visitor last looked. What is above
+   it came since, so it is in the blossom every count of something new is in. */
 .t-string { position: relative; display: grid; place-items: center; min-height: var(--sp-6); }
 .t-string::before {
   content: '';
   position: absolute;
   inset-inline: calc(var(--sp-2) * -1);
   top: 50%;
-  height: var(--px);
-  background: var(--tc-red);
+  height: 2px;
+  background: var(--blossom);
   box-shadow: var(--lift-1);
 }
 .t-string::after {
@@ -220,15 +202,12 @@
 .t-string__tag {
   position: relative;
   z-index: 1;
-  padding: var(--px) var(--sp-2);
-  background: var(--paper);
-  color: var(--tc-red);
-  border: var(--px) solid var(--tc-red);
+  padding: 1px var(--sp-2) 2px;
+  background: var(--blossom);
+  color: var(--ink);
   font-size: var(--fs-sm);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.3;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   box-shadow: var(--lift-1);
 }
 
@@ -253,22 +232,22 @@
   transition: box-shadow var(--dur-2) var(--ease-out);
 }
 .t-frame__pic img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: var(--wood-dark); }
-@media (hover: hover) { .t-frame__pic:hover { box-shadow: inset 0 0 0 calc(var(--px) * 2) var(--lantern), inset 0 0 0 calc(var(--px) * 3) var(--wood-dark), 0 0 0 var(--px) var(--wood-dark), 0 calc(var(--px) * 2) 0 var(--px) rgb(from var(--night) r g b / 0.55); } }
-.t-frame__pic:focus-visible { outline: var(--px) solid var(--lantern); outline-offset: calc(var(--px) * 2); }
+@media (hover: hover) { .t-frame__pic:hover { box-shadow: inset 0 0 0 calc(var(--px) * 2) var(--lamp), inset 0 0 0 calc(var(--px) * 3) var(--wood-dark), 0 0 0 var(--px) var(--wood-dark), 0 calc(var(--px) * 2) 0 var(--px) rgb(from var(--night) r g b / 0.55); } }
+.t-frame__pic:focus-visible { outline: var(--px) solid var(--lamp); outline-offset: calc(var(--px) * 2); }
 .t-frame__pic:active img { translate: var(--press); }
 .t-frame__line { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; min-height: 2rem; font-size: var(--fs-sm); color: var(--text-soft); text-decoration: none; }
 .t-frame__line img { width: 1rem; height: 1rem; image-rendering: pixelated; flex-shrink: 0; }
 @media (pointer: coarse) { .t-frame__line { min-height: var(--tap); } }
 .t-frame__cap { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (hover: hover) { .t-frame__line:hover .t-frame__cap { color: var(--paper); text-decoration: underline var(--px); text-underline-offset: 0.3em; } }
-.t-frame__line:focus-visible { outline: var(--px) solid var(--lantern); outline-offset: var(--px); }
+@media (hover: hover) { .t-frame__line:hover .t-frame__cap { color: var(--text); text-decoration: underline var(--px); text-underline-offset: 0.3em; } }
+.t-frame__line:focus-visible { outline: var(--px) solid var(--lamp); outline-offset: var(--px); }
 /* the map's pictures carry its pin where a member's head would be */
-.t-frame__map { width: 1rem; height: 1rem; flex-shrink: 0; background: var(--tc-orange); -webkit-mask: var(--t-pin) center / contain no-repeat; mask: var(--t-pin) center / contain no-repeat; --t-pin: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M5 1h6v2h2v5h-2v2h-2v2H9v3H7v-3H6v-2H5V8H3V3h2zm2 3v3h2V4z'/%3E%3C/svg%3E"); }
+.t-frame__map { width: 1rem; height: 1rem; flex-shrink: 0; background: var(--lamp); -webkit-mask: var(--t-pin) center / contain no-repeat; mask: var(--t-pin) center / contain no-repeat; --t-pin: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M5 1h6v2h2v5h-2v2h-2v2H9v3H7v-3H6v-2H5V8H3V3h2zm2 3v3h2V4z'/%3E%3C/svg%3E"); }
 
 /* the foot of what is drawn: the rest comes as it nears, or at a press */
 .t-board__more { display: grid; justify-items: center; padding-block: var(--sp-4); }
 
-/* Days further down are laid out only as they come near: the signs' grain,
+/* Days further down are laid out only as they come near: the signs'
    chains and pictures cost nothing off screen. Each keeps the height it was
    last drawn at, so the scrollbar does not jump; until then the board's
    days hold what they carry (dayHeld in Board.tsx), and 60rem is the
@@ -287,10 +266,10 @@
 
 /* ─── Á döfinni: pinned beside the board ───────────────────────── */
 .t-board__side { display: grid; gap: var(--sp-4); align-content: start; min-width: 0; }
-.t-side__title { font-family: var(--font-display); font-weight: 400; font-size: var(--fs-lg); line-height: var(--lh-tight); color: var(--paper); }
+.t-side__title { font-family: var(--font-wide); font-weight: 850; letter-spacing: var(--track-wide); font-size: var(--fs-lg); line-height: var(--lh-tight); color: var(--text); }
 .t-side__night .b-nightline { max-width: none; }
-.t-side__block { display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4) var(--sp-4); color: var(--ink); background: var(--paper); border: var(--px) solid var(--tc-brown); clip-path: var(--notch); }
-.t-side__kicker { font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--tc-red); }
+.t-side__block { display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4) var(--sp-4); color: var(--ink); background: var(--cloud); box-shadow: inset 0 -4px 0 var(--cloud-side), var(--lift-2); }
+.t-side__kicker { font-size: var(--fs-sm); font-weight: 700; color: var(--redstone-ink); }
 .t-side__none { font-size: var(--fs-sm); color: var(--ink-faint); }
 .t-side__list { list-style: none; display: grid; gap: var(--sp-1); }
 .t-side__item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--sp-2); align-items: start; width: 100%; min-height: var(--tap); padding: var(--sp-1) 0; text-align: left; color: var(--ink); }
@@ -298,11 +277,11 @@
 /* two lines of what is asked before it gives way, so a question is read rather than guessed at */
 .t-side__what { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; font-weight: 600; }
 .t-side__pay { font-size: var(--fs-sm); color: var(--ink-soft); overflow-wrap: anywhere; }
-@media (hover: hover) { .t-side__item:hover .t-side__what { color: var(--lantern-ink); text-decoration: underline var(--px); text-underline-offset: 0.3em; } }
-.t-side__item:focus-visible { outline: var(--px) solid var(--lantern-ink); outline-offset: var(--px); }
-.t-side__start { color: var(--lantern-ink); font-weight: 600; text-decoration: underline var(--px); text-underline-offset: 0.3em; }
+@media (hover: hover) { .t-side__item:hover .t-side__what { color: var(--lamp-ink); text-decoration: underline var(--px); text-underline-offset: 0.3em; } }
+.t-side__item:focus-visible { outline: var(--px) solid var(--lamp-ink); outline-offset: var(--px); }
+.t-side__start { color: var(--lamp-ink); font-weight: 600; text-decoration: underline var(--px); text-underline-offset: 0.3em; }
 @media (hover: hover) { .t-side__start:hover { color: var(--ink); } }
-.t-side__start:focus-visible { outline: var(--px) solid var(--lantern-ink); outline-offset: var(--px); }
+.t-side__start:focus-visible { outline: var(--px) solid var(--lamp-ink); outline-offset: var(--px); }
 @media (min-width: 1100px) {
   /* and no taller than the screen under the bar, scrolling inside itself: with many calls open on a short laptop its foot could not be reached until the board ended */
   .t-board__side { position: sticky; top: calc(var(--bar-safe) + var(--bar-strata) + var(--sp-6)); max-height: calc(100svh - var(--bar-safe) - var(--bar-strata) - var(--sp-6) * 2); overflow-y: auto; scrollbar-width: thin; }

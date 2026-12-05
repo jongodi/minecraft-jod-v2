@@ -210,7 +210,7 @@ export default memo(function Print({ username, entry, places, me, isOwner, cover
                         {shownCoverId === photo.id ? 'á plakatinu' : 'setja á plakatið'}
                       </button>
                     )}
-                    <button type="button" className="w-tool" onClick={() => setEdit(s => s && ({ ...s, photos: s.photos.filter(p => p.id !== photo.id) }))}>taka niður</button>
+                    <button type="button" className="w-tool" onClick={() => setEdit(s => s && ({ ...s, photos: s.photos.filter(p => p.id !== photo.id) }))}>Taka niður</button>
                   </div>
                 </div>
               ) : (photo.caption || photo.takenAt) && (
@@ -286,8 +286,8 @@ export default memo(function Print({ username, entry, places, me, isOwner, cover
           }}>Deila</button>
         {isOwner && !edit && (
           <span className="w-print__actions">
-            <button ref={editBtn} type="button" onClick={() => setEdit({ text: entry.text, placeId: entry.placeId, photos: entry.photos, reward: entry.bounty?.reward ?? '' })} aria-label={`Breyta færslunni: ${name}`}>breyta</button>
-            <button type="button" onClick={remove} aria-label={`Eyða færslunni: ${name}`}>eyða</button>
+            <button ref={editBtn} type="button" onClick={() => setEdit({ text: entry.text, placeId: entry.placeId, photos: entry.photos, reward: entry.bounty?.reward ?? '' })} aria-label={`Breyta færslunni: ${name}`}>Breyta</button>
+            <button type="button" onClick={remove} aria-label={`Eyða færslunni: ${name}`}>Eyða</button>
           </span>
         )}
       </footer>
@@ -304,7 +304,7 @@ export default memo(function Print({ username, entry, places, me, isOwner, cover
                 <span className="w-reply__text"><Mentions text={r.text} me={me} /></span>
                 <span className="w-reply__when">
                   {age(r.createdAt)}
-                  {(sameUser(me, r.username) || isOwner) && <button type="button" onClick={() => dropReply(r.id)} aria-label={`Eyða svari frá ${r.username}: ${r.text.slice(0, 40)}`}>eyða</button>}
+                  {(sameUser(me, r.username) || isOwner) && <button type="button" onClick={() => dropReply(r.id)} aria-label={`Eyða svari frá ${r.username}: ${r.text.slice(0, 40)}`}>Eyða</button>}
                 </span>
               </span>
             </div>

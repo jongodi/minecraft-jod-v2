@@ -62,7 +62,7 @@ export default function Poll({ username, entryId, poll, me, isOwner, onChange }:
       </ul>
       <p className="w-poll__foot">
         <span>{total} {plural(total, 'hefur svarað', 'hafa svarað')}{poll.closed ? ' · lokað fyrir svör' : !me ? ' · skráðu þig inn til að svara' : mineId ? ' · ýttu aftur á þitt til að draga það til baka' : ''}</span>
-        {isOwner && <button type="button" className="w-tool" onClick={() => send({ closed: !poll.closed })} disabled={busy}>{poll.closed ? 'opna aftur' : 'loka fyrir svör'}</button>}
+        {isOwner && <button type="button" className="w-tool" onClick={() => send({ closed: !poll.closed })} disabled={busy}>{poll.closed ? 'Opna aftur' : 'Loka fyrir svör'}</button>}
       </p>
       {error && <p className="b-err" role="alert">{error}</p>}
     </div>

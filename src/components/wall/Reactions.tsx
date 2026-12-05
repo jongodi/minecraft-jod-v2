@@ -185,7 +185,7 @@ export function Inventory({ gifts, id, onClose }: { gifts: Gifts; id: string; on
     <div className="w-inv" id={id} role="group" aria-label="Gefa hlut" onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose(); } }}>
       <div className="w-inv__head">
         <span className="w-inv__title" aria-hidden="true">Gefðu hlut</span>
-        <button type="button" className="w-tool" onClick={onClose}>loka</button>
+        <button type="button" className="w-tool" onClick={onClose}>Loka</button>
       </div>
       <div className="w-inv__body">
         <div ref={grid} className="w-inv__slots" role="toolbar" aria-label="Hlutir" onKeyDown={walk} onMouseLeave={() => setHover(null)}>

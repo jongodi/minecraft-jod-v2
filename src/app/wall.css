@@ -1,9 +1,10 @@
 /* ═══════════════════════════════════════════════════════════════
    The walls. Each member has one in the saloon: their wanted poster
    at the top, the pin slot under it when it is their own, and below
-   that everything they have pinned, newest first. Paper for what was
-   posted, lantern light for what can be pressed, pixel type for the
-   short strings, the text face for what a member wrote.
+   that everything they have pinned, newest first. A slab of cloud for
+   what was printed (the poster, a call), a slab of the night hung on
+   chains for what was written, lamp light for what can be pressed, the
+   game's pixels for its own numbers.
    ═══════════════════════════════════════════════════════════════ */
 
 .w-page { --w-gap: clamp(1.5rem, 4vw, 2.5rem); display: grid; gap: var(--w-gap); }
@@ -24,16 +25,16 @@
   .w-page .w-wall { max-width: none; }
 }
 /* the lantern's tint laid on the night itself, solid: see-through, it let the moon and the stars through onto its words */
-.w-welcome { position: relative; max-width: 52rem; width: 100%; margin-inline: auto; padding: var(--sp-3) var(--sp-7) var(--sp-3) var(--sp-4); background: linear-gradient(color-mix(in srgb, var(--lantern) 12%, transparent), color-mix(in srgb, var(--lantern) 12%, transparent)), var(--night); border: var(--px) solid var(--lantern); color: var(--paper); font-size: var(--fs-md); line-height: 1.5; }
-.w-welcome > button:last-child:not(.w-welcome__act):not(.w-welcome__go) { position: absolute; right: 0; top: 0; display: grid; place-items: center; width: var(--tap); height: 100%; min-height: var(--tap); color: var(--lantern); }
+.w-welcome { position: relative; max-width: 52rem; width: 100%; margin-inline: auto; padding: var(--sp-3) var(--sp-7) var(--sp-3) calc(var(--sp-4) + 4px); background: var(--night-2); box-shadow: inset 4px 0 0 var(--lamp), var(--lift-2); color: var(--text); font-size: var(--fs-md); line-height: 1.5; }
+.w-welcome > button:last-child:not(.w-welcome__act):not(.w-welcome__go) { position: absolute; right: 0; top: 0; display: grid; place-items: center; width: var(--tap); height: 100%; min-height: var(--tap); color: var(--lamp); }
 .w-welcome > button:last-child:not(.w-welcome__act):not(.w-welcome__go) svg { width: 0.875rem; height: 0.875rem; }
-.w-welcome > button:last-child:not(.w-welcome__act):not(.w-welcome__go):focus-visible { color: var(--paper); }
-@media (hover: hover) { .w-welcome > button:last-child:not(.w-welcome__act):not(.w-welcome__go):hover { color: var(--paper); } }
-.w-welcome__act { font: inherit; color: var(--lantern); text-decoration: underline; text-underline-offset: 0.2em; }
+.w-welcome > button:last-child:not(.w-welcome__act):not(.w-welcome__go):focus-visible { color: var(--text); }
+@media (hover: hover) { .w-welcome > button:last-child:not(.w-welcome__act):not(.w-welcome__go):hover { color: var(--cloud); } }
+.w-welcome__act { font: inherit; color: var(--lamp); text-decoration: underline; text-underline-offset: 0.2em; }
 /* the slip a sign-in link opens: its words and the one press side by side, the press under them on a phone */
 .w-welcome--link { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-5); padding-right: var(--sp-4); }
 .w-welcome--link > span { flex: 1 1 18rem; }
-@media (hover: hover) { .w-welcome__act:hover { color: var(--paper); } }
+@media (hover: hover) { .w-welcome__act:hover { color: var(--cloud); } }
 
 /* ─── the poster ────────────────────────────────────────────── */
 .w-poster { max-width: 52rem; width: 100%; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); padding: clamp(1.75rem, 4vw, 2.75rem) clamp(1.25rem, 4vw, 2.5rem); }
@@ -55,7 +56,7 @@
 @media (max-width: 719.98px) {
   .w-poster { grid-template-columns: 5.5rem minmax(0, 1fr); gap: var(--sp-4); }
   .w-poster > * { grid-column: 1 / -1; }
-  .w-poster > .w-poster__skin { grid-column: 1; width: 5.5rem; }
+  .w-poster > .w-poster__skin { grid-column: 1; align-self: start; width: 5.5rem; }
   .w-poster > .w-poster__body { display: contents; }
   /* lifted over the faded print and the paper's weathering, as every child
      of the paper is (.b-paper > *): with the body's box gone, its children
@@ -74,12 +75,9 @@
 /* the print the member chose stands faded behind the paper, the paper's own
    weathering over it, so the poster still reads as paper and not as a photo */
 .w-poster__cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.22; filter: saturate(0.6) contrast(0.9); pointer-events: none; }
-.w-poster.has-cover::before { background:
-    linear-gradient(180deg, rgb(from var(--paper) r g b / 0.35), rgb(from var(--paper) r g b / 0.7) 60%, rgb(from var(--paper) r g b / 0.85)),
-    radial-gradient(60% 40% at 90% 10%, rgb(from var(--tc-brown) r g b / 0.12), transparent 70%),
-    repeating-linear-gradient(90deg, rgb(from var(--tc-brown) r g b / 0.025) 0 1px, transparent 1px 3px); }
-.w-poster__skin { width: 8.5rem; padding: calc(var(--px) * 2); background: var(--wood); box-shadow: inset 0 0 0 var(--px) var(--wood-light); }
-.w-poster__skin img { width: 100%; aspect-ratio: 1 / 2; image-rendering: pixelated; object-fit: contain; object-position: center bottom; background: var(--paper-2); }
+.w-poster.has-cover::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0.78) 60%, rgb(255 255 255 / 0.9)); pointer-events: none; }
+.w-poster__skin { width: 8.5rem; padding: 3px; background: var(--ink); }
+.w-poster__skin img { width: 100%; aspect-ratio: 1 / 2; image-rendering: pixelated; object-fit: contain; object-position: center bottom; background: var(--sky-low); }
 .w-poster__body { min-width: 0; }
 .w-poster__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--sp-3) var(--sp-5); }
 /* The name is the poster's loudest line and is never broken: it is set as
@@ -93,8 +91,9 @@
 @media (min-width: 1024px) { .w-poster { --name-room: 100cqi; } }                   /* the portrait poster: the whole width */
 .w-poster__name {
   max-width: 100%;
-  font-family: var(--font-display);
-  font-weight: 400;
+  font-family: var(--font-wide);
+  font-weight: 850;
+  letter-spacing: var(--track-wide);
   font-size: clamp(var(--fs-md), calc(var(--name-room) / var(--name-em, 6)), var(--fs-2xl));
   line-height: 1;
   white-space: nowrap;
@@ -116,8 +115,8 @@
 .w-poster__bio.is-empty { color: var(--ink-faint); }
 /* the owner's bio is a button: press the words to change them */
 .w-poster__bio--edit { padding: var(--sp-1) var(--sp-2); margin-left: calc(var(--sp-2) * -1); border: var(--line) dashed transparent; transition: border-color var(--dur-1) var(--ease-out); }
-.w-poster__bio--edit:focus-visible { border-color: var(--lantern-ink); color: var(--ink); }
-@media (hover: hover) { .w-poster__bio--edit:hover { border-color: var(--lantern-ink); color: var(--ink); } }
+.w-poster__bio--edit:focus-visible { border-color: var(--lamp-ink); color: var(--ink); }
+@media (hover: hover) { .w-poster__bio--edit:hover { border-color: var(--lamp-ink); color: var(--ink); } }
 .w-poster__built { margin-top: var(--sp-3); font-size: var(--fs-sm); color: var(--ink-soft); line-height: 1.6; }
 .w-poster__built .b-paper__kicker { margin-right: var(--sp-1); }
 /* Their corner of the world (Wall.tsx): a still of the flight down pasted on
@@ -135,19 +134,19 @@
    a pixel, 12 by 18, and a tag 20 tall beside it. The caption is printed on
    the poster under the picture, so no mark stands on it. */
 .w-corner { margin: var(--sp-4) 0 0; }
-.w-corner__photo { position: relative; aspect-ratio: 16 / 9; background: linear-gradient(180deg, var(--sky-night-top), var(--night) 80%); box-shadow: 0 0 0 var(--px) var(--tc-brown), 0 calc(var(--px) * 2) 0 var(--px) rgb(from var(--ink) r g b / 0.35); }
+.w-corner__photo { position: relative; aspect-ratio: 16 / 9; background: linear-gradient(180deg, var(--sky-night-top), var(--night) 80%); box-shadow: 0 0 0 3px var(--ink), 0 calc(var(--px) * 2) 0 var(--px) rgb(from var(--ink) r g b / 0.35); }
 .w-corner__photo img { display: block; width: 100%; height: 100%; }
 /* the lantern's foot on the place, the tag beside it at the lantern's middle */
 .w-corner__pin { position: absolute; display: flex; align-items: center; gap: 2px; translate: -6px -100%; color: inherit; text-decoration: none; }
 .w-corner__pin.is-left:is(.is-named, .is-lit, :hover, :focus-visible) { flex-direction: row-reverse; translate: calc(-100% + 6px) -100%; }
-.w-corner__pin .b-lantern { width: 12px; height: 18px; color: var(--paper); transition: translate var(--dur-1) var(--ease-step); }
-.w-corner__tag { padding: 0 4px; background: var(--paper); color: var(--ink); font-family: var(--font-data); font-weight: 400; font-size: var(--fs-data); line-height: 20px; letter-spacing: 0.04em; white-space: nowrap; clip-path: var(--notch); }
+.w-corner__pin .b-lantern { width: 12px; height: 18px; color: var(--cloud); transition: translate var(--dur-1) var(--ease-step); }
+.w-corner__tag { padding: 0 4px; background: var(--cloud); color: var(--ink); font-family: var(--font-game); font-weight: 400; font-size: var(--fs-game); line-height: 20px; white-space: nowrap; }
 .w-corner__tag--name { display: none; }
 .w-corner__pin.is-named .w-corner__tag--name { display: block; }
 /* in hand: the lantern lifts a pixel, the tag takes the light and says the name over every other mark */
 .w-corner__pin:is(.is-lit, :hover, :focus-visible) { z-index: 1; outline: none; }
 .w-corner__pin:is(.is-lit, :hover, :focus-visible) .b-lantern { translate: 0 calc(var(--px) * -1); }
-.w-corner__pin:is(.is-lit, :hover, :focus-visible) .w-corner__tag { background: var(--lantern); }
+.w-corner__pin:is(.is-lit, :hover, :focus-visible) .w-corner__tag { background: var(--lamp); }
 .w-corner__pin:is(.is-lit, :hover, :focus-visible) .w-corner__tag--no { display: none; }
 .w-corner__pin:is(.is-lit, :hover, :focus-visible) .w-corner__tag--name { display: block; }
 .w-corner__pin:focus-visible .w-corner__tag { outline: var(--px) solid var(--ink); outline-offset: calc(var(--px) * -1); }
@@ -163,10 +162,10 @@
 .w-corner__place { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); column-gap: var(--sp-2); align-items: baseline; color: inherit; text-decoration: none; }
 .w-corner__place .b-link { justify-self: start; }
 .w-corner__key.is-plain .w-corner__place { grid-template-columns: minmax(0, 1fr); }   /* one place, named on the picture: no numerals to line up */
-.w-corner__no { justify-self: end; color: var(--ink); font-family: var(--font-data); font-weight: 400; font-size: var(--fs-data); line-height: 1.25; letter-spacing: 0.04em; }
+.w-corner__no { justify-self: end; color: var(--ink); font-family: var(--font-game); font-weight: 400; font-size: var(--fs-game); line-height: 1.25; }
 /* in hand, from the key or the picture: its numeral takes the lantern's light, as its tag does on the
    picture; the light is a hard edge round it, so the names beside do not move */
-.w-corner__place.is-lit .w-corner__no:not(:empty) { background: var(--lantern); box-shadow: 0 0 0 3px var(--lantern); }
+.w-corner__place.is-lit .w-corner__no:not(:empty) { background: var(--lamp); box-shadow: 0 0 0 3px var(--lamp); }
 @media (prefers-reduced-motion: reduce) { .w-corner__pin .b-lantern { transition: none; } }
 
 /* The game's advancements on the poster (Advancements.tsx): a ruled list in
@@ -180,12 +179,12 @@
 .w-next { margin-top: var(--sp-5); }
 .w-next__list { display: grid; gap: var(--sp-1); margin-top: var(--sp-2); }
 .w-adv__head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
-.w-adv__count { font-family: var(--font-data); font-size: var(--fs-data); color: var(--ink-soft); }
+.w-adv__count { font-family: var(--font-game); font-size: var(--fs-game); color: var(--ink-soft); }
 .w-adv__list { margin-top: var(--sp-2); list-style: none; }
 .w-adv__item { display: grid; grid-template-columns: 1rem minmax(0, 1fr); column-gap: var(--sp-3); padding: var(--sp-2) 0; border-top: var(--line) solid var(--ink-faint); font-size: var(--fs-sm); line-height: 1.4; }
 .w-adv__frame { grid-row: 1 / span 2; width: 1rem; height: 1rem; margin-top: 0.1rem; color: var(--ink-soft); }
 .w-adv__frame--goal { color: var(--ink); }
-.w-adv__frame--challenge { color: var(--tc-red); }
+.w-adv__frame--challenge { color: var(--redstone-ink); }
 .w-adv__title { min-width: 0; color: var(--ink); overflow-wrap: break-word; }
 .w-adv__when { grid-column: 2; color: var(--ink-faint); }
 .w-adv__when b { font-weight: 600; color: var(--ink-soft); }
@@ -204,14 +203,14 @@
   display: grid;
   gap: var(--sp-3);
   padding: var(--sp-4);
-  background: var(--sign-grain), var(--sign);
-  color: var(--ink);
-  border: var(--px) dashed var(--sign-rim);
+  background: var(--sign);
+  color: var(--sign-ink);
+  border: 2px dashed var(--sign-rim);
   transition: border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
 }
-.w-pin.has-prints { border-style: solid; border-color: var(--wood-dark); box-shadow: var(--bevel); }
-.w-pin.is-over { border-color: var(--lantern); border-style: solid; box-shadow: 0 0 0 calc(var(--px) * 2) var(--lantern-glow); }
-.w-pin__text { width: 100%; min-height: 3.5rem; padding: var(--sp-2) var(--sp-1); background: transparent; border: 0; border-bottom: var(--px) solid rgb(from var(--tc-brown) r g b / 0.35); color: var(--ink); font-family: var(--font-text); font-size: var(--fs-md); line-height: 1.5; resize: vertical; outline: none; }
+.w-pin.has-prints { border-style: solid; border-color: var(--sign-rim); box-shadow: var(--lift-2); }
+.w-pin.is-over { border-color: var(--lamp); border-style: solid; box-shadow: 0 0 0 calc(var(--px) * 2) var(--lamp-glow); }
+.w-pin__text { width: 100%; min-height: 3.5rem; padding: var(--sp-2) var(--sp-1); background: transparent; border: 0; border-bottom: 2px solid var(--sign-line); color: var(--sign-ink); font-family: var(--font-text); font-size: var(--fs-md); line-height: 1.5; resize: vertical; outline: none; }
 .w-pin__text::placeholder, .w-draft__cap::placeholder { color: var(--sign-soft); }
 .w-pin__text:focus { border-bottom-color: var(--sign-lantern); }
 .w-pin__row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); }
@@ -224,26 +223,26 @@
 }
 .w-pin__go { margin-left: auto; }
 .w-pin__place { display: inline-flex; }
-.w-pin__select { min-height: 2.25rem; padding: var(--sp-1) 2.25rem var(--sp-1) var(--sp-3); background-color: var(--paper); border: var(--line) solid var(--sign-rim); color: var(--ink); font-size: var(--fs-sm); }
+.w-pin__select { min-height: 2.25rem; padding: var(--sp-1) 2.25rem var(--sp-1) var(--sp-3); background-color: var(--cloud); border: var(--line) solid var(--sign-rim); color: var(--ink); font-size: var(--fs-sm); }
 .w-pin__select:focus { border-color: var(--sign-lantern); }
 .w-pin__select:focus-visible { outline: var(--px) solid var(--sign-lantern); outline-offset: var(--px); }
 
 /* the prints on their way up: a thumbnail, a caption line, a progress bar */
 .w-pin__prints { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--sp-3); }
 .w-draft { display: grid; align-content: start; gap: var(--sp-1); }
-.w-draft__pic { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--sign-2); box-shadow: 0 0 0 var(--px) var(--wood-dark); }
+.w-draft__pic { position: relative; aspect-ratio: 16 / 10; overflow: hidden; background: var(--sign-2); box-shadow: 0 0 0 2px var(--night); }
 .w-draft__pic img { width: 100%; height: 100%; object-fit: cover; opacity: 0.6; transition: opacity var(--dur-2) var(--ease-out); }
 .w-draft.is-done .w-draft__pic img { opacity: 1; }
 .w-draft.is-error .w-draft__pic img { opacity: 0.3; filter: sepia(1); }
 .w-draft__bar { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--px) * 2); background: rgb(from var(--ink) r g b / 0.25); }
-.w-draft__bar::after { content: ''; position: absolute; inset: 0; background: var(--lantern-deep); transform: scaleX(var(--p, 0)); transform-origin: left center; transition: transform var(--dur-2) var(--ease-out); }
-.w-draft__x { position: absolute; top: var(--px); right: var(--px); width: 1.75rem; height: 1.75rem; display: grid; place-items: center; background: var(--pane); color: var(--paper); }
+.w-draft__bar::after { content: ''; position: absolute; inset: 0; background: var(--lamp-deep); transform: scaleX(var(--p, 0)); transform-origin: left center; transition: transform var(--dur-2) var(--ease-out); }
+.w-draft__x { position: absolute; top: var(--px); right: var(--px); width: 1.75rem; height: 1.75rem; display: grid; place-items: center; background: var(--pane); color: var(--cloud); }
 .w-draft__x svg { width: 0.75rem; height: 0.75rem; }
 /* the cross is small on purpose, over a thumbnail; its reach is a thumb's */
 .w-draft__x::before { content: ''; position: absolute; inset: -0.5rem; }
-.w-draft__x:focus-visible { background: var(--tc-red); }
-@media (hover: hover) { .w-draft__x:hover { background: var(--tc-red); } }
-.w-draft__cap { width: 100%; padding: var(--sp-1) var(--sp-2); background: transparent; border: 0; border-bottom: var(--px) solid rgb(from var(--tc-brown) r g b / 0.35); color: var(--ink); font-family: var(--font-text); font-size: var(--fs-sm); outline: none; }
+.w-draft__x:focus-visible { background: var(--redstone-ink); }
+@media (hover: hover) { .w-draft__x:hover { background: var(--redstone-ink); } }
+.w-draft__cap { width: 100%; padding: var(--sp-1) var(--sp-2); background: transparent; border: 0; border-bottom: 2px solid var(--sign-line); color: var(--sign-ink); font-family: var(--font-text); font-size: var(--fs-sm); outline: none; }
 .w-draft__cap:focus { border-bottom-color: var(--sign-lantern); }
 .w-draft__meta { font-size: var(--fs-sm); color: var(--sign-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* a failed print says why in full, and how to send it again */
@@ -251,52 +250,45 @@
 .w-draft__retry { padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
 
 /* ─── a sign ────────────────────────────────────────────────── */
-/* What the crew put up hangs the way a hanging sign does in the game: an oak
-   board on two iron chains from a bar of darker wood, the words burnt dark
-   into its grain. The poster beside it is paper because it was printed; a
-   post was written by hand and hung. The bar and the chains stand above the
-   board, in the room its top margin keeps for them, so a sign is whole on its
-   own: on the wall, on the board on /crew and on the room's strip alike. */
-.w-sign, .w-pin {
-  /* the grain: a tile of short streaks, darker and paler, drawn on the pixel
-     grid the way a plank's texture is in the game, faint enough that the
-     words never lose to it */
-  --sign-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 24' shape-rendering='crispEdges'%3E%3Cpath fill='%234D3323' fill-opacity='.09' d='M0 2h9v1H0zM14 2h6v1H14zM22 7h10v1H22zM3 11h7v1H3zM17 14h12v1H17zM6 19h8v1H6zM25 21h7v1H25zM30 16h2v1H30z'/%3E%3Cpath fill='%23FFF0D2' fill-opacity='.16' d='M10 5h8v1H10zM0 8h4v1H0zM27 11h5v1H27zM11 17h5v1H11zM1 23h6v1H1zM19 23h4v1H19z'/%3E%3C/svg%3E") 0 0 / calc(var(--px) * 32) calc(var(--px) * 24);
-}
+/* What the crew put up hangs the way a hanging sign does in the game: a
+   board on two iron chains from a bar. The board is a slab of the night,
+   lit along its top edge in the wood its writer chose (sign-wood.ts; oak
+   unless they chose another) and shaded along its foot, with the site's
+   hard shadow straight down; the bar is cut from the same wood. The poster
+   beside it is a slab of cloud because it was printed; a post was written
+   by hand and hung. The bar and the chains stand above the board, in the
+   room its top margin keeps for them, so a sign is whole on its own: on the
+   wall, on the board on /crew and on the room's strip alike. */
 .w-sign {
   --hang: 2.75rem;                          /* the bar and the chains over the board */
-  --bar-h: calc(var(--px) * 5);
-  --bar-out: calc(var(--px) * 4);           /* how far the bar reaches past the inside of the rim */
+  --bar-h: 10px;
+  --bar-out: 8px;                           /* how far the bar reaches past the board */
   --chain-x: clamp(1.25rem, 12%, 5rem);     /* where the chains meet the board, from each side */
-  /* one link face on and the next edge on, 4 by 10 pixels, in --iron and --iron-light */
-  --chain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 10' shape-rendering='crispEdges'%3E%3Cpath fill='%235E544C' d='M1 6h2v4H1z'/%3E%3Cpath fill='%23AFA191' d='M1 6h1v4H1z'/%3E%3Cpath fill='%235E544C' fill-rule='evenodd' d='M0 0h4v6H0zM1 1v4h2V1z'/%3E%3Cpath fill='%23AFA191' d='M0 1h1v4H0zM1 0h2v1H1z'/%3E%3C/svg%3E");
+  /* one link face on and the next edge on, 4 by 10 cells, in --iron and --iron-light */
+  --chain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 10' shape-rendering='crispEdges'%3E%3Cpath fill='%2359617E' d='M1 6h2v4H1z'/%3E%3Cpath fill='%239AA3C2' d='M1 6h1v4H1z'/%3E%3Cpath fill='%2359617E' fill-rule='evenodd' d='M0 0h4v6H0zM1 1v4h2V1z'/%3E%3Cpath fill='%239AA3C2' d='M0 1h1v4H0zM1 0h2v1H1z'/%3E%3C/svg%3E");
   position: relative;
   margin-top: var(--hang);
   color: var(--sign-ink);
-  background: var(--sign-grain), var(--sign);
-  /* the board's edge: dark wood outside, a lighter bead inside it, lit from
-     above like every block on the site, and a hard shadow on the night behind */
-  border: var(--px) solid var(--wood-dark);
-  box-shadow: inset 0 0 0 var(--px) var(--sign-rim), inset 0 calc(var(--px) * 2) 0 rgb(from var(--glint) r g b / 0.22), inset 0 calc(var(--px) * -2) 0 rgb(from var(--tc-brown) r g b / 0.25), 0 calc(var(--px) * 2) 0 rgb(from var(--night) r g b / 0.5);
+  background: var(--sign);
+  box-shadow: inset 0 4px 0 var(--wood-tone, #B88A55), inset 0 -4px 0 rgb(5 7 15 / 0.4), var(--lift-2);
 }
 .w-sign::before, .w-sign::after { content: ''; position: absolute; pointer-events: none; }
-/* the bar: the plank the bar at the top of the page is cut from, a shade
-   lighter so it reads on the night */
+/* the bar: the sign's wood, shaded along its foot */
 .w-sign::before {
   left: calc(var(--bar-out) * -1);
   right: calc(var(--bar-out) * -1);
-  top: calc(var(--hang) * -1 - var(--px));
+  top: calc(var(--hang) * -1);
   height: var(--bar-h);
-  background: linear-gradient(180deg, rgb(from var(--glint) r g b / 0.3) 0 var(--px), transparent var(--px)), linear-gradient(180deg, var(--wood-light) calc(100% - var(--px)), var(--wood-dark) calc(100% - var(--px)));
-  box-shadow: var(--lift-1);
+  background: var(--wood-tone, #B88A55);
+  box-shadow: inset 0 -3px 0 rgb(5 7 15 / 0.35), var(--lift-1);
 }
-/* the chains, counted up from the board so a link always meets the wood whole */
+/* the chains, counted up from the board so a link always meets it whole */
 .w-sign::after {
   left: var(--chain-x);
   right: var(--chain-x);
-  top: calc(var(--hang) * -1 - var(--px) + var(--bar-h));
-  height: calc(var(--hang) + var(--px) - var(--bar-h));
-  background: var(--chain) left bottom / calc(var(--px) * 4) calc(var(--px) * 10) repeat-y, var(--chain) right bottom / calc(var(--px) * 4) calc(var(--px) * 10) repeat-y;
+  top: calc(var(--hang) * -1 + var(--bar-h));
+  height: calc(var(--hang) - var(--bar-h));
+  background: var(--chain) left bottom / 8px 20px repeat-y, var(--chain) right bottom / 8px 20px repeat-y;
 }
 /* A sign just put up swings on its chains and settles: the one thing on the
    wall that moves, because something on it has changed. The board turns about
@@ -322,14 +314,14 @@
 }
 @media (prefers-reduced-motion: reduce) { .w-sign.is-fresh, .w-sign.is-fresh::before { animation: none; } }
 
-/* The woods' colours and inks are in tokens.css (.w-sign--<wood>), since
-   the world's rail wears them too, on the home page's first paint. */
+/* The woods' tones are in tokens.css (.w-sign--<wood>), since the world's
+   rail wears them too, on the home page's first paint. */
 
 /* everything written on a board takes the board's own inks */
 .w-sign .b-btn, .w-pin .b-btn { color: var(--sign-lantern); border-color: var(--sign-lantern); }
 .w-sign .b-btn:focus-visible, .w-pin .b-btn:focus-visible { background: var(--sign-lantern); color: var(--sign); }
 @media (hover: hover) { .w-sign .b-btn:hover, .w-pin .b-btn:hover { background: var(--sign-lantern); color: var(--sign); } }
-.w-sign .b-btn--solid, .w-pin .b-btn--solid { background: var(--lantern); border-color: var(--sign-lantern); color: var(--ink); }
+.w-sign .b-btn--solid, .w-pin .b-btn--solid { background: var(--lamp); border-color: var(--sign-lantern); color: var(--ink); }
 @media (hover: hover) { .w-sign .b-btn--solid:hover, .w-pin .b-btn--solid:hover { background: var(--sign-ink); border-color: var(--sign-ink); color: var(--sign); } }
 .w-sign .b-err, .w-pin .b-err { color: var(--sign-err); }
 .w-sign .b-textarea { border-color: var(--sign-rim); }
@@ -349,11 +341,10 @@
   text-wrap: balance;
   color: var(--text-faint);
   background: none;
-  border-color: transparent;
   box-shadow: none;
 }
 /* the chains end in the open, a link short of where a board would take them */
-.w-sign.w-wall__empty::after { height: calc(var(--hang) + var(--px) - var(--bar-h) - var(--px) * 6); }
+.w-sign.w-wall__empty::after { height: calc(var(--hang) - var(--bar-h) - 12px); }
 .w-print { padding: var(--sp-4); display: grid; gap: var(--sp-3); scroll-margin-top: calc(var(--bar-safe) + var(--sp-4) + var(--hang)); }
 /* a few words and nothing else are lettered the way a sign is: larger, on the
    middle of the board */
@@ -364,14 +355,14 @@
 @media (min-width: 640px) { .w-print__pics.is-many { grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); } }
 .w-print__pic { display: grid; align-content: start; gap: var(--sp-2); min-width: 0; }
 /* a picture is set into the board in a frame of the dark wood */
-.w-print__btn { display: block; width: 100%; padding: 0; background: var(--sign-2); box-shadow: 0 0 0 var(--px) var(--wood-dark); transition: box-shadow var(--dur-2) var(--ease-out); }
+.w-print__btn { display: block; width: 100%; padding: 0; background: var(--sign-2); box-shadow: 0 0 0 2px var(--night); transition: box-shadow var(--dur-2) var(--ease-out); }
 .w-print__btn img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
 /* one picture alone keeps its own shape; until it has loaded it holds the
    shape most of the crew's screenshots have (1920 by 1009, the game in a
    window), so the signs under it don't drop when it comes */
 .w-print__pics:not(.is-many) .w-print__btn img { aspect-ratio: auto 1920 / 1009; max-height: 34rem; object-fit: contain; background: var(--sign-2); }
-.w-print__btn:focus-visible { box-shadow: 0 0 0 var(--px) var(--wood-dark), 0 0 0 calc(var(--px) * 2) var(--sign-lantern); }
-@media (hover: hover) { .w-print__btn:hover { box-shadow: 0 0 0 var(--px) var(--wood-dark), 0 0 0 calc(var(--px) * 2) var(--sign-lantern); } }
+.w-print__btn:focus-visible { box-shadow: 0 0 0 2px var(--night), 0 0 0 calc(var(--px) * 2) var(--sign-lantern); }
+@media (hover: hover) { .w-print__btn:hover { box-shadow: 0 0 0 2px var(--night), 0 0 0 calc(var(--px) * 2) var(--sign-lantern); } }
 .w-print__cap { display: grid; gap: var(--px); padding-inline: var(--sp-1); font-size: var(--fs-sm); line-height: 1.5; color: var(--sign-ink); }
 .w-print__cap small { font-size: var(--fs-sm); color: var(--sign-soft); }
 .w-print__note { max-width: 62ch; padding-inline: var(--sp-1); line-height: 1.55; color: var(--sign-ink); white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -390,14 +381,14 @@
 .w-print__place:active { color: var(--sign-ink); }
 .w-reply__who:active { color: var(--sign-lantern); }
 .w-print__actions { display: flex; gap: var(--sp-3); margin-left: auto; }
-.w-print__actions button { font-family: var(--font-data); font-size: var(--fs-data); letter-spacing: 0.04em; text-transform: uppercase; color: var(--sign-lantern); min-height: 2rem; }
+.w-print__actions button { font-weight: 650; font-size: var(--fs-sm); color: var(--sign-lantern); min-height: 2rem; }
 @media (hover: hover) { .w-print__actions button:hover { color: var(--sign-ink); } }
 /* the lantern under a sign: dark until someone lights it, lit with a count */
-.w-lantern { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: 2rem; padding-inline: var(--sp-1); color: var(--sign-soft); font-family: var(--font-data); font-size: var(--fs-data); }
+.w-lantern { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: 2rem; padding-inline: var(--sp-1); color: var(--sign-soft); font-family: var(--font-game); font-size: var(--fs-game); }
 .w-lantern .b-lantern { width: 1rem; height: 1.5rem; color: var(--sign-soft); }
 .w-lantern .b-lantern .b-lantern__glass { fill: var(--sign-2); }
-.w-lantern .b-lantern.is-lit { color: var(--sign-lamp, var(--wood-dark)); }
-.w-lantern .b-lantern.is-lit .b-lantern__glass { fill: var(--lantern); }
+.w-lantern .b-lantern.is-lit { color: var(--sign-lamp, var(--iron)); }
+.w-lantern .b-lantern.is-lit .b-lantern__glass { fill: var(--lamp); }
 .w-lantern.is-lit { color: var(--sign-lantern); }
 @media (hover: hover) { .w-lantern:not([disabled]):hover { color: var(--sign-ink); } }
 /* The board no longer clips what stands outside it, so the lantern's tag
@@ -417,7 +408,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(circle 16rem at var(--lx, 50%) var(--ly, 100%), color-mix(in srgb, var(--lantern) 42%, transparent), color-mix(in srgb, var(--lantern) 14%, transparent) 45%, transparent 100%);
+  background: radial-gradient(circle 16rem at var(--lx, 50%) var(--ly, 100%), color-mix(in srgb, var(--lamp) 42%, transparent), color-mix(in srgb, var(--lamp) 14%, transparent) 45%, transparent 100%);
   opacity: 0;
   animation: w-light 1800ms var(--ease-out) both;
 }
@@ -428,7 +419,7 @@
 .w-print__editrow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--sp-2) var(--sp-3); }
 .w-print__edit-pic { display: grid; gap: var(--sp-1); }
 .w-print__pic-tools { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); }
-.w-tool { min-height: 2rem; padding-inline: var(--sp-1); font-family: var(--font-data); font-size: var(--fs-data); letter-spacing: 0.04em; text-transform: uppercase; color: var(--sign-lantern); }
+.w-tool { min-height: 2rem; padding-inline: var(--sp-1); font-weight: 650; font-size: var(--fs-sm); color: var(--sign-lantern); }
 @media (hover: hover) { .w-tool:hover { color: var(--sign-ink); } }
 .w-tool.is-on { color: var(--sign-ink); }
 /* the print on the poster carries a pixel star, in red ink */
@@ -436,17 +427,17 @@
 .w-tool { --w-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath d='M7 1h2v4h4v2h-2v2h2v2h-2v2h-2v2H7v-2H5v-2H3V9h2V7H3V5h4V1z'/%3E%3C/svg%3E"); }
 
 /* replies: a line each, under a seam in the board, as if a plank were added for them */
-.w-replies { display: grid; gap: var(--sp-2); margin-top: var(--sp-1); margin-inline: calc(var(--sp-4) * -1); padding: var(--sp-3) var(--sp-4) 0; border-top: var(--px) solid var(--sign-line); box-shadow: inset 0 var(--px) 0 rgb(from var(--glint) r g b / 0.3); }
+.w-replies { display: grid; gap: var(--sp-2); margin-top: var(--sp-1); margin-inline: calc(var(--sp-4) * -1); padding: var(--sp-3) var(--sp-4) 0; border-top: var(--px) solid var(--sign-line);  }
 .w-reply, .w-reply__form { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: var(--sp-3); align-items: start; }
 .w-reply__form { grid-template-columns: 1.5rem minmax(0, 1fr) auto; align-items: center; }
-.w-reply__head { width: 1.5rem; height: 1.5rem; box-shadow: 0 0 0 1px var(--wood-dark); }
+.w-reply__head { width: 1.5rem; height: 1.5rem; box-shadow: 0 0 0 1px var(--night); }
 .w-reply__head img { width: 100%; height: 100%; image-rendering: pixelated; }
 .w-reply__body { display: grid; gap: var(--px); min-width: 0; }
 .w-reply__who { font-weight: 600; font-size: var(--fs-sm); color: var(--sign-ink); text-decoration: none; }
 @media (hover: hover) { .w-reply__who:hover { color: var(--sign-lantern); } }
 .w-reply__text { font-size: var(--fs-sm); line-height: 1.5; color: var(--sign-ink); white-space: pre-wrap; overflow-wrap: anywhere; }
 .w-reply__when { display: flex; align-items: center; gap: var(--sp-3); font-size: var(--fs-sm); color: var(--sign-soft); }   /* centred: on a phone Eyða is a tap tall, and hung half a line below the time beside it */
-.w-reply__when button { position: relative; font-family: var(--font-data); font-size: var(--fs-data); letter-spacing: 0.04em; text-transform: uppercase; color: var(--sign-lantern); }
+.w-reply__when button { position: relative; font-weight: 650; font-size: var(--fs-sm); color: var(--sign-lantern); }
 /* a word-sized control on a phone: its reach is a thumb's, not the word's */
 .w-reply__when button::before { content: ''; position: absolute; inset: -0.6rem -0.4rem; }
 @media (hover: hover) { .w-reply__when button:hover { color: var(--sign-ink); } }
@@ -466,24 +457,24 @@
 .w-strip { list-style: none; }
 .w-note-card { --hang: 1.75rem; --bar-h: calc(var(--px) * 4); --bar-out: calc(var(--px) * 2); --chain-x: 18%; flex: 0 0 11rem; scroll-snap-align: start; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; align-content: start; gap: var(--sp-2); padding: var(--sp-3); color: var(--sign-ink); text-decoration: none; }
 .w-note-card > :first-child:not(.w-note-card__pic) { grid-row: 2; }
-.w-note-card__pic { aspect-ratio: 16 / 10; overflow: hidden; background: var(--sign-2); box-shadow: 0 0 0 var(--px) var(--wood-dark); }
+.w-note-card__pic { aspect-ratio: 16 / 10; overflow: hidden; background: var(--sign-2); box-shadow: 0 0 0 2px var(--night); }
 .w-note-card__pic img { width: 100%; height: 100%; object-fit: cover; }
 .w-note-card__text { font-size: var(--fs-sm); line-height: 1.45; color: var(--sign-ink); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
 /* words alone are lettered across the middle of the board, as on the wall */
 .w-note-card > .w-note-card__text:first-child { align-self: center; text-align: center; text-wrap: balance; }
 .w-note-card__who { grid-row: 3; align-self: end; display: flex; flex-wrap: wrap; align-items: center; gap: var(--px) var(--sp-2); font-size: var(--fs-sm); color: var(--sign-soft); min-width: 0; }
-.w-note-card__who img { width: 1rem; height: 1rem; image-rendering: pixelated; box-shadow: 0 0 0 1px var(--wood-dark); flex-shrink: 0; }
+.w-note-card__who img { width: 1rem; height: 1rem; image-rendering: pixelated; box-shadow: 0 0 0 1px var(--night); flex-shrink: 0; }
 .w-note-card__who b { font-weight: 600; color: var(--sign-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .w-note-card__who > span { white-space: nowrap; }
 /* the sign is a link on the night: lantern light round its board */
-.w-note-card:focus-visible { outline: var(--px) solid var(--lantern); outline-offset: var(--px); }
-@media (hover: hover) { .w-note-card:hover { outline: var(--px) solid var(--lantern); outline-offset: var(--px); } }
+.w-note-card:focus-visible { outline: var(--px) solid var(--lamp); outline-offset: var(--px); }
+@media (hover: hover) { .w-note-card:hover { outline: var(--px) solid var(--lamp); outline-offset: var(--px); } }
 
 /* the word-sized actions on a print are a thumb's height where there is a thumb */
 @media (pointer: coarse) { .w-print__actions button, .w-tool, .w-lantern, .w-reply__when button, .w-pin__kind, .w-pin__name, .w-pin__select, .w-print__by, .w-reply__input { min-height: var(--tap); } }
 
-/* the label type on the wall, as on the other sheets: the bitmap face on what can be pressed and what is counted, the text face on every word */
-.w-print__actions button, .w-tool, .w-lantern, .w-reply__when button { font-family: var(--font-data); font-weight: 400; }
+/* the words that can be pressed on a sign: the text face, sentence case; what is counted is the game's (the lantern's count, a stack) */
+.w-print__actions button, .w-tool, .w-reply__when button { font-family: var(--font-text); font-weight: 650; }
 
 /* the roll call: a member's cover print faded behind their poster */
 .b-poster--crew.has-cover { overflow: hidden; }
@@ -496,7 +487,7 @@
 .w-board .w-note-card { flex: none; height: calc(100% - var(--hang)); }
 /* the notice strip in the room */
 .w-strip__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-2) var(--sp-4); margin-bottom: var(--sp-3); }
-.w-strip__title { font-family: var(--font-display); font-weight: 400; font-size: var(--fs-lg); color: var(--paper); }
+.w-strip__title { font-family: var(--font-wide); font-weight: 850; letter-spacing: var(--track-wide); font-size: var(--fs-lg); color: var(--cloud); }
 /* the rail keeps the bars' overhang and the boards' shadow inside what it scrolls */
 .w-strip .b-rail { gap: var(--sp-3); padding: 2px 3px 6px; align-items: stretch; }
 /* in the crew's room the strip hangs under the wanted board, a step down from it */
@@ -521,24 +512,24 @@
 @media (hover: hover) { .w-link:hover { text-decoration-thickness: calc(var(--px) * 1.5); } }
 @media (hover: hover) { .w-mention:hover { text-decoration: underline var(--px); text-underline-offset: 0.3em; } }
 /* the one looking, called by name: the lantern's own light behind the name */
-.w-mention.is-me { padding-inline: var(--px); background: var(--lantern); color: var(--ink); box-shadow: 0 var(--px) 0 var(--lantern-deep); }
+.w-mention.is-me { padding-inline: var(--px); background: var(--lamp); color: var(--ink); box-shadow: 0 var(--px) 0 var(--lamp-deep); }
 
 .w-call { container-type: inline-size; display: grid; justify-items: center; gap: var(--sp-2); padding: var(--sp-6) var(--sp-4) var(--sp-4); text-align: center; }
 .w-call__mast { max-width: 16rem; }
 .w-call__reward { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: var(--sp-1) var(--sp-2); }
-.w-call__pay { font-family: var(--font-data); font-size: var(--fs-data); line-height: 1.3; color: var(--tc-red); overflow-wrap: anywhere; }
+.w-call__pay { font-family: var(--font-game); font-size: var(--fs-game); line-height: 1.3; color: var(--redstone-ink); overflow-wrap: anywhere; }
 .w-call__state { font-size: var(--fs-sm); color: var(--ink-soft); }
 /* the name on the line's baseline, the head centred beside it (as .t-notice__who, taflan.css) */
-.w-call__who { display: inline-flex; align-items: baseline; gap: var(--sp-1); color: var(--lantern-ink); font-weight: 600; text-decoration: none; }
+.w-call__who { display: inline-flex; align-items: baseline; gap: var(--sp-1); color: var(--lamp-ink); font-weight: 600; text-decoration: none; }
 .w-call__who img { align-self: center; width: 1rem; height: 1rem; image-rendering: pixelated; }
 @media (hover: hover) { .w-call__who:hover { text-decoration: underline var(--px); text-underline-offset: 0.3em; } }
 .w-call__acts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); margin-top: var(--sp-1); }
 /* on a dark wood the sign's own inks are pale; on the notice's paper they are the paper's */
-.w-print .w-call .b-btn { color: var(--lantern-ink); border-color: var(--lantern-ink); }
-.w-print .w-call .b-btn:focus-visible { background: var(--lantern-ink); color: var(--paper); }
-@media (hover: hover) { .w-print .w-call .b-btn:hover { background: var(--lantern-ink); color: var(--paper); } }
-.w-print .w-call .b-btn--solid { background: var(--lantern); color: var(--ink); }
-.w-print .w-call .b-err { color: var(--tc-red); }
+.w-print .w-call .b-btn { color: var(--lamp-ink); border-color: var(--lamp-ink); }
+.w-print .w-call .b-btn:focus-visible { background: var(--lamp-ink); color: var(--cloud); }
+@media (hover: hover) { .w-print .w-call .b-btn:hover { background: var(--lamp-ink); color: var(--cloud); } }
+.w-print .w-call .b-btn--solid { background: var(--lamp); color: var(--ink); }
+.w-print .w-call .b-err { color: var(--redstone-ink); }
 /* paid: the stamp goes on askew, as a stamp does, over a notice gone pale.
    Pale in the paper's faint ink rather than see-through, so its words still
    read (4.8:1; at six tenths of their ink they were 2.4 to 2.9:1), and who
@@ -550,13 +541,13 @@
   right: var(--sp-4);
   top: var(--sp-5);
   padding: var(--px) var(--sp-2);
-  border: calc(var(--px) * 2) solid var(--tc-red);
-  color: var(--tc-red);
-  font-family: var(--font-display);
+  border: calc(var(--px) * 2) solid var(--redstone-ink);
+  color: var(--redstone-ink);
+  font-family: var(--font-wide);
+  font-weight: 850;
   font-size: var(--fs-lg);
   line-height: 1.1;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
   transform: rotate(-12deg);
   mix-blend-mode: multiply;
   pointer-events: none;
@@ -578,16 +569,16 @@
   text-align: left;
   color: var(--sign-ink);
   border: var(--px) solid var(--sign-rim);
-  box-shadow: var(--bevel-in);
+  box-shadow: none;
 }
 /* the share of the crew that chose it, filling the row from the left: one transform, so it grows smoothly as votes come */
 .w-poll__fill { position: absolute; inset: 0; background: var(--sign-line); transform: scaleX(var(--share, 0)); transform-origin: left; transition: transform var(--dur-3) var(--ease-out); pointer-events: none; }
 .w-poll__choice > :not(.w-poll__fill) { position: relative; }
 .w-poll__text { min-width: 0; overflow-wrap: anywhere; }
-.w-poll__won { margin-left: var(--sp-2); font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--sign-lantern); }
+.w-poll__won { margin-left: var(--sp-2); font-size: var(--fs-sm); font-weight: 650; color: var(--sign-lantern); }
 .w-poll__heads { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--px); max-width: 7rem; }
-.w-poll__heads img { width: 1rem; height: 1rem; image-rendering: pixelated; box-shadow: 0 0 0 var(--px) var(--wood-dark); }
-.w-poll__count { min-width: 1.5ch; font-family: var(--font-data); font-size: var(--fs-data); text-align: right; font-variant-numeric: tabular-nums; }
+.w-poll__heads img { width: 1rem; height: 1rem; image-rendering: pixelated; box-shadow: 0 0 0 2px var(--night); }
+.w-poll__count { min-width: 1.5ch; font-family: var(--font-game); font-size: var(--fs-game); text-align: right; font-variant-numeric: tabular-nums; }
 .w-poll__choice:not([disabled]) { cursor: pointer; }
 @media (hover: hover) { .w-poll__choice:not([disabled]):hover { border-color: var(--sign-lantern); } }
 .w-poll__choice:focus-visible { outline: var(--px) solid var(--sign-lantern); outline-offset: var(--px); }
@@ -607,10 +598,10 @@
 
 /* the pin slot's three kinds: what goes up is chosen along its top edge */
 .w-pin__kinds { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
-.w-pin__kind { min-height: 2.25rem; padding: var(--sp-1) var(--sp-3); font-family: var(--font-data); font-size: var(--fs-data); letter-spacing: 0.04em; text-transform: uppercase; color: var(--sign-lantern); border: var(--px) solid transparent; }
+.w-pin__kind { min-height: 2.25rem; padding: var(--sp-1) var(--sp-3); font-weight: 650; font-size: var(--fs-sm); color: var(--sign-lantern); border: var(--px) solid transparent; }
 @media (hover: hover) { .w-pin__kind:not(.is-on):hover { border-color: var(--sign-lantern); } }
-.w-pin__kind.is-on { background: var(--sign-lantern); color: var(--sign); box-shadow: var(--bevel-in); }
-.w-pin__kind:focus-visible { outline: var(--px) solid var(--ink); outline-offset: var(--px); }
+.w-pin__kind.is-on { background: var(--sign-lantern); color: var(--ink); box-shadow: inset 0 -3px 0 var(--lamp-deep); }
+.w-pin__kind:focus-visible { outline: 3px solid var(--lamp); outline-offset: var(--px); }
 .w-pin__names { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-2); margin-top: calc(var(--sp-2) * -1); }
 .w-pin__name { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: 2rem; padding-inline: var(--sp-2); color: var(--sign-lantern); font-weight: 600; border: var(--px) solid var(--sign-rim); background: var(--sign); }   /* on the board's own oak, 4.9:1; the grain's darker shade put the ink at 4.0 */
 .w-pin__name img { width: 1rem; height: 1rem; image-rendering: pixelated; }
@@ -645,9 +636,9 @@
   width: var(--w-slot);
   height: var(--w-slot);
   padding: 0;
-  color: var(--tc-white);
-  background: var(--dusk-2);
-  box-shadow: var(--bevel-in), 0 0 0 var(--px) var(--wood-dark);
+  color: var(--text-soft);
+  background: var(--pitch);
+  box-shadow: var(--bevel-in), 0 0 0 2px var(--night);
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
@@ -658,10 +649,10 @@
   z-index: 2;
   right: 0;
   bottom: 0;
-  font-family: var(--font-data);
+  font-family: var(--font-game);
   font-size: var(--fs-data);
   line-height: 1;
-  color: var(--paper);
+  color: var(--chat-white);
   text-shadow: var(--px) var(--px) 0 var(--night);
   pointer-events: none;
 }
@@ -675,7 +666,7 @@
 .w-slot[disabled] { cursor: default; }
 .w-slot[aria-busy='true'] { cursor: progress; }
 /* in hand: a pixel of night round the slot and a frame of light round that */
-.w-slot.is-mine { z-index: 1; box-shadow: var(--bevel-in), 0 0 0 var(--px) var(--night), 0 0 0 calc(var(--px) * 2) var(--paper); }
+.w-slot.is-mine { z-index: 1; box-shadow: var(--bevel-in), 0 0 0 2px var(--night), 0 0 0 4px var(--cloud); }
 /* An item given pops into its slot the way the game's do when one is picked
    up: drawn half as wide and half as tall again, coming back to itself over
    five of the game's ticks, from its foot, at the game's even pace. */
@@ -684,8 +675,8 @@
 /* the empty slot after them: a plus in the slot, lit while the inventory is open */
 .w-slot__plus { width: calc(var(--px) * 8); height: calc(var(--px) * 8); background: currentColor; -webkit-mask: var(--w-plus) center / contain no-repeat; mask: var(--w-plus) center / contain no-repeat; }
 .w-slot--add { --w-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h2v3h3v2H5v3H3V5H0V3h3z'/%3E%3C/svg%3E"); }
-@media (hover: hover) { .w-slot--add:hover { color: var(--paper); } }
-.w-slot--add.is-open { color: var(--lantern); }
+@media (hover: hover) { .w-slot--add:hover { color: var(--cloud); } }
+.w-slot--add.is-open { color: var(--lamp); }
 /* the slot's tag stands above it, wrapping at a width (Reactions.tsx keeps it on the screen);
    on a phone, where nothing points at it, it would only widen the page unseen */
 .w-slot.b-tip::after { width: max-content; max-width: 15rem; white-space: normal; text-align: center; }
@@ -703,13 +694,13 @@
   margin-inline: calc(var(--sp-4) * -1);
   padding: var(--sp-3) var(--sp-4) 0;
   border-top: var(--px) solid var(--sign-line);
-  box-shadow: inset 0 var(--px) 0 rgb(from var(--glint) r g b / 0.3);
+  
   animation: w-inv-in var(--dur-2) var(--ease-out) both;
 }
 @keyframes w-inv-in { from { opacity: 0; transform: translateY(calc(var(--px) * -3)); } }
 @media (prefers-reduced-motion: reduce) { .w-inv { animation: none; } }
 .w-inv__head { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); padding-inline: var(--sp-1); }
-.w-inv__title { font-family: var(--font-data); font-size: var(--fs-data); letter-spacing: 0.04em; text-transform: uppercase; color: var(--sign-soft); }
+.w-inv__title { font-weight: 650; font-size: var(--fs-sm); color: var(--sign-soft); }
 .w-inv__body { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--sp-3) var(--sp-4); padding: var(--px) var(--px) 0; }
 .w-inv__slots { display: grid; grid-template-columns: repeat(4, var(--w-slot)); gap: var(--px); }
 @container (min-width: 20rem) { .w-inv__slots { grid-template-columns: repeat(8, var(--w-slot)); } }
@@ -728,19 +719,19 @@
   padding: calc(var(--px) * 3) calc(var(--px) * 5);
   background: var(--game-tip);
   border: var(--px) solid var(--game-tip);
-  clip-path: var(--notch);
-  color: var(--paper);
+
+  color: var(--cloud);
   font-size: var(--fs-sm);
   line-height: 1.45;
 }
 .w-inv__tip::before { content: ''; position: absolute; inset: 0; border: var(--px) solid; border-image: linear-gradient(180deg, var(--game-tip-rim), var(--game-tip-rim-2)) 1; pointer-events: none; }
 .w-inv__name { font-weight: 600; overflow-wrap: anywhere; }
 .w-inv__says { color: var(--game-tip-lore); }
-.w-inv__who { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); margin-top: var(--px); color: var(--tc-white); }
+.w-inv__who { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1); margin-top: var(--px); color: var(--text-soft); }
 .w-inv__who img { width: 1rem; height: 1rem; image-rendering: pixelated; }
 .w-inv__who span { margin-left: var(--px); overflow-wrap: anywhere; }
 .w-inv__given { list-style: none; display: grid; gap: var(--sp-1); }
-.w-inv__given li { display: flex; align-items: center; gap: var(--sp-2); color: var(--tc-white); }
+.w-inv__given li { display: flex; align-items: center; gap: var(--sp-2); color: var(--text-soft); }
 .w-inv__given li span:last-child { min-width: 0; overflow-wrap: anywhere; }
 .w-inv__given .w-item { width: 1rem; height: 1rem; flex-shrink: 0; }
 
@@ -751,8 +742,8 @@
    beside the signs and is never folded. */
 .w-poster__crease { display: none; }
 @media (max-width: 1023.98px) {
-  .w-poster__crease { display: block; width: 100%; margin-top: var(--sp-2); padding: var(--sp-2) 0; border: 0; border-top: var(--px) dashed var(--ink-faint); border-bottom: var(--px) dashed var(--ink-faint); background: none; color: var(--lantern-ink); font-family: var(--font-data); font-size: var(--fs-data); letter-spacing: 0.04em; text-transform: uppercase; text-align: center; cursor: pointer; }
-  .w-poster__crease:focus-visible { outline: var(--px) solid var(--lantern-ink); outline-offset: var(--px); }
+  .w-poster__crease { display: block; width: 100%; margin-top: var(--sp-2); padding: var(--sp-2) 0; border: 0; border-top: var(--px) dashed var(--ink-faint); border-bottom: var(--px) dashed var(--ink-faint); background: none; color: var(--lamp-ink); font-weight: 650; font-size: var(--fs-sm); text-align: center; cursor: pointer; }
+  .w-poster__crease:focus-visible { outline: var(--px) solid var(--lamp-ink); outline-offset: var(--px); }
   .w-poster__fold:not(.is-open) { display: none; }
 }
 /* what the others have and this member has not: the game's dim unearned
@@ -762,7 +753,7 @@
 .w-adv__item.is-unearned :is(.w-adv__title, .w-adv__when) { color: var(--ink-faint); }
 .w-adv__head--left, .w-adv__list--left { margin-top: var(--sp-4); }
 /* a sign's own link, beside the lantern and the hotbar */
-.w-print__share { padding: 0 var(--sp-1); border: 0; background: none; font-family: var(--font-data); font-size: var(--fs-data); letter-spacing: 0.04em; text-transform: uppercase; color: var(--sign-lantern); min-height: 2rem; cursor: pointer; }
+.w-print__share { padding: 0 var(--sp-1); border: 0; background: none; font-weight: 650; font-size: var(--fs-sm); color: var(--sign-lantern); min-height: 2rem; cursor: pointer; }
 @media (hover: hover) { .w-print__share:hover { color: var(--sign-ink); } }
 .w-print__share:focus-visible { outline: var(--px) solid var(--sign-lantern); outline-offset: var(--px); }
 

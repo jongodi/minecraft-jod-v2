@@ -328,7 +328,7 @@ export default function Composer({ username, places, onPinned, active = true, co
               )}
             </div>
           ))}
-          {choices.length < LIMITS.choicesMax && <button type="button" className="w-tool w-pin__more" onClick={() => setChoices(cs => [...cs, { id: ++choiceSeq.current, text: '' }])} disabled={pinning}>bæta við svari</button>}
+          {choices.length < LIMITS.choicesMax && <button type="button" className="w-tool w-pin__more" onClick={() => setChoices(cs => [...cs, { id: ++choiceSeq.current, text: '' }])} disabled={pinning}>Bæta við svari</button>}
         </div>
       )}
 

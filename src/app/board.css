@@ -3,8 +3,9 @@
    crew's own pages. Not on the home page's first paint: the rooms that
    hang these (Crew.tsx, Shelf.tsx) bring this sheet with their own code
    when they are first opened (or warmed while the page is idle), and the
-   crew pages import it themselves. The paper itself, the campfire and
-   the effects, which the home page draws at once, are in badlands.css.
+   crew pages import it themselves. The slab of cloud they are printed on
+   (.b-paper), the campfire and the effects, which the home page draws at
+   once, are in badlands.css.
    ═══════════════════════════════════════════════════════════════ */
 
 /* The wanted board: one poster per charge, the top three on each, laid out
@@ -23,60 +24,60 @@
 .b-poster > * { min-width: 0; max-width: 100%; }
 /* the seal at the foot, in the poster's lower right corner */
 .b-poster > .b-poster__seal { justify-self: end; margin-top: var(--sp-3); }
-/* The masthead: the one word every wanted poster leads with, in the sign
-   painter's slab across the top, sized to the poster it is printed on, over
+/* The masthead: the one word every wanted poster leads with, in capitals
+   in the wide cut across the top, sized to the poster it is printed on, over
    a double rule the way a letterpress poster sets its heading off. */
 .b-poster__mast {
   display: block;
   width: 100%;
   padding-bottom: var(--sp-2);
-  border-bottom: calc(var(--px) * 3) double var(--ink-soft);
-  font-family: var(--font-display);
-  font-weight: 400;
-  /* the word is 6.43 em wide in the slab, so an eighth of the poster's width keeps it to 80 %;
+  border-bottom: 6px double var(--ink);
+  font-family: var(--font-wide);
+  font-weight: 850;
+  /* the word is about 7.4 em wide in the wide cut, so a tenth of the poster's width keeps it to three quarters;
      the floor is the smallest size in the scale, for the narrowest roll-call cards */
-  font-size: clamp(var(--fs-sm), 12.5cqi, var(--fs-xl));
+  font-size: clamp(var(--fs-sm), 10cqi, var(--fs-xl));
   line-height: 1;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--ink);
   white-space: nowrap;
 }
 /* the alias the charge earns its outlaw, in red ink under the name, in the quotes Icelandic print uses */
-.b-poster__alias { margin-top: var(--sp-1); font-weight: 600; font-size: var(--fs-md); line-height: 1.3; color: var(--tc-red); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.b-poster__alias { margin-top: var(--sp-1); font-weight: 600; font-size: var(--fs-md); line-height: 1.3; color: var(--redstone-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .b-poster__charge { margin-top: var(--px); font-size: var(--fs-sm); line-height: 1.4; color: var(--ink-soft); text-wrap: balance; }
 .b-poster__bounty { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 var(--sp-2); margin-top: var(--sp-2); }
 .b-poster__bounty .b-poster__val { margin-top: 0; }
-/* the outlaw: the face large in a wooden frame, the name in the slab under it */
+/* the outlaw: the face large in a frame of ink, the name in the wide cut under it */
 .b-poster__lead { display: grid; justify-items: center; width: 100%; margin-top: var(--sp-4); text-decoration: none; color: var(--ink); }
-.b-poster__img { width: 3rem; padding: calc(var(--px) * 2); background: var(--wood); box-shadow: inset 0 0 0 var(--px) var(--wood-light); transition: box-shadow var(--dur-2) var(--ease-out); }
+.b-poster__img { width: 3rem; padding: 3px; background: var(--ink); transition: box-shadow var(--dur-2) var(--ease-out); }
 .b-poster__lead .b-poster__img { width: 6.5rem; }
 .b-poster__img img { width: 100%; aspect-ratio: 1; object-fit: cover; image-rendering: pixelated; display: block; }
-.b-poster__lead:focus-visible .b-poster__img { box-shadow: 0 0 0 var(--px) var(--lantern-ink); }
-@media (hover: hover) { .b-poster__lead:hover .b-poster__img { box-shadow: 0 0 0 var(--px) var(--lantern-ink); } }
-/* the outlaw's name is the poster's title, in the slab and its own casing; the numbers are the server's, in the bitmap face */
-.b-poster__name { width: 100%; margin-top: var(--sp-2); font-family: var(--font-display); font-weight: 400; font-size: clamp(var(--fs-sm), 14cqi, var(--fs-lg)); line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.b-poster__lead:focus-visible .b-poster__name { color: var(--lantern-ink); }
-@media (hover: hover) { .b-poster__lead:hover .b-poster__name { color: var(--lantern-ink); } }
-.b-poster__val { margin-top: var(--px); font-family: var(--font-data); font-size: var(--fs-data); line-height: 1.3; color: var(--tc-red); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.b-poster__lead:focus-visible .b-poster__img { box-shadow: 0 0 0 3px var(--lamp); }
+@media (hover: hover) { .b-poster__lead:hover .b-poster__img { box-shadow: 0 0 0 3px var(--lamp); } }
+/* the outlaw's name is the poster's title, in the wide cut and its own casing; the numbers are the server's, in the game's face */
+.b-poster__name { width: 100%; margin-top: var(--sp-2); font-family: var(--font-wide); font-weight: 850; letter-spacing: var(--track-wide); font-size: clamp(var(--fs-sm), 14cqi, var(--fs-lg)); line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.b-poster__lead:focus-visible .b-poster__name { color: var(--lamp-ink); }
+@media (hover: hover) { .b-poster__lead:hover .b-poster__name { color: var(--lamp-ink); } }
+.b-poster__val { margin-top: var(--px); line-height: 1.3; color: var(--redstone-ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .b-poster__rule { width: 100%; height: var(--px); margin-top: var(--sp-3); background: var(--ink); opacity: 0.22; }
 .b-poster__rest { width: 100%; margin-top: var(--sp-1); list-style: none; display: grid; }
 /* a row under the rule: the rank and the head down the side, the name with its number on the line beneath; at the bitmap face's size the two did not share a line on a poster this wide */
 .b-poster__row { display: grid; grid-template-columns: 1.5rem 1rem minmax(0, 1fr); align-items: center; gap: 0 var(--sp-2); padding-block: var(--sp-1); text-decoration: none; color: var(--ink); text-align: left; }
 .b-poster__row .b-poster__rank, .b-poster__row .b-poster__head { grid-row: span 2; }
 .b-poster__row .b-poster__who, .b-poster__row .b-poster__num { grid-column: 3; }
-.b-poster__row:focus-visible { color: var(--lantern-ink); }
-@media (hover: hover) { .b-poster__row:hover { color: var(--lantern-ink); } }
-.b-poster__rank { font-family: var(--font-data); font-size: var(--fs-data); color: var(--ink-faint); }
+.b-poster__row:focus-visible { color: var(--lamp-ink); }
+@media (hover: hover) { .b-poster__row:hover { color: var(--lamp-ink); } }
+.b-poster__rank { color: var(--ink-faint); }
 .b-poster__head { width: 1rem; height: 1rem; box-shadow: 0 0 0 1px var(--ink-soft); }
 .b-poster__head img { width: 100%; height: 100%; image-rendering: pixelated; object-fit: cover; }
 .b-poster__who { font-weight: 600; font-size: var(--fs-sm); line-height: 1.4; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.b-poster__num { font-family: var(--font-data); font-size: var(--fs-data); line-height: 1.3; color: var(--tc-red); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.b-poster__num { line-height: 1.3; color: var(--redstone-ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
 /* the week's outlaw, under the three of all time: a dashed rule in red ink, a small heading, one row without a rank */
-.b-poster__rule--week { height: 0; margin-top: var(--sp-3); background: none; border-top: var(--px) dashed var(--tc-red); opacity: 0.45; }
-.b-poster__weekhead { width: 100%; margin-top: var(--sp-2); font-weight: 600; font-size: var(--fs-sm); letter-spacing: 0.04em; text-transform: uppercase; color: var(--tc-red); text-align: left; }
+.b-poster__rule--week { height: 0; margin-top: var(--sp-3); background: none; border-top: var(--px) dashed var(--redstone-ink); opacity: 0.45; }
+.b-poster__weekhead { width: 100%; margin-top: var(--sp-2); font-weight: 700; font-size: var(--fs-sm); color: var(--redstone-ink); text-align: left; }
 /* which week, in the ink of the rows under it rather than the red of the charge */
-.b-poster__weekspan { font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--ink-soft); }
+.b-poster__weekspan { font-weight: 400; color: var(--ink-soft); }
 /* The full width, as its label and the ranked rows above are: the poster
    centres what it holds, and the week's row stood shrunk in the middle, off
    every edge above it. The rank's column is a fixed width so the week's
@@ -135,16 +136,16 @@
   transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-3) var(--ease-out);
 }
 /* the tag, nailed to the front: the pack's drawing on paper, a pixel nail at its top */
-.b-stock__label { position: relative; z-index: 1; display: grid; place-items: center; width: 58%; aspect-ratio: 1; padding: calc(var(--px) * 3) calc(var(--px) * 2) calc(var(--px) * 2); background: var(--paper); clip-path: var(--notch); box-shadow: var(--lift-1); }
+.b-stock__label { position: relative; z-index: 1; display: grid; place-items: center; width: 58%; aspect-ratio: 1; padding: calc(var(--px) * 3) calc(var(--px) * 2) calc(var(--px) * 2); background: var(--cloud); box-shadow: var(--lift-1); }
 .b-stock__label::before { content: ''; position: absolute; top: var(--px); left: calc(50% - var(--px)); width: calc(var(--px) * 2); height: calc(var(--px) * 2); background: var(--ink-faint); }
 .b-stock__label svg { width: 100%; height: 100%; display: block; }
 /* the crate being read lifts off the shelf and takes a rim of lantern light;
    the pressed one (pinned by a tap) keeps it. Touch drives .is-shown itself. */
 .b-stock__crate.is-shown {
   transform: translateY(calc(var(--px) * -2));
-  box-shadow: inset 0 0 0 calc(var(--px) * 3) var(--wood), inset 0 0 0 calc(var(--px) * 4) var(--wood-light), var(--bevel), 0 0 0 var(--px) var(--lantern);
+  box-shadow: inset 0 0 0 calc(var(--px) * 3) var(--wood), inset 0 0 0 calc(var(--px) * 4) var(--wood-light), var(--bevel), 0 0 0 var(--px) var(--lamp);
 }
-.b-stock__crate[aria-pressed='true'] { box-shadow: inset 0 0 0 calc(var(--px) * 3) var(--wood), inset 0 0 0 calc(var(--px) * 4) var(--wood-light), var(--bevel-in), 0 0 0 var(--px) var(--lantern); }
+.b-stock__crate[aria-pressed='true'] { box-shadow: inset 0 0 0 calc(var(--px) * 3) var(--wood), inset 0 0 0 calc(var(--px) * 4) var(--wood-light), var(--bevel-in), 0 0 0 var(--px) var(--lamp); }
 /* The crate opens as a chest does in the game: its lid, a plank across the
    top, lifts and tips back on its hinge at the left, and the lamplight inside
    falls on the tag. Pointed at or tapped; the pinned one stays open. */
@@ -156,7 +157,7 @@
   right: calc(var(--px) * -1);
   top: calc(var(--px) * -1);
   height: 15%;
-  background: var(--plank);
+  background: var(--wood);
   box-shadow: inset 0 0 0 var(--px) rgb(from var(--night) r g b / 0.35), var(--lift-1);
   transform-origin: 0 100%;
   transition: transform var(--dur-2) var(--ease-out);
@@ -165,7 +166,7 @@
   content: '';
   position: absolute;
   inset: calc(var(--px) * 4);
-  background: radial-gradient(ellipse 70% 55% at 50% 0%, color-mix(in srgb, var(--lantern) 55%, transparent), transparent 70%);
+  background: radial-gradient(ellipse 70% 55% at 50% 0%, color-mix(in srgb, var(--lamp) 55%, transparent), transparent 70%);
   opacity: 0;
   transition: opacity var(--dur-2) var(--ease-out);
   pointer-events: none;
@@ -203,7 +204,7 @@
 .b-stock > .b-hang { max-width: 34rem; }
 @media (min-width: 900px) { .b-stock > .b-hang { position: sticky; top: 0; } .b-counter { min-height: 9rem; } .b-counter__slip { align-items: flex-start; } }
 .b-counter__slip { display: flex; align-items: center; gap: var(--sp-4); animation: b-slip var(--dur-3) var(--ease-out) both; }
-.b-counter__glyph { flex-shrink: 0; display: grid; place-items: center; width: 3rem; height: 3rem; padding: var(--sp-1); background: var(--paper-2); box-shadow: inset 0 0 0 var(--px) rgb(from var(--ink) r g b / 0.2); animation: b-land var(--dur-3) var(--ease-out) both; animation-delay: var(--dur-0); }
+.b-counter__glyph { flex-shrink: 0; display: grid; place-items: center; width: 3rem; height: 3rem; padding: var(--sp-1); background: var(--cloud-side); box-shadow: inset 0 0 0 var(--px) rgb(from var(--ink) r g b / 0.2); animation: b-land var(--dur-3) var(--ease-out) both; animation-delay: var(--dur-0); }
 .b-counter__text { animation: b-slip var(--dur-3) var(--ease-out) both; }
 @keyframes b-slip { from { opacity: 0; transform: translateX(calc(var(--px) * -6)); } to { opacity: 1; transform: none; } }
 @keyframes b-land { from { opacity: 0; transform: translateY(calc(var(--px) * -4)); } to { opacity: 1; transform: none; } }
@@ -211,11 +212,11 @@
 /* nothing picked: the game's own empty slot, sunk into the paper (shade above
    and left, light below and right, the bevel turned inside out), where the
    hatching stood in for a picture that had not loaded */
-.b-counter__glyph:empty { background: color-mix(in oklab, var(--paper-2), var(--ink) 8%); box-shadow: inset var(--px) var(--px) 0 rgb(from var(--ink) r g b / 0.32), inset calc(var(--px) * -1) calc(var(--px) * -1) 0 rgba(255, 248, 232, 0.7); }
+.b-counter__glyph:empty { background: color-mix(in oklab, var(--cloud-side), var(--ink) 8%); box-shadow: inset var(--px) var(--px) 0 rgb(from var(--ink) r g b / 0.32), inset calc(var(--px) * -1) calc(var(--px) * -1) 0 rgb(255 255 255 / 0.8); }
 .b-counter__glyph svg { width: 100%; height: 100%; display: block; }
 .b-counter__text { display: grid; gap: var(--px); min-width: 0; }
 .b-counter__name { font-weight: 600; font-size: var(--fs-md); line-height: 1.3; color: var(--ink); }
-.b-counter__meta { font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-faint); }
+.b-counter__meta { font-size: var(--fs-sm); font-weight: 650; color: var(--ink-faint); }
 .b-counter__desc { margin-top: var(--sp-1); font-size: var(--fs-sm); line-height: 1.45; color: var(--ink-soft); }
 
 /* ─── crew pages ──────────────────────────────────────────────────
@@ -228,19 +229,18 @@
 /* The tabs take their own line under the title and the lede at every width.
    Beside the lede they fitted in the stand-in face and not in the pixel face,
    so they jumped under it as the font came in: a third of the screen moved. */
-/* The notice board: the eight posters hang on one long board of planks,
-   capped along its top and held up by a post at each end that runs down
-   past it into the ground, standing in front of the far ridge under the
-   stars. Each poster stands off the boards by its hard shadow (.b-hang). */
+/* The notice board: the eight posters hang on one long slab of the night,
+   lit along its top and held up by a post at each end that runs down past
+   it, under the edge of the clouds. Each poster stands off it by its hard
+   shadow (.b-hang). */
 .b-rollcall {
   position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--sp-5) var(--sp-3);
   padding: var(--sp-5) var(--sp-3) var(--sp-6);
-  background: var(--plank);
-  background-size: 100% 2.75rem;
-  box-shadow: 0 calc(var(--px) * -4) 0 var(--wood-dark), inset 0 0 0 var(--px) rgb(from var(--night) r g b / 0.35), 0 calc(var(--px) * 3) 0 rgb(from var(--night) r g b / 0.45);
+  background: var(--night-2);
+  box-shadow: inset 0 4px 0 var(--night-4), var(--lift-2);
 }
 .b-rollcall::before, .b-rollcall::after {
   content: '';
@@ -249,7 +249,7 @@
   top: calc(var(--sp-4) * -1);
   bottom: calc(var(--sp-8) * -1);
   width: calc(var(--px) * 7);
-  background: var(--plank-up);
+  background: var(--night-3);
 }
 .b-rollcall::before { left: calc(var(--px) * -4); }
 .b-rollcall::after { right: calc(var(--px) * -4); }
@@ -264,18 +264,18 @@
    the poster's corner, and its light warm on the paper, as the lantern burns
    behind the portraits of whoever is in, in the crew's room. */
 .b-poster__lamp { position: absolute; z-index: 2; top: -3.25rem; right: calc(var(--sp-2) * -1); width: 2rem; pointer-events: none; }
-.b-poster__lamp::before { content: ''; display: block; width: var(--px); height: 1rem; margin-inline: auto; background: repeating-linear-gradient(180deg, var(--ink-faint) 0 var(--px), transparent var(--px) calc(var(--px) * 2)); }
+.b-poster__lamp::before { content: ''; display: block; width: var(--px); height: 1rem; margin-inline: auto; background: repeating-linear-gradient(180deg, var(--iron-light) 0 2px, transparent 2px 4px); }
 .b-poster__lamp .b-lantern { width: 2rem; height: 3rem; }
 /* the lantern's light on the board round the poster: a pool painted once
    behind it, not a blurred shadow filtered on every frame the poster swings */
 .b-rollcall > .b-hang.is-in { isolation: isolate; }
-.b-rollcall > .b-hang.is-in::before { content: ''; position: absolute; inset: -2.5rem -2rem; z-index: -1; background: radial-gradient(closest-side, rgb(from var(--lantern) r g b / 0.4), rgb(from var(--lantern) r g b / 0.12) 60%, transparent); pointer-events: none; }
+.b-rollcall > .b-hang.is-in::before { content: ''; position: absolute; inset: -2.5rem -2rem; z-index: -1; background: radial-gradient(closest-side, rgb(from var(--lamp) r g b / 0.4), rgb(from var(--lamp) r g b / 0.12) 60%, transparent); pointer-events: none; }
 .b-poster--crew { padding: var(--sp-6) var(--sp-3) var(--sp-4); text-decoration: none; }
 /* the torn edge cuts off a ring drawn outside the poster, so it is drawn inside, clear of the tears */
-.b-poster--crew:focus-visible { outline: calc(var(--px) * 2) solid var(--lantern-ink); outline-offset: calc(var(--px) * -6); }
+.b-poster--crew:focus-visible { outline: calc(var(--px) * 2) solid var(--lamp-ink); outline-offset: calc(var(--px) * -6); }
 .b-poster--crew .b-poster__img { margin-top: var(--sp-4); width: min(100%, 7.5rem); }
 .b-poster--crew .b-poster__name { margin-top: var(--sp-3); }
-.b-poster__reward { font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-faint); }
+.b-poster__reward { font-size: var(--fs-sm); font-weight: 650; color: var(--ink-faint); }
 .b-poster__meta { margin-top: var(--sp-2); font-size: var(--fs-sm); color: var(--ink-faint); }
 /* when a member was last in the game: small print in the faint ink, as the meta line is */
 .b-poster__seen { margin-top: var(--sp-2); font-size: var(--fs-sm); color: var(--ink-faint); }
@@ -297,17 +297,16 @@
    twice the size of the rest, two columns and two rows of the board on a
    wide screen and its whole width on a phone; the board's one hierarchy,
    and it is earned in the game. The whole figure in its frame as on their
-   wall, the name at a title's size, the word for it in the bitmap face in
-   red, and the aliases their charges earn them; the seal at the foot. */
+   wall, the name at a title's size, the word for it in red, and the aliases their charges earn them; the seal at the foot. */
 .b-rollcall > .b-rollcall__most { grid-column: 1 / -1; }
 @media (min-width: 640px) { .b-rollcall > .b-rollcall__most { grid-column: span 2; grid-row: span 2; } }
 .b-poster--most { display: flex; flex-direction: column; align-items: center; padding: var(--sp-6) var(--sp-5) var(--sp-4); }
-.b-poster__kicker { margin-top: var(--sp-4); font-family: var(--font-data); font-size: var(--fs-data); line-height: 1.3; letter-spacing: 0.04em; text-transform: uppercase; color: var(--tc-red); }
+.b-poster__kicker { margin-top: var(--sp-4); font-weight: 700; font-size: var(--fs-md); line-height: 1.3; color: var(--redstone-ink); }
 .b-poster--most .b-poster__img--full { width: min(38%, 9.5rem); margin-top: var(--sp-3); }
 @media (max-width: 639.98px) { .b-poster--most .b-poster__img--full { width: 6.5rem; } }
-.b-poster__img--full img { aspect-ratio: 1 / 2; object-fit: contain; object-position: center bottom; background: var(--paper-2); }
+.b-poster__img--full img { aspect-ratio: 1 / 2; object-fit: contain; object-position: center bottom; background: var(--sky-low); }
 .b-poster--most .b-poster__name { margin-top: var(--sp-3); font-size: clamp(var(--fs-lg), 12cqi, var(--fs-2xl)); }
-.b-poster__aliases { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--sp-3); margin-top: var(--sp-2); font-weight: 600; font-size: var(--fs-lg); line-height: 1.3; color: var(--tc-red); }
+.b-poster__aliases { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--sp-3); margin-top: var(--sp-2); font-weight: 600; font-size: var(--fs-lg); line-height: 1.3; color: var(--redstone-ink); }
 .b-poster--most .b-poster__charge { margin-top: var(--sp-1); font-size: var(--fs-md); }
 .b-poster--most .b-poster__note { margin-top: var(--sp-4); font-size: var(--fs-md); }
 /* one column held to the ledger's own width: an implicit track sized itself
@@ -336,40 +335,41 @@
 .b-stat::after { content: ''; order: 1; flex: 1 1 1rem; min-width: 1rem; border-bottom: var(--px) dotted var(--ink-faint); transform: translateY(-0.3em); }
 .b-stat.is-led + .b-stat:not(.is-led) { margin-top: var(--sp-2); }
 .b-stat__k { order: 0; min-width: 0; font-size: var(--fs-sm); line-height: 1.4; color: var(--ink-soft); }
-.b-stat__k b { display: block; font-weight: 600; color: var(--tc-red); overflow-wrap: break-word; }
+.b-stat__k b { display: block; font-weight: 600; color: var(--redstone-ink); overflow-wrap: break-word; }
 .b-stat__k small { display: block; font-size: var(--fs-sm); }
-.b-stat__v { order: 2; font-family: var(--font-data); font-size: var(--fs-data); line-height: 1.4; color: var(--ink); white-space: nowrap; }
-.b-stat.is-led .b-stat__v { color: var(--tc-red); }
+.b-stat__v { order: 2; line-height: 1.4; color: var(--ink); white-space: nowrap; }
+.b-stat.is-led .b-stat__v { color: var(--redstone-ink); }
 
 /* taller than the screen (a phone on its side, the keyboard up) it scrolls from its top rather than losing both ends */
 .b-modal { position: fixed; inset: 0; z-index: var(--z-modal); background: var(--scrim); display: grid; place-items: safe center; padding: calc(var(--sp-4) + var(--safe-top)) var(--gutter) calc(var(--sp-4) + var(--safe-bottom)); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
 /* the backdrop holds focus only until a field inside can take it; no ring around the whole screen */
 .b-modal:focus { outline: none; }
 .b-modal__box { width: 100%; max-width: 22rem; padding: var(--sp-5); }
-.b-modal__title { font-family: var(--font-display); font-weight: 400; font-size: var(--fs-lg); color: var(--ink); }
+.b-modal__title { font-family: var(--font-wide); font-weight: 850; letter-spacing: var(--track-wide); font-size: var(--fs-lg); color: var(--ink); }
 .b-modal__sub { font-size: var(--fs-sm); color: var(--ink-soft); margin: var(--sp-1) 0 var(--sp-4); }
 .b-modal__actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-4); }
 .b-modal__alt { margin-top: var(--sp-3); font-size: var(--fs-sm); }
 .b-modal__alt .b-link { border: 0; padding: 0; }
 .b-modal__alt .b-link:disabled { opacity: 0.6; cursor: default; }
 .b-modal__ok { margin-top: var(--sp-3); font-size: var(--fs-sm); color: var(--ink-soft); }
-.b-modal__label { display: block; margin: var(--sp-3) 0 var(--sp-1); font-weight: 600; font-size: var(--fs-sm); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); }
+.b-modal__label { display: block; margin: var(--sp-3) 0 var(--sp-1); font-weight: 650; font-size: var(--fs-sm); color: var(--ink-soft); }
 .b-modal__sub + .b-modal__label { margin-top: 0; }
 .b-modal__check { display: flex; gap: var(--sp-2); align-items: flex-start; margin-top: var(--sp-3); font-size: var(--fs-sm); color: var(--ink-soft); cursor: pointer; }
-.b-modal__check input { margin-top: 0.2em; accent-color: var(--lantern-ink); flex: none; }
+.b-modal__check input { margin-top: 0.2em; accent-color: var(--lamp-ink); flex: none; }
 
 /* ═══════════════════════════════════════════════════════════════
-   Label type on the board: the same line badlands.css draws. The bitmap
-   face is on the tabs and every number
-   the posters carry, each at its own rule above; everything written on
-   paper is in the text face, and nothing here is set under 14 px.
+   The numbers the posters carry are the game's, so they are set in its
+   own face; everything written on a slab is in the text face, and
+   nothing here is set under 14 px.
    ═══════════════════════════════════════════════════════════════ */
 .b-poster__val,
 .b-poster__num,
 .b-poster__rank,
-.b-stat__v {
-  font-family: var(--font-data);
+.b-stat__v,
+.b-annall__day {
+  font-family: var(--font-game);
   font-weight: 400;
+  font-size: var(--fs-game);
 }
 
 /* ─── Annáll: the nights that have been (Annall.tsx) ─────────────
@@ -382,17 +382,17 @@
   flex: 0 0 auto; min-width: 7.5rem; min-height: var(--tap); scroll-snap-align: start;
   display: grid; justify-items: center; align-content: end; gap: var(--px);
   padding: var(--sp-3) var(--sp-3) var(--sp-2);
-  border: 0; border-bottom: calc(var(--px) * 2) solid var(--tc-brown);
-  background: none; box-shadow: 0 var(--px) 0 var(--wood-dark);
+  border: 0; border-bottom: 4px solid var(--grass-deep);
+  background: none; box-shadow: 0 4px 0 #4A3524;
   font: inherit; text-align: center; color: var(--text-soft); cursor: pointer;
 }
 .b-annall__fire .b-night__fire { margin-bottom: var(--sp-1); }
-.b-annall__day { font-family: var(--font-data); font-size: var(--fs-data); color: var(--paper); white-space: nowrap; }
+.b-annall__day { color: var(--text); white-space: nowrap; }
 .b-annall__sub { font-size: var(--fs-sm); color: var(--text-faint); white-space: nowrap; }
-.b-annall__fire.is-on { background: var(--veil); box-shadow: inset 0 0 0 var(--px) var(--lantern-glow), 0 var(--px) 0 var(--wood-dark); }
-.b-annall__fire.is-on .b-annall__day { color: var(--lantern); }
-.b-annall__fire:focus-visible { outline: var(--px) solid var(--lantern); outline-offset: calc(var(--px) * -1); }
-@media (hover: hover) { .b-annall__fire:hover .b-annall__day { color: var(--lantern); } }
+.b-annall__fire.is-on { background: var(--night-2); box-shadow: inset 0 3px 0 var(--lamp), 0 4px 0 #4A3524; }
+.b-annall__fire.is-on .b-annall__day { color: var(--lamp); }
+.b-annall__fire:focus-visible { outline: var(--px) solid var(--lamp); outline-offset: calc(var(--px) * -1); }
+@media (hover: hover) { .b-annall__fire:hover .b-annall__day { color: var(--lamp); } }
 .b-annall__evening { margin-block: var(--sp-5) 0; scroll-margin-top: var(--sp-4); }
 .b-annall__pics { display: grid; gap: var(--sp-2); min-width: 0; }
 .b-annall__pics .w-strip { margin-top: 0; }
@@ -411,4 +411,4 @@
 
 /* a night's total that topped every night before: a red Met stamp, struck askew the way the done stamp is */
 .b-stat.is-record .b-stat__v { position: relative; }
-.b-stat__met { position: absolute; right: calc(var(--sp-5) * -1); top: calc(var(--sp-2) * -1); padding: 0 var(--sp-1); border: var(--px) solid var(--tc-red); color: var(--tc-red); font-family: var(--font-data); font-size: var(--fs-chip); line-height: 1.6; letter-spacing: 0.08em; text-transform: uppercase; transform: rotate(-12deg); pointer-events: none; }
+.b-stat__met { position: absolute; right: calc(var(--sp-5) * -1); top: calc(var(--sp-2) * -1); padding: 0 var(--sp-1); border: var(--px) solid var(--redstone-ink); color: var(--redstone-ink); font-family: var(--font-wide); font-weight: 850; font-size: var(--fs-chip); line-height: 1.6; text-transform: uppercase; transform: rotate(-12deg); pointer-events: none; }

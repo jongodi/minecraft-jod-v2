@@ -1443,7 +1443,7 @@ html.is-map-full { overflow: hidden; }
   }
   .b-hud__tool .b-hud__word { font-family: var(--font-text); font-weight: 650; font-size: var(--fs-xs); line-height: 1.2; }
   .b-hud__tool .b-hud__sep { display: none; }
-  .b-hud__tool .b-hud__count { position: absolute; right: var(--sp-2); top: calc(var(--sp-2) + 1rem); color: var(--cloud); font-family: var(--font-game); font-size: var(--fs-sm); line-height: 1; text-shadow: var(--px) var(--px) 0 var(--night); pointer-events: none; }
+  .b-hud__tool .b-hud__count { position: absolute; right: var(--sp-2); top: calc(var(--sp-2) + 1rem); color: var(--cloud); font-family: var(--font-game); font-size: var(--fs-game); line-height: 1; text-shadow: var(--px) var(--px) 0 var(--night); pointer-events: none; }
   .b-hud__tool.b-btn.is-on::before { content: ''; position: absolute; inset: auto 0 0; height: 3px; background: var(--lamp); pointer-events: none; }
   .b-hud__tool.b-btn:focus-visible { background: var(--lamp); color: var(--ink); }
   .b-hud__tool.b-btn:focus-visible .b-hud__count { color: var(--ink); text-shadow: none; }
@@ -1516,7 +1516,7 @@ html.is-map-full { overflow: hidden; }
 /* What the wait says, under the lantern: the words, and while the first view
    is on its way the game's own bar under them, filling tile by tile as a world
    loads, 18 cells on the sign's width. Empty, it is nothing at all. */
-.b-boot__wait { display: grid; justify-items: center; gap: var(--sp-2); font-family: var(--font-game); font-size: var(--fs-sm); color: var(--cloud); text-align: center; text-shadow: 0 var(--px) 0 var(--night); }
+.b-boot__wait { display: grid; justify-items: center; gap: var(--sp-2); font-family: var(--font-game); font-size: var(--fs-game); color: var(--cloud); text-align: center; text-shadow: 0 var(--px) 0 var(--night); }
 .b-boot__say { padding: var(--px) var(--sp-2); background: rgb(from var(--pitch) r g b / 0.6); text-wrap: balance; }
 /* On a phone the places' rail stands high in a short frame, and the words
    centred in the half of the world under the lantern ran in under its count:
@@ -1599,7 +1599,7 @@ html.is-map-full { overflow: hidden; }
    strips over the places' count as a stray mark, and a frozen pair of
    lines over the live map's own when it was taken hold of mid-flight */
 .b-f3[hidden] { display: none; }
-.b-f3 > span { padding: var(--px) var(--sp-1); background: rgb(from var(--pitch) r g b / 0.6); color: var(--chat-grey); font-family: var(--font-game); font-size: var(--fs-sm); line-height: 1.2; white-space: nowrap; text-shadow: var(--px) var(--px) 0 rgb(from var(--pitch) r g b / 0.8); }
+.b-f3 > span { padding: var(--px) var(--sp-1); background: rgb(from var(--pitch) r g b / 0.6); color: var(--chat-grey); font-family: var(--font-game); font-size: var(--fs-game); line-height: 1.2; white-space: nowrap; text-shadow: var(--px) var(--px) 0 rgb(from var(--pitch) r g b / 0.8); }
 /* Spjallið (Chat.tsx): the game's chat, over the places' rail as it sits over
    the hotbar. Each line on its own veil of dark, the F3 lines' own, in the
    game's colours with the game's shadow (the colour at a quarter): white for
@@ -1615,7 +1615,7 @@ html.is-map-full { overflow: hidden; }
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
   max-width: 100%; padding: var(--px) var(--sp-2);
   background: rgb(from var(--pitch) r g b / 0.6); color: var(--chat-white);
-  font-family: var(--font-game); font-size: var(--fs-sm); line-height: 1.4; text-align: left; text-decoration: none;
+  font-family: var(--font-game); font-size: var(--fs-game); line-height: 1.4; text-align: left; text-decoration: none;
   text-shadow: var(--px) var(--px) 0 var(--chat-white-shadow);
   border: 0; cursor: pointer;
   animation: b-chat-in 1ms linear backwards, b-chat-out 1s linear forwards;
@@ -1886,7 +1886,7 @@ html.is-map-full { overflow: hidden; }
   .b-hud__back.b-btn:active { transform: none; background: var(--lamp-deep); color: var(--ink); }
   /* how many pictures hang on the wall: the stack's count, where the game
      writes it on a slot, low on the right over the item, light with its hard shadow */
-  .b-hud__count { position: absolute; right: var(--px); bottom: calc(var(--px) * -1); color: var(--cloud); font-family: var(--font-game); font-size: var(--fs-sm); line-height: 1; letter-spacing: 0; text-shadow: var(--px) var(--px) 0 var(--night); pointer-events: none; }
+  .b-hud__count { position: absolute; right: var(--px); bottom: calc(var(--px) * -1); color: var(--cloud); font-family: var(--font-game); font-size: var(--fs-game); line-height: 1; letter-spacing: 0; text-shadow: var(--px) var(--px) 0 var(--night); pointer-events: none; }
 
   /* The way out, on the whole screen: the back key at the left end of the
      plank, as the base maps' viewers keep theirs, a slot like the tools' with
@@ -2051,7 +2051,7 @@ html.is-map-full { overflow: hidden; }
 .b-lb__cap { font-family: var(--font-wide); font-weight: 850; letter-spacing: var(--track-wide); font-size: var(--fs-lg); line-height: 1.2; }
 .b-lb__cap small { font-family: var(--font-text); font-weight: 400; letter-spacing: 0; }
 .b-lb__cap small { display: block; font-size: var(--fs-sm); color: var(--text-soft); }
-.b-lb__count { font-family: var(--font-game); font-size: var(--fs-sm); color: var(--text-soft); }
+.b-lb__count { font-family: var(--font-game); font-size: var(--fs-game); color: var(--text-soft); }
 .b-arrowbtn { width: var(--tap); height: var(--tap); border: var(--px) solid var(--lamp); color: var(--lamp); background: var(--night); display: inline-flex; align-items: center; justify-content: center; }
 .b-arrowbtn svg { width: 1.125rem; height: 1.125rem; }
 .b-arrowbtn:focus-visible { background: var(--lamp); color: var(--ink); }
@@ -2147,7 +2147,7 @@ html.is-map-full { overflow: hidden; }
 .is-result.is-hit .b-arena__big { font-family: var(--font-game); font-weight: 600; letter-spacing: 0; font-size: clamp(2.5rem, 2rem + 2vw, 3.5rem); }
 @keyframes b-pop { 0% { transform: scale(0.6); } 100% { transform: none; } }
 .b-arena__small { margin: var(--sp-2) auto 0; font-size: var(--fs-md); color: var(--cloud); text-shadow: 0 var(--px) 0 var(--night); max-width: 30ch; }   /* in the middle under a call wider than its own measure */
-.b-arena__corner { position: absolute; top: var(--sp-2); left: var(--sp-3); font-family: var(--font-game); font-size: var(--fs-sm); color: var(--cloud); text-shadow: 0 var(--px) 0 var(--night); }
+.b-arena__corner { position: absolute; top: var(--sp-2); left: var(--sp-3); font-family: var(--font-game); font-size: var(--fs-game); color: var(--cloud); text-shadow: 0 var(--px) 0 var(--night); }
 .b-arena__corner--r { left: auto; right: var(--sp-3); }
 /* A phone's arena is 4:3 and a thumb wide: the call starts below the corner
    labels and its small line drops a size, so the round count, the call and
