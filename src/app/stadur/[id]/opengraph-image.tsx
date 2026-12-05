@@ -70,7 +70,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
         ))}
         {/* the place's lantern, lit where it stands, its foot on the spot, in a pool of its own light */}
         {backdrop && air && (
-          <div style={{ position: 'absolute', left: air.x - 90, top: air.y - 117, width: 180, height: 180, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'radial-gradient(closest-side, rgba(255,181,71,0.5), rgba(255,181,71,0.16) 55%, rgba(255,181,71,0))' }}>
+          <div style={{ position: 'absolute', left: air.x - 90, top: air.y - 117, width: 180, height: 180, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'radial-gradient(closest-side, rgba(242,166,59,0.5), rgba(242,166,59,0.16) 55%, rgba(242,166,59,0))' }}>
             <svg width="36" height="54" viewBox="0 0 12 18">
               <g fill={C.ironLight}>
                 <rect x="4" y="0" width="4" height="1" />
@@ -87,15 +87,15 @@ export default async function Image({ params }: { params: Promise<{ id: string }
             </svg>
           </div>
         )}
-        <div style={{ position: 'absolute', left: 0, top: 0, width: 1200, height: 630, display: 'flex', background: 'linear-gradient(180deg, rgba(10,14,29,0) 35%, rgba(10,14,29,0.7) 100%)' }} />
+        <div style={{ position: 'absolute', left: 0, top: 0, width: 1200, height: 630, display: 'flex', background: 'linear-gradient(180deg, rgba(21,16,13,0) 35%, rgba(21,16,13,0.7) 100%)' }} />
 
         {/* where it is from */}
         <div style={{ position: 'absolute', right: 48, top: 44, display: 'flex', padding: '8px 16px', background: C.night2, boxShadow: `inset 0 4px 0 ${C.night4}`, fontWeight: 700, fontSize: 24, color: C.text }}>jodcraft.world</div>
 
         {/* the postcard */}
-        <div style={{ position: 'absolute', left: 56, bottom: 64, maxWidth: 820, display: 'flex', flexDirection: 'column', padding: '26px 34px 34px', background: C.cloud, boxShadow: `inset 0 -8px 0 ${C.cloudSide}, 0 12px 0 rgba(5,7,15,0.55)` }}>
+        <div style={{ position: 'absolute', left: 56, bottom: 64, maxWidth: 820, display: 'flex', flexDirection: 'column', padding: '26px 34px 34px', background: C.cloud, boxShadow: `inset 0 -8px 0 ${C.cloudSide}, 0 12px 0 rgba(11,8,6,0.55)` }}>
           <div style={{ display: 'flex', fontSize: 24, fontWeight: 700, color: C.inkFaint }}>Póstkort frá JOÐ</div>
-          <div style={{ display: 'flex', fontFamily: 'JOD Grotesk Wide', fontWeight: 800, fontSize: long ? 54 : 70, letterSpacing: long ? -1.9 : -2.4, lineHeight: 1.05, color: C.ink, marginTop: 8 }}>{name}</div>
+          <div style={{ display: 'flex', fontFamily: 'JOD Slab', fontWeight: 400, fontSize: long ? 54 : 70, lineHeight: 1.05, color: C.ink, marginTop: 8 }}>{name}</div>
           {sub && <div style={{ display: 'flex', fontSize: 30, lineHeight: 1.35, color: C.inkSoft, marginTop: 10 }}>{sub}</div>}
           {builders.length > 0 && (
             <div style={{ display: 'flex', fontSize: 24, fontWeight: 700, color: C.inkSoft, marginTop: 14 }}>{`Byggt af ${andList(builders)}`}</div>

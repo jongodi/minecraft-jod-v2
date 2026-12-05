@@ -4,8 +4,9 @@ import { MOON_COLUMNS, MOON_CRATERS } from '@/lib/moon';
 /* Small pixel-drawn things shared across the site. Every shape is made of
    whole-unit rectangles so it stays crisp at any integer scale. */
 
-/** The logo mark: the J of the title screen's name (Logotype.tsx) on a
-    square of the night, a block thick, its side in the shade below it. */
+/** The logo mark: a slice of the badlands' clays in their bands, the game's
+    own terracottas, with a block J standing in it, its face lit and its sides
+    in the clay's shade, as the name is drawn on the title screen. */
 export function Mark({ className }: { className?: string }) {
   const j = <>
     <rect x="10" y="5" width="14" height="4" />
@@ -15,10 +16,14 @@ export function Mark({ className }: { className?: string }) {
   </>;
   return (
     <svg className={className} viewBox="0 0 32 32" aria-hidden="true" shapeRendering="crispEdges">
-      <rect width="32" height="32" fill="#121933" />
-      <g fill="#262E5C" transform="translate(0 3)">{j}</g>
-      <g fill="#67729F" transform="translate(0 1.5)">{j}</g>
-      <g fill="#E4E8F4">{j}</g>
+      <rect width="32" height="7" fill="#D1B2A1" />
+      <rect y="7" width="32" height="6" fill="#BA8523" />
+      <rect y="13" width="32" height="7" fill="#A15325" />
+      <rect y="20" width="32" height="6" fill="#8F3D2E" />
+      <rect y="26" width="32" height="6" fill="#4D3323" />
+      <g fill="#1E1611" transform="translate(0 3)">{j}</g>
+      <g fill="#6E3A22" transform="translate(0 1.5)">{j}</g>
+      <g fill="#F0E6D2">{j}</g>
       <rect x="10" y="5" width="14" height="1.5" fill="#FFFFFF" />
       <rect x="7" y="15" width="5" height="1.5" fill="#FFFFFF" />
     </svg>

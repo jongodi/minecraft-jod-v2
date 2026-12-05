@@ -29,7 +29,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   return new ImageResponse(
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', background: `linear-gradient(180deg, ${C.skyNightTop} 0%, ${C.night} 100%)`, padding: 40, fontFamily: 'JOD Grotesk' }}>
-        <div style={{ flex: 1, display: 'flex', background: C.night2, boxShadow: `inset 0 10px 0 ${OAK}, 0 14px 0 rgba(5,7,15,0.6)`, paddingTop: 10 }}>
+        <div style={{ flex: 1, display: 'flex', background: C.night2, boxShadow: `inset 0 10px 0 ${OAK}, 0 14px 0 rgba(11,8,6,0.6)`, paddingTop: 10 }}>
           {print && (
             // eslint-disable-next-line @next/next/no-img-element -- a card drawn by Satori
             <img src={print} alt="" width={560} height={510} style={{ width: 560, height: 510, objectFit: 'cover', margin: 20, border: `6px solid ${C.pitch}` }} />
@@ -41,7 +41,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
                 // eslint-disable-next-line @next/next/no-img-element -- a card drawn by Satori
                 <img src={skin} alt="" width={48} height={48} style={{ width: 48, height: 48, imageRendering: 'pixelated' }} />
               )}
-              <div style={{ fontFamily: 'JOD Grotesk Wide', fontWeight: 800, fontSize: 34, letterSpacing: -1, color: C.text, display: 'flex' }}>{sign?.profile.username ?? SITE_NAME}</div>
+              <div style={{ fontFamily: 'JOD Slab', fontWeight: 400, fontSize: 34, color: C.text, display: 'flex' }}>{sign?.profile.username ?? SITE_NAME}</div>
               <div style={{ fontSize: 26, color: C.textSoft, display: 'flex' }}>{SITE_NAME}</div>
             </div>
           </div>

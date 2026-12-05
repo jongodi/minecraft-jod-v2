@@ -1,187 +1,173 @@
-# JOÐ: Title screen
+# JOÐ: Last Light, on the title screen
 
-The design of play.jodcraft.world as it stands. It replaced *Above the clouds*,
-which replaced *Last Light in the Badlands* (kept in `docs/design-badlands.md`).
-The rooms, the doors, the flight down into the world, the walls and every
-behaviour that document describes still hold; what changed is the look and
-the layout of every page. Where the documents disagree, this one wins. The
-values live in `src/app/tokens.css`; components use names only.
+The design of play.jodcraft.world as it stands. It brings back the identity of
+*Last Light in the Badlands* (`docs/design-badlands.md`): the sunset over
+terracotta mesas, the clays in their bands, lanterns, wanted posters, dark oak
+and the slab. It sets that identity on the game's own front end: the title
+screen, the hotbar, the menu screens and the GUI panels. The rooms, the doors,
+the flight down into the world, the walls and every behaviour the earlier
+documents describe still hold. Where the documents disagree, this one wins.
+The values live in `src/app/tokens.css`; components use names only.
 
 ## Concept
 
-The site is the game's own front end. The home page opens as the game does, on
-its title screen: a panorama of the real world drifting behind the name, the
-name built of blocks with a yellow splash beside it, and a menu under it. The
-server sits next to the menu as one entry in the multiplayer list does. The
-doors are the hotbar at the foot of the screen, with the experience bar over
-it filling as one reads down. A room opens as a game menu: a pixel title
-centred over a darker band, and *Aftur í heiminn* to close it. Every other page
-opens on a photo of a place in the world.
-
-The world is the subject, so the pictures, the palette and the shapes come from
-it: the screenshots, the night, the lamp light in the town's windows, the
-cherry groves, the grass, the game's menus and slots.
+The site is the game's front end, opened in the badlands at the last of the
+light. The home page opens on its title screen. The sun goes down behind three
+ridges of banded clay, and the name stands over it, built of blocks and cut
+from the same clays. A yellow splash sits on its corner and the menu is under
+it. The server sits beside the menu, as one entry in the multiplayer list
+does. Scrolling down, the sun sets, the night comes over the mesas, and the
+world opens below. The doors are the hotbar at the foot of the screen, on a
+bar of dark oak. A room opens as the game's options screen does: its list on
+darkened dirt, with *Aftur í heiminn* at the foot. The crew are wanted
+posters. The small print of the footer lies underground, below the clays.
 
 ## Four rules
 
-1. **The world behind, the night in front.** The home page stands on the
-   panorama (`/screenshots/night-sky`). Each secondary page stands in a place
-   of its own (`NightSky.tsx`, `scene`): Taflan and a sign in front of the
-   tavern, the crew over the waterfront, a wall under the balloons, the death
-   screen in the hall under a red veil. The picture fades into the night
-   toward its foot and the page's title stands in it.
-2. **Titles are the game's menus; our words are in type.** Page, room, panel
-   and section titles are set in the pixel face at 600, as the game sets its
-   menu titles, and so are the game's own voice (chat, splash, counts on a
-   slot, an advancement's toast). Everything we write is in the grotesk. The
-   wanted poster keeps the wide cut for its masthead and the name.
-3. **Lamp light marks what can be pressed.** Nothing else is amber on the
-   night. Words that are only words are never lamp-coloured.
-4. **The game's layout, not a web page's.** The doors are a hotbar at every
-   width, a room is a menu screen, the server is a server-list entry, the
-   footer ends in the fire. No cards for the sake of cards.
+1. **The sunset above, the badlands night below.** The home page stands in
+   the sunset (`Sky.tsx`, `Mesas.tsx`). Each secondary page opens on a place
+   in the world (`NightSky.tsx`), warmed to the same evening and fading into
+   the night where the page begins.
+2. **The clays in their bands are the one divider.** Where one ground gives
+   onto another, the strata (`--strata`) cut through. This happens at the foot
+   of the title screen, under the oak bar, and between the footer's ground and
+   its small print. No hairlines stand in for them.
+3. **Lantern light marks what can be pressed.** Nothing else is amber on the
+   night, and words that are only words are never lamp-coloured.
+4. **The game's own controls are drawn as the game draws them.** These are
+   buttons with a lit edge, a shaded foot and a dark rim; slots sunk into a
+   panel; an item's purple-edged tooltip; the grey GUI panel; the chat's
+   plate of shade; the hotbar and its XP bar.
 
 ## Layout
 
-- **Title screen** (`Hero.tsx`, `Logotype.tsx`). The block name across the
-  middle, its counters windows that light in the lamp while somebody is in;
-  the splash leaning off its corner; the line under it; then the menu and the
-  server side by side on a wide screen (22rem and 27rem), stacked below 960
-  px. The menu's first button copies the address; the others open the rooms.
-  The crew who are in stand on the server entry's top edge.
-- **Hotbar** (`AddressBar.tsx`). Fixed at the foot of every page. On a phone it
-  runs the full width; from 760 px it floats centred, three 10rem slots with
-  their key numbers, the slot one is behind framed in the lamp, the XP bar
-  over it.
-- **Rooms** (`Drawer.tsx`). Full-screen menu screens from 900 px: the title
-  centred, the body in a darker band, a close button and *Aftur í heiminn* at
-  the foot. Below 900 px a room is a sheet from the bottom.
-- **Secondary pages**. From 1100 px Taflan and the crew are two panes: a
-  19rem column (Taflan's filters and what is on; the crew's title and lede)
-  that stays in view, and the posts or posters beside it. A wall from 1024 px
-  is a broadside: the skin down the left, the name and their own lines in the
-  middle, the places and the numbers down the right.
-- **Footer** (`Footer.tsx`). The town and the fire, then a dark base in three
-  columns: the name and the address, the ways in, the small print. The base
-  runs under the hotbar to the foot of the page.
-- **Admin** (`admin/page.tsx`). A rail down the left from 1024 px (the name,
-  the sections with the open one framed in the lamp, the ways out at its foot);
-  below that a bar across the top with the sections in a strip that scrolls.
+- **Title screen** (`Hero.tsx`, `Logotype.tsx`, `Mesas.tsx`). The block name
+  is across the middle. Its counters are windows that light in the lamp while
+  somebody is in. The splash leans off its corner, and the line under it sits
+  on the chat's plate. Below that are the menu and the server: side by side
+  on a wide screen, stacked below 960 px. The mesas are across the foot (the
+  middle ridge drops below 760 px). The square sun sits low over the far
+  ridge, right of the name. In the snow season the plateau tops are white.
+- **Hotbar** (`AddressBar.tsx`). This is fixed at the foot of every page. On a
+  phone it runs the full width. From 760 px it floats centred, three slots
+  with their key numbers. The slot one is behind is framed in the lamp, with
+  the XP bar over it. The top bar is dark oak edged in the clays once scrolled.
+- **Rooms** (`Drawer.tsx`). From 900 px a room is a full-screen menu screen.
+  The title is centred, the list sits on darkened dirt between two ridges,
+  and the foot has a game-button close and *Aftur í heiminn*. Below 900 px a
+  room is a sheet from the bottom. On the shelf, the label is the grey GUI
+  panel with its sunk slot.
+- **Secondary pages**. From 1100 px Taflan and the crew are two panes. A 19rem
+  column stays in view and the posts or posters sit beside it. From 1024 px a
+  wall is a broadside: the skin down the left, the name and their own lines
+  in the middle, the places and the numbers down the right.
+- **Footer** (`Footer.tsx`). The town and the fire are on the ground. Below
+  is a cut through the clays, then the small print on the dirt in three
+  columns, running under the hotbar to the foot of the page.
+- **Admin** (`admin/page.tsx`). From 1024 px a rail of dark oak runs down the
+  left, with the open section framed in the lamp. Below that, the rail
+  becomes a bar across the top.
 
 ## Palette
 
 | Token | Hex | Role |
 |---|---|---|
-| `--sky-high` / `--sky` / `--sky-low` / `--sky-haze` | #5E8BEE / #7EA6FF / #A9C4FF / #D3E2FF | The overworld sky: behind a skin on a poster, and the home page's backdrop before the evening covers it |
-| `--cloud` / `--cloud-side` / `--cloud-under` | #FFFFFF / #DCE5F8 / #B9C6E6 | A cloud's top face, side and underside; also the paper of a poster or a slip |
-| `--ink` / `--ink-soft` / `--ink-faint` | #0F1430 / #3B4570 / #5C6890 | Words on paper and on the lamp (18:1, 9.7:1, 5.5:1 on a cloud) |
-| `--night` / `--night-2` / `--night-3` / `--night-4` | #0A0E1D / #121933 / #1B2446 / #263160 | The night and the slabs laid on it: a panel, a pressed control, a lit edge |
-| `--pitch` | #05070F | The deepest dark: a field, the chat's plate, a scrim |
-| `--text` / `--text-soft` / `--text-faint` | #EEF1FB / #B4BEDB / #8590B3 | Words on the night (17:1, 10:1, 6.1:1) |
-| `--lamp` (`--lamp-deep`, `--lamp-ink`) | #FFB547 | The town's window light: what can be pressed (10.9:1 on the night; `--lamp-ink` #8A4B00 is the same light written on a cloud, 6.0:1) |
-| `--blossom` | #F7A9CC | The cherry groves: what is new since last time (a count on a door, a tag) |
+| `--sky-high` / `--sky` / `--sky-low` / `--sky-haze` | #3B1A20 / #8F3D2E / #D8712F / #E9B24A | The sunset over the mesas, wine overhead to the sun's gold on the horizon |
+| `--tc-white` / `--tc-yellow` / `--tc-orange` / `--tc-red` / `--tc-brown` | #D1B2A1 / #BA8523 / #A15325 / #8F3D2E / #4D3323 | The game's terracottas: the strata, the ridges, the mark |
+| `--night` / `--night-2` / `--night-3` / `--night-4` | #15100D / #211812 / #2D2119 / #3F2E22 | The badlands night and the slabs laid on it |
+| `--pitch` | #0B0806 | The deepest dark: a button's rim, the chat's plate, a scrim |
+| `--text` / `--text-soft` / `--text-faint` | #F0E6D2 / #D2BFA5 / #A48F77 | Words on the night (15.2:1, 10.6:1, 6.1:1) |
+| `--cloud` / `--cloud-side` | #EADFC8 / #D3C3A6 | The paper of a poster or a slip |
+| `--ink` / `--ink-soft` / `--ink-faint` | #1E1611 / #5A4634 / #6E5A45 | Words on paper (13.5:1, 6.7:1, 4.9:1) |
+| `--lamp` (`--lamp-ink` on paper) | #F2A63B (#7A4A0C) | Lantern light: what can be pressed (9.3:1 on the night; ink on it 8.7:1) |
+| `--oak` / `--oak-light` / `--oak-dark` | #3E2912 / #553A1F / #2A1C0C | The dark oak of the bar and the admin's rail |
+| `--gui` / `--gui-slot` / `--gui-ink` | #C6C6C6 / #8B8B8B / #3F3F3F | The game's GUI panel, its slot and its words (6.2:1) |
+| `--blossom` | #F7A9CC | What is new since last time |
 | `--grass` | #86D85E | Who is in, a server that is up |
-| `--redstone` (`--redstone-ink` on a cloud) | #FF7A6B | What went wrong; a bounty's number |
+| `--redstone` (`--redstone-ink` on paper) | #FF7A6B | What went wrong; a bounty's number |
 
-The game's own colours (the sun, the fire, a lantern's iron, the wood of a
-sign, an item) keep their names for the pixel drawings in `Bits.tsx` and the
-map's sheet. A member's sign is edged in the wood they chose (`sign-wood.ts`,
-`--wood-tone`), so a wall still says whose it is.
+The game buttons are dark clay (#6E4A35, lit #9A6A4E, shaded #432B1E) with
+words in `--text` (6.3:1). The tooltip keeps the game's purple edge. Textures
+are 16-texel tiles drawn as SVG in `tokens.css` (`--tex-oak`, `--tex-dirt`,
+`--tex-terracotta`), each texel `--texel` (3 px), drawn pixelated.
 
 ## Type
 
-One family in two cuts, made from Archivo (OFL) and renamed JOD Grotesk inside
-the files (`src/app/layout.tsx` has how they were cut), and the game's face.
-
 | Face | Cut | Used for |
 |---|---|---|
-| Pixelify Sans | 400, 600 | Titles (rule 2) and the game's own voice; never below 16 px (`--fs-game`), where its strokes break up. Common ligatures are off (`.b`), so *fl* stays two letters as the game draws them |
+| Pixelify Sans | 400, 600 | Titles and the game's own voice (chat, splash, buttons, slots); never below 16 px (`--fs-game`) |
 | JOD Grotesk | 400 to 700 | Everything we write. Labels are 650 in sentence case; there are no tracked capitals |
-| JOD Grotesk Wide | 850, expanded | A wanted poster's masthead and the name on it |
+| JOD Slab (Alfa Slab One) | 400 | A wanted poster's masthead and the name on it, and names on the link cards |
 
-Scale (`--fs-*`): 13, 15, 17 (the body), 21, 24 to 28, 32 to 50, 42 to 88;
-`--fs-game` 16 and `--fs-game-lg` 20 for the pixel face at its small sizes.
-The name on the title screen is a drawing, not type: as wide as
-`min(88vw, 40rem)` and no taller than the screen leaves room for. Body text
-runs at `--lh-text` 1.55 and no wider than about 70 characters. The name on a
-wanted poster is set as large as its column takes it whole, from per-letter
-widths of the wide cut measured in Chromium (`src/lib/name-width.ts`).
+The name on the title screen is a drawing, not type. The name on a wanted
+poster is set as large as its column takes it whole, from the slab's measured
+widths (`src/lib/name-width.ts`).
 
 ## Surfaces
 
-- **Paper.** White with its shaded side as an inset at the foot and a hard
-  shadow straight down: a wanted poster, a postcard, a slip.
-- **Night slab.** `--night-2` lit along its top edge, with a hard shadow: a
-  panel, the server entry, the admin's panels.
-- **Menu band.** A room's body: a darker band across the screen under the
-  title, as the game's lists sit.
-- **Sign.** A night slab whose top edge and hanging bar are in the member's
-  wood, hung on iron chains: every entry on a wall and on Taflan.
-- **Shadows** are hard and straight down, as the game lights a block:
-  `--lift-1` 2 px, `--lift-2` 6 px, `--lift-3` 14 px. No soft or coloured
-  shadows, no blur. **Corners** are square everywhere.
+- **Paper.** A wanted poster, a postcard or a slip: paper with its shaded
+  foot and a hard shadow straight down.
+- **Night slab.** A panel or the server entry, lit along its top edge.
+- **Menu band.** A room's list, on darkened dirt between two ridges of shade
+  and light.
+- **GUI panel.** The shelf's label: grey, lit top and left, shaded right and
+  foot, in a black rim, with a slot sunk into it.
+- **Sign.** A night slab whose bar is in the member's wood, hung on iron
+  chains. Every entry on a wall and on Taflan is one.
+- **Shadows** are hard and straight down: `--lift-1` 2 px, `--lift-2` 6 px,
+  `--lift-3` 14 px. There is no blur, and corners are square.
 
 ## Controls
 
-- **Buttons.** The main action is a solid lamp button with ink words, standing
-  on a 4 px lip it loses when pressed. Menu buttons (`.b-menu__btn`) are night
-  slabs with a 2 px edge and pixel words, framed in the lamp on hover and
-  focus. A button that is not ready is a flat stone (`--night-3`,
-  `--text-faint`), not a dimmed lamp.
-- **Slots and tabs** (the hotbar, the admin's rail) frame the one in hand in a
-  3 px lamp inset; Taflan's filters are lit along their foot.
-- **Fields** written on a sign are a line on the night; a form field elsewhere
-  is paper with an ink line; in the admin a field is `--pitch` with a
-  hairline. Focus turns the line lamp or ink and adds the ring.
+- **Buttons** are drawn as the game draws its own: a face, a 2 px lit edge
+  top-left, a shaded foot, and a dark rim. Pressed, the bevel inverts. On
+  hover the rim turns to lantern light and the words to the game's hover
+  yellow. The main action is the same button in the lamp, with ink words. A
+  button that is not ready is grey stone.
+- **Slots** (the hotbar, the admin's tabs) frame the one in hand in a 3 px
+  lamp inset.
 - **Focus** is a solid ring in `--focus`: lamp on the night, ink on paper.
-- **Touch targets** are at least `--tap` (44 px) wherever there is a thumb.
+- **Touch targets** are at least `--tap` (44 px).
 
 ## States
 
-- **Loading** keeps the place of what is coming, so nothing shifts when it
-  lands: the world opens as its still until the 3D viewer is ready, and the
-  server entry stands with unlit ping bars until the server answers; while
-  the server is starting up its bars blink in the lamp.
-- **Empty** says what to do next, in the site's voice, never "no data".
+- **Loading** keeps the place of what is coming, so nothing shifts.
+- **Empty** says what to do next, never "no data".
 - **Errors** say what happened and the way on: the game's death screen for a
-  page that is missing (*Þú dóst!*), *Ljósið slokknaði* for one that broke,
-  *Tengingin rofnaði* for one that cannot be reached; a redstone edge on a
-  notice. A server that is down shows a redstone × where its ping would be.
-- **New** things since the last visit are blossom; who is in is grass.
+  missing page (*Þú dóst!*), *Ljósið slokknaði* for one that broke,
+  *Tengingin rofnaði* for one that cannot be reached.
+- **New** things are blossom; who is in is grass.
 
 ## Motion
 
-One orchestrated moment: the title screen. The panorama drifts slowly (90 s
-each way), paused while the hero is out of sight, and the evening falls over
-it as one scrolls (`--evening`, a scroll timeline with a script fallback).
-Everything else moves only to answer a hand: a door opens a room, a press
-sinks onto its lip, a toast arrives. Durations are 60, 120, 240, 480 and 960
-ms (`--dur-0` to `--dur-4`). Under `prefers-reduced-motion` the panorama
-stands still, nothing loops and a room simply appears.
+There is one orchestrated moment: the sunset. As the page is scrolled over the
+first 120svh (`--evening`, a scroll timeline with a script fallback), the sun
+goes down behind the far ridge in whole-pixel steps, and the gold leaves the
+air. The night is laid over each ridge, and the ridges settle, the far one
+most. Everything else moves only to answer a hand. Under
+`prefers-reduced-motion` nothing moves; only the light changes.
 
 ## Link cards and icons
 
-The link cards (`opengraph-image.tsx` files, `/kvold/card`) are drawn in the
-same palette and faces, from static woff cuts in `src/app/fonts` (Satori reads
-neither woff2 nor variable fonts). The site's card is the title screen: the
-panorama (a 1200×630 cut in `src/lib/og-panorama.jpg`), the block name with
-its windows lit while somebody is in, and the address and tonight's lantern. A
-member's card is their wanted poster, a sign is its slab, a place is its
-postcard. The icon is the mark: a block J on the night, its sides in the
-shade below it.
+The link cards are drawn in the same palette and faces, from static woff cuts
+(Satori reads neither woff2 nor variable fonts). The site's card is the title
+screen: the sunset, the same ridges (`RIDGES` in `Mesas.tsx`), the banded
+name with its windows lit while somebody is in, and the address and tonight's
+lantern. A member's card is their wanted poster. The icon is the mark: a
+block J standing in a slice of the clays.
 
-The pictures and styling in the letters (`/api/mail-art`, `email-design.ts`)
-still use an earlier look; they are a separate medium with their own
-constraints in mail clients.
+The letters (`/api/mail-art`, `email-design.ts`) keep their own look, for the
+constraints of mail clients.
 
 ## Where things are
 
-- `src/app/tokens.css`: every value.
+- `src/app/tokens.css`: every value, the textures and the strata.
 - `src/app/badlands.css`: the home page, the hotbar, the rooms, the footer and
-  the shared parts; `board.css` the crew's room and roll call, `wall.css` the
-  walls, `taflan.css` the board, `admin/admin.css` the panel.
-- `src/components/badlands/Hero.tsx`, `Logotype.tsx`, `StatusLantern.tsx`: the
-  title screen, the block name and the server entry; `NightSky.tsx` the places
-  the secondary pages open on; `Bits.tsx` the pixel drawings.
-- `public/bluemap-jod/jod.css` and `jod.js`: the 3D map's skin in the same
-  palette and faces.
+  the shared parts. `board.css` covers the crew's room, the shelf and the roll
+  call, `wall.css` the walls, `taflan.css` the board, and `admin/admin.css`
+  the panel.
+- `src/components/badlands/Hero.tsx`, `Logotype.tsx`, `Mesas.tsx`,
+  `StatusLantern.tsx`: the title screen. `NightSky.tsx` holds the places the
+  secondary pages open on, and `Bits.tsx` the pixel drawings.
+- `public/bluemap-jod/jod.css` and `jod.js`: the 3D map's skin, in the
+  badlands palette.

@@ -34,7 +34,7 @@ export async function GET(req: NextRequest) {
         </div>
         <div style={{ position: 'absolute', left: 72, top: 96, width: 640, display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', fontSize: 28, fontWeight: 700, color: C.lamp }}>JOÐ · Spilakvöld</div>
-          <div style={{ display: 'flex', fontFamily: 'JOD Grotesk Wide', fontWeight: 800, fontSize: 70, letterSpacing: -2.4, lineHeight: 1.05, color: C.text, marginTop: 14 }}>{night.title}</div>
+          <div style={{ display: 'flex', fontFamily: 'JOD Slab', fontWeight: 400, fontSize: 70, lineHeight: 1.05, color: C.text, marginTop: 14 }}>{night.title}</div>
           {night.note && <div style={{ display: 'flex', fontSize: 34, color: C.text, marginTop: 18 }}>{`„${night.note}“`}</div>}
           <div style={{ display: 'flex', flexDirection: 'column', marginTop: 24, gap: 8 }}>
             {night.lines.map(l => <div key={l} style={{ display: 'flex', fontSize: 30, color: C.textSoft }}>{l}</div>)}

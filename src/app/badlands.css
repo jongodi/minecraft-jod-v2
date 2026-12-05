@@ -82,7 +82,22 @@
 @media (hover: hover) { :is(.on-cloud, .b-paper) .b-link:hover { color: var(--ink); text-decoration-color: var(--lamp-deep); } }
 /* a link whose question is already out (Reyna aftur, while it asks) is not to be pressed until it is answered */
 .b-link[aria-disabled='true'], .b-paper .b-link[aria-disabled='true'] { color: inherit; text-decoration: none; cursor: progress; }
+/* ─── the game's button ──────────────────────────────────────────
+   Drawn as the game draws one: a face lit along its top and left edge and
+   shaded along its foot and right, a dark rim round the whole, the label in
+   the game's face with its hard shadow. Pointed at, the rim lights in the
+   lantern and the label turns the game's own hover yellow; pressed, the
+   bevel turns inside out, as the face goes in. The material is the
+   button's kind: dark terracotta for most, the lantern's amber for the one
+   thing a screen is for (--solid), dark glass over the world (--ghost),
+   ink on paper. */
 .b-btn {
+  --face: #6E4A35;
+  --face-hi: #9A6A4E;
+  --face-lo: #432B1E;
+  --rim: var(--pitch);
+  --label: var(--text);
+  --label-shadow: #2A1A10;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -90,45 +105,40 @@
   max-width: 100%;
   min-height: var(--tap);
   padding: var(--sp-2) var(--sp-4);
-  border: var(--px) solid var(--lamp);
+  border: 0;
   border-radius: 0;
-  color: var(--lamp);
-  background: transparent;
-  font-family: var(--font-text);
-  font-weight: 650;
-  font-size: var(--fs-sm);
-  line-height: 1.2;
-  letter-spacing: var(--track-small);
+  color: var(--label);
+  background: var(--face);
+  box-shadow: inset 2px 2px 0 var(--face-hi), inset -2px -3px 0 var(--face-lo), 0 0 0 2px var(--rim);
+  font-family: var(--font-game);
+  font-weight: 600;
+  font-size: var(--fs-game);
+  line-height: 1.15;
+  letter-spacing: 0;
+  text-shadow: 2px 2px 0 var(--label-shadow);
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
-  transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+  transition: color var(--dur-0) linear;
 }
 /* a label longer than a narrow phone is wide wraps inside its button rather than running off the edge */
 @media (max-width: 399px) { .b-btn { white-space: normal; text-align: center; } }
-@media (hover: hover) { .b-btn:hover { background: var(--lamp); color: var(--ink); } }
-.b-btn[disabled], .b-btn[aria-disabled='true'] { opacity: 0.45; cursor: default; }
-@media (hover: hover) { .b-btn[disabled]:hover, .b-btn[aria-disabled='true']:hover { background: transparent; color: var(--lamp); } }
-.b-btn--solid { background: var(--lamp); color: var(--ink); box-shadow: var(--bevel); padding-bottom: calc(var(--sp-2) + var(--lip) / 2); }
-.b-btn--solid:active { box-shadow: var(--bevel-in); }
-/* a solid press not yet ready: a flat stone, so it reads as asleep rather than as a dimmed lamp */
-.b-btn--solid:is([disabled], [aria-disabled='true']) { opacity: 1; background: var(--night-3); border-color: var(--night-3); color: var(--text-faint); box-shadow: none; }
-@media (hover: hover) { .b-btn--solid:is([disabled], [aria-disabled='true']):hover { background: var(--night-3); border-color: var(--night-3); color: var(--text-faint); } }
-@media (hover: hover) { .b-btn--solid:hover { background: var(--lamp-deep); border-color: var(--lamp-deep); color: var(--ink); } }
+@media (hover: hover) { .b-btn:hover { --rim: var(--lamp); --label: #FFFFA0; } }
+.b-btn:active { box-shadow: inset 2px 2px 0 var(--face-lo), inset -2px -2px 0 var(--face-hi), 0 0 0 2px var(--rim); }
+/* not ready: the game's greyed button, its words in the game's disabled grey */
+.b-btn:is([disabled], [aria-disabled='true']) { --face: #3A332E; --face-hi: #4A423C; --face-lo: #2A2420; --label: #A39E98; --label-shadow: transparent; cursor: default; }
+@media (hover: hover) { .b-btn:is([disabled], [aria-disabled='true']):hover { --rim: var(--pitch); --label: #A39E98; } }
+.b-btn--solid { --face: var(--lamp); --face-hi: #FFD27A; --face-lo: #B8741E; --label: var(--ink); --label-shadow: transparent; }
+@media (hover: hover) { .b-btn--solid:hover { --label: var(--ink); --rim: var(--text); } }
 .b-btn--small { min-height: 2.25rem; padding: var(--sp-1) var(--sp-3); }
-.b-btn--solid.b-btn--small { padding-bottom: calc(var(--sp-1) + var(--lip) / 2); }
 /* a small button is still a thumb's target where there is a thumb */
 @media (pointer: coarse) { .b-btn--small { min-height: var(--tap); } }
-/* a tool over the world: white on a dark pane, lit when pressed */
-.b-btn--ghost { border-color: var(--line-strong); color: var(--text); background: var(--veil); }
-.b-btn--ghost.is-on { background: var(--lamp); border-color: var(--lamp); color: var(--ink); }
-@media (hover: hover) { .b-btn--ghost:hover { background: var(--lamp); border-color: var(--lamp); color: var(--ink); } }
-/* on a cloud: ink */
-:is(.on-cloud, .b-paper) .b-btn { border-color: var(--ink); color: var(--ink); }
-@media (hover: hover) { :is(.on-cloud, .b-paper) .b-btn:hover { background: var(--ink); color: var(--cloud); } }
-:is(.on-cloud, .b-paper) .b-btn--solid { background: var(--ink); color: var(--cloud); box-shadow: inset 0 calc(var(--lip) * -1) 0 rgb(0 0 0 / 0.45); }
-@media (hover: hover) { :is(.on-cloud, .b-paper) .b-btn--solid:hover { background: var(--ink-soft); border-color: var(--ink-soft); color: var(--cloud); } }
-:is(.on-cloud, .b-paper) .b-btn--solid:is([disabled], [aria-disabled='true']) { opacity: 1; background: var(--cloud-side); border-color: var(--cloud-side); color: var(--ink-soft); box-shadow: none; }
+/* a tool over the world: dark glass, lit when on */
+.b-btn--ghost { --face: rgb(11 8 6 / 0.72); --face-hi: rgb(240 230 210 / 0.14); --face-lo: rgb(0 0 0 / 0.4); }
+.b-btn--ghost.is-on { --face: var(--lamp); --face-hi: #FFD27A; --face-lo: #B8741E; --label: var(--ink); --label-shadow: transparent; }
+/* on paper: the same button, its rim in the paper's ink */
+:is(.on-cloud, .b-paper) .b-btn { --rim: var(--ink); }
+@media (hover: hover) { :is(.on-cloud, .b-paper) .b-btn:hover { --rim: var(--lamp-deep); } }
 .b-btn__icon { width: 0.75rem; height: 0.75rem; flex-shrink: 0; }
 
 /* ─── the press ──────────────────────────────────────────────────
@@ -139,7 +149,7 @@
 .b-btn:active, .b-copy__btn:active, .b-bar__addr:active, .b-bar__mark:active,
 .b-chip:active, .b-railwrap__arrow:active, .b-room__close:active, .b-card__x:active,
 .b-folk__item:active, .w-sign:active, .b-foot__sound:active, .b-foot__up:active { translate: var(--press); }
-.b-copy__btn:active, .b-foot__sound.is-on:active { box-shadow: var(--bevel-in); }
+.b-foot__sound.is-on:active { box-shadow: var(--bevel-in); }
 .b-stock__crate:active { translate: var(--press); }
 .b-railwrap__arrow:active { background: var(--lamp-deep); color: var(--ink); }
 .b-slot:active > *, .b-door:active > *, .b-status:active .b-status__light, .b-bar__status:active .b-bar__light,
@@ -181,26 +191,27 @@
    Copied, a tag of grass comes up over its corner and says so. */
 .b-copy { position: relative; display: inline-grid; justify-items: start; }
 .b-copy__btn {
+  --face: var(--lamp); --face-hi: #FFD27A; --face-lo: #B8741E; --rim: var(--pitch);
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: var(--sp-3);
   min-height: 3.25rem;
-  padding: var(--sp-3) var(--sp-5) calc(var(--sp-3) + var(--lip)) var(--sp-4);
+  padding: var(--sp-3) var(--sp-5) var(--sp-3) var(--sp-4);
   border: 0;
   border-radius: 0;
-  background: var(--lamp);
+  background: var(--face);
   color: var(--ink);
-  box-shadow: inset 0 calc(var(--lip) * -1) 0 var(--lamp-deep), var(--lift-2);
-  font-family: var(--font-text);
-  font-weight: 700;
+  box-shadow: inset 2px 2px 0 var(--face-hi), inset -2px -3px 0 var(--face-lo), 0 0 0 2px var(--rim), var(--lift-2);
+  font-family: var(--font-game);
+  font-weight: 600;
   font-size: var(--fs-md);
   line-height: 1;
   text-align: left;
   cursor: pointer;
-  transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
 }
-@media (hover: hover) { .b-copy__btn:hover { background: color-mix(in oklab, var(--lamp), #FFFFFF 22%); } }
+@media (hover: hover) { .b-copy__btn:hover { --rim: var(--text); --face: #F8B85A; } }
+.b-copy__btn:active { box-shadow: inset 2px 2px 0 var(--face-lo), inset -2px -2px 0 var(--face-hi), 0 0 0 2px var(--rim); }
 .b-copy__btn svg { width: 1.125rem; height: 1.125rem; shape-rendering: crispEdges; flex-shrink: 0; }
 .b-copy__addr { white-space: nowrap; font-variant-numeric: tabular-nums; }
 @media (min-width: 480px) { .b-copy__btn { font-size: var(--fs-lg); } }
@@ -256,13 +267,18 @@
   justify-items: end;
   pointer-events: none;
 }
-.b-toast {
+/* the game's toast, as an advancement comes up in the corner: a dark
+   panel with a light rim and a dark one round it, the title in the game's
+   yellow over the line in white, both in its face with their shadows */
+.b-toast.b-paper {
   display: flex;
   align-items: center;
   gap: var(--sp-3);
   width: min(22rem, 100%);
-  padding: var(--sp-3) var(--sp-4) calc(var(--sp-3) + var(--lip)) var(--sp-3);
-  box-shadow: inset 0 calc(var(--lip) * -1) 0 var(--cloud-side), var(--lift-3);
+  padding: var(--sp-3) var(--sp-4) var(--sp-3) var(--sp-3);
+  background: #221B16;
+  color: #FFFFFF;
+  box-shadow: inset 0 0 0 2px #8A837B, inset 0 0 0 4px #0B0806, 0 0 0 2px #0B0806, var(--lift-3);
   animation: b-toast-in var(--dur-3) var(--ease-out) both;
 }
 /* Lifted into the top layer (Toast.tsx, Slip), so it shows over the map's
@@ -282,9 +298,9 @@
 .b-toast > .b-paper__nail { display: none; }
 .b-toast .b-seal { margin-block: calc(var(--sp-1) * -1); }
 .b-toast__text { display: grid; gap: 2px; min-width: 0; }
-.b-toast__title { font-family: var(--font-game); font-weight: 600; font-size: var(--fs-md); line-height: 1.15; color: var(--ink); }
+.b-toast__title { font-family: var(--font-game); font-weight: 600; font-size: var(--fs-md); line-height: 1.15; color: var(--chat-yellow); text-shadow: 2px 2px 0 var(--chat-yellow-shadow); }
 /* two lines at most: an advancement's name was cut to its first words on a phone */
-.b-toast__data { font-size: var(--fs-sm); line-height: 1.3; color: var(--lamp-ink); font-weight: 600; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.b-toast__data { font-family: var(--font-game); font-size: var(--fs-game); line-height: 1.25; color: #FFFFFF; text-shadow: 2px 2px 0 #3F3F3F; overflow: hidden; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
 
 /* ─── the lantern: the game's, where the game's own lamp is meant ──
    Used for a place in the 3D map (its marker is a lantern there too) and
@@ -394,8 +410,9 @@
    A thin strip along the top: the mark on the left, the server and the
    address on the right. The doors are in the hotbar at the foot of the
    screen. Over the title screen the bar is only its contents; once the
-   page moves it takes the night's own slab under it (faded in on a layer
-   of its own); every other page's bar is solid from the start. */
+   page moves it takes a plank of dark oak under it with the clays along
+   its foot (faded in on a layer of its own); every other page's bar is
+   solid from the start. */
 .b-bar {
   --bar-ink: var(--text);
   --bar-soft: var(--text-soft);
@@ -411,10 +428,13 @@
 .b-bar::before {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: 0 0 -6px;
   z-index: -1;
-  background: var(--night);
-  box-shadow: 0 1px 0 var(--line);
+  /* a plank of dark oak, its grain the game's own, darkened so the words on it hold; the clays in their bands along its foot */
+  background: linear-gradient(rgb(11 8 6 / 0.42), rgb(11 8 6 / 0.42)), var(--tex-oak) 0 0 / var(--tex-size) var(--tex-size);
+  image-rendering: pixelated;
+  border-bottom: 6px solid transparent;
+  border-image: linear-gradient(180deg, var(--tc-yellow) 0 2px, var(--tc-orange) 2px 4px, var(--tc-red) 4px 6px) 1;
   opacity: 0;
   transition: opacity var(--dur-2) var(--ease-out);
   pointer-events: none;
@@ -533,8 +553,8 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
-  background: var(--night);
-  box-shadow: 0 -1px 0 var(--line);
+  background: #1A1410;
+  box-shadow: 0 -2px 0 var(--pitch);
 }
 .b-slot {
   position: relative;
@@ -550,12 +570,13 @@
   font-size: var(--fs-game);
   text-decoration: none;
 }
-.b-slot + .b-slot { box-shadow: -1px 0 0 var(--line); }
+/* each slot sunk in the bar, as the game draws one: an iron frame, the shade inside it along the top and left */
+.b-slot { box-shadow: inset 0 0 0 2px #4A433D, inset 4px 4px 0 0 rgb(0 0 0 / 0.28); background: rgb(0 0 0 / 0.22); }
 .b-slot__label { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .b-slot .b-news { font-family: var(--font-text); }
 .b-slot::before { content: ''; position: absolute; inset: 0 var(--sp-3) auto; height: 3px; background: transparent; }
-.b-slot.is-here { color: var(--text); background: var(--night-2); }
-.b-slot.is-here::before { background: var(--lamp); }
+.b-slot.is-here { color: var(--text); background: rgb(242 166 59 / 0.1); box-shadow: inset 0 0 0 3px var(--lamp), inset 0 0 0 5px var(--pitch); }
+.b-slot.is-here::before { display: none; }
 @media (hover: hover) { .b-slot:hover { color: var(--lamp); } }
 .b-slot:focus-visible { outline-offset: -4px; }
 /* the key's number, in the slot's corner as the game counts a stack */
@@ -569,14 +590,13 @@
     bottom: calc(var(--sp-3) + var(--safe-bottom));
     grid-template-columns: repeat(3, 10rem);
     padding: 0;
-    background: var(--pitch);   /* solid: white paper under a see-through bar shows its words through the labels */
-    box-shadow: 0 0 0 2px var(--night-4), var(--lift-2);
+    background: #1A1410;   /* solid: paper under a see-through bar shows its words through the labels */
+    box-shadow: 0 0 0 2px var(--pitch), 0 0 0 4px #4A433D, var(--lift-2);
     translate: -50% 0;
   }
   .b-slot { min-height: 3.5rem; padding-top: var(--sp-2); }
-  .b-slot + .b-slot { box-shadow: -2px 0 0 var(--night-4); }
   .b-slot::before { display: none; }
-  .b-slot.is-here { background: var(--night-2); box-shadow: inset 0 0 0 3px var(--lamp); color: var(--text); }
+  .b-slot.is-here { background: rgb(242 166 59 / 0.1); box-shadow: inset 0 0 0 3px var(--lamp), inset 0 0 0 5px var(--pitch); color: var(--text); }
   .b-slot.is-here .b-slot__key { color: var(--lamp); }
 }
 
@@ -636,8 +656,9 @@
 .b-clouds--day   { opacity: clamp(0, calc((0.7 - var(--evening)) * 2.5), 1); }
 .b-clouds--night { opacity: clamp(0, calc((var(--evening) - 0.35) * 2), 1); }
 .b-cloud { position: absolute; width: calc(var(--w) * var(--cpx)); height: calc(var(--h) * var(--cpx)); }
-.b-clouds--day .b-cloud__body    { fill: var(--cloud); fill-opacity: 0.85; }
-.b-clouds--day .b-cloud__under   { fill: var(--cloud-side); fill-opacity: 0.85; }
+/* at sunset the clouds take the sun's colour, lit from under them */
+.b-clouds--day .b-cloud__body    { fill: #F1C9A0; fill-opacity: 0.85; }
+.b-clouds--day .b-cloud__under   { fill: #E08A5A; fill-opacity: 0.85; }
 /* at night the game greys its clouds with the sky: a shade lighter than the dark round them */
 .b-clouds--night .b-cloud__body  { fill: var(--cloud-night); }
 .b-clouds--night .b-cloud__under { fill: var(--cloud-night-side); }
@@ -657,12 +678,13 @@
 /* ─── arrival: the title screen ───────────────────────────────────
    The game opens on its title screen: a panorama of a world turning
    slowly behind the name, a splash on the name's corner, a menu under it.
-   Ours is the same screen over our own world: Nýibær at night, drifting
-   across; JOÐ built of blocks (Logotype.tsx); the one line that says what
+   Ours is the same screen over our own world, the badlands at sunset (the
+   page's sky, and the mesas and the sun in Mesas.tsx); JOÐ built of blocks
+   and banded with the clays (Logotype.tsx); the one line that says what
    this is; and under it, side by side on a wide screen, the menu (the
    address, then the four ways in) and the server as the game lists one.
-   Centred, as a title screen is. Scrolling on, the evening comes down over
-   the panorama (--evening), and then the world. */
+   Centred, as a title screen is. Scrolling on, the sun sets and the night
+   comes down over the mesas (--evening), and then the world. */
 .b-hero {
   position: relative;
   isolation: isolate;
@@ -671,28 +693,96 @@
   align-content: center;
   padding-block: calc(var(--bar-safe) + var(--sp-5)) var(--sp-8);
   overflow: clip;
-  background: var(--night);
 }
-/* the hotbar floats over the foot of the panorama, as it does over the world */
+/* the hotbar floats over the sunset, as it does over the world */
 
-/* The panorama: a little wider than the screen, drifting from one side to
-   the other and back over a minute and a half, one transform on the
-   compositor. Darkened under the bar and toward the foot, where the page
-   goes on into the night; and further as the evening comes down. Still
-   under reduced motion and once scrolled past. */
-.b-hero__pano { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-.b-hero__panoimg { position: absolute; inset: 0 auto 0 0; width: 118%; animation: b-pano 90s ease-in-out infinite alternate; will-change: transform; }
-.b-hero__panoimg img { object-fit: cover; object-position: 50% 60%; }
-@keyframes b-pano { from { transform: translateX(0); } to { transform: translateX(-15.25%); } }
-.b-hero.is-away .b-hero__panoimg { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .b-hero__panoimg { animation: none; transform: translateX(-7.6%); } }
-.b-hero__pano::before, .b-hero__pano::after { content: ''; position: absolute; inset: 0; z-index: 1; }
-.b-hero__pano::before {
-  background:
-    linear-gradient(180deg, rgb(from var(--pitch) r g b / 0.7) 0, rgb(from var(--pitch) r g b / 0.15) 9rem, transparent 30%, transparent 55%, rgb(from var(--night) r g b / 0.7) 82%, var(--night) 100%),
-    radial-gradient(ellipse 60% 55% at 50% 45%, rgb(from var(--pitch) r g b / 0.45), transparent 75%);
+/* The badlands at sunset (Mesas.tsx): three ridges across the foot of the
+   title screen, the far one hazed with the horizon's gold, the square sun
+   going down behind it. Each ridge is its rock in the sunset's colours and
+   a second drawing of the same outline in the night, whose opacity is the
+   hour; each sinks a few whole pixels as the page goes down, the far one
+   most, so the land settles as the evening comes. The clays cut through at
+   the foot, where the title screen gives onto the world. */
+.b-mesa { position: absolute; inset: auto 0 0; z-index: 0; height: clamp(10rem, 36svh, 22rem); pointer-events: none; }
+.b-mesa__layer { position: absolute; inset: 0 0 var(--strata-h); transform: translateY(round(nearest, calc(var(--evening) * var(--depth)), 1px)); will-change: transform; }
+.b-mesa__layer svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.b-mesa__layer--far  { --depth: 48px; --shade: 0.7;  color: #B4553A; }
+.b-mesa__layer--mid  { --depth: 28px; --shade: 0.72; color: var(--tc-orange); }
+.b-mesa__layer--near { --depth: 0px;  --shade: 0.62; color: var(--tc-brown); }
+.b-mesa__rock { fill: currentColor; }
+/* the top of each plateau, where the last of the sun falls */
+.b-mesa__lip { fill: color-mix(in oklab, currentColor, #FFD9A0 30%); }
+.b-mesa__layer--near .b-mesa__lip { fill: color-mix(in oklab, currentColor, #E39A52 45%); }
+.b-mesa.is-snow .b-mesa__lip { fill: #F4F2F8; }
+.b-mesa.is-snow .b-mesa__layer--far .b-mesa__lip { fill: #E8C9B8; }
+.b-mesa__haze { fill: var(--sky-haze); opacity: clamp(0, calc((0.85 - var(--evening)) * 1.8), 1); }
+.b-mesa__shade { fill: var(--night); opacity: calc(var(--evening) * var(--shade)); will-change: opacity; }
+.b-mesa__layer--far .b-mesa__shade { fill: var(--sky-night-low); }
+/* the near ridge stands to the foot; the ones behind stop at its base */
+.b-mesa__layer--near { inset-block-end: 0; }
+.b-mesa__strata { position: absolute; inset: auto 0 0; height: var(--strata-h); background: var(--strata); box-shadow: 0 -2px 0 var(--pitch); }
+@media (max-width: 759.98px) { .b-mesa__layer--mid { display: none; } }
+
+/* The game's square sun, low over the far ridge right of the name, and the
+   gold of the air round it. It goes down behind the ridge as the page is
+   scrolled, and holds where it is under reduced motion: the light still
+   goes, as the hour is a change of light, not a movement. */
+.b-mesa__sun {
+  position: absolute;
+  z-index: -1;
+  right: max(var(--gutter), calc((100vw - var(--wrap)) / 2 - 2rem), 4vw);
+  bottom: 50%;
+  width: clamp(3.5rem, 9vw, 6.5rem);
+  aspect-ratio: 1;
+  color: var(--sun);
+  transform: translateY(round(nearest, calc(var(--evening) * 160%), 4px));
 }
-.b-hero__pano::after { background: var(--night); opacity: calc(var(--evening) * 0.85); will-change: opacity; }
+.b-mesa__sun svg { display: block; width: 100%; height: 100%; shape-rendering: crispEdges; }
+.b-mesa__sun .b-sun__core { fill: #FFFFFF; }
+.b-mesa__sun::before {
+  content: '';
+  position: absolute;
+  inset: -180%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(from var(--sky-haze) r g b / 0.7), rgb(from var(--sky-low) r g b / 0.3) 50%, transparent);
+}
+/* the gold low over the land, the whole way across */
+.b-mesa__glow {
+  position: absolute;
+  z-index: -2;
+  inset: -40% 0 30%;
+  background: linear-gradient(0deg, rgb(from var(--sky-haze) r g b / 0.55), rgb(from var(--sky-haze) r g b / 0.18) 55%, transparent);
+  opacity: clamp(0, calc(1 - var(--evening) * 1.4), 1);
+  will-change: opacity;
+}
+@keyframes b-mesa-far  { to { transform: translateY(48px); } }
+@keyframes b-mesa-mid  { to { transform: translateY(28px); } }
+@keyframes b-shade-far  { to { opacity: 0.7; } }
+@keyframes b-shade-mid  { to { opacity: 0.72; } }
+@keyframes b-shade-near { to { opacity: 0.62; } }
+@keyframes b-haze-out { 0% { opacity: 1; } 47%, 100% { opacity: 0; } }
+@keyframes b-glow-out { 0% { opacity: 1; } 72%, 100% { opacity: 0; } }
+@keyframes b-sun-set { to { transform: translateY(160%); } }
+@supports (animation-timeline: scroll()) {
+  .b-mesa__layer--far, .b-mesa__layer--mid, .b-mesa__shade, .b-mesa__haze, .b-mesa__glow, .b-mesa__sun {
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(root);
+    animation-range: 0 120svh;
+  }
+  .b-mesa__layer--far  { animation-name: b-mesa-far;  animation-timing-function: steps(48, jump-end); }
+  .b-mesa__layer--mid  { animation-name: b-mesa-mid;  animation-timing-function: steps(28, jump-end); }
+  .b-mesa__layer--far  .b-mesa__shade { animation-name: b-shade-far; }
+  .b-mesa__layer--mid  .b-mesa__shade { animation-name: b-shade-mid; }
+  .b-mesa__layer--near .b-mesa__shade { animation-name: b-shade-near; }
+  .b-mesa__haze { animation-name: b-haze-out; }
+  .b-mesa__glow { animation-name: b-glow-out; }
+  .b-mesa__sun  { animation-name: b-sun-set; animation-timing-function: steps(24, jump-end); animation-range: 0 70svh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .b-mesa__layer, .b-mesa__sun { transform: none; }
+  .b-mesa__layer--far, .b-mesa__layer--mid, .b-mesa__sun { animation: none; }
+}
 
 .b-hero__stage {
   position: relative;
@@ -708,25 +798,28 @@
 .b-hero__title { position: relative; width: min(88vw, 40rem, calc((100svh - 27rem) * 2.2)); min-width: min(88vw, 17rem); }
 .b-hero__mark { margin: 0; line-height: 0; }
 .b-logo { display: block; width: 100%; height: auto; overflow: visible; }
-.b-logo__rim   { fill: rgb(from var(--pitch) r g b / 0.72); }
-.b-logo__side2 { fill: #262E5C; }
-.b-logo__side1 { fill: #67729F; }
-.b-logo__face  { fill: #E4E8F4; }
-.b-logo__lit   { fill: #FFFFFF; }
+.b-logo__rim   { fill: var(--pitch); }
+.b-logo__side2 { fill: #4A2216; }
+.b-logo__side1 { fill: #8A3A24; }
+.b-logo__face  { fill: url(#b-logo-strata); }
+.b-logo__lit   { fill: #FFF8EA; }
 /* someone's home: the counters are windows lit in the lamp, with the cross of a frame */
 .b-logo__window > rect { fill: transparent; transition: fill var(--dur-3) var(--ease-out); }
 .b-logo.is-home .b-logo__window > rect:first-child { fill: var(--lamp); }
 .b-logo.is-home .b-logo__window > .b-logo__frame { fill: #3A2405; }
 
-/* the one line under the name: what this is and who it is for */
+/* the one line under the name: what this is and who it is for, on the
+   slab of shade the game sets its chat on, so it reads over any of the sky */
 .b-hero__sub {
-  max-width: 34ch;
+  max-width: 36ch;
   margin-top: calc(var(--sp-2) * -1);
+  padding: var(--sp-1) var(--sp-3);
+  background: rgb(from var(--pitch) r g b / 0.66);
   font-weight: 600;
   font-size: var(--fs-lg);
   line-height: 1.35;
   color: var(--text);
-  text-shadow: 0 2px 0 rgb(from var(--pitch) r g b / 0.8);
+  text-shadow: 2px 2px 0 rgb(from var(--pitch) r g b / 0.9);
   text-wrap: balance;
 }
 
@@ -747,14 +840,15 @@
 }
 
 /* ─── the menu ─────────────────────────────────────────────────────
-   The title screen's buttons: the address across the top (the one action,
-   in the lamp), then the four ways in, two by two. A button is a slab of
-   the night with a lit top edge, in the game's face as the game's own
-   buttons are; pointed at, its edge and its word take the lamp. */
-.b-menu { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); }
+   The title screen's buttons, as the game draws its own: the address
+   across the top (the one action, in the lantern's amber), then the four
+   ways in, two by two, each a button of dark terracotta with its lit edge,
+   its shaded foot and its dark rim, its word in the game's face. */
+.b-menu { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
 .b-menu__play { grid-column: 1 / -1; }
-.b-menu__play .b-copy__btn { width: 100%; min-height: 3.5rem; justify-content: center; font-size: var(--fs-md); }
+.b-menu__play .b-copy__btn { width: 100%; min-height: 3.5rem; justify-content: center; font-size: var(--fs-game-lg); }
 .b-menu__btn {
+  --face: #6E4A35; --face-hi: #9A6A4E; --face-lo: #432B1E; --rim: var(--pitch);
   position: relative;
   display: flex;
   align-items: center;
@@ -762,20 +856,18 @@
   gap: var(--sp-2);
   min-height: 3.25rem;
   padding: var(--sp-2) var(--sp-3);
-  background: rgb(from var(--night-2) r g b / 0.88);
+  background: var(--face);
   color: var(--text);
   font-family: var(--font-game);
   font-weight: 600;
   font-size: var(--fs-game-lg);
   line-height: 1;
   text-decoration: none;
-  box-shadow: inset 0 0 0 2px var(--night-4), inset 0 3px 0 2px rgb(255 255 255 / 0.08), var(--lift-2);
-  transition: box-shadow var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
+  text-shadow: 2px 2px 0 #2A1A10;
+  box-shadow: inset 2px 2px 0 var(--face-hi), inset -2px -3px 0 var(--face-lo), 0 0 0 2px var(--rim), var(--lift-2);
 }
-@media (hover: hover) {
-  .b-menu__btn:hover { color: var(--lamp); background: rgb(from var(--night-3) r g b / 0.94); box-shadow: inset 0 0 0 2px var(--lamp), var(--lift-2); }
-}
-.b-menu__btn:active { translate: 0 2px; box-shadow: inset 0 0 0 2px var(--lamp), var(--lift-1); }
+@media (hover: hover) { .b-menu__btn:hover { --rim: var(--lamp); color: #FFFFA0; } }
+.b-menu__btn:active { box-shadow: inset 2px 2px 0 var(--face-lo), inset -2px -2px 0 var(--face-hi), 0 0 0 2px var(--rim); }
 .b-menu__btn .b-news { font-family: var(--font-text); }
 
 /* ─── the server, as the game lists one ────────────────────────────
@@ -857,7 +949,7 @@
 .b-nametag {
   display: block;
   padding: 2px 4px 1px;
-  background: rgb(5 7 15 / 0.55);
+  background: rgb(11 8 6 / 0.55);
   color: var(--chat-white);
   font-family: var(--font-game);
   font-size: var(--fs-xs);
@@ -1376,10 +1468,10 @@ html.is-map-full { overflow: hidden; }
 .b-hud a, .b-hud button { pointer-events: auto; }
 .b-hud__top { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sp-3) var(--sp-4); flex-wrap: wrap; }
 .b-hud__title { display: grid; gap: var(--sp-1); }
-.b-hud__title .b-title { font-size: var(--fs-xl); text-shadow: 0 2px 0 rgb(5 7 15 / 0.6); }
+.b-hud__title .b-title { font-size: var(--fs-xl); text-shadow: 0 2px 0 rgb(11 8 6 / 0.6); }
 /* where the keyboard lands when a room with no door of its own closes (Drawer.tsx): a place to carry on from, not a control, so no lantern ring */
 .b-hud__title .b-title:focus { outline: none; }
-.b-hud__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); font-size: var(--fs-sm); color: var(--text-soft); text-shadow: 0 1px 0 rgb(5 7 15 / 0.8); }
+.b-hud__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); font-size: var(--fs-sm); color: var(--text-soft); text-shadow: 0 1px 0 rgb(11 8 6 / 0.8); }
 .b-hud__in { display: inline-flex; align-items: center; gap: var(--sp-2); }
 .b-hud__in img { width: 1rem; height: 1rem; image-rendering: pixelated; box-shadow: 0 0 0 1px var(--night); }
 .b-hud__dot { width: 0.625rem; height: 0.625rem; background: var(--grass); box-shadow: inset 0 -2px 0 var(--grass-deep); }
@@ -1767,19 +1859,21 @@ html.is-map-full { overflow: hidden; }
   left: 50%;
   bottom: calc(100% + var(--sp-2));
   z-index: 8;
-  padding: var(--sp-1) var(--sp-2);
-  background: var(--cloud);
-  color: var(--ink);
-  font-family: var(--font-text);
+  /* the game's item tooltip: near-black violet, a violet rim one step in
+     from its edge (lighter at the top), white words in the game's face */
+  padding: calc(var(--sp-1) + 2px) calc(var(--sp-2) + 2px);
+  border: 2px solid transparent;
+  background: linear-gradient(var(--game-tip), var(--game-tip)) padding-box, linear-gradient(180deg, #5A2BC0, var(--game-tip-rim-2)) border-box;
+  color: #FFFFFF;
+  font-family: var(--font-game);
   font-weight: 400;
-  font-size: var(--fs-sm);
-  line-height: 1.3;
+  font-size: var(--fs-game);
+  line-height: 1.2;
   letter-spacing: 0;
   text-transform: none;
-  text-shadow: none;
+  text-shadow: 2px 2px 0 #3F3F3F;
   white-space: nowrap;
-  box-shadow: inset 0 -3px 0 var(--cloud-side), var(--lift-1);
-  padding-bottom: calc(var(--sp-1) + 3px);
+  box-shadow: 0 0 0 2px var(--game-tip);
   opacity: 0;
   pointer-events: none;
   transform: translate(var(--tip-x, -50%), var(--px));
@@ -1944,12 +2038,35 @@ html.is-map-full { overflow: hidden; }
 /* a room's name is the largest thing in the room, in the game's face as the game titles its screens */
 .b-room__title { font-family: var(--font-game); font-weight: 600; font-size: var(--fs-2xl); line-height: 1; color: var(--text); text-shadow: 0 3px 0 var(--pitch); }
 .b-room__note { max-width: 62ch; font-size: var(--fs-sm); color: var(--text-soft); }
-.b-room__close { position: absolute; right: var(--gutter); top: var(--sp-3); width: var(--tap); height: var(--tap); display: inline-grid; place-items: center; color: var(--lamp); background: var(--night-3); box-shadow: inset 0 0 0 2px var(--night-4); }
-.b-room__close svg { width: 1rem; height: 1rem; }
-.b-room__close:focus-visible { background: var(--lamp); color: var(--ink); }
-@media (hover: hover) { .b-room__close:hover { background: var(--lamp); color: var(--ink); } }
-/* the band: darker than the world round it, a line along either edge */
-.b-room__body { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding-block: var(--sp-5) var(--sp-6); background: rgb(from var(--pitch) r g b / 0.6); box-shadow: inset 0 1px 0 var(--line-strong), inset 0 -1px 0 var(--line-strong); scrollbar-width: thin; scrollbar-color: var(--night-4) transparent; }
+.b-room__close {
+  --face: #6E4A35; --face-hi: #9A6A4E; --face-lo: #432B1E; --rim: var(--pitch);
+  position: absolute; right: var(--gutter); top: var(--sp-3);
+  width: var(--tap); height: var(--tap);
+  display: inline-grid; place-items: center;
+  border: 0;
+  color: var(--text);
+  background: var(--face);
+  box-shadow: inset 2px 2px 0 var(--face-hi), inset -2px -3px 0 var(--face-lo), 0 0 0 2px var(--rim);
+  cursor: pointer;
+}
+.b-room__close svg { width: 1rem; height: 1rem; filter: drop-shadow(2px 2px 0 #2A1A10); }
+.b-room__close:active { box-shadow: inset 2px 3px 0 var(--face-lo), inset -2px -2px 0 var(--face-hi), 0 0 0 2px var(--rim); }
+@media (hover: hover) { .b-room__close:hover { --rim: var(--lamp); color: #FFFFA0; } }
+/* The band: the game's options screen, its list on the dirt it has always
+   drawn there, darkened, with a ridge along either edge (a line of shade
+   over a line of light at the top, the other way round at the foot). */
+.b-room__body {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding-block: var(--sp-5) var(--sp-6);
+  background: linear-gradient(rgb(from var(--pitch) r g b / 0.5), rgb(from var(--pitch) r g b / 0.5)), var(--tex-dirt) 0 0 / var(--tex-size) var(--tex-size);
+  image-rendering: pixelated;
+  box-shadow: inset 0 2px 0 rgb(0 0 0 / 0.75), inset 0 4px 0 rgb(255 255 255 / 0.12), inset 0 -2px 0 rgb(255 255 255 / 0.12), inset 0 -4px 0 rgb(0 0 0 / 0.75);
+  scrollbar-width: thin;
+  scrollbar-color: var(--night-4) transparent;
+}
+.b-room__body img { image-rendering: auto; }
 .b-room__foot { display: flex; justify-content: center; padding: var(--sp-3) var(--gutter) var(--sp-4); }
 .b-room__done { width: min(100%, 20rem); border: 0; cursor: pointer; }
 @media (max-width: 899.98px) {
@@ -1957,7 +2074,7 @@ html.is-map-full { overflow: hidden; }
     inset: auto 0 0;
     max-height: calc(100% - 4rem);
     background: var(--night);
-    box-shadow: 0 -1px 0 var(--line-strong), 0 -14px 0 rgb(5 7 15 / 0.3);
+    box-shadow: 0 -1px 0 var(--line-strong), 0 -14px 0 rgb(11 8 6 / 0.3);
     opacity: 1;
     transform: translateY(100%);
     transition: transform var(--dur-3) var(--ease-out), visibility 0s linear var(--dur-3);
@@ -1988,7 +2105,7 @@ html.is-map-full { overflow: hidden; }
 
 /* What hangs on the night stands off it: a hard shadow straight down, the
    site's only kind. */
-.b-hang { filter: drop-shadow(0 6px 0 rgb(5 7 15 / 0.45)); }
+.b-hang { filter: drop-shadow(0 6px 0 rgb(11 8 6 / 0.45)); }
 
 /* ─── the album: the whole wall, opened over the world ────────── */
 /* on the night itself, solid: through the deep scrim the HUD's date, heads
@@ -2132,7 +2249,7 @@ html.is-map-full { overflow: hidden; }
 @keyframes b-arena-smoke { 0% { opacity: 0.9; transform: scale(0.4); } 100% { opacity: 0; transform: scale(2.2) translateY(-30px); } }
 .b-arena__hole { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; pointer-events: none; }
 .b-arena__call { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: var(--sp-4) var(--sp-4) 24%; pointer-events: none; }
-.b-arena__big { font-family: var(--font-wide); font-weight: 850; letter-spacing: var(--track-wide); font-size: var(--fs-2xl); line-height: 1; color: var(--cloud); text-shadow: 0 3px 0 rgb(5 7 15 / 0.7); }
+.b-arena__big { font-family: var(--font-wide); font-weight: 850; letter-spacing: var(--track-wide); font-size: var(--fs-2xl); line-height: 1; color: var(--cloud); text-shadow: 0 3px 0 rgb(11 8 6 / 0.7); }
 .is-draw .b-arena__big { color: var(--lamp); animation: b-pop var(--dur-2) var(--ease-out); }
 .is-result.is-hit .b-arena__big { font-family: var(--font-game); font-weight: 600; letter-spacing: 0; font-size: clamp(2.5rem, 2rem + 2vw, 3.5rem); }
 @keyframes b-pop { 0% { transform: scale(0.6); } 100% { transform: none; } }
@@ -2627,7 +2744,19 @@ html.is-map-full { overflow: hidden; }
    The site's own footer on the dark earth: the name and what this is,
    with the address to copy; every way in; the small print. Three columns
    on a wide screen, one under another on a phone. */
-.b-foot__base { position: relative; z-index: 1; padding-block: var(--sp-6) var(--sp-7); background: var(--pitch); box-shadow: inset 0 1px 0 var(--line); }
+/* Under the ground: the clays in their bands where the ground is cut, and
+   under them the small print on the dirt, as deep as the page goes. */
+.b-foot__base {
+  position: relative;
+  z-index: 1;
+  padding-block: calc(var(--sp-6) + var(--strata-h)) var(--sp-7);
+  background:
+    var(--strata) 0 0 / 100% var(--strata-h) no-repeat,
+    linear-gradient(rgb(from var(--pitch) r g b / 0.62), rgb(from var(--pitch) r g b / 0.62)),
+    var(--tex-dirt) 0 0 / var(--tex-size) var(--tex-size);
+  image-rendering: pixelated;
+}
+.b-foot__base img { image-rendering: auto; }
 /* the base runs on under the hotbar to the foot of the page, so the page ends in its dark and not in whatever the page stood on */
 .b:has(.b-foot__base) { padding-bottom: 0; }
 .b-foot__base { padding-bottom: calc(var(--sp-7) + var(--doorbar) + var(--safe-bottom)); }
@@ -2637,7 +2766,7 @@ html.is-map-full { overflow: hidden; }
 .b-foot__name { display: inline-flex; align-items: center; gap: var(--sp-2); font-family: var(--font-game); font-weight: 600; font-size: var(--fs-game-lg); color: var(--text); }
 .b-foot__mark { width: 2rem; height: 2rem; }
 .b-foot__line { max-width: 36ch; font-size: var(--fs-sm); line-height: 1.5; color: var(--text-soft); }
-.b-foot__copy .b-copy__btn { min-height: 2.75rem; font-size: var(--fs-md); padding-block: var(--sp-2) calc(var(--sp-2) + var(--lip)); }
+.b-foot__copy .b-copy__btn { min-height: 2.75rem; font-size: var(--fs-md); padding-block: var(--sp-2); }
 .b-foot__head { margin-bottom: var(--sp-3); font-family: var(--font-game); font-weight: 600; font-size: var(--fs-game); color: var(--text-faint); }
 .b-foot__links ul { display: grid; gap: var(--sp-1); list-style: none; padding: 0; margin: 0; }
 .b-foot__links a { display: inline-flex; align-items: center; min-height: 2.25rem; color: var(--text); font-weight: 600; font-size: var(--fs-md); text-decoration: underline transparent var(--px); text-underline-offset: 0.25em; }
@@ -2756,14 +2885,16 @@ html.is-map-full { overflow: hidden; }
   pointer-events: none;
   background: var(--night);
 }
-.b-nightsky__scene { object-fit: cover; object-position: 50% 40%; opacity: 0.62; }
+/* the world as the last of the sun leaves it: the screenshot warmed to the badlands' evening, once, as it is drawn */
+.b-nightsky__scene { object-fit: cover; object-position: 50% 40%; opacity: 0.66; filter: sepia(0.5) saturate(1.4) hue-rotate(-14deg); }
 .b-nightsky::after {
   content: '';
   position: absolute;
   inset: 0;
   background:
     linear-gradient(180deg, rgb(from var(--pitch) r g b / 0.75) 0, rgb(from var(--pitch) r g b / 0.2) 30%, rgb(from var(--night) r g b / 0.35) 55%, var(--night) 100%),
-    linear-gradient(90deg, rgb(from var(--night) r g b / 0.7) 0, transparent 60%);
+    linear-gradient(90deg, rgb(from var(--night) r g b / 0.7) 0, transparent 60%),
+    radial-gradient(ellipse 55% 70% at 88% 18%, rgb(from var(--sky-low) r g b / 0.35), transparent 70%);
 }
 
 /* a sign's own link on its way to the wall (skilti/[id]): one slip while the wall comes */
@@ -2831,6 +2962,6 @@ html.is-map-full { overflow: hidden; }
 .b-lantern.is-lit::before { transition: opacity calc(var(--dur-3) * 2) steps(3, jump-end); }
 @media (prefers-reduced-motion: reduce) { .b-lantern__glass, .b-lantern__flame, .b-lantern.is-lit::before { transition: none; } }
 /* during the draw the pointer over the arena is the game's own crosshair: a plus in white with a pixel of the night round it */
-.b-arena.is-draw { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath fill='%230A0E1D' d='M4 0h3v4h4v3H7v4H4V7H0V4h4z'/%3E%3Cpath fill='%23EEF1FB' d='M5 1h1v4h4v1H6v4H5V6H1V5h4z'/%3E%3C/svg%3E") 11 11, crosshair; }
+.b-arena.is-draw { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Cpath fill='%230B0806' d='M4 0h3v4h4v3H7v4H4V7H0V4h4z'/%3E%3Cpath fill='%23FFF8EA' d='M5 1h1v4h4v1H6v4H5V6H1V5h4z'/%3E%3C/svg%3E") 11 11, crosshair; }
 /* a finger held on a slot raises the tooltip (Reactions.tsx) */
 .b-tip.is-held::after { opacity: 1; transform: translate(var(--tip-x, -50%), 0); }

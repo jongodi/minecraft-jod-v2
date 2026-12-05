@@ -3,11 +3,11 @@ import { nameEm } from '@/lib/name-width';
 import { CREW_USERNAMES } from '@/lib/crew-types';
 
 describe('nameEm', () => {
-  it('matches the wide face as Chromium draws it, with a hair of room', () => {
-    /* drawn widths in em at 1000px: AmmaGaur 6.896, ingunnbirta 6.735, stebbias 5.178 */
-    expect(nameEm('AmmaGaur')).toBeCloseTo(6.896 * 1.02, 2);
-    expect(nameEm('ingunnbirta')).toBeCloseTo(6.735 * 1.02, 2);
-    expect(nameEm('stebbias')).toBeCloseTo(5.178 * 1.02, 2);
+  it('matches the slab as Chromium draws it, with a hair of room', () => {
+    /* drawn widths in em at 1000px: AmmaGaur 6.115, ingunnbirta 6.375, stebbias 4.368 */
+    expect(nameEm('AmmaGaur')).toBeCloseTo(6.115 * 1.02, 2);
+    expect(nameEm('ingunnbirta')).toBeCloseTo(6.375 * 1.02, 2);
+    expect(nameEm('stebbias')).toBeCloseTo(4.368 * 1.02, 2);
   });
 
   it('knows every glyph a crew name uses', () => {

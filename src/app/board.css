@@ -218,6 +218,20 @@
 .b-counter__name { font-weight: 600; font-size: var(--fs-md); line-height: 1.3; color: var(--ink); }
 .b-counter__meta { font-size: var(--fs-sm); font-weight: 650; color: var(--ink-faint); }
 .b-counter__desc { margin-top: var(--sp-1); font-size: var(--fs-sm); line-height: 1.45; color: var(--ink-soft); }
+/* On the shelf the counter is the game's own panel, as a chest or a
+   crafting table opens one: light grey, lit along its top and left edge and
+   shaded along the others, in a rim of black, and the
+   label's square a slot sunk into it. Its title in the game's face, the
+   words in the game's dark grey. */
+.b-stock .b-counter.b-paper {
+  background: var(--gui);
+  color: var(--gui-ink);
+  box-shadow: inset 2px 2px 0 var(--gui-light), inset -2px -2px 0 var(--gui-shade), 0 0 0 2px #000;
+}
+.b-stock .b-counter__name { font-family: var(--font-game); font-size: var(--fs-game-lg); line-height: 1.2; color: var(--gui-ink); }
+.b-stock .b-counter__meta { color: #4C4C4C; }
+.b-stock .b-counter__desc { color: var(--gui-ink); }
+.b-stock .b-counter__glyph, .b-stock .b-counter__glyph:empty { background: var(--gui-slot); box-shadow: inset 2px 2px 0 var(--gui-slot-shade), inset -2px -2px 0 var(--gui-light); }
 
 /* ─── crew pages ──────────────────────────────────────────────────
    The frame of a page (.b-page), the night sky behind the top of the

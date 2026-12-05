@@ -4,25 +4,22 @@ import './globals.css';
 import { SERVER_IP, SITE_NAME, TITLE_TEMPLATE } from '@/components/badlands/data';
 import Offline from './Offline';
 
-/* One family in two cuts, and the game's own face, self-hosted. Each
-   carries þ ð æ ö á é í ó ú ý (the latin subset holds the Latin-1 block).
-   The two cuts are made from Archivo (OFL, src/app/fonts/LICENSE-archivo.txt):
-   the heavy expanded cut at one fixed width and weight for names, 12 kB,
-   and the text cut as a variable face over 400 to 700 at the normal width,
-   28 kB, both without TrueType hinting, renamed JOD Grotesk inside, since a
-   changed copy is a modified version. Made with
-   fonttools varLib.instancer (wdth=125 wght=850, and wght=400:700 wdth=100),
-   then pyftsubset --no-hinting --flavor=woff2.
-   The wide cut is the hero's and every page title's, and the text cut every
-   other word's, so both are preloaded. The game's face is set only where the
-   game itself speaks (its chat, its coordinates, its splash), never above
-   the fold's words, so it is not. */
-const wide = localFont({
-  src: './fonts/jod-grotesk-wide-850.woff2',
-  weight: '850',
-  variable: '--font-wide-loaded',
+/* Three faces, self-hosted, each carrying þ ð æ ö á é í ó ú ý (the latin
+   subset holds the Latin-1 block). The slab is Alfa Slab One (OFL,
+   src/app/fonts/LICENSE-alfa-slab-one.txt) made smaller without hinting
+   (pyftsubset --unicodes='*' --no-hinting --flavor=woff2); its licence
+   reserves the name "Alfa Slab", which a changed copy may not carry, so
+   this copy is named JOD Slab inside and out. It is the frontier's voice:
+   a wanted poster's name, a page's title, painted on a board. The text cut
+   is made from Archivo (OFL, src/app/fonts/LICENSE-archivo.txt) as a
+   variable face over 400 to 700, renamed JOD Grotesk inside (fonttools
+   varLib.instancer wght=400:700 wdth=100, then pyftsubset --no-hinting
+   --flavor=woff2); every word that is read. */
+const display = localFont({
+  src: './fonts/jod-slab-400-normal.woff2',
+  weight: '400',
+  variable: '--font-display-loaded',
   display: 'swap',
-  adjustFontFallback: 'Arial',
 });
 const text = localFont({
   src: './fonts/jod-grotesk-text.woff2',
@@ -31,8 +28,9 @@ const text = localFont({
   display: 'swap',
   adjustFontFallback: 'Arial',
 });
-/* What the game says, in the game's pixels: its chat, its F3 lines, the
-   splash over the name, an advancement's toast. */
+/* The game's own controls and voice, in its pixels: the title screen's
+   buttons, the hotbar, a menu's title, its chat, the splash, a toast. They
+   are on the first screen, so the face is preloaded with the others. */
 const game = localFont({
   src: [
     { path: './fonts/pixelify-sans-latin-400-normal.woff2', weight: '400', style: 'normal' },
@@ -40,7 +38,6 @@ const game = localFont({
   ],
   variable: '--font-game-loaded',
   display: 'swap',
-  preload: false,
 });
 
 /* Which deploy this is, for the lost-connection screen's worker (Offline.tsx):
@@ -75,7 +72,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0A0E1D',
+  themeColor: '#15100D',
   width: 'device-width',
   initialScale: 1,
   /* a phone draws the page under its notch and home bar, and the bar, the
@@ -87,7 +84,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     /* data-scroll-behavior: globals.css scrolls smoothly, and this keeps Next
        from smooth-scrolling to the top on a route change */
-    <html lang="is" className={`${wide.variable} ${text.variable} ${game.variable}`} data-scroll-behavior="smooth">
+    <html lang="is" className={`${display.variable} ${text.variable} ${game.variable}`} data-scroll-behavior="smooth">
       <head>
         {/* Player portraits come from minotar; opening the connection while the
             page is still parsing saves a DNS + TLS round trip. mc-heads is only

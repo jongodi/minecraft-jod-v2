@@ -94,7 +94,7 @@
 .t-list { list-style: none; display: grid; gap: var(--sp-4); }
 .t-item { position: relative; min-width: 0; }
 /* a slip stands off the night by the site's hard shadow, straight down */
-.t-item:not(.t-item--post) { filter: drop-shadow(0 6px 0 rgb(5 7 15 / 0.4)); max-width: 44rem; }
+.t-item:not(.t-item--post) { filter: drop-shadow(0 6px 0 rgb(11 8 6 / 0.4)); max-width: 44rem; }
 
 /* Nýtt, and Til þín: tags on the corner of what is new to the one looking,
    in the blossom every count of something new is in, or the lamp for what

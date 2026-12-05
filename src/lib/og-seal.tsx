@@ -18,7 +18,7 @@ export function CardSeal({ unit = 6, style }: { unit?: number; style?: Record<st
         <path d={SEAL_LIGHT} fill={WAX.light} />
       </svg>
       {/* the Ð at the page's proportion to the wax, nudged half a unit right and up off the disc's centre, as the page sets it */}
-      <div style={{ display: 'flex', fontFamily: 'JOD Grotesk Wide', fontWeight: 800, fontSize: Math.round(size * 0.5), lineHeight: 1, color: WAX.eth, textShadow: `0 ${unit / 3}px 0 ${WAX.shadow}`, marginLeft: unit / 3, marginTop: -unit / 3 }}>Ð</div>
+      <div style={{ display: 'flex', fontFamily: 'JOD Slab', fontWeight: 400, fontSize: Math.round(size * 0.5), lineHeight: 1, color: WAX.eth, textShadow: `0 ${unit / 3}px 0 ${WAX.shadow}`, marginLeft: unit / 3, marginTop: -unit / 3 }}>Ð</div>
     </div>
   );
 }

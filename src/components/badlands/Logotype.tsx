@@ -1,6 +1,8 @@
 /* The name as the title screen sets it: JOÐ built of blocks, each letter
    three blocks thick, standing two blocks deep with its sides in the
-   shade below it, as the game draws a block lit from overhead. Drawn once
+   shade below it, as the game draws a block lit from overhead. Its face is
+   cut from the badlands: the clays run through it in their bands, as they
+   run through the mesas behind it (`STRATA`). Drawn once
    from the rows below into a handful of paths, so it is crisp at any size
    and costs a few nodes. The counters of the O and the Ð are windows: dark
    (the panorama through them) until the server is up with somebody in it,
@@ -74,6 +76,11 @@ function pathOf(g: boolean[][]): string {
 }
 
 export const FACE = pathOf(GRID);
+/* the clays through the face, top to bottom: [first row, colour], each band
+   running to the next; the lightest at the top, where the sky lights it */
+export const STRATA: readonly (readonly [number, string])[] = [
+  [0, '#F6E9D2'], [4, '#EFBF72'], [6, '#F6E9D2'], [7, '#DF8F5E'],
+];
 /* the top edge of every block the sky falls on: a row lighter than the face */
 export const LIT = pathOf(GRID.map((row, y) => row.map((on, x) => on && !at(GRID, x, y - 1))));
 /* a rim of the night round the whole, face and sides, so the name holds on any part of the panorama */
@@ -92,6 +99,14 @@ export const WINDOWS = [
 export default function Logotype({ home }: { home: boolean }) {
   return (
     <svg className={`b-logo${home ? ' is-home' : ''}`} viewBox={`-1 -1 ${WIDTH + 2} ${ROWS + DEPTH + 2}`} aria-hidden="true" shapeRendering="crispEdges">
+      <defs>
+        <linearGradient id="b-logo-strata" x1="0" y1="0" x2="0" y2={ROWS} gradientUnits="userSpaceOnUse">
+          {STRATA.flatMap(([row, colour], i) => {
+            const end = STRATA[i + 1]?.[0] ?? ROWS;
+            return [<stop key={`${row}a`} offset={row / ROWS} stopColor={colour} />, <stop key={`${row}b`} offset={end / ROWS} stopColor={colour} />];
+          })}
+        </linearGradient>
+      </defs>
       <path className="b-logo__rim" d={RIM} transform="translate(-1 -1)" />
       <path className="b-logo__side2" d={FACE} transform={`translate(0 ${DEPTH})`} />
       <path className="b-logo__side1" d={FACE} transform="translate(0 1)" />

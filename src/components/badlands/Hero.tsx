@@ -2,10 +2,10 @@
 
 import { plural } from '@/lib/format';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import Image from 'next/image';
 import { NONE_AWAKE, Rider } from './Figure';
 import CopyAddress from './CopyAddress';
 import Logotype from './Logotype';
+import Mesas from './Mesas';
 import { useBoardNews } from '@/components/board/news';
 import StatusLantern from './StatusLantern';
 import { NightLine } from './NightLine';
@@ -25,7 +25,7 @@ import { beyond, useRoster } from './roster';
    as the page is open; a press brings the next, so every fact can be read.
    None repeats the line printed just above the name (eight friends, since
    2024, by invitation): a splash is a fact the visitor has not read yet. */
-const SPLASHES = ['Aldrei endurræst!', 'Eigin gagnapakkar!', 'Útlitspakki fylgir!', 'Heimurinn í þrívídd!', 'Ofar skýjunum!'];
+const SPLASHES = ['Aldrei endurræst!', 'Eigin gagnapakkar!', 'Útlitspakki fylgir!', 'Heimurinn í þrívídd!', 'Eyðimörk við sólsetur!'];
 /* the hotbar's keys, one to a door (AddressBar.tsx), said only where there is likely a keyboard to press them on */
 const KEYS_SPLASH = 'Ýttu á 1, 2 eða 3!';
 
@@ -88,14 +88,13 @@ function Splash({ inside, planned, live, facts }: { inside: number; planned: boo
   );
 }
 
-/* How many of the crew stand on the clouds: three on a wide screen, two on
-   a phone (badlands.css hides the third), and a count for the rest. */
+/* How many of the crew stand on the server entry: three on a wide screen,
+   two on a phone (badlands.css hides the third), and a count for the rest. */
 const ON_CLOUDS = 3;
 
-/* The crew who are in stand on the near edge of the cloud layer, right of
-   the name, their name tags over them as the game floats them. One who
-   comes in while the page is looked at climbs up onto the clouds; one who
-   goes out climbs down. Phantoms circle over whoever has gone three of the
+/* The crew who are in stand on the top edge of the server entry, their
+   name tags over them as the game floats them. One who comes in while the
+   page is looked at climbs up onto it; one who goes out climbs down. Phantoms circle over whoever has gone three of the
    game's days without a bed, as the sky darkens. */
 function Perch({ names, known, awake }: { names: string[]; known: boolean; awake: Record<string, number> }) {
   const { roster, settle } = useRoster(names, known);
@@ -113,8 +112,7 @@ function Perch({ names, known, awake }: { names: string[]; known: boolean; awake
 }
 
 /* Reykmerki: on the day a fire is lit for, the signal fire burns somewhere
-   under the clouds and its column of smoke comes up through them beside the
-   J, so the day is said before a word is read. The game's square puffs, as
+   out in the badlands and its column of smoke comes up beside the J, so the day is said before a word is read. The game's square puffs, as
    the footer's fire sends them (badlands.css, .b-fire__smoke). */
 const PUFFS = [0, 1, 2, 3, 4, 5, 6, 7];
 function Signal() {
@@ -140,7 +138,7 @@ function Hero({ server, season, nights, packs, facts = [], sleepless = NONE_AWAK
   const known = isLive(server);
   /* the fires as they stand now, not as the page was drawn */
   const { state: tonight } = usePlayNight(nights);
-  /* the day of a fire, the smoke comes up through the clouds: drawn first as
+  /* the day of a fire, the smoke comes up over the mesas: drawn first as
      the page was, then told by the browser's clock at each answer of the
      nights (useSignal, signal.ts) */
   const signal = useSignal(tonight ?? nights, drawn);
@@ -151,19 +149,15 @@ function Hero({ server, season, nights, packs, facts = [], sleepless = NONE_AWAK
   const fresh = useBoardNews().count ?? 0;
   return (
     <section ref={root} id="top" className="b-hero" aria-label="Titilskjár">
-      {/* The title screen. Behind it the world itself, as the game puts its
-          panorama behind its own: Nýibær at night, drifting slowly across.
-          Over it the name built of blocks with the splash on its corner, the
-          one line that says what this is, and the menu: the address (the one
-          action) and the four ways in. Beside the menu the server as the
-          game lists one, with the crew who are in standing on it. Scrolling
-          on is the evening coming down over the panorama, and then the
-          world. */}
-      <div className="b-hero__pano" aria-hidden="true">
-        <div className="b-hero__panoimg">
-          <Image src="/screenshots/night-sky.webp" alt="" fill loading="eager" fetchPriority="high" sizes="130vw" />
-        </div>
-      </div>
+      {/* The title screen. Behind it the badlands at sunset, as the game
+          puts its panorama behind its own: the square sun going down behind
+          three ridges of banded clay. Over it the name built of blocks with
+          the splash on its corner, the one line that says what this is, and
+          the menu: the address (the one action) and the four ways in. Beside
+          the menu the server as the game lists one, with the crew who are in
+          standing on it. Scrolling on, the sun sets, the night comes down
+          over the mesas, and then the world. */}
+      <Mesas snow={season.snow} />
       {signal && <Signal />}
       <div className="b-wrap b-hero__stage">
         <div className="b-hero__title">

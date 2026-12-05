@@ -1,24 +1,22 @@
 /* ═══════════════════════════════════════════════════════════════
-   JOÐ design tokens: Above the clouds.
+   JOÐ design tokens: Last Light, on the title screen.
 
    Every colour, size, spacing and timing the public site uses lives
-   here; components reference names only. The palette is taken from
-   the world itself, as the screenshots show it: the game's daylight
-   sky and its flat clouds, the night the town lights up, the lamp in
-   its windows, the cherry groves and the grass.
+   here; components reference names only. The palette is the brand's
+   own, taken from the badlands the site has always stood in: the
+   sunset over the mesas, the terracotta clays in their bands, the
+   warm night the town's lanterns light, dark oak, paper and iron.
 
    Four rules hold the look together (DESIGN.md):
-   1. Sky above, night below. The arrival is daylight over the cloud
-      layer; everything one does happens in the night under it.
-   2. The cloud bank is the one divider between the two.
-   3. Lamp light marks what can be pressed, on the night; on the sky
-      and on a cloud, ink does.
-   4. Our words are set in type; only the game's own voice (its chat,
-      its coordinates, its splash) is set in pixels.
+   1. The sunset above, the badlands night below.
+   2. The clays in their bands are the one divider.
+   3. Lantern light marks what can be pressed.
+   4. The game's own controls are drawn as the game draws them: a
+      button's lit edge, a slot sunk in its panel, an item's tooltip.
    ═══════════════════════════════════════════════════════════════ */
 
-/* Time of day. 0 is the afternoon over the clouds, 1 is full night under
-   them. Driven by scroll in the hero (badlands.css), fixed under reduced
+/* Time of day. 0 is the sunset over the mesas, 1 is the full badlands
+   night. Driven by scroll in the hero (badlands.css), fixed under reduced
    motion. It does not inherit: it is animated on every scroll frame, and an
    inherited custom property invalidates the whole subtree under whatever it
    is set on. Each element that reads it carries the animation itself. */
@@ -29,88 +27,88 @@
 }
 
 :root {
-  /* ── the sky: the game's overworld blue, a shade deeper overhead and
-     hazed toward the horizon, as the shaders in the screenshots draw it ── */
-  --sky-high:  #5E8BEE;
-  --sky:       #7EA6FF;
-  --sky-low:   #A9C4FF;
-  --sky-haze:  #D3E2FF;
-  /* the sky at the turn of the evening, the game's sunset band low down */
-  --dusk-high: #232A63;
-  --dusk-mid:  #4B4A8E;
-  --dusk-low:  #C9789A;
-  --dusk-glow: #F2A86B;
+  /* ── the sky: the sunset over the badlands, wine overhead, the clay red
+     of the mesas' air, and the sun's own gold on the horizon ── */
+  --sky-high:  #3B1A20;
+  --sky:       #8F3D2E;
+  --sky-low:   #D8712F;
+  --sky-haze:  #E9B24A;
+  /* the sky as the sun goes down behind the far ridge */
+  --dusk-high: #2A1420;
+  --dusk-mid:  #5A2430;
+  --dusk-low:  #A2452E;
+  --dusk-glow: #E08A3A;
   /* the sky at night, as the 3D map's own night is drawn (public/bluemap-jod/jod.js reads the top) */
-  --sky-night-top: #070A17;
-  --sky-night-low: #0E1430;
+  --sky-night-top: #0C0A14;
+  --sky-night-low: #15100D;
 
-  /* ── clouds: the top face white, the side the sun does not reach a cool
-     grey-blue, as the game lights a block ── */
-  --cloud:       #FFFFFF;
-  --cloud-side:  #DCE5F8;
-  --cloud-under: #B9C6E6;
+  /* ── paper and the game's flat clouds: warm paper white, its shaded side
+     and its underside, as the sunset lights them from below ── */
+  --cloud:       #EADFC8;
+  --cloud-side:  #D3C3A6;
+  --cloud-under: #B7A280;
   /* the same clouds at dusk and at night */
-  --cloud-dusk:       #9A97C6;
-  --cloud-dusk-side:  #6F6DA3;
-  --cloud-night:      #1A2142;
-  --cloud-night-side: #121833;
+  --cloud-dusk:       #C98A6A;
+  --cloud-dusk-side:  #9E5E46;
+  --cloud-night:      #2A1F1A;
+  --cloud-night-side: #1F1712;
 
-  /* ── ink: words on the sky and on a cloud ── */
-  --ink:       #0F1430;   /* 7.6:1 on the sky, 18:1 on a cloud */
-  --ink-soft:  #3B4570;   /* 9.7:1 on a cloud */
-  --ink-faint: #5C6890;   /* 5.5:1 on a cloud */
+  /* ── ink: words on paper and on the lamp ── */
+  --ink:       #1E1611;   /* 13.5:1 on paper, 8.7:1 on the lamp */
+  --ink-soft:  #5A4634;   /* 6.7:1 on paper */
+  --ink-faint: #6E5A45;   /* 4.9:1 on paper */
 
-  /* ── the night under the clouds: the surfaces ── */
-  --night:   #0A0E1D;
-  --night-2: #121933;   /* a slab laid on the night */
-  --night-3: #1B2446;   /* a slab on a slab, a pressed control */
-  --night-4: #263160;   /* the lit edge of a slab, a hovered control */
-  --pitch:   #05070F;   /* the deepest dark: the chat's plate, a scrim */
-  --line:    rgb(238 241 251 / 0.12);
-  --line-strong: rgb(238 241 251 / 0.22);
+  /* ── the badlands night, and the dark oak slabs laid on it ── */
+  --night:   #15100D;
+  --night-2: #211812;   /* a slab laid on the night */
+  --night-3: #2D2119;   /* a slab on a slab, a pressed control */
+  --night-4: #3F2E22;   /* the lit edge of a slab, a hovered control */
+  --pitch:   #0B0806;   /* the deepest dark: the chat's plate, a scrim */
+  --line:    rgb(240 230 210 / 0.12);
+  --line-strong: rgb(240 230 210 / 0.22);
   --hairline: var(--line);
 
   /* ── words on the night ── */
-  --text:       #EEF1FB;   /* 17:1 */
-  --text-soft:  #B4BEDB;   /* 10:1 */
-  --text-faint: #8590B3;   /* 6.1:1 on the night, 4.8:1 on --night-3 */
+  --text:       #F0E6D2;   /* 15.2:1 on the night */
+  --text-soft:  #D2BFA5;   /* 10.6:1 */
+  --text-faint: #A48F77;   /* 6.1:1 on the night, 5.0:1 on --night-3 */
 
   /* ── lamp: the town's window light; on the night, only what can be pressed ── */
-  --lamp:      #FFB547;    /* 10.9:1 on the night */
-  --lamp-deep: #E58F22;
-  --lamp-ink:  #8A4B00;    /* the same light written on a cloud: 6.0:1 */
-  --lamp-glow: rgb(255 181 71 / 0.28);
+  --lamp:      #F2A63B;    /* 9.3:1 on the night */
+  --lamp-deep: #C97D1E;
+  --lamp-ink:  #7A4A0C;    /* the same light written on paper: 5.6:1 */
+  --lamp-glow: rgb(242 166 59 / 0.3);
 
   /* ── blossom: the cherry groves; what is new since last time ── */
-  --blossom:      #F7A9CC;   /* 10.5:1 on the night */
+  --blossom:      #F7A9CC;   /* 10.3:1 on the night */
   --blossom-deep: #D9568F;
-  --blossom-ink:  #8E1F55;   /* on a cloud, 8.3:1 */
+  --blossom-ink:  #8E1F55;   /* on paper, 6.4:1 */
 
   /* ── grass: who is in, a server that is up ── */
-  --grass:      #86D85E;   /* 11:1 on the night */
+  --grass:      #86D85E;   /* 10.8:1 on the night */
   --grass-deep: #4E9A2E;
-  --grass-ink:  #2F6B14;   /* on a cloud, 6.4:1 */
+  --grass-ink:  #2F6B14;   /* on paper, 4.9:1 */
 
   /* ── redstone: what went wrong ── */
-  --redstone:     #FF7A6B;   /* 7.5:1 on the night */
-  --redstone-ink: #A32214;   /* on a cloud, 6.9:1 */
+  --redstone:     #FF7A6B;   /* 7.4:1 on the night */
+  --redstone-ink: #A32214;   /* on paper, 5.7:1 */
 
   /* the keyboard's ring: the lamp on the night, the ink on the sky and a cloud
      (each surface sets --focus for itself, below) */
   --focus: var(--lamp);
 
   /* ── surfaces made of the above ── */
-  --veil:       rgb(10 14 29 / 0.62);
-  --pane:       rgb(10 14 29 / 0.82);
-  --plate:      rgb(5 7 15 / 0.72);     /* the game's hard band of shadow under its chat */
-  --scrim:      rgb(5 7 15 / 0.82);
-  --scrim-deep: rgb(5 7 15 / 0.94);
+  --veil:       rgb(21 16 13 / 0.62);
+  --pane:       rgb(21 16 13 / 0.82);
+  --plate:      rgb(11 8 6 / 0.72);     /* the game's hard band of shadow under its chat */
+  --scrim:      rgb(11 8 6 / 0.82);
+  --scrim-deep: rgb(11 8 6 / 0.94);
 
   /* ── the game's own colours, for the pixel art that is the game's
      (the sun, the moon, the fire, a lantern, an item); kept by their
      old names, which the drawings in Bits.tsx and the map's sheet read ── */
   --sun:       #FFF1B8;
-  --star:      #F4F6FF;
+  --star:      #FFF4E0;
   --ember:     #FF8A3D;
   --dust:      #F5C36B;
   --lantern:      var(--lamp);
@@ -124,16 +122,30 @@
   --dusk-2:    var(--night-3);
   /* clay, stone and wood, in the game's own tints: a campfire's logs, a crate,
      a lantern's iron, a sign's board */
-  --tc-red:     #B5402F;
-  --tc-orange:  #D9772B;
-  --tc-yellow:  #E8B13A;
-  --tc-white:   #E9DCCB;
-  --tc-brown:   #5B3A24;
+  --tc-red:     #8F3D2E;
+  --tc-orange:  #A15325;
+  --tc-yellow:  #BA8523;
+  --tc-white:   #D1B2A1;
+  --tc-brown:   #4D3323;
+  --tc-plain:   #985E43;   /* plain terracotta, the mesa's body */
+  --tc-grey:    #876B62;   /* light grey terracotta */
+  /* the game's dark oak planks, for the bar, the room titles and the footer's base */
+  --oak:        #3E2912;
+  --oak-light:  #553A1F;
+  --oak-dark:   #2A1C0C;
+  /* the game's own GUI: a chest's grey panel and its sunk slots, and the
+     edge of a button, lit on its top and left and shaded on its foot */
+  --gui:        #C6C6C6;
+  --gui-light:  #FFFFFF;
+  --gui-shade:  #555555;
+  --gui-slot:   #8B8B8B;
+  --gui-slot-shade: #373737;
+  --gui-ink:    #3F3F3F;
   --wood:       #6B4A2E;
   --wood-light: #8C6640;
   --wood-dark:  #3F2A1A;
-  --iron:       #59617E;
-  --iron-light: #9AA3C2;
+  --iron:       #6E6862;
+  --iron-light: #A8A29A;
   --snow:   #F4F7FF;
   --snow-2: #C9D3EE;
 
@@ -184,8 +196,8 @@
   --chat-red-shadow:    #3F1515;
 
   /* ── the experience bar, as the game draws it (the map's loading) ── */
-  --xp-track:   #1E2547;
-  --xp-track-2: #161C38;
+  --xp-track:   #2B201A;
+  --xp-track-2: #1F1712;
   --xp-rim:     var(--pitch);
   --xp-fill-hi: #C8FF7A;
   --xp-fill:    #80FF20;
@@ -200,14 +212,14 @@
   --offline: var(--redstone);
 
   /* ── type ──
-     One family in two cuts, and the game's own face.
-     Wide: the heavy expanded cut, for names: the world's, a place's, a
-     person's, a page's. Text: every word that is read. Game: only what the
-     game itself says, in its pixels. */
-  --font-wide: var(--font-wide-loaded, 'JOD Grotesk Wide'), 'Arial Black', 'Helvetica Neue', Arial, sans-serif;
+     Three voices. The slab (JOD Slab, cut from Alfa Slab One) is the
+     frontier's: the name on a wanted poster, a page's title, a seal, painted
+     on a board. The game's pixel face is the game's: its buttons, its menus'
+     titles, its slots, its chat and toasts. The grotesk carries every word
+     that is read. */
+  --font-wide: var(--font-display-loaded, 'JOD Slab'), Rockwell, 'Roboto Slab', Georgia, serif;
   --font-text: var(--font-text-loaded, 'JOD Grotesk'), 'Helvetica Neue', Arial, sans-serif;
   --font-game: var(--font-game-loaded, 'Pixelify Sans'), 'Courier New', monospace;
-  /* the old names, kept for the few drawings that ask for them */
   --font-display: var(--font-wide);
   --font-data: var(--font-text);
 
@@ -232,9 +244,9 @@
   --lh-text:  1.55;
   --lh-night: 1.6;          /* light on dark reads lighter, so it gets more air */
   --measure:  64ch;
-  /* the expanded cut wants to be set tight, the text cut a touch open at small sizes */
-  --track-wide: -0.035em;
-  --track-hero: -0.055em;
+  /* the slab is set as cut (src/lib/name-width.ts measures it so), the text cut a touch open at small sizes */
+  --track-wide: 0em;
+  --track-hero: 0em;
   --track-small: 0.005em;
 
   /* ── spacing: a 4 px step to 16, then doubling ── */
@@ -269,15 +281,15 @@
   --px:     2px;           /* one pixel of the game's art at 1x */
   --cell:   8px;           /* one cell of a cloud */
   --lip:    4px;
-  --lip-shade: rgb(5 7 15 / 0.38);
+  --lip-shade: rgb(11 8 6 / 0.38);
   --bevel:    inset 0 calc(var(--lip) * -1) 0 var(--lip-shade);
   --bevel-in: inset 0 2px 0 var(--lip-shade);
   --press:    0 var(--px);
   --notch:    none;        /* the corners are square; the clip the old pixel corners used is gone */
   /* what floats over the world: a hard shadow straight down, in the night's colour */
-  --lift-1: 0 2px 0 rgb(5 7 15 / 0.45);
-  --lift-2: 0 6px 0 rgb(5 7 15 / 0.4);
-  --lift-3: 0 14px 0 rgb(5 7 15 / 0.32);
+  --lift-1: 0 2px 0 rgb(11 8 6 / 0.45);
+  --lift-2: 0 6px 0 rgb(11 8 6 / 0.4);
+  --lift-3: 0 14px 0 rgb(11 8 6 / 0.32);
   /* the old wood, gone flat: a surface name some panels still ask for */
   --plank: var(--night-2);
   --plank-up: var(--night-2);
@@ -308,6 +320,19 @@
   --z-lightbox: 60;
   --z-modal: 70;
   --z-skip: 100;
+  /* ── the world's blocks, as the game draws them: 16 texels a side, laid
+     at a whole number of screen pixels a texel (--texel) so they stay crisp.
+     Dark oak planks for the bar, a room's plank and the footer's base; the
+     dirt the game darkens behind its menus; plain terracotta, the mesa's
+     body. Drawn once each, a few hundred bytes. ── */
+  --texel: 3px;
+  --tex-size: calc(var(--texel) * 16);
+  --tex-oak: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%233E2912'/%3E%3Cpath fill='%232A1C0C' d='M0 3h16v1H0zM0 7h16v1H0zM0 11h16v1H0zM0 15h16v1H0zM11 0h1v3h-1zM4 4h1v3H4zM13 8h1v3h-1zM7 12h1v3H7z'/%3E%3Cpath fill='%234A3219' d='M1 1h4v1H1zM13 1h2v1h-2zM6 5h3v1H6zM10 5h2v1h-2zM1 9h5v1H1zM9 13h4v1H9zM14 9h1v1h-1zM1 13h2v1H1z'/%3E%3Cpath fill='%23553A1F' d='M2 0h2v1H2zM7 4h1v1H7zM2 8h1v1H2zM10 12h2v1h-2zM14 4h1v1h-1z'/%3E%3C/svg%3E");
+  --tex-dirt: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%232B1F17'/%3E%3Cpath fill='%2322180F' d='M10 4h1v1h-1zM2 1h1v1h-1zM2 2h1v1h-1zM8 15h1v1h-1zM9 14h1v1h-1zM9 12h1v1h-1zM14 11h1v1h-1zM15 1h1v1h-1zM6 9h1v1h-1zM4 7h1v1h-1zM15 2h1v1h-1zM5 14h1v1h-1zM12 8h1v1h-1zM4 13h1v1h-1zM8 13h1v1h-1zM11 12h1v1h-1zM7 4h1v1h-1zM2 5h1v1h-1zM7 0h1v1h-1zM8 9h1v1h-1zM0 4h1v1h-1zM13 11h1v1h-1zM1 14h1v1h-1z'/%3E%3Cpath fill='%233F2E20' d='M12 1h1v1h-1zM11 0h1v1h-1zM5 3h1v1h-1zM12 12h1v1h-1zM3 15h1v1h-1zM6 2h1v1h-1zM6 14h1v1h-1zM10 1h1v1h-1zM3 0h1v1h-1zM2 6h1v1h-1zM12 4h1v1h-1zM8 11h1v1h-1zM11 15h1v1h-1z'/%3E%3Cpath fill='%23352719' d='M2 3h1v1h-1zM11 1h1v1h-1zM6 1h1v1h-1zM2 13h1v1h-1zM13 2h1v1h-1zM7 2h1v1h-1zM13 1h1v1h-1zM3 7h1v1h-1zM1 12h1v1h-1zM1 7h1v1h-1zM1 4h1v1h-1zM9 13h1v1h-1zM9 5h1v1h-1zM3 6h1v1h-1zM11 3h1v1h-1zM6 15h1v1h-1zM13 10h1v1h-1zM14 14h1v1h-1zM11 9h1v1h-1zM7 5h1v1h-1zM9 15h1v1h-1zM10 14h1v1h-1zM3 13h1v1h-1zM5 10h1v1h-1zM4 15h1v1h-1zM2 10h1v1h-1zM10 11h1v1h-1z'/%3E%3Cpath fill='%231C130C' d='M4 3h1v1h-1zM9 2h1v1h-1zM15 14h1v1h-1zM15 5h1v1h-1zM3 3h1v1h-1zM15 15h1v1h-1zM10 8h1v1h-1zM0 6h1v1h-1zM11 4h1v1h-1zM0 9h1v1h-1z'/%3E%3C/svg%3E");
+  --tex-terracotta: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23985E43'/%3E%3Cpath fill='%238F5840' d='M14 14h1v1h-1zM5 15h1v1h-1zM5 3h1v1h-1zM14 9h1v1h-1zM4 2h1v1h-1zM1 12h1v1h-1zM14 5h1v1h-1zM0 2h1v1h-1zM1 1h1v1h-1zM6 7h1v1h-1zM0 14h1v1h-1zM10 14h1v1h-1zM9 15h1v1h-1zM13 2h1v1h-1zM8 10h1v1h-1zM7 9h1v1h-1zM3 12h1v1h-1zM3 9h1v1h-1zM12 2h1v1h-1zM0 0h1v1h-1zM6 6h1v1h-1zM1 15h1v1h-1zM12 12h1v1h-1zM6 8h1v1h-1z'/%3E%3Cpath fill='%23A2664A' d='M14 6h1v1h-1zM14 8h1v1h-1zM10 2h1v1h-1zM9 10h1v1h-1zM0 13h1v1h-1zM3 4h1v1h-1zM7 3h1v1h-1zM0 1h1v1h-1zM14 15h1v1h-1zM5 6h1v1h-1zM4 13h1v1h-1zM12 3h1v1h-1zM12 13h1v1h-1zM6 0h1v1h-1zM8 9h1v1h-1zM0 6h1v1h-1zM5 12h1v1h-1zM3 1h1v1h-1zM4 6h1v1h-1zM0 10h1v1h-1zM9 12h1v1h-1zM2 2h1v1h-1zM2 6h1v1h-1zM7 0h1v1h-1zM11 11h1v1h-1zM14 4h1v1h-1z'/%3E%3Cpath fill='%238A533C' d='M15 4h1v1h-1zM12 5h1v1h-1zM4 9h1v1h-1zM7 7h1v1h-1zM6 5h1v1h-1zM6 12h1v1h-1zM15 2h1v1h-1zM13 1h1v1h-1zM3 3h1v1h-1zM1 8h1v1h-1zM7 12h1v1h-1zM8 13h1v1h-1z'/%3E%3C/svg%3E");
+  /* the clays in their bands, as the mesas lay them, for a strip 20 px deep */
+  --strata-h: 20px;
+  --strata: linear-gradient(180deg, var(--tc-white) 0 3px, var(--tc-yellow) 3px 7px, var(--tc-orange) 7px 11px, var(--tc-plain) 11px 13px, var(--tc-red) 13px 16px, var(--tc-brown) 16px 20px);
 }
 
 /* The woods. A post tied to a place carries that place's wood as the band
@@ -327,4 +352,5 @@
 
 @media (min-width: 900px) { :root { --fs-hero: clamp(12rem, min(25vw, 50svh), 28rem); } }
 @media (min-width: 760px) { :root { --doorbar: calc(5.25rem + var(--safe-bottom)); } }   /* the hotbar floats over the foot of a wider screen, its experience bar over it */
-@media (max-height: 500.98px) and (max-width: 759.98px) { :root { --doorbar: calc(3.25rem + var(--safe-bottom)); } }
+@media (max-height: 500.98px) and (max-width: 759.98px) { :root { --doorbar: calc(3.25rem + var(--safe-bottom)); } 
+}
