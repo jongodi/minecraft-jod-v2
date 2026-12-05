@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { CopyIcon, Lantern, Mark, Strata } from './Bits';
+import { CopyIcon, Mark } from './Bits';
 import PlayerHead from './PlayerHead';
 import ToastHost from './Toast';
 import AdvancementToasts from './AdvancementToasts';
@@ -30,42 +30,39 @@ interface Props {
 
 const SOLID_AFTER = 40; // px of scroll before the bar takes a surface
 
-/* The bar's lantern says on or off by its flame alone, and puts a word
-   beside it only for who is in or a change under way: the hero's lantern
-   says it in full. Chat colours: green in, gold on the way. */
+/* The bar's light says on or off by its colour, and a word beside it: who
+   is in, open, closed, or a change under way. The hero's slab says it in full. */
 const SHORT: Record<ServerLife, string> = {
-  on: '', off: '', starting: 'vaknar', restarting: 'vaknar', stopping: 'slokknar', crashed: 'hrundi', unknown: '',
+  on: '', off: '', starting: 'vaknar', restarting: 'vaknar', stopping: 'slokknar', crashed: 'hrundi', unknown: '…',
 };
 const LONG: Record<ServerLife, string> = {
   on: 'Kveikt á þjóninum', off: 'Slökkt á þjóninum', starting: 'Þjónninn er að vakna', restarting: 'Þjónninn endurræsist',
   stopping: 'Þjónninn er að slokkna', crashed: 'Þjónninn hrundi', unknown: 'Náði ekki sambandi við þjóninn',
 };
 
-/** The server's lantern, small, in the bar on every page: lit with the count
-    of who is in, kindling on the way up or down, dark when out. It opens the
-    crew's room, where the same people stand by name. */
+/** The server's light, small, in the bar on every page: grass with the
+    count of who is in, the lamp flickering on the way up or down, dark when
+    out. It opens the crew's room, where the same people stand by name. */
 function BarLantern({ server, home }: { server: ServerState; home: boolean }) {
   const { life, players } = server;
   const online = server.online === true;
   const burn = online ? 'is-on' : life === 'starting' || life === 'restarting' || life === 'stopping' ? 'is-kindling' : life ? 'is-off' : '';
-  const word = !life ? '' : online && players > 0 ? `${players} inni` : SHORT[life];
+  const word = !life ? '' : online ? (players > 0 ? `${players} inni` : 'opið') : SHORT[life] || 'lokað';
   const name = !life ? 'Staða þjónsins' : `${LONG[life]}${online ? `, ${players === 0 ? 'enginn inni' : `${players} inni`}` : ''}`;
   return (
     <a href={home ? '#hopur' : '/#hopur'} className={`b-bar__status b-tip b-tip--below ${burn}`} data-tip={name}>
-      {/* hung from the plank by a chain, as the game hangs a lantern, so it is never taken for a fifth door */}
-      <span className="b-bar__hang"><Lantern lit={online} className={burn === 'is-kindling' ? 'is-kindling' : undefined} /></span>
+      <span className="b-bar__light" aria-hidden="true" />
       {/* the word that shows is the first of the name, so what a screen reader hears starts with what is seen */}
-      <span className="b-bar__state">{word}</span>
-      <span className="b-visually-hidden">{word ? ': ' : ''}{name}. Sjá hver er inni.</span>
+      <span className="b-bar__state" aria-hidden="true">{word}</span>
+      <span className="b-visually-hidden">{name}. Sjá hver er inni.</span>
     </a>
   );
 }
 
-/** The experience bar, as the game hangs it over the hotbar: green, in
-    segments, filling as the visitor goes on. Here it fills with the page,
-    the evening at the top and the campfire at the foot, so a glance says
-    how far down the night is. Drawn twice, under the plank on a wide screen
-    and over the hotbar on a phone; badlands.css shows the one that fits. */
+/** How far down the page is: a thin line of the game's experience green
+    along the bar's foot, filling as the visitor goes on, so a glance says
+    how far down the night is. Drawn twice, under the bar on a wide screen
+    and over the doors on a phone; badlands.css shows the one that fits. */
 function Xp() {
   return <span className="b-xp" aria-hidden="true"><span className="b-xp__fill" /></span>;
 }
@@ -163,13 +160,12 @@ export default function AddressBar({ links, activeId, onDoor, always = false, st
     /* the page itself, or the place on it the visitor is in (a room, a wall in the crew's) */
     const current = !here ? undefined : l.href === path ? 'page' : 'location';
     const key = String(i + 1);
-    /* the key's numeral, written small on the lantern's corner as the game writes a stack's count, shows while the doors have the keyboard */
+    /* the key's numeral, written small before the name, shows while the doors have the keyboard */
     const inner = <>
-      <Lantern lit={here} />
       {cls === 'b-door' && <span className="b-door__key" aria-hidden="true">{key}</span>}
-      {/* the count, low on the lantern's right as the game writes a stack's; said after the name to a screen reader */}
-      {news > 0 && <span className="b-news" aria-hidden="true">{news > 99 ? '99+' : news}</span>}
       <span className={`${cls}__label`}>{l.label}</span>
+      {/* the count of what is new, beside the name; said after the name to a screen reader */}
+      {news > 0 && <span className="b-news" aria-hidden="true">{news > 99 ? '99+' : news}</span>}
       {news > 0 && <span className="b-visually-hidden">, {news} {plural(news, 'nýtt', 'ný')}</span>}
     </>;
     if (onDoor) {
@@ -196,7 +192,7 @@ export default function AddressBar({ links, activeId, onDoor, always = false, st
       <header className={`b-bar${onDoor ? ' b-bar--home' : ''}${solid ? ' is-solid' : ''}`}>
         <div className="b-wrap b-bar__inner">
           {/* everywhere else the home is the likeliest next page and is fetched ahead; on the home it is the page already open */}
-          <Link href="/" className="b-bar__mark" aria-label="JOÐ, forsíða" prefetch={path === '/' ? false : undefined}><Mark /><span>JOÐ</span></Link>
+          <Link href="/" className="b-bar__mark" aria-label="JOÐ, forsíða" prefetch={path === '/' ? false : undefined}><Mark /><span aria-hidden="true">JOÐ</span></Link>
           <nav className="b-doors" aria-label="Efnisyfirlit">
             {links.map((l, i) => door(l, 'b-door', i))}
           </nav>
@@ -208,8 +204,7 @@ export default function AddressBar({ links, activeId, onDoor, always = false, st
               </Link>
             )}
             <BarLantern server={server} home={!!onDoor} />
-            {/* named by what it shows: the address and the verb, with the verb's object spelled out for a screen reader; the toast says it was done.
-                The button is a full tap tall; the paper tag drawn on it is the plank's own height, and a notched tag would clip a taller hit area. */}
+            {/* named by what it shows: the address and the verb, with the verb's object spelled out for a screen reader; the toast says it was done */}
             <button type="button" className="b-bar__addr" onClick={copy}>
               <span className="b-bar__tag">
                 <CopyIcon />
@@ -220,16 +215,13 @@ export default function AddressBar({ links, activeId, onDoor, always = false, st
             </button>
           </div>
         </div>
-        {/* the ground under the plank: the same slice of strata that divides the hours */}
-        <Strata className="b-bar__strata" />
         <Xp />
       </header>
       <ToastHost />
       <AdvancementToasts />
 
-      {/* The hotbar at the foot of a phone, on every page: the three doors as
-          its slots, the one the visitor is behind framed the way the game
-          frames the slot in hand. */}
+      {/* The doors at the foot of a phone, on every page, in reach of a
+          thumb: three slots, the one the visitor is behind lit along its top. */}
       <nav className="b-hotbar" aria-label="Efnisyfirlit">
         <Xp />
         {links.map((l, i) => door(l, 'b-slot', i))}

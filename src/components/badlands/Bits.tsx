@@ -4,19 +4,20 @@ import { MOON_COLUMNS, MOON_CRATERS } from '@/lib/moon';
 /* Small pixel-drawn things shared across the site. Every shape is made of
    whole-unit rectangles so it stays crisp at any integer scale. */
 
-const STRATA = ['var(--tc-white)', 'var(--tc-yellow)', 'var(--tc-orange)', 'var(--tc-red)', 'var(--tc-brown)'];
-
-/** The logo mark: a slice of strata with a pixel J cut into it. */
+/** The logo mark: a square of the afternoon sky with a slab of cloud
+    across its foot, the game's flat cloud seen from above, and a pixel J
+    standing on it in ink. */
 export function Mark({ className }: { className?: string }) {
-  const bands = [[0, 3], [3, 5], [8, 8], [16, 6], [22, 10]];
   return (
     <svg className={className} viewBox="0 0 32 32" aria-hidden="true" shapeRendering="crispEdges">
-      {bands.map(([y, h], i) => <rect key={y} x="0" y={y} width="32" height={h} fill={STRATA[i]} />)}
-      <g fill="var(--paper)">
-        <rect x="10" y="6" width="14" height="4" />
-        <rect x="16" y="10" width="4" height="12" />
-        <rect x="8" y="16" width="4" height="6" />
-        <rect x="8" y="22" width="12" height="4" />
+      <rect width="32" height="32" fill="var(--sky)" />
+      <rect y="22" width="32" height="5" fill="var(--cloud)" />
+      <rect y="27" width="32" height="5" fill="var(--cloud-under)" />
+      <g fill="var(--ink)">
+        <rect x="10" y="4" width="14" height="4" />
+        <rect x="16" y="8" width="4" height="14" />
+        <rect x="8" y="14" width="4" height="8" />
+        <rect x="12" y="18" width="4" height="4" />
       </g>
     </svg>
   );
@@ -41,20 +42,6 @@ export function Lantern({ lit, className, style }: { lit: boolean; className?: s
         <rect className="b-lantern__flame" x="5" y="8" width="2" height="3" />
       </svg>
     </span>
-  );
-}
-
-/** A stepped band of terracotta: the ground under the bar's plank. */
-export function Strata({ className }: { className?: string }) {
-  const cls = ['b-strata', 'b-strata--top', className ?? ''].filter(Boolean).join(' ');
-  return (
-    <svg className={cls} viewBox="0 0 240 16" preserveAspectRatio="none" aria-hidden="true">
-      <rect x="0" y="0" width="240" height="16" fill="var(--tc-brown)" />
-      <path d="M0 6 H24 V3 H60 V5 H96 V2 H132 V4 H168 V1 H204 V4 H240 V16 H0 Z" fill="var(--tc-red)" />
-      <path d="M0 9 H40 V7 H88 V10 H140 V8 H190 V6 H240 V16 H0 Z" fill="var(--tc-orange)" />
-      <path d="M0 12 H60 V11 H120 V13 H180 V12 H240 V16 H0 Z" fill="var(--tc-yellow)" />
-      <rect x="0" y="14" width="240" height="2" fill="var(--tc-white)" />
-    </svg>
   );
 }
 
@@ -246,7 +233,7 @@ const rects = (px: Px[]) => px.map(([x, y, w, h]) => <rect key={`${x}-${y}`} x={
 
 /** A phantom, which the game sends after a player three days without a bed:
     its wings beat and it circles (badlands.css), over whoever on the crew has
-    not slept (Mesa.tsx). */
+    not slept (Figure.tsx). */
 export function Phantom() {
   return (
     <span className="b-phantom" aria-hidden="true">

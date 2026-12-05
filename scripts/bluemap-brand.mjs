@@ -216,7 +216,7 @@ export function indexHtml({ script, style, version }, map, page = {}) {
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
         <link rel="manifest" href="/manifest.webmanifest">
 ${preload.map((href) => `        <link rel="preload" href="${esc(href)}" as="fetch" crossorigin>`).join('\n')}
-        <link rel="preload" href="/bluemap-jod/fonts/silkscreen-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="/bluemap-jod/fonts/jod-grotesk-text.woff2" as="font" type="font/woff2" crossorigin>
         <script>
             window.JOD_MAP = ${JSON.stringify(facts).replace(/</g, '\\u003c')};
             if (window.top !== window) document.documentElement.classList.add('jod-embed');

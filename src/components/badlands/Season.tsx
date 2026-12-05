@@ -36,8 +36,8 @@ export const seasonClass = (s: Season) =>
   `${s.halloween ? ' is-halloween' : ''}${s.snow ? ' is-snow' : ''}${s.fireworks ? ' is-fireworks' : ''}`;
 
 /* Where a Yule Lad can hide: a different one of these each day. */
-export type LadSpot = 'hero' | 'mesa' | 'fire';
-const SPOTS: LadSpot[] = ['mesa', 'fire', 'hero'];
+export type LadSpot = 'hero' | 'clouds' | 'fire';
+const SPOTS: LadSpot[] = ['clouds', 'fire', 'hero'];
 const spotOf = (lad: number) => SPOTS[(lad * 2) % SPOTS.length];
 
 const FOUND_KEY = () => `jod-jolasveinar-${new Date().getUTCFullYear()}`;

@@ -114,19 +114,18 @@ function useLinger<T>(value: T | null, ms = 400): { shown: T | null; leaving: bo
   return { shown, leaving: value === null && shown !== null, settle };
 }
 
-/** The way into the 3D map: a lantern hung from the arm of a fence post
-    planted in the world, the sign nailed to the post under it, and what it
-    does on a paper tag. The lantern is the control, as it always was; the
-    wood and the paper are what keep its words legible over the still, where
-    a soft pool of night round it was the one blurred edge on the page. */
-/* The paper tag says what the lantern does where it is seen: in place on a
-   wide screen, the whole screen on a phone (badlands.css keeps one of the two). */
+/** The way into the 3D map: a block of lamp light set down in the world,
+    the game's lantern on it (the places are lanterns in the 3D map too)
+    and what it does on a dark tag under it. The block is the control. */
+/* The tag says what it does where it is seen: in place on a wide screen,
+   the whole screen on a phone (badlands.css keeps one of the two). */
 function Signpost({ here, loading }: { here: boolean; loading: boolean }) {
   return (
     <>
-      <span className="b-boot__post" aria-hidden="true" />
-      <Lantern lit />
-      <span className="b-boot__word">Ferðast um heiminn</span>
+      <span className="b-boot__key">
+        <Lantern lit />
+        <span className="b-boot__word">Ferðast um heiminn</span>
+      </span>
       {/* landed in the live map (World.tsx): it is already here, and waits to be taken hold of;
           on its way, the tag says so; otherwise it says what a press does (it once said
           "loading" whatever the state, and a first visit waited for a map nobody had asked for) */}
@@ -1047,10 +1046,10 @@ function World({ plates, config, pinned, server, syncedOn, bases, fresh = [], ro
                 // eslint-disable-next-line @next/next/no-img-element
                 <img {...photoProps(plate.src, PHOTO_SIZES.card)} alt={plate.title} loading="lazy" decoding="async" width={560} height={350} />
               ) : (
-                /* a postcard not yet painted: the evening's sun over the ridge, in faint ink */
+                /* a postcard not yet painted: the sun over the clouds, in faint ink */
                 <div className="b-card__empty" aria-hidden="true">
                   <svg className="b-card__emptyridge" viewBox="0 0 64 40" preserveAspectRatio="xMidYMax slice" shapeRendering="crispEdges">
-                    <path d="M0 40V30H8V26H18V30H26V22H36V28H44V24H52V30H64V40Z" fill="currentColor" />
+                    <path d="M0 40V30H10V27H24V30H34V26H48V29H64V40Z" fill="currentColor" />
                   </svg>
                   <span className="b-card__emptysun"><Sun /></span>
                   <span className="b-card__emptytext">engin mynd enn</span>

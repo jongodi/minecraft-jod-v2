@@ -48,7 +48,7 @@
   const NIGHT = 0.25;
   const NIGHT_AMBIENT = 0.18;
   /* the page's night (--night in src/app/tokens.css), the sky the map takes at night */
-  const NIGHT_SKY = [0x15 / 255, 0x10 / 255, 0x0d / 255];
+  const NIGHT_SKY = [0x0a / 255, 0x0e / 255, 0x1d / 255];
 
   const tell = (type, detail) => {
     if (embedded) window.parent.postMessage({ source: 'jod-map', type, ...detail }, location.origin);
@@ -248,9 +248,9 @@
   const SKY = {
     jodNight: { value: 0 },   /* 0 by day, 1 at night (paintSky) */
     jodStars: { value: 0 },   /* how far the stars have come out */
-    jodZenith: { value: [0x0c / 255, 0x0a / 255, 0x14 / 255] },   /* --sky-night-top */
-    jodStar: { value: [0xe8 / 255, 0xdc / 255, 0xc4 / 255] },     /* --star, the paper */
-    jodCrater: { value: [0.72, 0.65, 0.55] },                      /* .b-moon__crater: the paper into the faint ink */
+    jodZenith: { value: [0x07 / 255, 0x0a / 255, 0x17 / 255] },   /* --sky-night-top */
+    jodStar: { value: [0xf4 / 255, 0xf6 / 255, 0xff / 255] },     /* --star */
+    jodCrater: { value: [0.75, 0.77, 0.85] },                      /* .b-moon__crater: the star into the faint ink */
     jodMoonDir: { value: [0, 1, 0] },
     jodMoonRight: { value: [1, 0, 0] },
     jodMoonUp: { value: [0, 0, 1] },

@@ -1,6 +1,6 @@
 /* Who on the crew has not slept: the game sends phantoms after a player who
    has gone three of its days without a bed (minecraft:time_since_rest,
-   72000 ticks), and the hero sends two over that member's figure (Mesa.tsx).
+   72000 ticks), and the hero sends two over that member's figure (Figure.tsx).
    Counted on the server from the stats the page is drawn with, so the number
    rides in the page's markup; the browser only says it. Shared by both. */
 import { plural } from '@/lib/format';

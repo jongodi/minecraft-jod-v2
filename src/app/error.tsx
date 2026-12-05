@@ -25,7 +25,7 @@ export default function PageError({ error, reset }: { error: Error & { digest?: 
         <a href="/" className="b-btn">Titilskjár</a>
       </>}
     >
-      Reyndu aftur, eða farðu aftur í sólsetrið og komdu síðar.
+      Reyndu aftur, eða farðu á titilskjáinn og komdu síðar.
     </LostScreen>
   );
 }

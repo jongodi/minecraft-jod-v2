@@ -1,6 +1,8 @@
 /* Fallback for browsers without CSS scroll-driven animations: set the
-   same `--evening` number from scroll. Does nothing where CSS handles it,
-   and nothing under reduced motion (the stylesheet fixes the hour).
+   same `--evening` number from scroll. Does nothing where CSS handles it.
+   It runs under reduced motion too: the hour is a change of colour, not a
+   movement, and the stylesheet keeps what would move (the sun's setting,
+   the clouds' drift) still there.
 
    --evening does not inherit, so this writes it to each element that reads
    it (the same set badlands.css animates directly where scroll timelines
@@ -8,12 +10,11 @@
    of every element on the page on every scroll frame. */
 
 const HERO_SCROLL = 1.2; // viewport heights over which the sun sets; matches animation-range in badlands.css
-const TARGETS = '.b-sky__night, .b-sky__stars, .b-sky__sun, .b-hero__sun, .b-mesa__layer, .b-mesa__shade, .b-hero__glow, .b-hero__moon, .b-clouds, .b-mesa__haze';
+const TARGETS = '.b-sky__dusk, .b-sky__night, .b-sky__stars, .b-sky__moon, .b-hero__sun, .b-hero__mark, .b-bank__draw, .b-clouds';
 
 export function startEveningFallback(): () => void {
   if (typeof window === 'undefined') return () => {};
   if (CSS.supports('animation-timeline: scroll()')) return () => {};
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
 
   /* Looked up again whenever the hour changes, not once: the season's snow
      and jack-o'-lanterns are drawn after this starts, and a list taken at

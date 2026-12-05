@@ -1,25 +1,28 @@
 'use client';
 
 import { memo, useEffect } from 'react';
-import { Cloud, Stars, Sun, type CLOUDS } from './Bits';
+import { Cloud, Moon, Stars, type CLOUDS } from './Bits';
+import { useMoonPhase } from './Season';
 import { startEveningFallback } from '@/effects/evening';
 
-/** The sky behind everything. Its colours, the sun and the stars read
-    `--evening`, which CSS drives from scroll where scroll-driven animations
-    exist and a small script drives elsewhere. */
+/** The sky behind the home page: the game's afternoon blue over the cloud
+    layer, the turn of the evening laid over it, then the night. Each is a
+    layer whose opacity reads `--evening`, which CSS drives from scroll where
+    scroll-driven animations exist and a small script drives elsewhere. The
+    sun is the hero's (it sets into the clouds there); the stars and
+    tonight's moon come out here as the night does. */
 function Sky() {
   useEffect(() => startEveningFallback(), []);
+  const moon = useMoonPhase();
   return (
     <div className="b-sky" aria-hidden="true">
-      {/* night, fading in over the sunset; a real element so the no-scroll-timeline
-          fallback can drive it the same way it drives the stars and the sun */}
+      <div className="b-sky__dusk" />
       <div className="b-sky__night" />
       <Stars className="b-sky__stars" />
-      <div className="b-sky__sun"><Sun /></div>
-      {/* The game's flat clouds, far off in the band of sky between the words
-          and the name: lit from below by the sunset, then dark against the
-          stars. They drift a little with the evening, and the land rises
-          over them as the page goes down into the valley. */}
+      {moon !== null && <Moon phase={moon} className="b-sky__moon" />}
+      {/* The far clouds, over the horizon behind the hero's banks: the same
+          layer, further off, drifting a few cells east as the page goes down,
+          white in the afternoon and grey against the stars at night. */}
       <div className="b-sky__clouds">
         <CloudSet tone="day" />
         <CloudSet tone="night" />
@@ -30,7 +33,7 @@ function Sky() {
 
 /* Which cloud hangs where is the stylesheet's (badlands.css, .b-cloud--1 …). */
 const SKY_CLOUDS: (keyof typeof CLOUDS)[] = ['a', 'b', 'c', 'd'];
-/** The game's flat clouds, a set of four; the crew pages hang the night's over their far ridge (NightSky.tsx). */
+/** The game's flat clouds, a set of four; the pages' sky hangs the night's (NightSky.tsx). */
 export function CloudSet({ tone }: { tone: 'day' | 'night' }) {
   return (
     <div className={`b-clouds b-clouds--${tone}`}>

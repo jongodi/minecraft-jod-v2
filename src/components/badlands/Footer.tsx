@@ -6,7 +6,8 @@ import dynamic from 'next/dynamic';
 import { lostLayer } from './lost';
 import { usePathname } from 'next/navigation';
 import { Campfire, ChevronIcon } from './Bits';
-import { Ridge, Rider } from './Mesa';
+import { Rider } from './Figure';
+import { Town } from './Clouds';
 import { beyond, useRoster } from './roster';
 import { SERVER_IP, SITE_NAME } from './data';
 import AmbienceToggle from '@/effects/AmbienceToggle';
@@ -28,8 +29,8 @@ const QuickDraw = dynamic(() => import('./QuickDraw').catch(lostLayer), { ssr: f
 /** The duel's door: the fire, and the sign planted beside it, since a phone
     has no pointer to bring up a tooltip and the duel was found only by those
     who happened to tap the fire. On the day a fire is lit for, it stands on
-    a hay bale and sends the signal up, as the far ridge's does in the hero
-    (signal.ts), and the band keeps a taller stretch of sky for it. */
+    a hay bale and sends the signal up, as the one through the clouds does
+    in the hero (signal.ts), and the band keeps a taller stretch of sky for it. */
 function FireDoor({ signal = false, onOpen }: { signal?: boolean; onOpen: () => void }) {
   return (
     <button type="button" className="b-foot__fire" onClick={onOpen} aria-haspopup="dialog" aria-label="Einvígi: prófaðu viðbragðstímann">
@@ -49,9 +50,9 @@ function NightFireDoor({ nights, drawn, onOpen }: { nights: PlayNightResponse; d
 }
 
 /* Við eldinn: the crew who are in stand on the ground beside the fire, the
-   same whole skins and name tags as on the ridge at the start of the evening,
-   so the page ends where it began, with who is there. Figures only, no
-   words: the lantern and the ridge have said it already. Up to three on a
+   same whole skins and name tags as on the clouds at the start of the
+   evening, so the page ends where it began, with who is there. Figures
+   only, no words: the hero has said it already. Up to three on a
    wide screen and one with a count on a phone (badlands.css), the first
    nearest the fire. They are written in the order the eye meets them, the
    count farthest into the dark and the first last, beside the fire, so the
@@ -72,17 +73,39 @@ function FireCrew({ crew, known }: { crew: string; known: boolean }) {
     <div className="b-foot__crew">
       {narrow > 0 && <span className="b-nametag b-foot__more b-foot__more--narrow">+{narrow}</span>}
       {wide > 0 && <span className="b-nametag b-foot__more b-foot__more--wide">+{wide}</span>}
-      {[...shown].reverse().map(r => <Rider key={r.name} name={r.name} phase={r.phase} onWalked={settle} lantern={false} className="b-foot__mate" />)}
+      {[...shown].reverse().map(r => <Rider key={r.name} name={r.name} phase={r.phase} onWalked={settle} className="b-foot__mate" />)}
     </div>
   );
 }
 
-/** The campfire: the last light. One band of ground at the foot of the page,
-    the fire burning in the middle of it in a ring of stones, in front of the
-    same mesas the evening opened over, its light pooled across the ground and
-    on the foot of the rock. Tap the fire and the duel comes out. Climbing
-    back to the sunset rewinds the sky on the way up, because the sky is
-    scroll. On the home page, `nights`: the nights it was drawn with, so the
+/* Hrekkjavaka: two jack-o'-lanterns on the ground by the fire, their faces
+   lit, on a 10 by 8 grid each. */
+function Pumpkins() {
+  return (
+    <span className="b-pumpkins" aria-hidden="true">
+      {[0, 1].map(i => (
+        <svg key={i} viewBox="0 0 10 8" shapeRendering="crispEdges">
+          <rect x="4" y="0" width="2" height="1" fill="var(--grass-deep)" />
+          <rect x="1" y="1" width="8" height="7" fill="var(--tc-orange)" />
+          <rect x="0" y="2" width="10" height="5" fill="var(--tc-orange)" />
+          <rect x="1" y="7" width="8" height="1" fill="var(--lamp-ink)" />
+          <g className="b-pumpkins__face">
+            <rect x="2" y="3" width="2" height="1" />
+            <rect x="6" y="3" width="2" height="1" />
+            <rect x="2" y="5" width="6" height="1" />
+          </g>
+        </svg>
+      ))}
+    </span>
+  );
+}
+
+/** The campfire: the last light, under the clouds. One band of ground at
+    the foot of the page, the fire burning in the middle of it in a ring of
+    stones, the town behind it along the shore with its windows lit, the
+    lighthouse among them. Tap the fire and the duel comes out. Climbing
+    back up above the clouds rewinds the sky on the way, because the sky
+    is scroll. On the home page, `nights`: the nights it was drawn with, so the
     fire knows the day of a fire, and `signal`, whether the page was drawn on
     one; and `crew`, who is in, their names in one
     string so a status answer with the same names is no change to the memo,
@@ -114,18 +137,19 @@ function Footer({ season: initial, nights, signal = false, crew = '', known = fa
     <footer ref={root} id="campfire" className={`b-foot${seasonClass(season)}`}>
       {/* the camp: the fire in the middle of the band, standing on the ground,
           the way back up and the wind on the ground either side of it, the
-          ridge behind lit at its foot by the fire */}
+          town behind along the shore */}
       <div className="b-foot__scene">
-        <Ridge snow={season.snow} warm />
+        <Town className="b-foot__town" snow={season.snow} />
         <div className="b-wrap b-foot__inner">
           <Link href="/#top" prefetch={home ? false : undefined} className="b-btn b-btn--small b-foot__up">
             <ChevronIcon dir="up" className="b-foot__upchev" />
-            Aftur í sólsetrið
+            Upp fyrir skýin
           </Link>
 
           <div className="b-foot__camp">
             <FireCrew crew={crew} known={known} />
             {nights ? <NightFireDoor nights={nights} drawn={signal} onOpen={openDuel} /> : <FireDoor onOpen={openDuel} />}
+            {season.halloween && <Pumpkins />}
             <YuleLad season={season} spot="fire" />
           </div>
 

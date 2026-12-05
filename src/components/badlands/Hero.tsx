@@ -1,9 +1,10 @@
 'use client';
 
 import { plural } from '@/lib/format';
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import Mesa, { NONE_AWAKE, Rider } from './Mesa';
-import { Moon, Sun } from './Bits';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { NONE_AWAKE, Rider } from './Figure';
+import { CloudBank } from './Clouds';
+import { Sun } from './Bits';
 import CopyAddress from './CopyAddress';
 import StatusLantern from './StatusLantern';
 import { NightLine } from './NightLine';
@@ -11,7 +12,7 @@ import { usePlayNight, useSignal } from './night';
 import { isLive, useAway, type ServerState } from './hooks';
 import type { Season } from '@/lib/season';
 import type { PlayNightResponse } from '@/app/api/playnight/route';
-import { YuleLad, useMoonPhase } from './Season';
+import { YuleLad } from './Season';
 import { CREW, WORLD_BORN } from './data';
 import { beyond, useRoster } from './roster';
 
@@ -23,7 +24,7 @@ import { beyond, useRoster } from './roster';
    as the page is open; a press brings the next, so every fact can be read.
    None repeats the line printed just above the name (eight friends, since
    2024, by invitation): a splash is a fact the visitor has not read yet. */
-const SPLASHES = ['Aldrei endurræst!', 'Eigin gagnapakkar!', 'Útlitspakki fylgir!', 'Heimurinn í þrívídd!', 'Eyðimörk við sólsetur!', 'Með beltisdýri!'];
+const SPLASHES = ['Aldrei endurræst!', 'Eigin gagnapakkar!', 'Útlitspakki fylgir!', 'Heimurinn í þrívídd!', 'Ofar skýjunum!'];
 /* the hotbar's keys, one to a door (AddressBar.tsx), said only where there is likely a keyboard to press them on */
 const KEYS_SPLASH = 'Ýttu á 1, 2 eða 3!';
 
@@ -86,123 +87,109 @@ function Splash({ inside, planned, live, facts }: { inside: number; planned: boo
   );
 }
 
-/* How far clear of the lantern's plate the phantoms' ring keeps, in pixels: a step of the spacing scale */
-const RING_CLEAR = 4;
+/* How many of the crew stand on the clouds: three on a wide screen, two on
+   a phone (badlands.css hides the third), and a count for the rest. */
+const ON_CLOUDS = 3;
 
-/* On a phone the crew who are in climb the name: one on the O, one on the
-   Ð, their name tags in the sky over them, and a count for the rest. The
-   plateau at the name's feet stood them in front of the O's window. One who
-   comes in while the page is looked at climbs up onto the letter; one who
-   goes out climbs down. */
-function Climbers({ names, known, awake }: { names: string[]; known: boolean; awake: Record<string, number> }) {
+/* The crew who are in stand on the near edge of the cloud layer, right of
+   the name, their name tags over them as the game floats them. One who
+   comes in while the page is looked at climbs up onto the clouds; one who
+   goes out climbs down. Phantoms circle over whoever has gone three of the
+   game's days without a bed, as the sky darkens. */
+function Perch({ names, known, awake }: { names: string[]; known: boolean; awake: Record<string, number> }) {
   const { roster, settle } = useRoster(names, known);
-  const box = useRef<HTMLDivElement>(null);
-  const shown = roster.slice(0, 2);
-  /* who stands on the name, how far along their climb, and how long awake */
-  const drawn = shown.map(r => `${r.name}:${r.phase}:${awake[r.name.toLowerCase()] ?? 0}`).join('|');
-  /* The phantoms' ring hangs a fixed height over the tag (badlands.css), and
-     on a small phone the name stands only a step under the lantern's plate:
-     there the ring circled inside the plate, dark on its dark, instead of in
-     the open sky. It is shown only once it is measured clear of the plate
-     (is-clear), as the signal fire stands only where its column has room,
-     and measured again as the page or the plate changes size (a night's
-     line makes the plate taller) and as the crew on the name change. The
-     class is written straight to the element, as useAway's is. */
-  useLayoutEffect(() => {
-    const el = box.current;
-    const plate = el?.closest('.b-hero')?.querySelector('.b-hero__action');
-    if (!el || !plate) return;
-    const measure = () => {
-      const birds = [...el.querySelectorAll<HTMLElement>('.b-phantoms')];
-      /* each ring's middle, less how far a bird reaches above it: half its
-         own height and four pixels of the round, 1.3 of its height in all */
-      const top = Math.min(...birds.map(b => b.getBoundingClientRect().top - (b.firstElementChild as HTMLElement | null ?? b).offsetHeight * 1.3));
-      el.classList.toggle('is-clear', birds.length > 0 && top >= plate.getBoundingClientRect().bottom + RING_CLEAR);
-    };
-    measure();
-    const watch = new ResizeObserver(measure);
-    watch.observe(el);
-    watch.observe(plate);
-    return () => watch.disconnect();
-  }, [drawn]);
   if (roster.length === 0) return null;
-  const more = beyond(names.length, shown);
+  const shown = roster.slice(0, ON_CLOUDS);
+  const wide = beyond(names.length, shown);
+  const narrow = beyond(names.length, shown.slice(0, 2));
   return (
-    <div ref={box} className="b-hero__climbers">
-      {shown.map(r => <Rider key={r.name} name={r.name} phase={r.phase} onWalked={settle} awake={awake[r.name.toLowerCase()]} className="b-hero__climber" />)}
-      {more > 0 && <span className="b-nametag b-hero__more">+{more}</span>}
+    <div className="b-perch">
+      {shown.map(r => <Rider key={r.name} name={r.name} phase={r.phase} onWalked={settle} awake={awake[r.name.toLowerCase()]} className="b-perch__one" />)}
+      {narrow > 0 && <span className="b-nametag b-perch__more b-perch__more--narrow">+{narrow}</span>}
+      {wide > 0 && <span className="b-nametag b-perch__more b-perch__more--wide">+{wide}</span>}
     </div>
+  );
+}
+
+/* Reykmerki: on the day a fire is lit for, the signal fire burns somewhere
+   under the clouds and its column of smoke comes up through them beside the
+   J, so the day is said before a word is read. The game's square puffs, as
+   the footer's fire sends them (badlands.css, .b-fire__smoke). */
+const PUFFS = [0, 1, 2, 3, 4, 5, 6, 7];
+function Signal() {
+  return (
+    <span className="b-hero__signal" aria-hidden="true">
+      <span className="b-fire b-fire--signal is-signal"><span className="b-fire__smoke">{PUFFS.map(i => <i key={i} style={{ ['--i' as string]: i }} />)}</span></span>
+    </span>
   );
 }
 
 /* `sleepless`: who has gone three of the game's days without a bed, counted
    on the server (src/lib/home-data.ts), so the phantoms over them are in the
    page's markup and nothing is asked for to draw them. `signal`: whether the
-   signal fire stood by the clock the page was drawn with, worked out there
-   too, so the browser's first drawing over the markup says the same */
+   signal stood by the clock the page was drawn with, worked out there too,
+   so the browser's first drawing over the markup says the same */
 function Hero({ server, season, nights, packs, facts = [], sleepless = NONE_AWAKE, signal: drawn = false }: { server: ServerState; season: Season; nights?: PlayNightResponse; packs: number; facts?: string[]; sleepless?: Record<string, number>; signal?: boolean }) {
   /* someone's home: the server is up and somebody is in it */
   const home = server.online === true && server.players > 0;
-  /* one list for as long as the same names are in, so the land under the name (memoised) is not redrawn on every status answer */
+  /* one list for as long as the same names are in */
   const names = server.online ? server.list.map(n => n.toLowerCase()).join('|') : '';
   const inside = useMemo(() => (names ? CREW.filter(n => names.split('|').includes(n.toLowerCase())) : []), [names]);
   /* the names are a live answer, so a change in them is someone coming or going (isLive) */
   const known = isLive(server);
-  const moon = useMoonPhase();
-  /* the fires as they stand now, not as the page was drawn: a night lit or
-     burnt out while the page was open changed the line beside the lantern
-     but not the splash's word about it */
+  /* the fires as they stand now, not as the page was drawn */
   const { state: tonight } = usePlayNight(nights);
-  /* the day of a fire, the signal fire stands on the far ridge; drawn first
-     as the page was, then told by the browser's clock at each answer of the
-     nights, which comes every minute, so it goes up on the day and is gone
-     once the evening is over (useSignal, signal.ts). One boolean, so the
-     land under the name (memoised) is redrawn only when it changes. */
+  /* the day of a fire, the smoke comes up through the clouds: drawn first as
+     the page was, then told by the browser's clock at each answer of the
+     nights (useSignal, signal.ts) */
   const signal = useSignal(tonight ?? nights, drawn);
-  /* scrolled past, the hero's critters and lantern hold still (useAway) */
+  /* scrolled past, the hero's figures and smoke hold still (useAway) */
   const root = useRef<HTMLElement>(null);
   useAway(root);
   return (
-    <section ref={root} id="top" className="b-hero" aria-label="Sólsetur">
-      {/* the afterglow: the last of the sunset held on the horizon behind the
-          ridges, after the night has taken the top of the sky (badlands.css) */}
-      <div className="b-hero__glow" aria-hidden="true" />
-      {/* A title card over the land: the name stands at the foot of the sunset
-          among the mesas, the far ridge behind its letters and the near ones
-          in front of their feet, and rises out of them as the evening falls
-          (the ridges sink with the scroll; badlands.css). What a player needs
-          is above it, on the dark of the upper sky: one line of what this is,
-          then the address and the server's lantern side by side. */}
+    <section ref={root} id="top" className="b-hero" aria-label="Yfir skýjunum">
+      {/* A title card over the cloud layer. What a player needs comes first,
+          on the afternoon sky: one line of what this is, the address (the
+          one action), and the server's own slab beside it: whether it is on,
+          who is in, the version, the shelf and the next play night. Under
+          them the name, as wide as the page, standing in the cloud layer:
+          the back bank behind its letters, the near bank over its feet, the
+          crew who are in standing on that. The sun sinks into the clouds as
+          the page goes down, and the night comes. */}
       <div className="b-wrap b-hero__stage">
-        {/* the counters of the O and the Ð are windows, lit while someone is in (badlands.css) */}
-        <h1 className={`b-hero__mark${home ? ' is-home' : ''}`}>
-          JOÐ
-          <span className="b-hero__window b-hero__window--o" aria-hidden="true" />
-          <span className="b-hero__window b-hero__window--eth" aria-hidden="true" />
-          {/* tonight's moon, rising from behind the J as the sun sets on the other side */}
-          {moon !== null && <Moon phase={moon} className="b-hero__moon" />}
-        </h1>
-        <Climbers names={inside} known={known} awake={sleepless} />
-        {/* a phone's sun: in the open sky between the words and the name, so no line above it ever crosses it (badlands.css) */}
-        <div className="b-hero__sun" aria-hidden="true"><Sun /></div>
         <div className="b-hero__lead">
           {/* one line says what this is and who it is for; the resource pack is the shelf's to mention */}
           <p className="b-hero__sub">Minecraft-heimur átta vina síðan sumarið 2024. Aðeins fyrir boðsgesti.</p>
-          <div className="b-hero__action">
-            <CopyAddress />
-            <div className="b-hero__side">
-              <StatusLantern server={server} packs={packs} habit={tonight?.habit ?? nights?.habit ?? null} />
-              <NightLine initial={nights} />
-              <YuleLad season={season} spot="hero" />
-            </div>
-          </div>
+          <CopyAddress className="b-hero__copy" />
         </div>
-        {/* after the address and the lantern in the page's order, so the one
-            action comes first to the keyboard; drawn over the Ð all the same */}
-        <Splash inside={inside.length} planned={(tonight?.nights ?? []).some(n => n.phase !== 'over')} live={known} facts={facts} />
+        <div className="b-hero__slab on-cloud">
+          <StatusLantern server={server} packs={packs} habit={tonight?.habit ?? nights?.habit ?? null} />
+          <NightLine initial={nights} />
+          <YuleLad season={season} spot="hero" />
+        </div>
       </div>
-      <Mesa snow={season.snow} halloween={season.halloween} heads={inside} known={known} awake={sleepless} signal={signal} />
-      <YuleLad season={season} spot="mesa" />
+      <div className="b-hero__land">
+        {/* the sun, setting into the cloud layer as the page goes down (badlands.css) */}
+        <div className="b-hero__sun" aria-hidden="true"><Sun /></div>
+        <CloudBank layer="back" />
+        {signal && <Signal />}
+        <div className="b-wrap b-hero__markwrap">
+          {/* the counters of the O and the Ð are windows, lit while someone is in */}
+          <h1 className={`b-hero__mark${home ? ' is-home' : ''}`}>
+            JO<span className="b-hero__eth">Ð</span>
+            <span className="b-hero__window b-hero__window--o" aria-hidden="true" />
+            <span className="b-hero__window b-hero__window--eth" aria-hidden="true" />
+          </h1>
+          {/* after the address and the slab in the page's order, so the one
+              action comes first to the keyboard; drawn over the Ð all the same */}
+          <Splash inside={inside.length} planned={(tonight?.nights ?? []).some(n => n.phase !== 'over')} live={known} facts={facts} />
+        </div>
+        <CloudBank layer="near" />
+        <div className="b-wrap b-hero__floor">
+          <Perch names={inside} known={known} awake={sleepless} />
+          <YuleLad season={season} spot="clouds" />
+        </div>
+      </div>
     </section>
   );
 }

@@ -3,55 +3,53 @@
    index.html that scripts/bluemap-brand.mjs writes, after BlueMap's own
    stylesheet, so every rule here wins over the one it answers.
 
-   The same five rules as the site (DESIGN.md): warm dark surfaces, never
-   cold grey; lantern amber only on what can be pressed; everything drawn on
-   a pixel grid in the site's three faces; paper for what is posted up (the
-   coordinates, the names, the notes); wood for what holds the tools.
+   The same rules as the site (DESIGN.md): the night under the clouds for
+   every surface; lamp light only on what can be pressed; square corners and
+   hard straight-down shadows; a slab of cloud for what is posted up (the
+   coordinates, the names, the notes); our words in the site's grotesk, the
+   game's own voice in its pixels.
 
    Values mirror src/app/tokens.css; the viewer is its own document and
    can't read the site's. Fonts: @fontsource, SIL Open Font License.
    ═══════════════════════════════════════════════════════════════ */
 
-@font-face { font-family: 'Silkscreen'; font-weight: 400; font-display: swap; src: url(/bluemap-jod/fonts/silkscreen-latin-400-normal.woff2) format('woff2'); }
-@font-face { font-family: 'Silkscreen'; font-weight: 700; font-display: swap; src: url(/bluemap-jod/fonts/silkscreen-latin-700-normal.woff2) format('woff2'); }
+@font-face { font-family: 'JOD Grotesk'; font-weight: 400 700; font-display: swap; src: url(/bluemap-jod/fonts/jod-grotesk-text.woff2) format('woff2'); }
+@font-face { font-family: 'JOD Grotesk Wide'; font-weight: 100 1000; font-display: swap; src: url(/bluemap-jod/fonts/jod-grotesk-wide-850.woff2) format('woff2'); }
 @font-face { font-family: 'Pixelify Sans'; font-weight: 400; font-display: swap; src: url(/bluemap-jod/fonts/pixelify-sans-latin-400-normal.woff2) format('woff2'); }
 @font-face { font-family: 'Pixelify Sans'; font-weight: 600; font-display: swap; src: url(/bluemap-jod/fonts/pixelify-sans-latin-600-normal.woff2) format('woff2'); }
-@font-face { font-family: 'Alfa Slab One'; font-weight: 400; font-display: swap; src: url(/bluemap-jod/fonts/alfa-slab-one-latin-400-normal.woff2) format('woff2'); }
 
 :root {
-  --jod-night: #15100D;
-  --jod-dusk: #2A1A14;
-  --jod-dusk-2: #21150F;
-  --jod-red: #8F3D2E;
-  --jod-orange: #A15325;
-  --jod-yellow: #BA8523;
-  --jod-white: #D1B2A1;
-  --jod-lantern: #F2A63B;
-  --jod-lantern-deep: #C9801F;
-  --jod-glow: rgba(242, 166, 59, 0.35);
-  --jod-paper: #E8DCC4;
-  --jod-paper-2: #DCCDB0;
-  --jod-ink: #1E1611;
-  --jod-ink-soft: #5A4634;
-  --jod-wood: #4D3323;
-  --jod-wood-light: #6B4A2E;
-  --jod-wood-dark: #35221A;
+  --jod-night: #0A0E1D;
+  --jod-dusk: #121933;
+  --jod-dusk-2: #0E1430;
+  --jod-red: #3B4570;
+  --jod-orange: #5C6890;
+  --jod-yellow: #86D85E;
+  --jod-white: #B4BEDB;
+  --jod-lantern: #FFB547;
+  --jod-lantern-deep: #E58F22;
+  --jod-glow: rgba(255, 181, 71, 0.3);
+  --jod-paper: #FFFFFF;
+  --jod-paper-2: #DCE5F8;
+  --jod-ink: #0F1430;
+  --jod-ink-soft: #3B4570;
+  --jod-wood: #1B2446;
+  --jod-wood-light: #263160;
+  --jod-wood-dark: #121933;
 
-  --jod-font-display: 'Alfa Slab One', Georgia, serif;
-  --jod-font-text: 'Pixelify Sans', 'Trebuchet MS', sans-serif;
-  --jod-font-data: 'Silkscreen', 'Courier New', monospace;
+  --jod-font-display: 'JOD Grotesk Wide', 'Arial Black', sans-serif;
+  --jod-font-text: 'JOD Grotesk', system-ui, sans-serif;
+  --jod-font-data: 'JOD Grotesk', system-ui, sans-serif;
+  --jod-font-game: 'Pixelify Sans', 'Courier New', monospace;
 
   --jod-px: 2px;
-  --jod-bevel: inset var(--jod-px) var(--jod-px) 0 rgba(255, 240, 210, 0.3), inset calc(var(--jod-px) * -1) calc(var(--jod-px) * -1) 0 rgba(21, 16, 13, 0.4);
-  --jod-bevel-in: inset var(--jod-px) var(--jod-px) 0 rgba(21, 16, 13, 0.4), inset calc(var(--jod-px) * -1) calc(var(--jod-px) * -1) 0 rgba(255, 240, 210, 0.2);
-  --jod-notch: polygon(var(--jod-px) 0, calc(100% - var(--jod-px)) 0, 100% var(--jod-px), 100% calc(100% - var(--jod-px)), calc(100% - var(--jod-px)) 100%, var(--jod-px) 100%, 0 calc(100% - var(--jod-px)), 0 var(--jod-px));
-  /* the plank: wood with its grain, a lit top edge and a dark foot, as the site's bar */
-  --jod-plank:
-    repeating-linear-gradient(90deg, rgba(21, 16, 13, 0.18) 0 var(--jod-px), transparent var(--jod-px) 13px),
-    repeating-linear-gradient(90deg, transparent 0 37px, rgba(255, 240, 210, 0.04) 37px 39px),
-    linear-gradient(180deg, var(--jod-wood-light) 0 var(--jod-px), var(--jod-wood) var(--jod-px) calc(100% - var(--jod-px) * 2), var(--jod-wood-dark) calc(100% - var(--jod-px) * 2));
-  /* the terracotta strata, as a thin band under a plank */
-  --jod-strata: linear-gradient(180deg, var(--jod-red) 0 25%, var(--jod-orange) 25% 50%, var(--jod-yellow) 50% 75%, var(--jod-white) 75%);
+  --jod-bevel: inset 0 calc(var(--jod-px) * -2) 0 rgba(5, 7, 15, 0.35);
+  --jod-bevel-in: inset 0 var(--jod-px) 0 rgba(5, 7, 15, 0.35);
+  --jod-notch: none;
+  /* the plank: a slab of the night with its lit top edge, as the site's bar */
+  --jod-plank: linear-gradient(180deg, var(--jod-wood-light) 0 var(--jod-px), var(--jod-wood) var(--jod-px));
+  /* the experience bar's grass line, as the site hangs under its bar */
+  --jod-strata: linear-gradient(180deg, var(--jod-yellow) 0 100%);
 }
 
 /* ─── the themes BlueMap offers, in JOÐ's colours ──────────────
@@ -99,7 +97,7 @@
   font-weight: 400;
   --theme-bg: var(--jod-paper);
   --theme-bg-hover: var(--jod-paper-2);
-  --theme-bg-light: #B9A585;
+  --theme-bg-light: #B9C6E6;
   --theme-fg: var(--jod-ink);
   --theme-fg-light: var(--jod-ink-soft);
   --theme-switch-button-on: var(--jod-lantern-deep);
@@ -107,25 +105,25 @@
   --theme-moon-day: var(--jod-ink);
   --theme-stars-night: var(--jod-paper);
   --theme-moon-night: var(--jod-lantern);
-  --jod-face: linear-gradient(180deg, #F3EAD6 0 var(--jod-px), var(--jod-paper) var(--jod-px) calc(100% - var(--jod-px)), var(--jod-paper-2) calc(100% - var(--jod-px)));
+  --jod-face: linear-gradient(180deg, #FFFFFF 0 var(--jod-px), var(--jod-paper) var(--jod-px) calc(100% - var(--jod-px)), var(--jod-paper-2) calc(100% - var(--jod-px)));
   --jod-face-fg: var(--jod-ink);
-  --jod-edge: #B9A585;
+  --jod-edge: #B9C6E6;
 }
 :root .theme-contrast {
   font-family: var(--jod-font-data);
   font-weight: 400;
-  --theme-bg: #0B0806;
+  --theme-bg: #05070F;
   --theme-bg-hover: var(--jod-dusk);
   --theme-bg-light: var(--jod-white);
-  --theme-fg: #FFF8EA;
+  --theme-fg: #EEF1FB;
   --theme-fg-light: var(--jod-paper);
   --theme-switch-button-on: var(--jod-lantern);
-  --theme-stars-day: #FFF8EA;
+  --theme-stars-day: #EEF1FB;
   --theme-moon-day: var(--jod-lantern);
   --theme-stars-night: var(--jod-white);
-  --theme-moon-night: #0B0806;
-  --jod-face: #0B0806;
-  --jod-face-fg: #FFF8EA;
+  --theme-moon-night: #05070F;
+  --jod-face: #05070F;
+  --jod-face-fg: #EEF1FB;
   --jod-edge: var(--jod-white);
 }
 
@@ -149,7 +147,7 @@ kbd {
   text-align: center;
   box-shadow: 0 var(--jod-px) 0 var(--jod-wood-dark);
 }
-h1, h2 { font-family: var(--jod-font-display); font-weight: 400; letter-spacing: 0.01em; }
+h1, h2 { font-family: var(--jod-font-display); font-weight: 850; letter-spacing: -0.01em; }
 h1::after, h2::after { height: 3px; background: var(--jod-strata); }
 ::-webkit-scrollbar-thumb { border-radius: 0; background: var(--jod-wood-light); }
 * { scrollbar-color: var(--jod-wood-light) transparent; }
@@ -162,11 +160,11 @@ h1::after, h2::after { height: 3px; background: var(--jod-strata); }
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse 75% 70% at 50% 55%, transparent 60%, rgba(21, 16, 13, 0.42) 100%);
+  background: radial-gradient(ellipse 75% 70% at 50% 55%, transparent 60%, rgba(10, 14, 29, 0.42) 100%);
 }
 
 /* ─── the tools: wood, bevelled, lit when pressed ──────────────── */
-.control-bar { filter: drop-shadow(0 var(--jod-px) 0 rgba(21, 16, 13, 0.55)); }
+.control-bar { filter: drop-shadow(0 var(--jod-px) 0 rgba(10, 14, 29, 0.55)); }
 .control-bar > :not(:first-child) { border-left: var(--jod-px) solid var(--jod-edge); }
 .svg-button,
 #zoom-buttons .svg-button {
@@ -196,19 +194,19 @@ h1::after, h2::after { height: 3px; background: var(--jod-strata); }
 .svg-button.active svg { fill: var(--jod-lantern); }
 .compass svg .north { fill: var(--jod-lantern); }
 .compass svg .south { fill: var(--jod-face-fg); }
-#zoom-buttons { filter: drop-shadow(0 var(--jod-px) 0 rgba(21, 16, 13, 0.55)); gap: var(--jod-px); }
+#zoom-buttons { filter: drop-shadow(0 var(--jod-px) 0 rgba(10, 14, 29, 0.55)); gap: var(--jod-px); }
 
 /* the coordinates: a paper tag nailed to the plank */
 .number-input { background: var(--jod-paper); color: var(--jod-ink); font-family: var(--jod-font-data); }
 .number-input .label { color: var(--jod-red); }
 .number-input input { color: var(--jod-ink); }
-.position-input > :not(:first-child) { border-left: var(--jod-px) dashed #B9A585; }
+.position-input > :not(:first-child) { border-left: var(--jod-px) dashed #B9C6E6; }
 
 /* ─── the menu: a room of its own, with a plank over it ────────── */
 .side-menu {
   background: var(--theme-bg);
   filter: none;
-  box-shadow: 0 0 0 var(--jod-px) var(--jod-wood-dark), 6px 0 0 rgba(21, 16, 13, 0.35);
+  box-shadow: 0 0 0 var(--jod-px) var(--jod-wood-dark), 6px 0 0 rgba(10, 14, 29, 0.35);
 }
 .side-menu > .menu-button { z-index: 1; }
 .side-menu > .title {
@@ -260,8 +258,7 @@ h1::after, h2::after { height: 3px; background: var(--jod-strata); }
    their line they came out at 12 px and smeared */
 .side-menu .group > .title {
   font-size: 1rem;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  font-weight: 650;
   color: var(--theme-fg-light);
 }
 /* sliders and switches are square, like everything else here */
@@ -296,7 +293,7 @@ h1::after, h2::after { height: 3px; background: var(--jod-strata); }
 #bm-app-err { background: var(--jod-night); color: var(--jod-paper); font-family: var(--jod-font-text); }
 #bm-app-err > div img { display: none; }
 
-#map-container .bm-marker-player { filter: drop-shadow(0 var(--jod-px) 0 rgba(21, 16, 13, 0.6)); }
+#map-container .bm-marker-player { filter: drop-shadow(0 var(--jod-px) 0 rgba(10, 14, 29, 0.6)); }
 #map-container .bm-marker-player img { box-shadow: 0 0 0 var(--jod-px) var(--jod-night); }
 #map-container .bm-marker-player .bm-player-name {
   padding: 0.3em 0.5em;
@@ -351,7 +348,7 @@ h1::after, h2::after { height: 3px; background: var(--jod-strata); }
   height: 30px;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 18' shape-rendering='crispEdges'%3E%3Cg fill='%2315100D'%3E%3Crect x='4' y='0' width='4' height='1'/%3E%3Crect x='3' y='1' width='1' height='2'/%3E%3Crect x='8' y='1' width='1' height='2'/%3E%3Crect x='2' y='3' width='8' height='2'/%3E%3Crect x='2' y='5' width='1' height='8'/%3E%3Crect x='9' y='5' width='1' height='8'/%3E%3Crect x='1' y='13' width='10' height='2'/%3E%3Crect x='3' y='15' width='6' height='1'/%3E%3C/g%3E%3Crect x='3' y='5' width='6' height='8' fill='%23F2A63B'/%3E%3Crect x='5' y='8' width='2' height='3' fill='%23E8DCC4'/%3E%3C/svg%3E") center / contain no-repeat;
   image-rendering: pixelated;
-  filter: drop-shadow(0 1px 0 rgba(21, 16, 13, 0.5));
+  filter: drop-shadow(0 1px 0 rgba(10, 14, 29, 0.5));
   transition: transform 120ms ease-out;
 }
 .jod-pin__lamp::before {
@@ -404,7 +401,7 @@ h1::after, h2::after { height: 3px; background: var(--jod-strata); }
   padding: 0 0.75rem;
   padding-top: env(safe-area-inset-top, 0px);
   background: var(--jod-plank);
-  box-shadow: inset 0 0 0 var(--jod-px) rgba(21, 16, 13, 0.35);
+  box-shadow: inset 0 0 0 var(--jod-px) rgba(10, 14, 29, 0.35);
   color: var(--jod-paper);
 }
 #jod-plank::after {
@@ -415,7 +412,7 @@ h1::after, h2::after { height: 3px; background: var(--jod-strata); }
   top: 100%;
   height: 6px;
   background: var(--jod-strata);
-  filter: drop-shadow(0 3px 0 rgba(21, 16, 13, 0.4));
+  filter: drop-shadow(0 3px 0 rgba(10, 14, 29, 0.4));
 }
 .jod-plank__back {
   flex-shrink: 0;
@@ -424,7 +421,7 @@ h1::after, h2::after { height: 3px; background: var(--jod-strata); }
   gap: 0.5rem;
   height: 2.75rem;   /* a thumb's key on a tablet's plank */
   padding: 0 0.75rem;
-  background: rgba(21, 16, 13, 0.35);
+  background: rgba(10, 14, 29, 0.35);
   color: var(--jod-lantern);
   font-family: var(--jod-font-data);
   font-weight: 700;
@@ -490,7 +487,7 @@ html.jod-embed #zoom-buttons { right: clamp(0.25rem, 3vw - 0.5rem, 2.5rem); bott
    page's World.tsx): its own tools would be keys that do nothing, so they
    come only once it is taken in hand. */
 html.jod-glass .control-bar, html.jod-glass #zoom-buttons { visibility: hidden; }
-html.jod-embed #map-container::after { background: radial-gradient(ellipse 80% 75% at 50% 50%, transparent 65%, rgba(21, 16, 13, 0.35) 100%); }
+html.jod-embed #map-container::after { background: radial-gradient(ellipse 80% 75% at 50% 50%, transparent 65%, rgba(10, 14, 29, 0.35) 100%); }
 /* A phone: the HUD's keys sit in one row across the top, so BlueMap's gather
    at the foot on the right, over the places, where a thumb is anyway: the same
    44px keys, on the same right edge (the site's --gutter), standing in a
@@ -513,7 +510,7 @@ html.jod-embed #map-container::after { background: radial-gradient(ellipse 80% 7
     gap: var(--jod-px);
     padding: var(--jod-px);
     background: var(--jod-night);
-    box-shadow: 0 0 0 var(--jod-px) var(--jod-wood-dark), 0 calc(var(--jod-px) * 3) 0 rgba(21, 16, 13, 0.6);
+    box-shadow: 0 0 0 var(--jod-px) var(--jod-wood-dark), 0 calc(var(--jod-px) * 3) 0 rgba(10, 14, 29, 0.6);
     filter: none;
   }
   html.jod-embed .control-bar > :not(:first-child) { border-left: 0; }
@@ -554,6 +551,6 @@ html.jod-embed .day-night-switch { display: none; }
   font-size: 0.65rem;
   letter-spacing: 0.04em;
   color: var(--jod-paper);
-  background: rgba(21, 16, 13, 0.85);
+  background: rgba(10, 14, 29, 0.85);
   pointer-events: none;
 }

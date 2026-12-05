@@ -150,7 +150,7 @@ const FAR_MESA = `M0 ${H} V318 H70 V300 H160 V318 H300 V292 H390 V310 H470 V326 
 /* a saguaro, on a 12 by 16 grid, and a dead bush, as the badlands grow them */
 const CACTUS: Rect[] = [[4, 0, 4, 16, '#3F6B2A'], [0, 4, 2, 6, '#3F6B2A'], [2, 8, 2, 2, '#3F6B2A'], [10, 2, 2, 6, '#3F6B2A'], [8, 6, 2, 2, '#3F6B2A'], [5, 1, 1, 14, '#2E4F1E'], [7, 3, 1, 11, '#5A8A3A']];
 const BUSH: Rect[] = [[3, 4, 1, 4, '#6B4A2E'], [1, 2, 1, 3, '#6B4A2E'], [2, 4, 1, 1, '#6B4A2E'], [5, 1, 1, 4, '#6B4A2E'], [4, 4, 1, 1, '#6B4A2E'], [0, 1, 1, 1, '#6B4A2E'], [6, 0, 1, 1, '#6B4A2E']];
-/* the armadillo the site's own ground has (Mesa.tsx), side on */
+/* an armadillo, side on */
 const ARMADILLO: Rect[] = [
   [5, 0, 6, 1, '#C48B79'], [3, 1, 10, 1, '#C48B79'], [2, 2, 12, 2, '#C48B79'], [2, 4, 11, 1, '#C48B79'],
   [6, 1, 1, 1, '#8B5148'], [9, 1, 1, 1, '#8B5148'], [5, 2, 1, 3, '#8B5148'], [8, 2, 1, 3, '#8B5148'], [11, 2, 1, 3, '#8B5148'],

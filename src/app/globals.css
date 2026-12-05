@@ -11,9 +11,9 @@
 html {
   background: var(--night);
   color: var(--text);
-  /* the page's own scrollbar, where the browser lets it be coloured: the
-     plank's wood on the night, not a white track down a dark page */
-  scrollbar-color: var(--wood-light) var(--night);
+  /* the page's own scrollbar, where the browser lets it be coloured: a slab
+     of the night's own blue, not a white track down a dark page */
+  scrollbar-color: var(--night-4) var(--night);
   line-height: 1.5;
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
@@ -30,16 +30,16 @@ body {
   background: var(--night);
   color: var(--text);
   font-family: var(--font-text);
-  /* Pixelify Sans's fi and fl ligatures point at glyphs the latin subset
-     leaves out, so "yfir" and "flest" came out as "yAr" and "Aest" */
-  font-variant-ligatures: none;
-  /* Each face is loaded in the cuts it has, and a weight it lacks is never
-     smeared out of another: the data face has its one cut, 400, so a <b>, a
-     th or a bold asked of it stays that cut instead of a thickened bitmap
-     (the text face's 600 is real, and the slab has only the one) */
-  font-synthesis-weight: none;
   font-size: var(--fs-md);
   line-height: var(--lh-night);
+  /* Each face is loaded in the cuts it has, and a weight it lacks is never
+     smeared out of another: the wide cut has its one weight, so a <b> or a
+     bold asked of it stays that cut instead of a thickened copy */
+  font-synthesis-weight: none;
+  /* figures line up in a column wherever there are figures: a count, a time, a score */
+  font-variant-numeric: tabular-nums;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -71,8 +71,8 @@ button, [role='button'] { cursor: pointer; }
 /* A select wears the site's clothes, not the platform's: no native arrow,
    and in its place a chevron drawn on the pixel grid in the ink (the
    notice's paper is what every select on the site stands on). */
-select { appearance: none; padding-right: 2.25rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' shape-rendering='crispEdges'%3E%3Cpath fill='%231E1611' d='M0 0h2v2h2v2h2V2h2V0h2v2H8v2H6v2H4V4H2V2H0z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 10px 6px; }
-select:-moz-focusring { color: transparent; text-shadow: 0 0 0 var(--ink); }
+select { appearance: none; padding-right: 2.25rem; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' shape-rendering='crispEdges'%3E%3Cpath fill='%23B4BEDB' d='M0 0h2v2h2v2h2V2h2V0h2v2H8v2H6v2H4V4H2V2H0z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.75rem center; background-size: 10px 6px; }
+select:-moz-focusring { color: transparent; text-shadow: 0 0 0 var(--text); }
 textarea { resize: vertical; }
 summary { display: list-item; }
 progress { vertical-align: baseline; }
@@ -80,32 +80,31 @@ img, svg, video, canvas, audio, iframe, embed, object { display: block; vertical
 img, video { max-width: 100%; height: auto; }
 [hidden]:where(:not([hidden='until-found'])) { display: none; }
 
-::selection { background: var(--tc-red); color: var(--paper); }   /* 5.4:1; the orange was 4.1 */
-/* in the lantern's light, or the lantern's ink on paper and wood (--focus, tokens.css) */
-:focus-visible { outline: var(--px) solid var(--focus); outline-offset: 3px; }
+::selection { background: var(--blossom); color: var(--ink); }   /* 9.9:1 */
+/* the lamp's light on the night, the ink on the sky and a cloud (--focus, tokens.css) */
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
 
 /* ─── the skip link ─────────────────────────────────────────────
-   The first thing in the tab order on every page: a lit tag that drops in
+   The first thing in the tab order on every page: a lamp-lit block that drops in
    from above the bar when it has focus and leads to the main landmark,
    which every page marks #efni. Out of sight otherwise, moved rather than
    clipped so a keyboard sees it arrive. */
 .b-skip {
   position: fixed;
-  top: var(--sp-2);
-  left: var(--sp-2);
+  top: calc(var(--safe-top) + var(--sp-2));
+  left: max(var(--sp-2), var(--safe-left));
   z-index: var(--z-skip);
-  padding: var(--sp-2) var(--sp-4);
-  background: var(--lantern);
-  color: var(--night);
-  font-family: var(--font-data);
-  font-size: var(--fs-data);
+  padding: var(--sp-3) var(--sp-5) calc(var(--sp-3) + var(--lip));
+  background: var(--lamp);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: var(--fs-sm);
   text-decoration: none;
-  clip-path: var(--notch);
   box-shadow: var(--bevel);
   transform: translateY(calc(-100% - var(--sp-4)));
   transition: transform var(--dur-2) var(--ease-out);
 }
-.b-skip:focus-visible { transform: none; outline-color: var(--paper); outline-offset: calc(var(--px) * -3); }
+.b-skip:focus-visible { transform: none; outline-color: var(--text); outline-offset: 3px; }
 /* the landmark it leads to stops short of the bar fixed across the top */
 #efni { scroll-margin-top: var(--bar-safe); }
 

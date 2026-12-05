@@ -1,6 +1,5 @@
 'use client';
 
-import { Lantern } from './Bits';
 import PlayerHead from './PlayerHead';
 import { CREW } from './data';
 import { useAgo, type ServerState } from './hooks';
@@ -36,7 +35,7 @@ const STALE_MS = 120_000;
    number in brackets after it ("26.3 (182)") is the host's, not theirs. */
 const launcherVersion = (v: string) => v.replace(/\s*\([^)]*\)\s*$/, '');
 
-/** The server's own lantern. Lit with the player count and the heads of who is
+/** The server's own light. Lit with the player count and the heads of who is
     in when the server is up, kindling while it is on its way up or down, dark
     and labelled when it is not, and it opens the crew's room, where the same
     people are shown by name. Under it, on the same plate, the version the
@@ -67,7 +66,8 @@ export default function StatusLantern({ server, packs, habit }: { server: Server
   return (
     <div className={`b-status${state}`}>
       <a href="#hopur" className="b-status__link">
-      <Lantern lit={burn === 'lit'} className={burn === 'kindling' ? 'is-kindling' : undefined} />
+      {/* the server's light: a square of grass while it is up, the lamp flickering while it wakes or goes down, dark when out */}
+      <span className="b-status__light" aria-hidden="true" />
       <span className="b-status__text">
         <span className="b-status__word" role="status" aria-live="polite">{word}</span>
         {/* How stale the answer is, and "í dag" or "í gær", are told from the
