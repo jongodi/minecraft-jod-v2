@@ -118,6 +118,9 @@
 @media (hover: hover) { .b-btn[disabled]:hover, .b-btn[aria-disabled='true']:hover { background: transparent; color: var(--lamp); } }
 .b-btn--solid { background: var(--lamp); color: var(--ink); box-shadow: var(--bevel); padding-bottom: calc(var(--sp-2) + var(--lip) / 2); }
 .b-btn--solid:active { box-shadow: var(--bevel-in); }
+/* a solid press not yet ready: a flat stone, so it reads as asleep rather than as a dimmed lamp */
+.b-btn--solid:is([disabled], [aria-disabled='true']) { opacity: 1; background: var(--night-3); border-color: var(--night-3); color: var(--text-faint); box-shadow: none; }
+@media (hover: hover) { .b-btn--solid:is([disabled], [aria-disabled='true']):hover { background: var(--night-3); border-color: var(--night-3); color: var(--text-faint); } }
 @media (hover: hover) { .b-btn--solid:hover { background: var(--lamp-deep); border-color: var(--lamp-deep); color: var(--ink); } }
 .b-btn--small { min-height: 2.25rem; padding: var(--sp-1) var(--sp-3); }
 .b-btn--solid.b-btn--small { padding-bottom: calc(var(--sp-1) + var(--lip) / 2); }
@@ -132,6 +135,7 @@
 @media (hover: hover) { :is(.on-cloud, .b-paper) .b-btn:hover { background: var(--ink); color: var(--cloud); } }
 :is(.on-cloud, .b-paper) .b-btn--solid { background: var(--ink); color: var(--cloud); box-shadow: inset 0 calc(var(--lip) * -1) 0 rgb(0 0 0 / 0.45); }
 @media (hover: hover) { :is(.on-cloud, .b-paper) .b-btn--solid:hover { background: var(--ink-soft); border-color: var(--ink-soft); color: var(--cloud); } }
+:is(.on-cloud, .b-paper) .b-btn--solid:is([disabled], [aria-disabled='true']) { opacity: 1; background: var(--cloud-side); border-color: var(--cloud-side); color: var(--ink-soft); box-shadow: none; }
 .b-btn__icon { width: 0.75rem; height: 0.75rem; flex-shrink: 0; }
 
 /* ─── the press ──────────────────────────────────────────────────
