@@ -28,6 +28,16 @@ jobs:
       - name: Test
         run: npm test
 
+      # House rule: no em dashes, and en dashes only as an unspaced range sign.
+      # AGENTS.md is skipped: next dev rewrites its block, dash and all.
+      - name: No em dashes
+        shell: bash
+        run: |
+          if git grep -nI -e $'\xe2\x80\x94' -e $' \xe2\x80\x93 ' -- . ':!package-lock.json' ':!AGENTS.md'; then
+            echo "::error::Em dash or spaced en dash found. Use a comma, a colon or an unspaced range sign."
+            exit 1
+          fi
+
       - name: Type-check & build
         run: npm run build
         env:
