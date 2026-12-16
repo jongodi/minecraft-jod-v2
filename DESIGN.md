@@ -125,7 +125,7 @@ One scroll value drives the evening. Effects are separate modules, each switchab
 - Rooms: one transform to open, one opacity to darken the world behind; nothing else moves.
 - Reduced motion: no parallax, no particles, no scroll scrubbing, no sun, rooms appear in place. The page shows a fixed dusk-to-night composition with the stars out, the clouds grey and still, the afterglow half gone, the moon risen and the town lit, the phantoms still on their ring with their wings up, and the signal's column standing still, each puff where its place in the column would carry it.
 
-Gestures that need physics (map drag and zoom, lightbox throw, phone drawer) keep `framer-motion`, which is already installed. Everything that CSS can do is done in CSS.
+Gestures that need physics (map drag and zoom, lightbox throw, phone drawer) use Motion (`motion/react`). Everything that CSS can do is done in CSS.
 
 ### What an animated frame is allowed to touch
 
@@ -276,7 +276,7 @@ The world is reached from the air. The camera sets off while the frame is still 
 | The way back is named an hour, not a direction | Scrolling is time here, so the climb back is "aftur í sólsetrið" and the sky really does rewind on the way up. |
 | The mesas come back as a silhouette | The page opened over that ridge; closing on it bookends the evening, and it costs no height because it sits behind the band. |
 | Sticky address bar after the hero | The address is the site's single purpose, so it stays reachable once the hero scrolls away. |
-| `framer-motion` kept for gestures only | Drag physics cannot be done in CSS; everything else can, so it is. |
+| Motion kept for gestures only | Drag physics cannot be done in CSS; everything else can, so it is. |
 | The night is a layer over each ridge | The ridges are painted once with their bands and haze; the hour is one opacity, so the richer land costs a scroll frame nothing. |
 | The afterglow rides with the land | The sky goes dark from the top while the gold stays on the land's own horizon, which a layer fixed to the screen could not hold. |
 | The game's clouds, in the fixed sky | Distant things move slower than the land; the land rising over them is the way down into the valley. |

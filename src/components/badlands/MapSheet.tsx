@@ -2,8 +2,8 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import type { CameraStore } from './World';
-import { motion, useMotionValue, animate } from 'framer-motion';
-import type { MotionValue } from 'framer-motion';
+import { motion, useMotionValue, animate } from 'motion/react';
+import type { MotionValue } from 'motion/react';
 import type { MapConfig, MapLocation } from '@/lib/map-types';
 import MapArt, { MapDefs, MAP_H, MAP_W } from './MapArt';
 import { ZoomIcon } from './Bits';

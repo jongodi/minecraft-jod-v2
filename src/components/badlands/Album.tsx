@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion } from 'motion/react';
 import Lightbox from './Lightbox';
 import { useBackCloses, useDialogFocus, useReducedMotionPref, useScrollLock } from './hooks';
 import { plural } from '@/lib/format';

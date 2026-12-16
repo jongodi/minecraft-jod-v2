@@ -1,4 +1,4 @@
-import type { Transition } from 'framer-motion';
+import type { Transition } from 'motion/react';
 
 /* One house style for motion. Critically damped unless a gesture with
    momentum came first; then a little overshoot reads as physical. */

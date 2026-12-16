@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion, type PanInfo } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion, type PanInfo } from 'motion/react';
 import { ArrowIcon, CloseIcon } from './Bits';
 import { useBackCloses, useDialogFocus, useScrollLock } from './hooks';
 import { SPRING, SPRING_THROW, project } from './motion';
