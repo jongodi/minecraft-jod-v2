@@ -5,7 +5,7 @@ import { requireAdmin, unauthorizedResponse } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
-// POST body: { ids: string[] } — complete ordered array of all photo IDs
+// POST body: { ids: string[] }; complete ordered array of all photo IDs
 export async function POST(req: NextRequest) {
   if (!(await requireAdmin())) return unauthorizedResponse();
 

@@ -63,7 +63,7 @@ export async function checkRateLimit(ip: string, action: string, max = MAX_ATTEM
       remaining: Math.max(0, max - count),
     };
   } catch {
-    // Non-fatal — allow the request if Redis is down
+    // Non-fatal: allow the request if Redis is down
     return { limited: false, remaining: max };
   }
 }

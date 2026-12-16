@@ -1,4 +1,4 @@
-// Shared map types and default values — no server-only imports, safe for client components
+// Shared map types and default values, no server-only imports, safe for client components
 import { isSignWood, type SignWood } from './sign-wood';
 
 export interface MapLocation {

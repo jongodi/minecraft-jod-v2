@@ -54,7 +54,7 @@ export async function POST(
   }
 }
 
-// GET — fetch current server details (status, ram, credits)
+// GET: fetch current server details (status, ram, credits)
 export async function GET(
   _req: NextRequest,
   { params }: { params: Promise<{ action: string }> }

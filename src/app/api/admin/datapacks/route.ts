@@ -6,13 +6,13 @@ import { noteShelf } from '@/lib/server-news';
 
 export const dynamic = 'force-dynamic';
 
-// GET — every pack (seed and custom) with settings applied
+// GET: every pack (seed and custom) with settings applied
 export async function GET() {
   if (!(await requireAdmin())) return unauthorizedResponse();
   return NextResponse.json(await getPacksView(), { headers: { 'Cache-Control': 'no-store' } });
 }
 
-// PUT — merge per-pack settings; body: { settings: { [id]: { version?, hidden?, glyph?, order? } } }
+// PUT: merge per-pack settings. Body: { settings: { [id]: { version?, hidden?, glyph?, order? } } }
 // The old shape { versions: { [id]: string } } is still accepted.
 export async function PUT(req: NextRequest) {
   if (!(await requireAdmin())) return unauthorizedResponse();

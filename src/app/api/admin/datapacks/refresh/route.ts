@@ -19,7 +19,7 @@ function normalizeForMatch(name: string): string {
   return name.toLowerCase().replace(/\s+/g, '-');
 }
 
-// Legacy slug parser — fallback for well-named files without a serverFile match.
+// Legacy slug parser: fallback for well-named files without a serverFile match.
 // "dungeons-and-taverns-5.2.0.zip" → { slug: "dungeons-and-taverns", version: "5.2.0" }
 function parseSlugVersion(filename: string): { slug: string; version: string } | null {
   const base  = filename.replace(/\.zip$/i, '');

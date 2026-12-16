@@ -1,4 +1,4 @@
-// Shared datapack data — used by DatapacksSection and the update-checker API.
+// Shared datapack data: used by DatapacksSection and the update-checker API.
 // To enable automatic update checking, set `source` to 'modrinth' or 'github'
 // and fill in the corresponding `modrinthSlug` or `githubRepo` field.
 // Leave `source: 'manual'` for packs not hosted on a supported platform.
@@ -20,7 +20,7 @@ export interface DatapackMeta {
   currentVersion?: string;
   // Minecraft game version to filter update checks against
   gameVersion:  string;
-  // Unique substring of the actual filename/folder in /world/datapacks — used by the
+  // Unique substring of the actual filename/folder in /world/datapacks: used by the
   // auto-sync feature to identify this pack regardless of naming conventions.
   // Set to a distinctive part of the name that won't match other packs.
   serverFile?:  string;
@@ -69,7 +69,7 @@ export const DATAPACKS: DatapackMeta[] = [
     modrinthSlug:   'colorednameteams',
     currentVersion: '1.0.3',
     gameVersion:    '1.21.11',
-    serverFile:     'ColeredNameTeams',         // "ColeredNameTeams (1.0.3)" — typo is in the folder
+    serverFile:     'ColeredNameTeams',         // "ColeredNameTeams (1.0.3)"; typo is in the folder
   },
   {
     id:             5,
@@ -91,7 +91,7 @@ export const DATAPACKS: DatapackMeta[] = [
     modrinthSlug:   'ghast-mayhem',
     currentVersion: '1.3',
     gameVersion:    '26.1',
-    serverFile:     'GM-',                      // "GM-1_3" — hyphen makes it distinct from "gm4_"
+    serverFile:     'GM-',                      // "GM-1_3"; hyphen makes it distinct from "gm4_"
   },
   {
     id:             7,
