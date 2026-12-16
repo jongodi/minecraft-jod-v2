@@ -1,7 +1,7 @@
 'use client';
 
 import { createPortal } from 'react-dom';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence } from 'motion/react';
 import Lightbox, { type LightboxPhoto } from '@/components/badlands/Lightbox';
 
 interface Props {

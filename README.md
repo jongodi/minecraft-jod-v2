@@ -2,7 +2,7 @@
 
 Vefur fyrir Minecraft-einkaþjón JOÐ á **play.jodcraft.world**.
 
-Byggt með Next.js 16, TypeScript og CSS. Almennu síðurnar nota ekkert viðmótsrammaverk; `framer-motion` sér aðeins um bendlahreyfingar (kort, myndir, valmynd).
+Byggt með Next.js 16, TypeScript og CSS. Almennu síðurnar nota ekkert viðmótsrammaverk; Motion (`motion`) sér aðeins um bendlahreyfingar (kort, myndir, valmynd).
 
 ## Vefurinn
 

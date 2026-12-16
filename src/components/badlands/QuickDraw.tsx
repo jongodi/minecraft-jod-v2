@@ -1,7 +1,7 @@
 'use client';
 
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { motion, useAnimation, useReducedMotion } from 'framer-motion';
+import { motion, useAnimation, useReducedMotion } from 'motion/react';
 import { playSound } from '@/effects/ambience';
 import Link from 'next/link';
 import { BulletHole, Star } from './Bits';
