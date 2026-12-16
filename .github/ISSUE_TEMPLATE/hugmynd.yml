@@ -1,0 +1,38 @@
+name: Hugmynd
+description: An idea for this project, quick enough to file from a phone.
+title: "Hugmynd: "
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What
+      description: One or two sentences. What changes for whoever uses it?
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Feature
+        - Design
+        - Fix
+        - Content or copy
+        - Tooling
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why now
+      description: What prompted it. A moment, a complaint, a screenshot.
+  - type: textarea
+    id: contract
+    attributes:
+      label: Keep, change, remove
+      description: Optional. What must stay as it is, what changes, what goes. A verklýsing starts from this.
+  - type: textarea
+    id: refs
+    attributes:
+      label: References
+      description: Screenshots, links, other projects that do it well.
