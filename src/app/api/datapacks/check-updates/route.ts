@@ -86,7 +86,7 @@ function extractModrinthVersion(
     return { ...base, error: 'Engar útgáfur fundust á Modrinth.' };
   }
 
-  // Modrinth returns versions sorted by date descending — first is latest
+  // Modrinth returns versions sorted by date descending: first is latest
   const latest        = versions[0];
   const latestVersion = latest.version_number;
   const downloadFile  = latest.files?.find((f) => f.primary) ?? latest.files?.[0];
@@ -176,7 +176,7 @@ export async function GET() {
       if (pack.source === 'github' && pack.githubRepo) {
         return checkGitHub(pack);
       }
-      // Manual — no automated checking
+      // Manual, no automated checking
       return {
         id:              pack.id,
         name:            pack.name,

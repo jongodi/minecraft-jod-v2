@@ -7,13 +7,13 @@ import { noteShelf } from '@/lib/server-news';
 
 export const dynamic = 'force-dynamic';
 
-// GET — the custom packs only
+// GET: the custom packs only
 export async function GET() {
   if (!(await requireAdmin())) return unauthorizedResponse();
   return NextResponse.json(await getCustomPacks());
 }
 
-// POST — create a custom pack. Body: pack fields plus optional { glyph, hidden }.
+// POST: create a custom pack. Body: pack fields plus optional { glyph, hidden }.
 export async function POST(req: NextRequest) {
   if (!(await requireAdmin())) return unauthorizedResponse();
   const body = await req.json().catch(() => null) as Record<string, unknown> | null;

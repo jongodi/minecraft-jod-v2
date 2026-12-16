@@ -12,7 +12,7 @@ function customId(id: string): number | null {
   return Number.isInteger(n) && n >= CUSTOM_ID_START ? n : null;
 }
 
-// PUT — edit a custom pack's fields (and glyph or hidden, which live in settings)
+// PUT: edit a custom pack's fields (and glyph or hidden, which live in settings)
 export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   if (!(await requireAdmin())) return unauthorizedResponse();
   const id = customId((await params).id);

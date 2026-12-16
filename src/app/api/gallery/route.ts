@@ -1,4 +1,4 @@
-// Public gallery API — returns only active photos, sorted by order
+// Public gallery API: returns only active photos, sorted by order
 import { NextResponse } from 'next/server';
 import { readGallery } from '@/lib/gallery';
 

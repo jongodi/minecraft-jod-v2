@@ -1,4 +1,4 @@
-// Shared Exaroton API utilities — used by server-status, stats, and admin/server routes.
+// Shared Exaroton API utilities: used by server-status, stats, and admin/server routes.
 
 export interface ExarotonServer {
   id:      string;
@@ -7,7 +7,7 @@ export interface ExarotonServer {
   name?:   string;
 }
 
-/** The server hostname — read from env, falls back to the hardcoded default. */
+/** The server hostname: read from env, falls back to the hardcoded default. */
 export function getServerHost(): string {
   return process.env.EXAROTON_SERVER_HOST ?? 'stebbias.exaroton.me';
 }

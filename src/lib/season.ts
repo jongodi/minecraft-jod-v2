@@ -1,7 +1,7 @@
 /* The time of year on the site, by the calendar in Iceland (which keeps UTC):
 
    - Hrekkjavaka, 25–31 October: jack-o'-lanterns on the mesas, a darker sunset.
-   - Snow, 1 December – 6 January: on the mesas, the ridge and the ground, and
+   - Snow, 1 December to 6 January: on the mesas, the ridge and the ground, and
      falling over the sunset instead of the dust.
    - Gamlárskvöld, nýársdagur and þrettándinn, 31 December, 1 and 6 January:
      fireworks over the campfire all day.

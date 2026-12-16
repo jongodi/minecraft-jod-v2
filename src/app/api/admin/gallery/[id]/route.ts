@@ -7,7 +7,7 @@ import { deleteStoredImage } from '@/lib/blob-store';
 
 export const dynamic = 'force-dynamic';
 
-// PATCH — update title, sublabel, active, order, or the map pin the photo is linked to
+// PATCH: update title, sublabel, active, order, or the map pin the photo is linked to
 export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -40,7 +40,7 @@ export async function PATCH(
   return NextResponse.json({ ...shownPhoto(gallery[idx]), ...(linkedLocationId !== undefined && { locationId: linkedLocationId }) });
 }
 
-// DELETE — remove photo from the gallery, from any map pin, and from storage
+// DELETE: remove photo from the gallery, from any map pin, and from storage
 export async function DELETE(
   _req: NextRequest,
   { params }: { params: Promise<{ id: string }> }

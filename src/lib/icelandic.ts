@@ -43,7 +43,7 @@ const LEGACY_CONTENT: Record<string, string> = {
   "THE VILLAGE": "Þorpið",
   "TOWN HALL": "Ráðhúsið",
   "VENICE": "Feneyjar",
-  "A GRAVE MARKS YOUR DEATH — YOUR LOOT STAYS SAFE": "Gröf birtist þar sem þú deyrð og dótið þitt helst öruggt",
+  "A GRAVE MARKS YOUR DEATH; YOUR LOOT STAYS SAFE": "Gröf birtist þar sem þú deyrð og dótið þitt helst öruggt",
   "COLOR-CODED TEAM NAMETAGS VISIBLE ABOVE PLAYERS": "Sýnir lituð liðsnöfn fyrir ofan leikmenn",
   "COMPLETELY REDESIGNED MINESHAFT STRUCTURES TO EXPLORE": "Alveg endurhannaðar námur til að kanna",
   "CREATE CUSTOM PIXEL-ART PAINTINGS IN-GAME": "Búðu til þín eigin myndpunktamálverk í leiknum",

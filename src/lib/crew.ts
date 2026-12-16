@@ -13,9 +13,9 @@ export { createInvite, consumeInvite, peekInvite, closeInvite, closeInvitesOf, l
 
 // ─── Storage backend ──────────────────────────────────────────────────────────
 // Priority order:
-//   1. Redis (production) — when REDIS_URL is set
-//   2. Local filesystem src/data/profiles — for local dev
-//   3. /tmp fallback — if running on Vercel but Redis not yet configured
+//   1. Redis (production): when REDIS_URL is set
+//   2. Local filesystem src/data/profiles: for local dev
+//   3. /tmp fallback: if running on Vercel but Redis not yet configured
 
 function hasKV(): boolean {
   return !!process.env.REDIS_URL;

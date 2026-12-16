@@ -69,7 +69,7 @@ const ms = n => `${n.toFixed(1)}ms`;
 const kb = n => `${(n / 1024).toFixed(0)}KB`;
 
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
-console.log(`\n=== ${label} — ${BASE}${path} ===`);
+console.log(`\n=== ${label}, ${BASE}${path} ===`);
 
 for (const size of SIZES) {
   const ctx = await browser.newContext({ viewport: { width: size.width, height: size.height }, deviceScaleFactor: 2, hasTouch: size.touch });
