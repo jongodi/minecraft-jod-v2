@@ -3,8 +3,8 @@
 The site of the private JOÐcraft Minecraft server: one evening on the server, from badlands sunset into night, with the 3D world map, the notice board (Taflan), the crew's walls, Eftirlýst and the datapack shelf. README.md is the full spec, in Icelandic; DESIGN.md records the design.
 
 ## Status
-- Last: 2026-12-16, CLAUDE.md added, dash check in CI, em dashes swept.
-- Next: swap `framer-motion` for the `motion` package and move ESLint to flat config (stack PR).
+- Last: 2026-12-16, `motion` 15 replaced `framer-motion` 11, ESLint 9 with flat config; before that CLAUDE.md, the dash check in CI, em dashes swept.
+- Next: refactor the 64 places the React Compiler lint rules warn about, then make those rules errors again.
 - Decisions (newest first, ten at most):
   - The site lives at jodcraft.world only, never play.jod.cool.
   - Plain CSS with tokens in `src/app/tokens.css`; no UI framework. Motion is only used for pointer movement (map, photos, menu).
