@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { hashPassword, verifyPassword, passwordProblem, createInvite, consumeInvite, peekInvite, closeInvite, listInvites, INVITE_USES } from '@/lib/crew-access';
+import { randomBytes, scryptSync } from 'crypto';
+import { hashPassword, needsRehash, verifyPassword, passwordProblem, createInvite, consumeInvite, peekInvite, closeInvite, listInvites, INVITE_USES } from '@/lib/crew-access';
 
 describe('passwords', () => {
   it('verifies the password it hashed and nothing else', async () => {
@@ -13,6 +14,29 @@ describe('passwords', () => {
 
   it('salts, so the same password never hashes the same twice', async () => {
     expect(await hashPassword('sama')).not.toBe(await hashPassword('sama'));
+  });
+
+  it('writes the OWASP cost into the hash, and does not ask to rehash it', async () => {
+    const hash = await hashPassword('kastali-42');
+    expect(hash).toMatch(/^scrypt\$ln=17,r=8,p=1\$[\w-]{22}\$[\w-]{86}$/);
+    expect(needsRehash(hash)).toBe(false);
+  });
+
+  it('still verifies a hash from before the cost was raised, and asks to rehash it', async () => {
+    /* the old format exactly as the old hashPassword wrote it: Node's default N = 2^14 */
+    const salt = randomBytes(16);
+    const old = `scrypt$${salt.toString('base64url')}$${scryptSync('gamla-orðið'.normalize('NFKC'), salt, 64).toString('base64url')}`;
+    expect(await verifyPassword('gamla-orðið', old)).toBe(true);
+    expect(await verifyPassword('gamla-ordid', old)).toBe(false);
+    expect(needsRehash(old)).toBe(true);
+  });
+
+  it('refuses a stored cost it does not know or that is out of bounds', async () => {
+    const [, , salt, hash] = (await hashPassword('kastali-42')).split('$');
+    for (const cost of ['ln=30,r=8,p=1', 'ln=17,r=99,p=1', 'ln=13,r=8,p=1', 'N=131072,r=8,p=1', '']) {
+      expect(await verifyPassword('kastali-42', `scrypt$${cost}$${salt}$${hash}`)).toBe(false);
+      expect(needsRehash(`scrypt$${cost}$${salt}$${hash}`)).toBe(false);
+    }
   });
 
   it('turns away passwords that are too short, too long or not text', () => {
