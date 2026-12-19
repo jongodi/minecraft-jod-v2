@@ -26,7 +26,13 @@ vi.mock('@/lib/crew', async () => {
     SESSION_TTL: 60,
   };
 });
-vi.mock('@/lib/crew-access', () => ({ getPasswordHash: async () => null, verifyPassword: async () => false }));
+vi.mock('@/lib/crew-access', () => ({
+  getPasswordHash: async () => null,
+  verifyPassword: async () => false,
+  needsRehash: () => false,
+  hashPassword: async () => '',
+  setPasswordHash: async () => {},
+}));
 
 process.env.REDIS_URL = 'redis://test';
 const { POST } = await import('@/app/api/crew/auth/route');
