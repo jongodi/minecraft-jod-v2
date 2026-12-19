@@ -8,10 +8,8 @@
 import { promises as fs } from 'fs';
 import path from 'path';
 import { randomBytes, scrypt as scryptCb, timingSafeEqual } from 'crypto';
-import { promisify } from 'util';
 import { PASSWORD_MIN, canonicalUsername } from '@/lib/crew-types';
 
-const scrypt = promisify(scryptCb);
 const hasKV = () => !!process.env.REDIS_URL;
 
 /* ─── passwords ─────────────────────────────────────────────────────────── */
@@ -20,20 +18,73 @@ export { PASSWORD_MIN };
 export const PASSWORD_MAX = 128;
 const KEY_LEN = 64;
 
-/** `scrypt$<salt>$<hash>`, both base64url. */
+/* OWASP's scrypt floor: N = 2^17, r = 8, p = 1
+   (https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#scrypt).
+   That takes 128 * N * r = 128 MiB, four times Node's default maxmem, so the
+   limit is raised for this call only. The cost is stored with the hash, so it
+   can be raised again later without breaking the hashes already stored. */
+export const SCRYPT_COST = { ln: 17, r: 8, p: 1 };
+/* Hashes from before December 2026 are `scrypt$<salt>$<hash>` at Node's
+   default N = 2^14, r = 8, p = 1. They still verify, and the member's next
+   sign-in rewrites them at today's cost (needsRehash). */
+const LEGACY_COST = { ln: 14, r: 8, p: 1 };
+
+type Cost = typeof SCRYPT_COST;
+
+async function derive(password: string, salt: Buffer, len: number, cost: Cost): Promise<Buffer> {
+  const maxmem = 2 * 128 * 2 ** cost.ln * cost.r;
+  return new Promise((resolve, reject) => {
+    scryptCb(password.normalize('NFKC'), salt, len, { N: 2 ** cost.ln, r: cost.r, p: cost.p, maxmem }, (err, key) => (err ? reject(err) : resolve(key)));
+  });
+}
+
+/** Reads `ln=17,r=8,p=1`; null for anything else or outside sane bounds. */
+function parseCost(text: string): Cost | null {
+  const m = /^ln=(\d{1,2}),r=(\d{1,2}),p=(\d)$/.exec(text);
+  if (!m) return null;
+  const cost = { ln: Number(m[1]), r: Number(m[2]), p: Number(m[3]) };
+  if (cost.ln < 14 || cost.ln > 20 || cost.r < 1 || cost.r > 16 || cost.p < 1 || cost.p > 4) return null;
+  return cost;
+}
+
+/** The parts of a stored hash in either format; null if it is neither. */
+function parseStored(stored: string): { cost: Cost; salt: Buffer; hash: Buffer } | null {
+  const parts = stored.split('$');
+  if (parts[0] !== 'scrypt') return null;
+  if (parts.length === 3 && parts[1] && parts[2]) {
+    return { cost: LEGACY_COST, salt: Buffer.from(parts[1], 'base64url'), hash: Buffer.from(parts[2], 'base64url') };
+  }
+  if (parts.length === 4 && parts[2] && parts[3]) {
+    const cost = parseCost(parts[1]);
+    if (!cost) return null;
+    return { cost, salt: Buffer.from(parts[2], 'base64url'), hash: Buffer.from(parts[3], 'base64url') };
+  }
+  return null;
+}
+
+/** `scrypt$ln=17,r=8,p=1$<salt>$<hash>`, salt and hash base64url. */
 export async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(16);
-  const hash = (await scrypt(password.normalize('NFKC'), salt, KEY_LEN)) as Buffer;
-  return `scrypt$${salt.toString('base64url')}$${hash.toString('base64url')}`;
+  const hash = await derive(password, salt, KEY_LEN, SCRYPT_COST);
+  const { ln, r, p } = SCRYPT_COST;
+  return `scrypt$ln=${ln},r=${r},p=${p}$${salt.toString('base64url')}$${hash.toString('base64url')}`;
 }
 
 export async function verifyPassword(password: string, stored: string | null | undefined): Promise<boolean> {
   if (!stored) return false;
-  const [scheme, saltB64, hashB64] = stored.split('$');
-  if (scheme !== 'scrypt' || !saltB64 || !hashB64) return false;
-  const expected = Buffer.from(hashB64, 'base64url');
-  const got = (await scrypt(password.normalize('NFKC'), Buffer.from(saltB64, 'base64url'), expected.length)) as Buffer;
-  return got.length === expected.length && timingSafeEqual(got, expected);
+  const parsed = parseStored(stored);
+  if (!parsed || parsed.hash.length === 0) return false;
+  const got = await derive(password, parsed.salt, parsed.hash.length, parsed.cost);
+  return got.length === parsed.hash.length && timingSafeEqual(got, parsed.hash);
+}
+
+/** True when a stored hash is cheaper than what hashPassword writes today. */
+export function needsRehash(stored: string | null | undefined): boolean {
+  if (!stored) return false;
+  const parsed = parseStored(stored);
+  if (!parsed) return false;
+  const { cost } = parsed;
+  return cost.ln < SCRYPT_COST.ln || cost.r < SCRYPT_COST.r || cost.p < SCRYPT_COST.p;
 }
 
 /** What is wrong with a password someone wants to set, or null if nothing. */

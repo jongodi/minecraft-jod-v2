@@ -3,7 +3,7 @@ import { badJson, jsonObject } from '@/lib/http';
 import { cookies } from 'next/headers';
 import { getCrewToken, createCrewSession, deleteCrewSession, CREW_COOKIE, SESSION_TTL, isCrewUsername, canonicalUsername } from '@/lib/crew';
 import { checkRateLimit, clearRateLimit, clientKey } from '@/lib/rateLimit';
-import { getPasswordHash, verifyPassword } from '@/lib/crew-access';
+import { getPasswordHash, hashPassword, needsRehash, setPasswordHash, verifyPassword } from '@/lib/crew-access';
 import { timingSafeEqual } from 'crypto';
 
 /* longer than any password (PASSWORD_MAX is 128) or token the site hands out */
@@ -40,7 +40,8 @@ export async function POST(req: NextRequest) {
   }
 
   /* the member's own password first, then the token from the environment as the fallback */
-  const byPassword = known && await verifyPassword(token, await getPasswordHash(username));
+  const stored = known ? await getPasswordHash(username) : null;
+  const byPassword = known && await verifyPassword(token, stored);
   const expected = known ? getCrewToken(username) : undefined;
   /* compared as bytes: a token with as many characters but more bytes (ð, þ)
      would otherwise make timingSafeEqual throw instead of simply not match */
@@ -56,6 +57,11 @@ export async function POST(req: NextRequest) {
      anywhere (a guesser's, or a member's own old phone) kept the member out
      for an hour after they had signed in */
   await clearRateLimit(name.toLowerCase(), 'crew-auth-account');
+  /* a hash from before the cost was raised is rewritten at today's cost now,
+     while the password is at hand; a failure here never blocks the sign-in */
+  if (byPassword && needsRehash(stored)) {
+    try { await setPasswordHash(name, await hashPassword(token)); } catch { /* the next sign-in tries again */ }
+  }
   const sessionId = await createCrewSession(name);
   const res = NextResponse.json({ ok: true, username: name });
   /* a year: signing in is a one-time thing, and the link the admin hands out

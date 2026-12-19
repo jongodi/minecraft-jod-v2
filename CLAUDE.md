@@ -26,7 +26,7 @@ The site of the private JOÐcraft Minecraft server: one evening on the server, f
 
 ## Security
 - `/admin` is guarded in `src/proxy.ts`, and every admin API route checks the session again with `requireAdmin()` or `isValidAdminSession()` (`src/lib/auth.ts`). Keep it that way for new routes.
-- Crew passwords are scrypt hashes kept apart from the walls. Sign-in links last a week and five devices.
+- Crew passwords are scrypt hashes at N = 2^17, r = 8, p = 1 (OWASP), the cost stored with each hash, kept apart from the walls. Older N = 2^14 hashes are rewritten at the next sign-in. Sign-in links last a week and five devices.
 - Cron routes refuse requests without `CRON_SECRET`; `/api/myndavel` refuses images not signed with `MYNDAVEL_INGEST_SECRET`.
 
 ## Environment
