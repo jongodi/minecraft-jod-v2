@@ -1,11 +1,12 @@
 # CLAUDE.md: JOÐcraft website (jodcraft.world)
 
-The site of the private JOÐcraft Minecraft server: one evening on the server, from badlands sunset into night, with the 3D world map, the notice board (Taflan), the crew's walls, Eftirlýst and the datapack shelf. README.md is the full spec, in Icelandic; DESIGN.md records the design.
+The site of the private JOÐcraft Minecraft server, played in first person: the world is the page, the hotbar is the menu, and what is in the hand is where you are. Behind the slots: the map, the notice board (Taflan), Eftirlýst, play nights, the datapack shelf, the 3D world, photos and a duel; beside them the crew's walls. README.md is the full spec, in Icelandic; DESIGN.md records the design.
 
 ## Status
-- Last: 2026-12-16, `motion` 15 replaced `framer-motion` 11, ESLint 9 with flat config; before that CLAUDE.md, the dash check in CI, em dashes swept.
-- Next: refactor the 64 places the React Compiler lint rules warn about, then make those rules errors again.
+- Last: 2026-12-23, the front page rebuilt as "Í hendi" (`src/components/hendi`), the other pages framed to match, the old evening removed. Before that, 2026-12-16, `motion` 15 replaced `framer-motion` 11, ESLint 9 with flat config; before that CLAUDE.md, the dash check in CI, em dashes swept.
+- Next: redraw the map in the hand (`public/hendi/kort*.webp`) as part of `map-sync`; it is a picture from 2026-12-23. Then refactor the places the React Compiler lint rules warn about, then make those rules errors again.
 - Decisions (newest first, ten at most):
+  - Front page: idea 2 "Í hendi". The arm is drawn with the game's transforms (`scripts/hendi`), never resized by hand. Idea 1 "Sneiðin" is liked and may come later.
   - The site lives at jodcraft.world only, never play.jod.cool.
   - Plain CSS with tokens in `src/app/tokens.css`; no UI framework. Motion is only used for pointer movement (map, photos, menu).
 
@@ -18,7 +19,8 @@ The site of the private JOÐcraft Minecraft server: one evening on the server, f
 - Map tooling: the `map:*` scripts and the `map-sync`, `map-bases` and `map-flight` workflows.
 
 ## Rules
-- Design goes through smekkur; this project's canon section is JOÐcraft. The five rules in the README hold: terracotta strata as dividers and the base of the mark, amber lantern light only on what can be clicked, all type drawn on a pixel grid, paper only for what was pinned up, surfaces warm and dark, never cold grey.
+- Design goes through smekkur; this project's canon section is JOÐcraft. DESIGN.md holds the parts and the "Never" list: one typeface on an 8 px grid, the interface in the game's grey, paper and wood only for what the crew made, no page scroll on the front page.
+- `src/app/badlands.css` is for the board and the walls. Nothing the front page or the 404 imports may pull it in.
 - Every effect is its own module in `src/effects/` and switches off under `prefers-reduced-motion`.
 - All user-facing text is Icelandic, with `is-IS` dates and numbers. Display names for internal ids live in `src/lib/icelandic.ts`; what crew members write is stored exactly as typed.
 - Never use em dashes anywhere: copy, code, comments, commits, docs. En dashes only as an unspaced range sign. `AGENTS.md` is skipped because `next dev` rewrites it.
