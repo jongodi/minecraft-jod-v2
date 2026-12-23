@@ -5,7 +5,7 @@ import { SERVER_IP, SITE_NAME, TITLE_TEMPLATE } from '@/components/badlands/data
 import Offline from './Offline';
 
 /* One family, one file of three kilobytes: Joðletur, drawn for the site on
-   the game's own eight pixel grid (scripts/hendi), with every letter Icelandic
+   an eight pixel grid as the game's own type is, with every letter Icelandic
    asks for. It is sharp only at multiples of eight pixels, which is what the
    sizes in tokens.css are. Blocked rather than swapped: it is here before the
    first paint, and a line in another face first would be a line that jumps. */
@@ -22,7 +22,7 @@ const jod = localFont({
 const DEPLOY = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) || undefined;
 
 const TITLE = `${SITE_NAME} · Minecraft-heimurinn okkar`;
-const DESCRIPTION = `Minecraft-heimur átta vina síðan sumarið 2024. Staða þjónsins, hver er inni, landakort, myndir úr leiknum og tölfræði leikmanna. ${SERVER_IP}`;
+const DESCRIPTION = `Minecraft-heimur vinahópsins síðan sumarið 2024. Staða þjónsins, hver er inni, landakort, myndir úr leiknum og tölfræði leikmanna. ${SERVER_IP}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://jodcraft.world'),
@@ -41,14 +41,14 @@ export const metadata: Metadata = {
   openGraph: {
     title: TITLE,
     siteName: SITE_NAME,
-    description: `Átta vinir, einn Minecraft-heimur, frá 2024. ${SERVER_IP}`,
+    description: `Minecraft-heimur vinahópsins, frá 2024. ${SERVER_IP}`,
     type: 'website',
     locale: 'is_IS',
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: '#15100D',
+  themeColor: '#14161a',
   width: 'device-width',
   initialScale: 1,
   /* a phone draws the page under its notch and home bar, and the bar, the

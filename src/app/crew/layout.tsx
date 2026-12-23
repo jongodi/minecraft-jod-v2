@@ -11,10 +11,10 @@ import { SITE_NAME, TITLE_TEMPLATE } from '@/components/badlands/data';
    root's whole, picture and all. */
 export const metadata: Metadata = {
   title: { default: 'Eftirlýst', template: TITLE_TEMPLATE },
-  description: 'Átta vinir á JOÐ, hvert með sinn vegg: kynningu, tölur úr leiknum, miða og myndir.',
+  description: 'Vinahópurinn á JOÐ, hvert með sinn vegg: kynningu, tölur úr leiknum, miða og myndir.',
   openGraph: {
     title: 'Eftirlýst á JOÐ',
-    description: 'Átta vinir á JOÐ, hvert með sitt eftirlýsingaspjald og sinn vegg.',
+    description: 'Vinahópurinn á JOÐ, hvert með sitt eftirlýsingaspjald og sinn vegg.',
     type: 'website',
     locale: 'is_IS',
     siteName: SITE_NAME,

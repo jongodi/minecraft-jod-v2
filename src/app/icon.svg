@@ -1,14 +1,42 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
-  <!-- JOÐ: a slice of badlands strata with a pixel J cut into it -->
-  <rect x="0" y="0" width="32" height="3" fill="#D1B2A1"/>
-  <rect x="0" y="3" width="32" height="5" fill="#BA8523"/>
-  <rect x="0" y="8" width="32" height="8" fill="#A15325"/>
-  <rect x="0" y="16" width="32" height="6" fill="#8F3D2E"/>
-  <rect x="0" y="22" width="32" height="10" fill="#4D3323"/>
-  <g fill="#E8DCC4">
-    <rect x="10" y="6" width="14" height="4"/>
-    <rect x="16" y="10" width="4" height="12"/>
-    <rect x="8" y="16" width="4" height="6"/>
-    <rect x="8" y="22" width="12" height="4"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <!-- JOÐcraft: the map from the hand, with the Ð of the name on it -->
+  <rect x="0" y="0" width="16" height="16" fill="#8f7443"/>
+  <rect x="1" y="1" width="14" height="14" fill="#ead9b4"/>
+  <rect x="2" y="2" width="12" height="12" fill="#3636dc"/>
+  <rect x="2" y="12" width="5" height="2" fill="#7fb238"/>
+  <rect x="2" y="11" width="3" height="1" fill="#7fb238"/>
+  <rect x="11" y="13" width="3" height="1" fill="#7fb238"/>
+  <rect x="2" y="13" width="2" height="1" fill="#5a8128"/>
+  <rect x="6" y="4" width="7" height="1" fill="#4e220f"/>
+  <rect x="6" y="5" width="8" height="1" fill="#4e220f"/>
+  <rect x="6" y="6" width="2" height="1" fill="#4e220f"/>
+  <rect x="12" y="6" width="2" height="1" fill="#4e220f"/>
+  <rect x="6" y="7" width="2" height="1" fill="#4e220f"/>
+  <rect x="12" y="7" width="2" height="1" fill="#4e220f"/>
+  <rect x="4" y="8" width="6" height="1" fill="#4e220f"/>
+  <rect x="12" y="8" width="2" height="1" fill="#4e220f"/>
+  <rect x="4" y="9" width="6" height="1" fill="#4e220f"/>
+  <rect x="12" y="9" width="2" height="1" fill="#4e220f"/>
+  <rect x="6" y="10" width="2" height="1" fill="#4e220f"/>
+  <rect x="12" y="10" width="2" height="1" fill="#4e220f"/>
+  <rect x="6" y="11" width="2" height="1" fill="#4e220f"/>
+  <rect x="12" y="11" width="2" height="1" fill="#4e220f"/>
+  <rect x="6" y="12" width="8" height="1" fill="#4e220f"/>
+  <rect x="6" y="13" width="7" height="1" fill="#4e220f"/>
+  <rect x="5" y="3" width="7" height="1" fill="#fff0b8"/>
+  <rect x="5" y="4" width="8" height="1" fill="#ffe49a"/>
+  <rect x="5" y="5" width="2" height="1" fill="#ffdb82"/>
+  <rect x="11" y="5" width="2" height="1" fill="#ffdb82"/>
+  <rect x="5" y="6" width="2" height="1" fill="#ffd06a"/>
+  <rect x="11" y="6" width="2" height="1" fill="#ffd06a"/>
+  <rect x="3" y="7" width="6" height="1" fill="#ffc255"/>
+  <rect x="11" y="7" width="2" height="1" fill="#ffc255"/>
+  <rect x="3" y="8" width="6" height="1" fill="#ffb244"/>
+  <rect x="11" y="8" width="2" height="1" fill="#ffb244"/>
+  <rect x="5" y="9" width="2" height="1" fill="#ffa23b"/>
+  <rect x="11" y="9" width="2" height="1" fill="#ffa23b"/>
+  <rect x="5" y="10" width="2" height="1" fill="#ff9435"/>
+  <rect x="11" y="10" width="2" height="1" fill="#ff9435"/>
+  <rect x="5" y="11" width="8" height="1" fill="#f98433"/>
+  <rect x="5" y="12" width="7" height="1" fill="#f27431"/>
 </svg>
