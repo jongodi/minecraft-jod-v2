@@ -183,34 +183,25 @@
   --offline: var(--tc-red);
 
   /* ── type ──
-     Three pixel-drawn families. Display is the sign painter's slab, text is
-     the one face that carries a paragraph, and data is the label face: every
-     short string on the site: navigation, buttons, captions, counts, tags,
-     and anything the server says. */
-  --font-display: var(--font-display-loaded, 'Alfa Slab One'), Georgia, serif;
-  --font-text:    var(--font-text-loaded, 'Pixelify Sans'), 'Trebuchet MS', sans-serif;
-  --font-data:    var(--font-data-loaded, 'Silkscreen'), 'Courier New', monospace;
+     One face, Joðletur, drawn on an eight pixel grid (layout.tsx), so every
+     size is a multiple of eight: 16 for what is read, 24 for a title, and
+     larger steps of the same. The three names are kept for what they are
+     used for: a title, running text, and what the server counts. */
+  --font-display: var(--font-jod), 'Courier New', monospace;
+  --font-text:    var(--font-jod), 'Courier New', monospace;
+  --font-data:    var(--font-jod), 'Courier New', monospace;
 
-  /* Nine sizes. The text face (Pixelify Sans) at three: small print, body,
-     lede. The slab at four: the lede size for a small title, then xl, 2xl
-     and the wordmark. The bitmap face (Silkscreen) is drawn on an 8 px grid,
-     so it is set only where every one of its pixels lands on whole device
-     pixels: 16 and 24 px, and 8 px for the numeral on a tag. */
-  --fs-sm:   0.875rem;  /* 14px */
-  --fs-md:   1.0625rem; /* 17px */
-  --fs-lg:   1.25rem;   /* 20px */
-  --fs-xl:   clamp(1.5rem, 1.1rem + 1.8vw, 2.2rem);
-  --fs-2xl:  clamp(2rem, 1.4rem + 3vw, 3.4rem);
-  /* the name: nine tenths of a phone's width, a little over half a desktop's
-     (it leaves the sun its own patch of sky), never more than the screen's
-     height can stand in the hero */
-  --fs-hero: clamp(6rem, min(40vw, 44svh), 22rem);
-  --fs-chip: 0.5rem;    /* 8px: the numeral on a tag */
-  --fs-data: 1rem;      /* 16px */
-  --fs-data-lg: 1.5rem; /* 24px */
+  --fs-sm:   1rem;
+  --fs-md:   1rem;
+  --fs-lg:   1rem;
+  --fs-xl:   1.5rem;
+  --fs-2xl:  2.5rem;
+  --fs-chip: 0.5rem;    /* the numeral on a tag */
+  --fs-data: 1rem;
+  --fs-data-lg: 1.5rem;
   --lh-tight: 1.05;
-  --lh-text:  1.6;
-  --lh-night: 1.7;      /* light-on-dark reads lighter, so it gets more air */
+  --lh-text:  1.5;
+  --lh-night: 1.5;
   --measure:  62ch;
 
   /* ── spacing ── */

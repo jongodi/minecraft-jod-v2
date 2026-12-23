@@ -1,0 +1,32 @@
+/* The frame round every page beside the front page (Umgjord.tsx): the world
+   behind, dimmed as the game dims it behind a window, and the hotbar and the
+   experience bar at the foot. What the crew pinned keeps its wood and its
+   paper; what is the site's own is the grey of the game's interface. */
+
+.u { --bar: 3.5rem; --doorbar: 6.5rem; min-height: 100svh; padding-bottom: calc(8rem + var(--safe-bottom)); --lantern: #ffff77; --lantern-deep: #ffff77; }
+.u-heimur { position: fixed; inset: 0; z-index: -1; background: #14161a; }
+.u-heimur img { width: 100%; height: 100%; object-fit: cover; }
+.u-heimur::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(16 16 16 / 0.72), rgb(16 16 16 / 0.82)); }
+
+.u-haus { position: relative; z-index: 2; display: flex; align-items: center; gap: 1.5rem; max-width: var(--wrap); margin-inline: auto; padding: calc(1rem + var(--safe-top)) var(--gutter) 0; font: 400 1rem/1 var(--font-jod); text-shadow: 2px 2px 0 #3f3f3f; }
+.u-haus a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.u-haus > a:first-child { font-size: 1.5rem; text-shadow: 3px 3px 0 #5a3014; color: #ffcb62; margin-right: auto; }
+.u-haus__stada { color: #b8b8c0; } .u-haus__stada.is-on { color: #7dff6a; }
+.u-haus__eg img { width: 32px; height: 32px; image-rendering: pixelated; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #000; }
+@media (hover: hover) { .u-haus a:hover { color: #ffff77; } }
+
+/* the hotbar stands on the foot of the screen, over the page */
+.h.h-ramma { inset: auto 0 0; height: 0; overflow: visible; background: none; z-index: 30; }
+.h-ramma .h-belti { background: rgb(24 24 28 / 0.92); }
+.h-reynsla { position: absolute; left: 50%; bottom: calc(var(--belti-b) + var(--belti) + 2 * var(--u)); width: calc(182 * var(--u)); max-width: calc(100vw - 1rem); height: calc(5 * var(--u)); transform: translateX(-50%); background: repeating-linear-gradient(90deg, transparent 0 calc(9 * var(--u)), rgb(0 0 0 / 0.5) 0 calc(10 * var(--u))), #20301a; box-shadow: 0 0 0 var(--u) #000; }
+.h-reynsla::before { content: ''; position: absolute; inset: 0; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(#c8ff8f 0 20%, #7efc20 0 80%, #48a010 0); }
+@supports (animation-timeline: scroll()) { .h-reynsla::before { animation: h-reynsla linear both; animation-timeline: scroll(root); } }
+@keyframes h-reynsla { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* the site's own words and buttons on these pages, in the game's interface */
+.u .b-page { padding-block: 1.5rem 0; }
+.u .b-title, .u .b-page__head p, .u .b-note, .u .b-lede { text-shadow: 2px 2px 0 rgb(0 0 0 / 0.7); }
+.u .b-title { color: #fff; letter-spacing: 0; text-shadow: 5px 5px 0 #3f3f3f; }
+.u .b-lede { color: #e4e4ea; }
+.u :is(.b-paper, .w-sign, [role='dialog']) :is(.b-title, .b-note, .b-lede, p) { text-shadow: none; }
+@media (min-width: 760px) { .u .b-page { padding-top: 2rem; } }

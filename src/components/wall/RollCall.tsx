@@ -1,6 +1,7 @@
 'use client';
 
 import '@/app/badlands.css';
+import Umgjord from '@/components/hendi/Umgjord';
 import '@/app/board.css';
 import '@/app/wall.css';
 import { useEffect, useMemo, useState } from 'react';
@@ -9,16 +10,13 @@ import { formatAge, plural } from '@/lib/format';
 import { sinceAt } from '@/components/badlands/night';
 import type { CrewSummary } from '@/app/api/crew/route';
 import type { FeedEntry } from '@/app/api/crew/feed/route';
-import AddressBar from '@/components/badlands/AddressBar';
-import Footer from '@/components/badlands/Footer';
 import PlayerHead from '@/components/badlands/PlayerHead';
-import NightSky from '@/components/badlands/NightSky';
 import { Lantern, Seal } from '@/components/badlands/Bits';
 import { useMounted, useServerStatus } from '@/components/badlands/hooks';
 import { NightLine } from '@/components/badlands/NightLine';
 import { seedNights } from '@/components/badlands/night';
 import type { PlayNightResponse } from '@/lib/play-night-view';
-import { CREW, PAGE_LINKS } from '@/components/badlands/data';
+import { CREW } from '@/components/badlands/data';
 import { toast } from '@/components/badlands/Toast';
 import { outlaws, type Outlaw, type StatRow } from '@/components/badlands/outlaws';
 import { photoProps, PHOTO_SIZES } from '@/components/badlands/photo';
@@ -133,10 +131,7 @@ export default function RollCall({ initialPlayers, initialCrew = null, initialNi
   const mostRow = most ? (players ?? []).find(p => p.username.toLowerCase() === most) : undefined;
 
   return (
-    <div className="b">
-      {/* the walls are the crew's room continued, so its lantern burns here too */}
-      <AddressBar links={PAGE_LINKS} activeId="hopur" always />
-      <NightSky />
+    <Umgjord held="eftirlyst">
       <main id="efni" className="b-wrap b-page">
         {staleLink && (
           <p className="w-welcome" role="status">Þessi innskráningartengill er útrunninn eða þegar notaður. Fáðu nýjan í pósti undir „Þetta er ég“ á veggnum þínum, eða hjá stjórnandanum.</p>
@@ -240,7 +235,6 @@ export default function RollCall({ initialPlayers, initialCrew = null, initialNi
             )}
           </div>}
       </main>
-      <Footer />
-    </div>
+    </Umgjord>
   );
 }

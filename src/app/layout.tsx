@@ -4,46 +4,16 @@ import './globals.css';
 import { SERVER_IP, SITE_NAME, TITLE_TEMPLATE } from '@/components/badlands/data';
 import Offline from './Offline';
 
-/* Three families, self-hosted, four files, all preloaded: each is on the
-   first screen. Each is verified to carry þ ð æ ö á é í ó ú ý; the Latin-1
-   block lives in the "latin" subset files, not in "latin-ext". Every face
-   gets a size-adjusted fallback, so the line a word takes before its font
-   arrives is the line it keeps, and the swap moves nothing.
-   The files are the @fontsource "latin" woff2 files with their TrueType
-   hinting taken out, and nothing else changed (src/app/fonts): the same
-   glyphs, outlines, advances and line metrics, so the fallbacks still fit.
-   Hinting was a third of the bytes on the critical path (43 kB, now 29),
-   and most screens draw without it anyway: Chromium draws every size the
-   site sets them at pixel for pixel the same either way. Made once with
-   pyftsubset <file> --unicodes='*' --no-hinting --flavor=woff2, with the
-   licences beside them; the link cards and letters still read the
-   @fontsource woff files. The slab's licence reserves the name "Alfa Slab",
-   which a changed copy may not carry, so this copy is named JOD Slab inside
-   and out; its copyright line and licence stay as they were. */
-const display = localFont({
-  src: './fonts/jod-slab-400-normal.woff2',
+/* One family, one file of three kilobytes: Joðletur, drawn for the site on
+   the game's own eight pixel grid (scripts/hendi), with every letter Icelandic
+   asks for. It is sharp only at multiples of eight pixels, which is what the
+   sizes in tokens.css are. Blocked rather than swapped: it is here before the
+   first paint, and a line in another face first would be a line that jumps. */
+const jod = localFont({
+  src: './fonts/jodletur.woff2',
   weight: '400',
-  variable: '--font-display-loaded',
-  display: 'swap',
-});
-/* Every word the site says, long or short. A pixel face with text
-   proportions, crisp at any size; the bold cut carries names and kickers. */
-const text = localFont({
-  src: [
-    { path: './fonts/pixelify-sans-latin-400-normal.woff2', weight: '400', style: 'normal' },
-    { path: './fonts/pixelify-sans-latin-600-normal.woff2', weight: '600', style: 'normal' },
-  ],
-  variable: '--font-text-loaded',
-  display: 'swap',
-});
-/* What can be pressed and what the server counts: the doors, the buttons,
-   the address, the numbers. One cut; nothing on the site asks it for bold,
-   and a faux bold would smear a bitmap face. */
-const data = localFont({
-  src: './fonts/silkscreen-latin-400-normal.woff2',
-  weight: '400',
-  variable: '--font-data-loaded',
-  display: 'swap',
+  variable: '--font-jod',
+  display: 'block',
 });
 
 /* Which deploy this is, for the lost-connection screen's worker (Offline.tsx):
@@ -90,7 +60,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     /* data-scroll-behavior: globals.css scrolls smoothly, and this keeps Next
        from smooth-scrolling to the top on a route change */
-    <html lang="is" className={`${display.variable} ${text.variable} ${data.variable}`} data-scroll-behavior="smooth">
+    <html lang="is" className={jod.variable} data-scroll-behavior="smooth">
       <head>
         {/* Player portraits come from minotar; opening the connection while the
             page is still parsing saves a DNS + TLS round trip. mc-heads is only

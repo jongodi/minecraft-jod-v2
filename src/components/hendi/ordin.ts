@@ -1,0 +1,61 @@
+/* What a line in the book says for each thing on the notice board: who, what
+   happened, and where it leads. The board's own page draws every item in
+   full (src/components/board); the book gives the gist and the link. */
+import type { BoardItem } from '@/lib/board-types';
+import { andList, formatNumber, plural } from '@/lib/format';
+import { formatDate } from '@/lib/format';
+
+export interface Lina { id: string; who: string | null; text: string; when: string; href: string; photo: string | null }
+
+const quote = (s: string) => (s.trim() ? `„${s.trim()}“` : '');
+
+/** The words, without the name in front of them. */
+export function ordin(i: BoardItem): string {
+  switch (i.kind) {
+    case 'post': {
+      const e = i.entry;
+      if (e.bounty) return `óskar eftir: ${e.text.trim()}`;
+      if (e.poll) return `spyr: ${e.text.trim()}`;
+      if (e.text.trim()) return e.text.trim();
+      const n = e.photos.length;
+      return `hengdi upp ${n === 1 ? 'mynd' : `${n} ${plural(n, 'mynd', 'myndir')}`}`;
+    }
+    case 'fire': return i.cancelled ? `slökkti bálið ${quote(i.note)}`.trim() : `kveikti bál ${quote(i.note)}`.trim();
+    case 'decided': return `Kvöldið ${quote(i.note)} er ákveðið`.replace('  ', ' ');
+    case 'held': return i.came.length ? `${andList(i.came)} ${plural(i.came.length, 'mætti', 'mættu')} á spilakvöld` : 'Spilakvöldið er liðið';
+    case 'advancement': return i.list.length === 1 ? `hefur áunnið sér [${i.list[0].title}]` : `hefur áunnið sér ${i.list.length} ${plural(i.list.length, 'afrek', 'afrek')}, síðast [${i.list[i.list.length - 1].title}]`;
+    case 'milestone': {
+      const n = formatNumber(i.mark);
+      return { hours: `hefur verið ${n} ${plural(i.mark, 'klukkustund', 'klukkustundir')} í heiminum`, deaths: `dó í ${n}. sinn`, mobs: `hefur fellt ${n} ${plural(i.mark, 'veru', 'verur')}`, km: `hefur farið ${n} km á eigin fótum` }[i.what];
+    }
+    case 'place': return `Nýr staður á kortinu: ${i.label}`;
+    case 'photo': return i.label ? `Ný mynd af heiminum: ${i.label}` : `Ný mynd af heiminum${i.title ? `: ${i.title}` : ''}`;
+    case 'painted': return 'Kortið var teiknað upp á nýtt';
+    case 'synced': return 'Þrívíddarkortið var uppfært';
+    case 'version': return `Þjónninn er kominn í ${i.to}`;
+    case 'shelf': return i.packs.length === 1 ? `${i.packs[0].added ? 'Nýr pakki á hillunni' : 'Pakki uppfærður'}: ${i.packs[0].name}` : `${i.packs.length} ${plural(i.packs.length, 'pakki', 'pakkar')} á hillunni ${plural(i.packs.length, 'breyttist', 'breyttust')}`;
+  }
+}
+
+/* the kinds whose words begin with the name of whoever did it */
+const NAMED = new Set<BoardItem['kind']>(['post', 'fire', 'advancement', 'milestone']);
+
+export function lina(i: BoardItem): Lina {
+  const photo = i.kind === 'post' ? i.entry.photos[0]?.filename ?? null : i.kind === 'photo' || i.kind === 'place' ? i.photo : null;
+  const href = i.kind === 'place' ? `/stadur/${i.placeId}` : i.kind === 'photo' && i.placeId !== null ? `/stadur/${i.placeId}` : i.kind === 'shelf' ? '#hillan'
+    : i.kind === 'post' ? `/crew/${i.who}` : '/taflan';
+  return { id: i.id, who: NAMED.has(i.kind) ? i.who : null, text: ordin(i), when: formatDate(i.at), href, photo };
+}
+
+/** The lines as pages: a picture takes the room of three, a long note of two. */
+export function sidur(lines: readonly Lina[], room: number): Lina[][] {
+  const pages: Lina[][] = [];
+  let left = 0;
+  for (const l of lines) {
+    const takes = (l.photo ? 3 : 1) + (l.text.length > 60 ? 1 : 0);
+    if (!pages.length || takes > left) { pages.push([]); left = room; }
+    pages[pages.length - 1].push(l);
+    left -= takes;
+  }
+  return pages;
+}

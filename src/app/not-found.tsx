@@ -15,8 +15,8 @@ export default function NotFound() {
       cause="Þú féllst út úr heiminum."
       score={0}
       actions={<>
-        <Link href="/#heimur" className="b-btn b-btn--solid">Lifna aftur við</Link>
-        <Link href="/" className="b-btn">Titilskjár</Link>
+        <Link href="/#heimur" className="h-hnappur">Lifna aftur við</Link>
+        <Link href="/" className="h-hnappur">Titilskjár</Link>
       </>}
     >
       {/* the game's screen has no paragraph: the cause says it */}

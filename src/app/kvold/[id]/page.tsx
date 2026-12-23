@@ -1,8 +1,7 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import BadlandsHome from '@/components/badlands/BadlandsHome';
-import { syncedOn } from '@/lib/bluemap-snapshot';
+import Hendi from '@/components/hendi/Hendi';
 import { baseLinks } from '@/lib/bluemap-bases';
 import { loadHomeData } from '@/lib/home-data';
 import { nightMetadata, sharedNight } from '@/lib/night-share';
@@ -40,5 +39,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Night({ params }: Props) {
   const [night, initial] = await Promise.all([nightOf((await params).id), loadHomeData()]);
   if (!night) redirect('/kvold#hopur');
-  return <BadlandsHome syncedOn={syncedOn} bases={baseLinks()} initial={initial} />;
+  return <Hendi bases={baseLinks()} initial={initial} />;
 }

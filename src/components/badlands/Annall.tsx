@@ -58,7 +58,7 @@ export default function Annall() {
     revealRailItem(picked, box.current);
     /* only the room scrolls, as it does to a fire opened from its link (PlayNight.tsx) */
     const el = box.current.querySelector<HTMLElement>('.b-annall__evening');
-    const room = box.current.closest<HTMLElement>('.b-room__body');
+    const room = box.current.closest<HTMLElement>('.h-gluggi__innihald');
     if (!el || !room) return;
     const top = el.getBoundingClientRect().top - room.getBoundingClientRect().top + room.scrollTop - parseFloat(getComputedStyle(el).scrollMarginTop || '0');
     room.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });

@@ -3,7 +3,6 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { readAllProfiles } from '@/lib/crew';
 import { SITE_NAME } from '@/components/badlands/data';
-import NightSky from '@/components/badlands/NightSky';
 import SignRedirect from './SignRedirect';
 
 /* A sign's own link: /skilti/<id> is the wall scrolled to that sign, and its
@@ -51,7 +50,6 @@ export default async function SignPage({ params }: Props) {
       {/* the hop, as the page is read; a script React puts on the page in the browser does not run, so the effect is for a visit from inside the site */}
       <script dangerouslySetInnerHTML={{ __html: hop }} />
       <SignRedirect href={href} />
-      <NightSky />
       <main id="efni" className="b-wrap b-page">
         <p className="b-paper b-hop">
           <span className="b-paper__nail" aria-hidden="true" />

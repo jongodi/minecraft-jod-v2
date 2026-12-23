@@ -1,5 +1,4 @@
-import BadlandsHome from '@/components/badlands/BadlandsHome';
-import { syncedOn } from '@/lib/bluemap-snapshot';
+import Hendi from '@/components/hendi/Hendi';
 import { baseLinks } from '@/lib/bluemap-bases';
 import { loadHomeData } from '@/lib/home-data';
 
@@ -13,5 +12,5 @@ export const revalidate = 30;
 
 export default async function Home() {
   const initial = await loadHomeData();
-  return <BadlandsHome syncedOn={syncedOn} bases={baseLinks()} initial={initial} />;
+  return <Hendi bases={baseLinks()} initial={initial} />;
 }

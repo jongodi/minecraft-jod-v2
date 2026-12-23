@@ -1,5 +1,6 @@
 'use client';
 
+import Umgjord from '@/components/hendi/Umgjord';
 // A member's wall: their wanted poster at the top, the pin slot under it
 // when it is their own, and everything they have pinned, newest first.
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
@@ -14,14 +15,11 @@ import type { PlayerStat, StatsResponse } from '@/app/api/stats/route';
 import { andList, formatDate } from '@/lib/format';
 import { creaseLabel } from './crease';
 import { errorFrom, failure, OFFLINE } from '@/lib/crew-upload';
-import AddressBar from '@/components/badlands/AddressBar';
-import Footer from '@/components/badlands/Footer';
 import PlayerHead from '@/components/badlands/PlayerHead';
 import { CloseIcon, Lantern, Seal } from '@/components/badlands/Bits';
 import type { CornerMark } from '@/lib/corner-layout';
-import { PAGE_LINKS, STAT_TABS, type StatKey } from '@/components/badlands/data';
+import { STAT_TABS, type StatKey } from '@/components/badlands/data';
 import type { Charge } from '@/components/badlands/outlaws';
-import NightSky from '@/components/badlands/NightSky';
 import { landFocus, seedSession, useBackCloses, useBackdropClose, useCrewSession, useDialogFocus, useRestored, useScrollLock, type CrewSessionSeed } from '@/components/badlands/hooks';
 import { photoProps, PHOTO_SIZES } from '@/components/badlands/photo';
 import type { WallAdvancement } from '@/lib/advancements';
@@ -469,9 +467,7 @@ export default function Wall({ initial, places, initialStats = null, initialLed 
   const nextPhoto     = useCallback(() => stepPhoto(1), [stepPhoto]);
 
   return (
-    <div className="b">
-      <AddressBar links={PAGE_LINKS} activeId="hopur" always />
-      <NightSky />
+    <Umgjord held="eftirlyst">
       <main id="efni" className="b-wrap b-page w-page">
 
         {welcome && isOwner && (
@@ -645,7 +641,6 @@ export default function Wall({ initial, places, initialStats = null, initialLed 
           )}
         </section>
       </main>
-      <Footer />
 
       {showLogin && <LoginModal username={username} onSuccess={async () => { await refresh(); setWelcome(true); }} onClose={() => setShowLogin(false)} />}
       {showPw && isOwner && <PasswordModal username={username} change={hasPassword} onDone={() => { refresh(); setWelcome(false); }} onClose={() => setShowPw(false)} />}
@@ -654,6 +649,6 @@ export default function Wall({ initial, places, initialStats = null, initialLed 
         <WallLightbox photos={lightboxPhotos}
           index={lightbox} origin={origin} onClose={closeLightbox} onPrev={prevPhoto} onNext={nextPhoto} />
       )}
-    </div>
+    </Umgjord>
   );
 }
