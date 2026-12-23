@@ -1,7 +1,7 @@
 # Design: JOÐcraft, "Sneiðin"
 
-**The idea.** The site is a real piece of the world, cut out down to bedrock. The town stands on it, lit as the hour is, and the site's rooms are dug into its side.
-**Shows up in.** Layout: one screen that never scrolls, the block in the middle of its sky. Navigation: you go to things, into the rock for a room, down to a roof for a place, through a portal for the 3D world. Components: rooms built of blocks, with what they are for on the back wall. Motion: one camera. Words: names on poles, and little else.
+**The idea.** The site is a real piece of the world, cut out down to bedrock. The town stands on it, lit as the hour is, and the site's rooms are dug into its side. Whatever belongs to the world is built in the world, the title too.
+**Shows up in.** Layout: one screen that never scrolls, the block as large as the screen allows, in a sky of one flat colour. Title: *Heimur JOÐ síðan sumarið 2024*, built across the west face with JOÐ in gold blocks. Navigation: you go to things, in through a door for a room, down to a building for a place, through a portal for the 3D world. Components: the game's own and no others. Motion: one camera.
 
 This is the second of the two directions he liked on 23 December 2026. The first, "Í hendi", is on `feat/i-hendi`.
 
@@ -11,6 +11,8 @@ It is his town, not a drawing of it. The top is the map's own top view, a block 
 
 What is guessed: walls no still ever saw (most that face south) take the nearest wall's colour, and the lit windows are placed by rule.
 
+The words are part of it. The title and the rooms' names are set in Joðletur by `stafir.py` and built into the rock by `sneid.c`, a block or three to each drawn pixel, with the game's own text shadow cut behind them. They catch the sun, light up at night, and are read by nobody but the eye: the page's `h1` and the doors' labels say the same to a screen reader. No ore is left beside a word, where a speck of it reads as a full stop.
+
 Two cuts: `breid`, 366 by 286 blocks, and `mjo`, 172 by 156, for a screen on its end. Three lights: day, sunset, night. Three widths of each, and tiles of ten pixels to a block for close up. `sneid.json` holds where everything lies in the picture, in blocks, and the page places names, players and doors by the same sums (`varpa` in `rum.ts`).
 
 ## Tokens
@@ -19,53 +21,68 @@ Two cuts: `breid`, 366 by 286 blocks, and `mjo`, 172 by 156, for a screen on its
 
 | Token | Value | Job |
 |---|---|---|
-| `--e` | the lesser of a 490th of the screen's width and a 402nd of its height | One block of the picture, in pixels. Everything on the block is placed in it, so it is right before any script runs |
+| `--e` | the lesser of a 484th of the screen's width and a 388th of its height | One block of the picture, in pixels. Everything on the block is placed in it, so it is right before any script runs |
 | `--x`, `--y`, `--k` | set by the camera | How far the view has moved and how near it is |
-| `--b` | 64 px, 48 on a phone | One block of a room: sixteen drawn pixels |
+| `--p` | 4 px, 3 on a phone | One drawn pixel of a room's wall |
+| `--blek` | `#0b1428`, white in the dark | The ink on the sky |
+| `--lina` | `rgb(18 18 24 / 0.68)` | The strip under a line of words when there is a picture behind it |
 
-Colour: the world and the hour give it. What is said over the picture stands on a plate, `#1f2a44` with `#4a5d8c` above and `#111828` below (white, 14:1; soft text `#b9c6e6`, 8:1). Gold `#ffd76a` is what can be pressed inside a plate and what is new. Paper `#ecdfc0` with ink `#35281a` is what the crew wrote. Purple is the portal and the game's tooltip.
+**Colour.** The sky is one flat colour and the hour gives it (`himinn` in `rum.ts`): `#96c4e8` by day, `#ec9668` at sunset by way of pale gold, `#10122c` at night by way of violet. The ink turns from dark to white where the sky does, and a test holds it above 4:1 all day. Gold is JOÐ and nothing else. Yellow `#ffff55` is the game's own, for where you are and what you point at. Paper `#ecdfc0` with ink `#35281a` is what the crew wrote.
 
-Type: Joðletur alone, on an 8 px grid. Sizes are multiples of 8 px and nothing else, or it goes soft. No bold, no italic. Text on the sky carries a hard shadow.
+**Type.** Joðletur alone, on an 8 px grid. Sizes are multiples of 8 px and nothing else, or it goes soft. No bold, no italic. A room's name is 64 px, and a number people play for is 32 to 64.
 
-Shape: no radius, no blur, no soft shadow. Shade is laid a drawn pixel at a time, as the game shades a corner.
+**Shape.** No radius, no blur, no soft shadow. Shade is laid a drawn pixel at a time, and light falls off a block at a time, as the game counts it.
 
-Motion: into a room 560 ms, the room open at 400; to a place 900 ms; home 700. Between rooms the next slides in from where it lies in the block. The fire has three frames. Under `prefers-reduced-motion` every journey is a cut.
+**Motion.** Into a room 560 ms, the room open at 400; to a place 900 ms; home 700. Between rooms the next slides in from where it lies in the block. The fire has three frames. The clouds drift west. Under `prefers-reduced-motion` every journey is a cut.
 
 ## Parts
 
-**The rooms.** Six in the south face, in the order they lie: Taflan, Eftirlýst, Spilakvöld, over Á hillunni, Myndir, Einvígi. The upper row lies under the grass, the lower in the deep rock. Each has its own walls (oak, stone brick, bare cave, spruce, pale stone, red brick), a sign on two chains, lanterns, and a floor. A room is as deep as it needs to be and scrolls by itself.
+The parts are the game's own, each used for what the game uses it for. A thing that has none is plain words.
 
-**The gold.** JOÐ in the west face is the logo. The yellow splash is cut into the rock under it, along the face, where the screen is wide enough.
+| Part | In the game | Here |
+|---|---|---|
+| Stone button | Every menu | The only button there is |
+| Tooltip, dark purple | Over an item | By the pointer over a door, with what is new inside; beside the chest |
+| Lines on dark strips | F3 | A place: its name, who built it, XYZ |
+| Darkened world and a column of buttons | The pause menu | Meira, with the yellow splash under the name |
+| Chest window, nine to a row | A chest | The datapacks |
+| Chat lines | Chat | What happened since last time |
 
-**The portal.** Under the gold, the way into the live 3D map, which begins with the flight down.
+**The doors.** Six in the south face, each with its name over it. The name is part of the door. On a phone the rooms are too small to carry names, so they stand under the block as a list of words, in the same two columns as the rooms.
 
-**The names.** Each stands over the roofs round its place and is raised until it is clear of the others; one that never is waits until the view is near.
+**The names of places.** With a mouse the town is left in peace: a name comes up over the building the pointer is on. Close up, and on a touch screen, they are all there. A building can be pressed itself.
 
-**The strip of ground.** Underground and on every other page the way about is a strip of the ground itself: grass on top, the ladder up, the six rooms.
+**The rooms.** Stood in, not looked at: the room's own wall fills the screen, under a beam and over a floor. No two are laid out alike. Taflan: notes on oak, the newest large. Eftirlýst: posters that are mostly a face, in one ink, and a number. Spilakvöld: the cave and its fire. Á hillunni: the chest. Myndir: a gallery wall with one large picture. Einvígi: the range.
 
-**The hour.** The slider is a whole day, and starts at what the clock in Reykjavík says.
+**The clouds.** Twelve blocks to a square and four thick, at the block's own scale and moving with it.
+
+**The hour.** A line from midnight to midnight with the sun on it, or the moon. It starts at what the clock in Reykjavík says.
 
 **The death screen.** Whoever falls out of the world sees the block from the void, through the red veil.
 
 ## Layout and navigation
 
-- **Front page, desktop.** Title and address upper left, chat under them, the server upper right, the hour lower left, the six doors lower right with the newest thing in each.
-- **Front page, phone.** The same, stacked: title, address, server, the narrow block, the doors in the order the rooms lie, the hour. Chat is opened from Meira.
-- **Taflan, the walls, a wall.** They scroll down through the rock.
+- **Front page, desktop.** Four things in the corners and nothing more: chat, who is in and Meira, the address, the hour.
+- **Front page, phone.** Who is in and Meira, the narrow block, the address, the six rooms, the hour. Chat is opened from Meira.
+- **Close up.** The same words, each on its strip, and a way back out.
+- **Taflan, the walls, a wall.** They scroll down through the rock. The roll call hangs the same posters as the room.
 - **Back** always leads up to the world, however many rooms were looked in. Every room has a hash, every place an address.
 
 ## Speed
 
-A phone's first load is about 300 kB in all: one picture of the block (38 to 119 kB by its screen), 183 kB of script, 12 kB of styles and the font. The other two lights are fetched when the hour is touched, tiles when the view is near, a room when its door is approached. Nothing heavy is imported by `Sneid.tsx`. `src/app/badlands.css` belongs to the board and the walls and must not reach the front page.
+A phone's first load is about 315 kB in all: one picture of the block (40 to 126 kB by its screen), 184 kB of script, 12 kB of styles and the font. The other two lights are fetched when the hour is touched, tiles when the view is near, a room when its door is approached. Nothing heavy is imported by `Sneid.tsx`. `src/app/badlands.css` belongs to the board and the walls and must not reach the front page.
 
 ## Never
 
 - A generic isometric island. If it is not his town, it does not go on the page.
-- Moving a room in the plan files without drawing the block again: the doors are placed by `sneid.json`, which comes out of the same run.
+- A panel, a card or a pill for what the interface says. If words need something behind them, it is a strip as long as the line.
+- The same thing twice: a door on the block needs no card beside it, and the title no second title.
+- A second kind of button.
+- A gradient sky, a glow, rounded corners or glass.
+- A frame inside a frame. A room is its wall.
+- Moving a room or a word in the plan files without drawing the block again: the doors are placed by `sneid.json`, which comes out of the same run.
 - A type size off the 8 px grid, bold, or a second typeface. It stops being pixels.
 - A page scroll on the front page. The wheel is the camera's.
-- Text straight on the block. It goes on a plate.
-- Rounded corners, glass, glow or gradients on the interface.
 - The game's own textures. Every block in the rooms is drawn by `scripts/sneid/flisar.py`.
 - How many friends there are. Write "vinahópurinn".
 
@@ -77,3 +94,5 @@ A phone's first load is about 300 kB in all: one picture of the block (38 to 119
 - 2026-12-23 | JOÐcraft | approved | idea 1 "Sneiðin", a cutaway of the world | liked, may come later
 - 2026-12-23 | JOÐcraft | asked for | idea 1 built in full on a branch of its own, after idea 2 | both are to be seen side by side; no verdict yet
 - 2026-12-23 | JOÐcraft | rejected | a long thin arm on the phone | the hand must be accurate and the right size on desktop and phone
+- 2026-12-23 | JOÐcraft | rejected | the first dress of "Sneiðin": navy panels in every corner, a grid of six cards, name pills on poles, a gradient sky, rooms framed inside frames | "like ai-made or ai slop"; it could have been any game's site
+- 2026-12-23 | JOÐcraft | asked for | the title is "Heimur JOÐ síðan sumarið 2024" | his own words; they replace "Heimur vinahópsins síðan sumarið 2024"

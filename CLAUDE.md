@@ -6,7 +6,7 @@ The site of the private JOÐcraft Minecraft server: the front page is a real pie
 - Last: 2026-12-23, this branch (`feat/sneidin`) builds idea 1, "Sneiðin" (`src/components/sneid`). It grew out of `feat/i-hendi`, which builds idea 2, "Í hendi"; only one of them is to be merged. Before that, 2026-12-16, `motion` 15 replaced `framer-motion` 11, ESLint 9 with flat config.
 - Next: a script that reads a new `scripts/sneid/heimur.npz` out of the map copy, so `map-sync` can redraw the block; it is the town of 2026-12-23. Then refactor the places the React Compiler lint rules warn about, then make those rules errors again.
 - Decisions (newest first, ten at most):
-  - The block is his real town, carved from the map's own data (`scripts/sneid/teikna.sh`), never an invented one. Rooms are moved in the plan files and the block drawn again.
+  - The block is his real town, carved from the map's own data (`scripts/sneid/teikna.sh`), never an invented one. The title "Heimur JOÐ síðan sumarið 2024" and the rooms' names are built into it. Rooms and words are moved in the plan files and the block drawn again.
   - The site lives at jodcraft.world only, never play.jod.cool.
   - Plain CSS with tokens in `src/app/tokens.css`; no UI framework. Motion is only used for pointer movement (map, photos, menu).
 
@@ -20,7 +20,7 @@ The site of the private JOÐcraft Minecraft server: the front page is a real pie
 - Map tooling: the `map:*` scripts and the `map-sync`, `map-bases` and `map-flight` workflows.
 
 ## Rules
-- Design goes through smekkur; this project's canon section is JOÐcraft. DESIGN.md holds the parts and the "Never" list: one typeface on an 8 px grid, words on plates, paper and wood for what the crew made, no page scroll on the front page.
+- Design goes through smekkur; this project's canon section is JOÐcraft. DESIGN.md holds the parts and the "Never" list: one typeface on an 8 px grid, no panels or cards, the game's own parts for the interface, paper for what the crew made, no page scroll on the front page.
 - `src/app/badlands.css` is for the board and the walls. Nothing the front page or the 404 imports may pull it in.
 - Every effect is its own module in `src/effects/` and switches off under `prefers-reduced-motion`.
 - All user-facing text is Icelandic, with `is-IS` dates and numbers. Display names for internal ids live in `src/lib/icelandic.ts`; what crew members write is stored exactly as typed.
