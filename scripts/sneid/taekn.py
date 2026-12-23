@@ -30,5 +30,5 @@ open(R+'src/app/icon.svg','w').write(s)
 sky=Image.new('RGB',(1200,630),(150,196,232))
 for n,x,y,w in ((2,-90,190,240),(3,70,-30,230)):
     c=Image.open(R+f'public/sneid/sky-{n}.webp').convert('RGBA'); c=c.resize((w,round(c.height*w/c.width)),Image.LANCZOS); sky.paste(c,(x,y),c)
-b=Image.open('sn/breid-0.png'); w=900; b=b.resize((w,round(w*.8)),Image.LANCZOS); sky.paste(b,(292,-126),b)
+b=Image.open('sn/heild.png'); w=900; b=b.resize((w,round(w*.8)),Image.LANCZOS); sky.paste(b,(292,-126),b)
 sky.save(R+'public/sneid/deiling.jpg',quality=88)

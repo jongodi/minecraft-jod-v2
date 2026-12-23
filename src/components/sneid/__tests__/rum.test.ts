@@ -179,8 +179,9 @@ describe('the pictures', () => {
     const missing: string[] = [];
     const want = (f: string) => { if (!existsSync(join(process.cwd(), 'public/sneid', f))) missing.push(f); };
     for (const s of CUTS) for (const l of LJOS) {
-      for (const w of mal(s).widths) want(`${s}-${l}-${w}.webp`);
-      for (const n of mal(s).tiles) want(`${s}/${l}/${Math.floor(n / 100)}-${n % 100}.webp`);
+      for (const w of mal(s).widths) want(`${s}-${l}-${w}.avif`);
+      want(`${s}-${l}-${mal(s).fall}.webp`);
+      for (const n of mal(s).tiles) want(`${s}/${l}/${Math.floor(n / 100)}-${n % 100}.avif`);
     }
     for (const c of SKY) want(`sky-${c.n}.webp`);
     expect(missing).toEqual([]);

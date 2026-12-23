@@ -13,9 +13,11 @@ export const NARROW = '(max-aspect-ratio: 4/5)';
 const vars = (o: Record<string, string | number | undefined>) => o as React.CSSProperties;
 const px = (n: number) => +n.toFixed(2);
 
-const set = (s: Snid, l: Ljos) => mal(s).widths.map(w => `/sneid/${s}-${l}-${w}.webp${TEIKNING} ${w}w`).join(', ');
-/* asked for a little smaller than it is drawn: the blocks are soft-edged from afar, and close up the tiles take over */
-const SIZES: Record<Snid, string> = { breid: 'min(82vw, 102vh)', mjo: 'min(90vw, 50vh)' };
+const set = (s: Snid, l: Ljos) => mal(s).widths.map(w => `/sneid/${s}-${l}-${w}.avif${TEIKNING} ${w}w`).join(', ');
+/* as wide as --e draws it (src/app/sneid.css), and a little over: a picture made larger goes soft, one made smaller does not */
+const SIZES: Record<Snid, string> = { breid: 'min(105vw, 131vh)', mjo: 'min(103vw, calc(103vh - 330px))' };
+/** for a browser without avif: one size of each */
+const fall = (s: Snid, l: Ljos) => `/sneid/${s}-${l}-${mal(s).fall}.webp${TEIKNING}`;
 
 /** One light's picture of the whole block, the cut for the screen it is on. */
 function Mynd({ light, first, onLoad }: { light: Ljos; first: boolean; onLoad: () => void }) {
@@ -26,8 +28,10 @@ function Mynd({ light, first, onLoad }: { light: Ljos; first: boolean; onLoad: (
   useEffect(() => { if (img.current?.complete && img.current.naturalWidth) told.current(); }, []);
   return (
     <picture>
-      <source media={NARROW} srcSet={set('mjo', light)} sizes={SIZES.mjo} />
-      <img ref={img} src={`/sneid/breid-${light}-1200.webp${TEIKNING}`} srcSet={set('breid', light)} sizes={SIZES.breid} draggable={false}
+      <source type="image/avif" media={NARROW} srcSet={set('mjo', light)} sizes={SIZES.mjo} />
+      <source type="image/avif" srcSet={set('breid', light)} sizes={SIZES.breid} />
+      <source media={NARROW} srcSet={fall('mjo', light)} />
+      <img ref={img} src={fall('breid', light)} draggable={false}
         alt={first ? 'Bærinn á JOÐ, skorinn út úr heiminum niður að berggrunni, með herbergjum í jörðinni' : ''} decoding={first ? 'sync' : 'async'} fetchPriority={first ? 'high' : 'low'} onLoad={onLoad} />
     </picture>
   );
@@ -40,7 +44,7 @@ function Flisar({ snid, light, seen }: { snid: Snid; light: Ljos; seen: readonly
     const r = Math.floor(n / 100), c = n % 100;
     return (
       // eslint-disable-next-line @next/next/no-img-element
-      <img key={`${snid}-${n}`} className="sn-flis" src={`/sneid/${snid}/${light}/${r}-${c}.webp${TEIKNING}`} alt="" draggable={false} decoding="async"
+      <img key={`${snid}-${n}`} className="sn-flis" src={`/sneid/${snid}/${light}/${r}-${c}.avif${TEIKNING}`} alt="" draggable={false} decoding="async"
         onLoad={e => e.currentTarget.classList.add('is-in')}
         style={{ left: `${(c * TILE * 100) / g.pw}%`, top: `${(r * TILE * 100) / g.ph}%`, width: `${(TILE * 100) / g.pw}%`, height: `${(TILE * 100) / g.ph}%` }} />
     );
@@ -103,8 +107,9 @@ function Kubbur({ places, chosen, lights, weight, onLight, online, onPlace, onRo
         const perBlock = (r.w * now.k) / mal(cut.current).pw;
         setNear(now.k > 1.7);
         away.current(now.k > 1.05);
-        /* the sharpest whole picture has five pixels to a block, or four and a half on a phone */
-        const list = perBlock * Math.min(2, window.devicePixelRatio) > 4.6 && now.k > 1.2 ? sjast(cut.current, now, r) : [];
+        /* nearer than the whole picture is sharp: how many pixels to a block the one the browser chose has */
+        const has = Number(/-(\d+)\.\w+/.exec(stage.current?.querySelector('img')?.currentSrc ?? '')?.[1] ?? 0) / mal(cut.current).pw;
+        const list = now.k > 1.15 && perBlock * Math.min(2, window.devicePixelRatio) > has * 1.15 ? sjast(cut.current, now, r) : [];
         setSeen(was => (was.length === list.length && was.every((n, i) => n === list[i]) ? was : list));
       },
     });

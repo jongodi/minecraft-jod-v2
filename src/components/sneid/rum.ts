@@ -61,7 +61,7 @@ export type Snid = 'breid' | 'mjo';
 export const TILE = geo.tile;
 /** Which drawing of the block this is, in the address of every picture of it, so a browser may keep them for good. */
 export const TEIKNING = `?v=${geo.v}`;
-interface Mal { x: number; z: number; w: number; d: number; ex: number; oy: number; pw: number; ph: number; widths: number[]; rooms: Record<string, number[]>; tiles: number[] }
+interface Mal { x: number; z: number; w: number; d: number; ex: number; oy: number; pw: number; ph: number; widths: number[]; fall: number; rooms: Record<string, number[]>; tiles: number[] }
 export const mal = (s: Snid): Mal => geo[s];
 
 const YAW = Math.PI / 4, PITCH = (33 * Math.PI) / 180;
