@@ -2,6 +2,8 @@
 # the lamp posts and the flowers put back into their own shapes. The map's top view gives each block's
 # own average colour, so the tops are known for what they are; a wall is what the stills saw, snapped
 # to the blocks its building is made of. The materials' pictures are drawn in aferd.py.
+import os
+HERE=os.path.dirname(os.path.abspath(__file__))
 import numpy as np, cv2
 from scipy import ndimage as nd
 from aferd import M
@@ -63,28 +65,30 @@ for i in np.unique(lb[small]):
 s&=~small[...,None]
 # ---- walls ----
 r=RGB.astype(np.float32); seen=(C[...,3]>0)&s; topm=s&(y==H[...,None])
-kern=(1.1,1.1,1.6); w_=(seen&~topm).astype(np.float32); den=nd.gaussian_filter(w_,kern)+1e-3; sm=np.stack([nd.gaussian_filter(r[...,i]*w_,kern)/den for i in range(3)],-1)
-WALL=[('999999',M.SBRICK),('5d5d5d',M.TILE),('7b5d39',M.PLANK),('4b3327',M.LOG),('c99f63',M.PLANK),('b17563',M.BRICK),('93453f',M.PLANK),('f3eee4',M.SMOOTH),('d9cdb4',M.SMOOTH),('7b8175',M.SBRICK),('63b799',M.COPPER),('338181',M.PLANK),('e6d6a6',M.SAND),('ab8163',M.MUD),('5f7f4b',M.LEAF),('c3bdb8',M.SMOOTH)]
+kern=(.8,.8,.9); w_=(seen&~topm).astype(np.float32); den=nd.gaussian_filter(w_,kern)+1e-3; sm=np.clip(np.stack([nd.gaussian_filter(r[...,i]*w_,kern)/den for i in range(3)],-1)*1.5,0,255)   # BlueMap draws a side that faces west or east at six tenths of the light a top gets
+WALL=[('999999',M.SBRICK),('5d5d5d',M.TILE),('7b5d39',M.PLANK),('4b3327',M.LOG),('c99f63',M.PLANK),('b17563',M.BRICK),('93453f',M.PLANK),('f3eee4',M.SMOOTH),('d9cdb4',M.SMOOTH),('7b8175',M.SBRICK),('63b799',M.COPPER),('338181',M.PLANK),('e6d6a6',M.SAND),('ab8163',M.MUD),('5f7f4b',M.LEAF),('c3bdb8',M.SMOOTH),('b9b9b5',M.SBRICK),('a8332c',M.SMOOTH),('9a4b5f',M.SMOOTH),('cf7a30',M.SMOOTH)]
 wc=np.array([hx(a) for a,_ in WALL]); wm=np.array([b for _,b in WALL],np.uint8)
 lab8=lambda a:cv2.cvtColor((np.clip(a,0,255)/255).astype(np.float32).reshape(-1,1,3),cv2.COLOR_RGB2LAB).reshape(a.shape)
 wl=lab8(wc); idx=np.argwhere(s&~topm); q=lab8(sm[tuple(idx.T)]); e=((q[:,None]-wl)*[.75,1.25,1.25]); cost=(e**2).sum(-1)**.5
 # each building keeps to the blocks its roofs show, and the plain ones
 bl,n=nd.label(nd.binary_dilation(build)&build); use=np.zeros((n+1,len(WALL)),np.float32); tl=lab8(col.astype(np.float32)); dt=np.sqrt((((tl[:,:,None]-wl)*[.75,1.25,1.25])**2).sum(-1)); cl=dt.argmin(-1)
 for i in range(len(WALL)): use[:,i]=np.bincount(bl.ravel(),((cl==i)&(dt.min(-1)<14)).ravel().astype(float),n+1)
-use/=np.maximum(np.bincount(bl.ravel(),minlength=n+1)[:,None],1); pen=np.where(use>.02,0,9.); pen[:,[0,3]]=np.minimum(pen[:,[0,3]],3); pen[:,14]=14
+use/=np.maximum(np.bincount(bl.ravel(),minlength=n+1)[:,None],1); pen=np.where(use>.02,0,9.); pen[:,[0,3]]=np.minimum(pen[:,[0,3]],3); pen[:,14]=14; pen[:,16]=0; pen[:,[7,8]]=np.minimum(pen[:,[7,8]],3); pen[:,17:]=5
 cost+=pen[bl[idx[:,0],idx[:,1]]]
 pr=np.exp(-cost/7); pr/=pr.sum(-1,keepdims=True); vol=np.zeros((D,W,NY),np.float32); mask=np.zeros_like(vol); mask[tuple(idx.T)]=1
 best=np.zeros((D,W,NY),np.float32); pick=np.zeros((D,W,NY),np.uint8)
+UP,ALONG=(3,3,11),(11,11,3); nu,na=[nd.uniform_filter(mask,k)+1e-3 for k in (UP,ALONG)]
+def ask(): return np.maximum(nd.uniform_filter(vol,UP)/nu,nd.uniform_filter(vol,ALONG)/na)   # up the wall or along it, whichever is surer: what is built is built in straight lines
 for i in range(len(WALL)):
-    vol[:]=0; vol[tuple(idx.T)]=pr[:,i]; v=nd.uniform_filter(vol,(9,9,3)); v=nd.uniform_filter(v,(5,5,1)); m=v>best; best[m]=v[m]; pick[m]=i
+    vol[:]=0; vol[tuple(idx.T)]=pr[:,i]; v=ask(); m=v>best; best[m]=v[m]; pick[m]=i
 hist=np.zeros((n+1,len(WALL))); np.add.at(hist,(bl[idx[:,0],idx[:,1]],pick[tuple(idx.T)]),1)
 rank=np.argsort(np.argsort(-hist,1),1); keep=(rank<4)&(hist>.05*hist.sum(1,keepdims=True)); keep[np.arange(n+1),hist.argmax(1)]=True
 best[:]=0
 for i in range(len(WALL)):
     ok_=keep[bl[idx[:,0],idx[:,1]],i]; vol[:]=0; vol[tuple(idx.T)]=pr[:,i]*ok_
-    v=nd.uniform_filter(vol,(3,3,13))+.8*nd.uniform_filter(vol,(13,13,3)); m=v>best; best[m]=v[m]; pick[m]=i   # asked up the wall and along it: what is built is built in straight lines
+    v=ask(); m=v>best; best[m]=v[m]; pick[m]=i
 # a patch of a few blocks in a wall is a misreading: it takes after what is round it
-del vol,best,r,w_,den; wa=mask>0
+del vol,best,r,w_,den,nu,na; wa=mask>0
 for _ in range(2):
     bad=np.zeros_like(wa)
     for i in np.unique(pick[wa]): lb2,_n=nd.label((pick==i)&wa,np.ones((3,3,3))); bad|=(lb2>0)&(np.bincount(lb2.ravel())[lb2]<60); del lb2
@@ -101,13 +105,38 @@ for i in np.unique(pick[wa]):
     del lb2
 for _s,i,o in sorted(todo,key=lambda t:-t[0]): pick[o][face[o]]=i
 print('panels squared',len(todo))
-base_=wc[pick]; ls=sm.mean(-1); lb_=base_.mean(-1); k=np.clip(ls/np.maximum(lb_,1),.8,1.15); wall=np.clip(base_*(.8+.2*k)[...,None],0,255)
+base_=wc[pick]; ls=sm.mean(-1); lb_=base_.mean(-1); k=np.clip(ls/np.maximum(lb_,1),.85,1.12); wall=np.clip(base_*(.85+.15*k)[...,None],0,255)
 RGB[s&~topm]=wall[s&~topm]; T[s&~topm]=wm[pick][s&~topm]
 RGB[topm]=np.repeat(col[:,:,None],NY,2)[topm]; T[topm]=np.repeat(top[...,None],NY,2)[topm]
 # under a roof's edge its own planks or tiles go on for a block
 for a in (M.PLANK,M.TILE,M.BRICK,M.COPPER,M.WOOL,M.SMOOTH,M.MOSS): 
     m=s&(y==H[...,None]-1)&(top==a)[...,None]&build[...,None]; RGB[m]=np.repeat(col[:,:,None],NY,2)[m]; T[m]=a
-pane=(C[...,3]==2)&s&~topm; T[pane]=M.PANE; RGB[pane]=hx('9fc3d8')
+# a roof comes down in steps of its own blocks: the side of a step is roof as far as the next one down
+roof=build&np.isin(top,(M.PLANK,M.TILE,M.BRICK,M.COPPER,M.WOOL,M.SMOOTH,M.MOSS,M.SBRICK,M.STONE))
+for dz,dx in ((0,1),(0,-1),(1,0),(-1,0)):
+    Hn,tn,rn,cn=[np.roll(a_,(dz,dx),(0,1)) for a_ in (H,top,roof,col.astype(int))]; step=roof&rn&(tn==top)&(np.abs(cn-col).max(-1)<26)&(H-Hn>1)&(H-Hn<=5)
+    m=s&step[...,None]&(y>Hn[...,None])&(y<H[...,None]); RGB[m]=np.repeat(col[:,:,None],NY,2)[m]; T[m]=np.repeat(top[...,None],NY,2)[m]
+own={}
+for l in open(os.path.join(HERE,'hus.txt')):
+    q=l.split('#')[0].split()
+    if not q: continue
+    x,z,w,d,a=map(int,q[1:6]); sl=np.s_[z:z+d,x:x+w]; ss=s[sl]&(y>g0[sl][...,None]); wy=np.broadcast_to(y,ss.shape); done=own.setdefault((x,z),np.zeros(ss.shape,bool)); cl_,t_=RGB[sl],T[sl]
+    if q[0]=='box': m=ss&~done&(wy>=a)&(wy<=int(q[6])); cl_[m]=hx(q[8]); t_[m]=getattr(M,q[7]); done|=m
+    if q[0]=='viti': # how the stripes lie is asked of the stills: the turn and the height that fit what they saw best
+        m=ss&(wy>=a)&(wy<=int(q[6])); zz,xx,yy=np.nonzero(m); hh=H[sl]; cz,cx=[c_.mean() for c_ in np.nonzero(hh>=hh.max()-25)]; th=np.arctan2(zz-cz,-(xx-cx)); Y_=yy+Y0
+        e=sm[sl][m]; red=(e[:,0]-e[:,1:].mean(1))-e.mean(1)*.25; red-=red.mean(); west=(xx<cx)
+        fit=max((float((red[west]*np.sign(np.sin(2*np.pi*(Y_[west]/p-n_*th[west]/(2*np.pi)+f_)))).mean()),p,n_,f_) for p in np.arange(9,24,.5) for n_ in (-2,-1,0,1,2) for f_ in np.arange(0,1,.05)); print('the stripes of the lighthouse',fit)
+        _,p,n_,f_=fit; on=np.sin(2*np.pi*(Y_/p-n_*th/(2*np.pi)+f_))>0; cl_[zz,xx,yy]=np.where(on[:,None],hx(q[8]),hx(q[9])); t_[m]=getattr(M,q[7]); done|=m
+    if q[0]=='klukka': clock=(x,z,w,d,a)
+x,z,w,d,a=clock; hh=np.where(H[z:z+d,x:x+w]>=H[z:z+d,x:x+w].max()-9,1,0); zz,xx=np.nonzero(hh); x0,x1,z0,z1=x+xx.min(),x+xx.max(),z+zz.min(),z+zz.max(); print('clock tower',x0,x1,z0,z1)
+for u in range(-3,4):
+    for v in range(-3,4):
+        rr=np.hypot(u,v); zc=(z0+z1+1)//2+u; q=np.nonzero(s[zc,x0-1:x1+1,a+v-Y0])[0]
+        if rr>3.7 or not len(q): continue
+        i_=(zc,x0-1+q[0],a+v-Y0); RGB[i_]=hx('3a3032') if (u==0 and 0<=v<=2) or (v==0 and 0<=u<=1) else hx('f1ead6'); T[i_]=M.SMOOTH
+marks=np.zeros(H.shape,bool)
+for (x,z),d_ in own.items(): marks[z:z+d_.shape[0],x:x+d_.shape[1]]|=d_.any(-1)
+pane=(C[...,3]==2)&s&~topm&~marks[...,None]; T[pane]=M.PANE; RGB[pane]=hx('9fc3d8')
 f4=(K==4)[...,None]&s; T[f4&~topm]=M.WOOL
 RGB[f4&~topm]=C[...,:3][f4&~topm]
 # ---- the ground, laid in ----
