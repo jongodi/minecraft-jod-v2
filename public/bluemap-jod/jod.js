@@ -99,6 +99,7 @@
     /* set once the map has loaded */
     pause() {},
     warm() {},
+    settled() { return Promise.resolve(); },
     setNight() {},
     flyTo() {},
     view() {},
@@ -543,6 +544,24 @@ void main() {
         if (starsWait) { starsWait = false; starsOut(); }
       }
     };
+
+    /* Behind the still the flight lands on, the map draws until it has caught
+       up: the detailed tiles in view are in and on the GPU, and frames come at
+       an even pace again. Three seconds at the most, then it is shown as it is. */
+    jod.settled = () => new Promise((done) => {
+      const from = performance.now();
+      let last = from;
+      let even = 0;
+      const step = (now) => {
+        even = now - last < 40 ? even + 1 : 0;
+        last = now;
+        const busy = viewer.map?.hiresTileManager?.currentlyLoading || 0;
+        if ((even >= 8 && !busy) || now - from > 3000) { done(); return; }
+        viewer.redraw();
+        requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
 
     /* Night: the sun goes down and the town's own lights are what's left. */
     const sun = viewer.data.uniforms.sunlightStrength;

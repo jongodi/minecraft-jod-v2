@@ -40,3 +40,6 @@ public/bluemap-data/
 
 # the workings of scripts/sneid/teikna.sh
 scripts/sneid/.vinna/
+
+# the workings of scripts/flug/teikna.sh
+scripts/flug/.vinna/

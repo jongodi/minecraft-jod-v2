@@ -3,11 +3,15 @@
    swirl on the way through. Loaded when somebody goes through. */
 .sn-flug { position: absolute; inset: 0; z-index: 6; background: #1a1430; }
 .sn-flug__mynd, .sn-flug__kort, .sn-flug__filma { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; object-fit: cover; object-position: 50% 45%; }
-.sn-flug__kort { visibility: hidden; } .is-open .sn-flug__kort { visibility: visible; animation: sn-lina 0.5s linear; }
+.sn-flug__kort { visibility: hidden; } .is-open .sn-flug__kort { visibility: visible; animation: sn-lina 0.8s linear; }
 .sn-flug__filma { opacity: 0; } .sn-flug__filma.is-flying { opacity: 1; }
-.sn-flug__gatt { position: absolute; inset: 0; pointer-events: none; background: url('/sneid/flisar/gatt.webp') 0 0 / 2048px 256px; image-rendering: pixelated; opacity: 0; animation: sn-gatt 1.1s linear; }
-@keyframes sn-gatt { 0%, 40% { opacity: 1; } 100% { opacity: 0; } }
-.sn-stika { display: block; height: 16px; width: 100%; background: #14101f; box-shadow: 0 0 0 3px #000, inset 0 3px 0 #2c2440; } .sn-stika::before { content: ''; display: block; height: 100%; width: calc(var(--part, 0) * 100%); background: #a24be0; box-shadow: inset 0 3px 0 #d79bff; transition: width 0.3s steps(6); }
+/* down: the film's last picture gives way to the still that is the same view */
+.sn-flug__filma.is-lent { opacity: 0; transition: opacity 0.4s linear; }
+/* the portal's swirl, until there is somewhere to fly. It moves as one layer, so nothing behind it can slow it */
+.sn-flug__gatt { position: absolute; inset: -256px 0 0; pointer-events: none; background: url('/sneid/flisar/gatt.webp') 0 0 / 2048px 256px; image-rendering: pixelated; animation: sn-gatt 4s linear infinite; transition: opacity 0.7s linear, visibility 0s 0.7s; }
+@keyframes sn-gatt { to { transform: translateY(256px); } }
+.is-farid .sn-flug__gatt { opacity: 0; visibility: hidden; }
+.sn-stika { display: block; height: 16px; width: 100%; background: #14101f; box-shadow: 0 0 0 3px #000, inset 0 3px 0 #2c2440; } .sn-stika::before { content: ''; display: block; height: 100%; width: 100%; transform: scaleX(var(--part, 0)); transform-origin: 0 0; background: #a24be0; box-shadow: inset 0 3px 0 #d79bff; transition: transform 0.3s steps(6); }
 .sn-hled { position: absolute; left: 50%; bottom: 14%; width: min(20rem, 70vw); transform: translateX(-50%); display: grid; gap: 0.75rem; justify-items: center; text-align: center; text-shadow: 2px 2px 0 #14101f; }
 .sn-flug__takkar { position: absolute; left: calc(1.25rem + var(--safe-left)); top: calc(1.25rem + var(--safe-top)); right: 1.25rem; }
 .sn .sn-hnappur--haus { padding: 0 0.625rem; } .sn-hnappur--haus img { width: 24px; height: 24px; image-rendering: pixelated; }

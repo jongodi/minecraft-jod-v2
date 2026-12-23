@@ -4,11 +4,10 @@ import '@/app/flug.css';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { baseUrl, type BaseLink } from '@/lib/base-links';
-import { FLIGHT } from '@/lib/map-flight';
 import PlayerHead from '@/components/badlands/PlayerHead';
 import { CREW, MAP_POSTER, MAP_URL } from '@/components/badlands/data';
-import { useDialogFocus, useReducedMotionPref, type ServerState } from '@/components/badlands/hooks';
-import { filma } from './filma';
+import { useDialogFocus, type ServerState } from '@/components/badlands/hooks';
+import { filma, lag, saekja, viljaFilm } from './filma';
 import type { Stadur } from './rum';
 
 /** What public/bluemap-jod/jod.js offers the page, once the viewer's map has loaded. */
@@ -22,7 +21,13 @@ interface JodViewer {
   unfollow: () => void;
   /** BlueMap's own tools stay hidden while this is on */
   glass?: (on: boolean) => void;
+  /** done when the detailed tiles in view are in and the map draws without a hitch */
+  settled?: () => Promise<void>;
 }
+
+/* this file is asked for when the pointer nears the portal, and the film with it */
+if (typeof window !== 'undefined' && viljaFilm()) saekja(lag(window.innerWidth, window.innerHeight));
+
 type Message = { source?: string; type?: string; tiles?: number; of?: number; id?: number; on?: boolean; name?: string | null; outside?: string; gone?: string };
 
 interface Props {
@@ -39,18 +44,21 @@ interface Props {
 }
 
 /** The other side of the portal: the whole screen is the 3D world. The
-    visitor comes down from high over the land while the live map loads, and
-    it takes over where the flight lands. */
+    portal swirls until the film of the way down is here; the visitor comes
+    down from high over the land to the view the live map opens on. The map
+    loads behind it all that while, and draws nothing until the landing; then
+    it is let draw behind the still the film ends on, and comes in once it
+    does so without a hitch. */
 export default function Flug({ server, bases, to, follow, onPlace, onClose }: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
-  const film = useRef<HTMLCanvasElement>(null);
+  const film = useRef<HTMLVideoElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   useDialogFocus(close);
-  const calm = useReducedMotionPref();
-  const [loaded, setLoaded] = useState(0);        // the flight's own stills
+  const [loaded, setLoaded] = useState(0);        // the film
   const [flying, setFlying] = useState(false);
   const [landed, setLanded] = useState(false);
-  const [ready, setReady] = useState(false);      // the live map has drawn its first view
+  const [ready, setReady] = useState(false);      // the live map has its first view
+  const [open, setOpen] = useState(false);        // and the visitor is in it
   const [tiles, setTiles] = useState(0);
   const [failed, setFailed] = useState(false);
   const [round, setRound] = useState(0);
@@ -66,15 +74,18 @@ export default function Flug({ server, bases, to, follow, onPlace, onClose }: Pr
   }, []);
 
   useEffect(() => {
-    if (calm || !FLIGHT || !film.current) { setLanded(true); return; }
+    if (!viljaFilm() || !film.current) { setLanded(true); return; }
     const stop = new AbortController();
-    filma(film.current, FLIGHT, { signal: stop.signal, onLoad: p => { setLoaded(p); if (p === 1) setFlying(true); } })
-      .then(() => { if (!stop.signal.aborted) setLanded(true); })
-      /* a still that would not come: the still it lands on stands in, and the live map comes as it can */
-      .catch(() => { if (!stop.signal.aborted) setLanded(true); });
+    filma(film.current, lag(window.innerWidth, window.innerHeight), { signal: stop.signal, onLoad: setLoaded, onFly: () => setFlying(true) })
+      /* a film that would not come: the still it lands on stands in, and the live map comes as it can */
+      .catch(() => {})
+      .then(() => { if (!stop.signal.aborted) setLanded(true); });
     return () => stop.abort();
-  }, [calm]);
+  }, []);
 
+  /* until the landing the map takes in its tiles and draws nothing */
+  const down = useRef(false);
+  useEffect(() => { down.current = landed; }, [landed]);
   const place = useRef(onPlace);
   useEffect(() => { place.current = onPlace; }, [onPlace]);
   useEffect(() => {
@@ -82,6 +93,7 @@ export default function Flug({ server, bases, to, follow, onPlace, onClose }: Pr
       if (e.origin !== window.location.origin || e.source !== frame.current?.contentWindow) return;
       const m = e.data as Message | null;
       if (m?.source !== 'jod-map') return;
+      if (!down.current) jod()?.pause(true);
       if (m.type === 'progress') setTiles(m.of ? Math.min(1, (m.tiles ?? 0) / m.of) : 0);
       else if (m.type === 'ready') setReady(true);
       else if (m.type === 'failed') { setFailed(true); setReady(false); }
@@ -95,16 +107,23 @@ export default function Flug({ server, bases, to, follow, onPlace, onClose }: Pr
     };
     window.addEventListener('message', hear);
     return () => window.removeEventListener('message', hear);
-  }, []);
+  }, [jod]);
 
   /* a tab nobody looks at draws nothing */
   useEffect(() => {
-    const look = () => jod()?.pause(document.hidden);
+    const look = () => jod()?.pause(document.hidden || !down.current);
     document.addEventListener('visibilitychange', look);
     return () => document.removeEventListener('visibilitychange', look);
   }, [jod]);
 
-  const open = ready && landed;
+  useEffect(() => {
+    if (!ready || !landed) return;
+    let on = true;
+    const v = jod();
+    v?.pause(false);
+    (v?.settled?.() ?? Promise.resolve()).then(() => { if (on) setOpen(true); });
+    return () => { on = false; };
+  }, [ready, landed, jod]);
   const keep = useCallback((name: string) => {
     const said = jod()?.follow(name);
     setNote(said === 'outside' ? `${name} er utan kortsins` : said === 'missing' ? `${name} sést ekki á kortinu núna` : '');
@@ -122,22 +141,22 @@ export default function Flug({ server, bases, to, follow, onPlace, onClose }: Pr
 
   const lower = server.online ? server.list.map(n => n.toLowerCase()) : [];
   const inside = CREW.filter(n => lower.includes(n.toLowerCase()));
-  const part = failed ? 0 : flying || landed ? tiles : loaded;
+  const part = failed ? 0 : landed ? tiles : loaded;
   return (
-    <section className={`sn-flug${open ? ' is-open' : ''}`} role="dialog" aria-label="Heimurinn í þrívídd">
+    <section className={`sn-flug${open ? ' is-open' : ''}${flying || landed ? ' is-farid' : ''}`} role="dialog" aria-label="Heimurinn í þrívídd">
       {/* the still the flight lands on, and the live map's own first view */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="sn-flug__mynd" src={MAP_POSTER} alt="" />
       {!failed && <iframe key={round} ref={frame} className="sn-flug__kort" src={MAP_URL} title="Þrívíddarkort af heimasvæðinu" allow="fullscreen" />}
-      {!open && <canvas ref={film} className={`sn-flug__filma${flying ? ' is-flying' : ''}`} aria-hidden="true" />}
-      {!open && (
+      {!open && <video ref={film} className={`sn-flug__filma${flying ? ' is-flying' : ''}${landed ? ' is-lent' : ''}`} muted playsInline disablePictureInPicture disableRemotePlayback aria-hidden="true" tabIndex={-1} />}
+      <i className="sn-flug__gatt" aria-hidden="true" />
+      {!open && (!flying || landed) && (
         <div className="sn-hled" role="status">
-          {failed && landed ? <><p>Kortið svarar ekki.</p><button type="button" className="sn-hnappur" onClick={() => { setFailed(false); setTiles(0); setRound(n => n + 1); }}>Reyna aftur</button></> : (
+          {failed && landed ? <><p>Kortið svarar ekki.</p><button type="button" className="sn-hnappur" onClick={() => { setFailed(false); setOpen(false); setTiles(0); setRound(n => n + 1); }}>Reyna aftur</button></> : (
             <><p>Hleð heiminum</p><span className="sn-stika" style={{ '--part': part } as React.CSSProperties} /></>
           )}
         </div>
       )}
-      <i className="sn-flug__gatt" aria-hidden="true" />
       <div className="sn-flug__takkar sn-rod">
         <button ref={close} type="button" className="sn-hnappur" onClick={onClose}>Til baka</button>
         {open && <button type="button" className="sn-hnappur" aria-pressed={night} onClick={() => jod()?.setNight(!night)}>Nótt</button>}

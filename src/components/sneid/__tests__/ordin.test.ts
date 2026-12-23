@@ -1,7 +1,9 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { BoardItem } from '@/lib/board-types';
 import { lina, ordin } from '../ordin';
-import { stills } from '../filma';
+import { lag, slod } from '../filma';
 
 const at = '2026-12-20T20:00:00Z';
 describe('the words on a note', () => {
@@ -16,11 +18,13 @@ describe('the words on a note', () => {
   });
 });
 
-describe('the stills of the flight', () => {
-  it('are every other one, always with the first and the last', () => {
-    expect(stills(6)).toEqual([0, 2, 4, 5]);
-    expect(stills(40).at(-1)).toBe(39);
-    expect(stills(40)[0]).toBe(0);
-    expect(stills(40).length).toBeLessThan(22);
+describe('the film of the flight', () => {
+  it('stands on end for a phone held upright, and is asked for by its version', () => {
+    expect([lag(1440, 900), lag(844, 390), lag(390, 844), lag(820, 1180)]).toEqual(['wide', 'wide', 'tall', 'tall']);
+    for (const l of ['wide', 'tall'] as const) {
+      const [file, v] = slod(l).slice(1).split('?v=');
+      /* the version is the file's own, or a browser would keep an old film for good */
+      expect(createHash('sha256').update(readFileSync(`public/${file}`)).digest('hex').slice(0, 10)).toBe(v);
+    }
   });
 });

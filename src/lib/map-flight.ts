@@ -1,7 +1,7 @@
 /* The flight down into the world (scripts/map-flight.mjs): a run of stills of
    the 3D map from high over the whole world down to the start view, each with
-   the camera it was taken with, so the home page can move between them and
-   pin a place on whatever is showing. Pure, so the page and the tests share it. */
+   the camera it was taken with, so a wall or a link card can pin a place on
+   one. The film of the way down is made from them (scripts/flug). Pure, so the page and the tests share it. */
 import flightFile from './map-flight.json';
 import type { WorldPoint } from './map-types';
 
@@ -48,15 +48,6 @@ export const FLIGHT: Flight | null = (() => {
 export const flightFrame = (flight: Flight, shape: FlightShape, n: number): string =>
   `/map-flight/${shape}-${n}.webp?v=${flight.version}`;
 
-/** The set for a frame of this width and height: the tall one for a frame
-    standing on end, where there is one. */
-export function flightShape(flight: Flight, width: number, height: number): FlightShape {
-  return width < height && flight.tall ? 'tall' : 'wide';
-}
-
-/** The scroll onto the path: the overview holds a moment, the landing settles. */
-export const easeFlight = (p: number): number => p * p * (3 - 2 * p);
-
 /* how long the camera takes to make up most of the way to where the scroll
    is, in ms: about a wheel notch's worth of glide, short enough that a drag
    or a trackpad still feels held */
@@ -82,31 +73,6 @@ export function projectPoint(m: readonly number[], [x, y, z]: readonly number[])
 /** Where a place is pinned in a still: where its lantern stands in the 3D
     map, the middle of its block, a block up. */
 export const project = (m: readonly number[], p: WorldPoint) => projectPoint(m, [p.x + 0.5, p.y + 1, p.z + 0.5]);
-
-/** The camera partway between two stills: the point it looks at moves
-    evenly, the distance falls evenly in proportion, as the recording moved it. */
-export function cameraAt(a: FlightShot, b: FlightShot, f: number): { look: Vec3; eye: Vec3; d: number } {
-  const lerp = (u: number, v: number) => u + (v - u) * f;
-  return {
-    look: [lerp(a.look[0], b.look[0]), lerp(a.look[1], b.look[1]), lerp(a.look[2], b.look[2])],
-    eye: [lerp(a.eye[0], b.eye[0]), lerp(a.eye[1], b.eye[1]), lerp(a.eye[2], b.eye[2])],
-    d: Math.exp(lerp(Math.log(a.d), Math.log(b.d))),
-  };
-}
-
-/** How a still is moved to stand in for a camera it was not taken from: the
-    point that camera looks at is brought to the middle and everything grows
-    with how much nearer the camera stands. Between neighbouring stills the
-    camera mostly closes in, so this is close to what it would have seen, and
-    two stills moved this way line up as one fades over the other. In the
-    still's own pixels: a point `x` is drawn at `centre + (x - from) * scale`. */
-export function warp(shot: FlightShot, look: readonly number[], d: number, width: number, height: number): { from: { x: number; y: number }; scale: number } {
-  const p = projectPoint(shot.m, look);
-  return {
-    from: p ? { x: p.x * width, y: p.y * height } : { x: width / 2, y: height / 2 },
-    scale: shot.d / d,
-  };
-}
 
 /** How a picture of `iw`×`ih` lies in a box of `w`×`h` under
     `object-fit: cover`, at the still's `object-position: 50% 45%`. */

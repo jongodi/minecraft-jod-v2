@@ -128,6 +128,8 @@ const nextConfig = {
       `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' blob: data: https:",
+      // the film of the flight into the 3D map is fetched whole, then played (filma.ts)
+      "media-src 'self' blob:",
       // The admin panel uploads photos straight to Vercel Blob from the browser
       "connect-src 'self' https://vercel.com https://blob.vercel-storage.com https://*.blob.vercel-storage.com",
       // the three faces are self-hosted (@fontsource through next/font/local)
@@ -185,7 +187,7 @@ const nextConfig = {
          forty requests back to the server for pictures it already held. Only
          an address that carries its version is kept for good; a bare one keeps
          the default, so a new sync is never answered with an old picture. */
-      ...['/map-flight/:file', '/map-lights-:n(\\d+).webp', '/map-poster.webp', '/sneid/:path*'].map(source => ({
+      ...['/map-flight/:file', '/map-lights-:n(\\d+).webp', '/map-poster.webp', '/sneid/:path*', '/flug/:file'].map(source => ({
         source,
         has: [{ type: 'query', key: 'v' }],
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],

@@ -1,72 +1,72 @@
-/* The way down into the world, as a film: the stills map:flight took from
-   high over the land down to the start view of the 3D map, each drawn where
-   the camera between it and the next would have seen it (src/lib/map-flight.ts),
-   so half of them make an even flight. Drawn on a canvas once they are
-   here; the live map loads behind it and takes over where it lands. */
-import { cameraAt, cover, easeFlight, flightFrame, flightShape, warp, type Flight, type FlightShape } from '@/lib/map-flight';
+/* The way down into the world, as a film: from high over the land to the very
+   view the live 3D map opens on, sixty frames a second, drawn from the stills
+   of the real map (scripts/flug). It is fetched whole before it is played, so
+   it never waits on the way, and a film is played off the page's own thread,
+   so the map loading behind it can't hold it up. */
+import film from './film.json';
 
-const EVERY = 2;
-const FLIGHT_MS = 4200;
-/* The next still comes in over the middle of the way to it, not all along it:
-   two of them half through each other show every tower twice. */
-const fade = (f: number) => { const t = Math.min(1, Math.max(0, (f - 0.3) / 0.4)); return t * t * (3 - 2 * t); };
+export type Lag = 'wide' | 'tall';
+/** The film for the screen: the standing one for a phone held upright. */
+export const lag = (w: number, h: number): Lag => (h > w ? 'tall' : 'wide');
+export const slod = (l: Lag) => `/flug/${l}.mp4?v=${film[l]}`;
 
-/** Which of the stills are fetched: every other one, and always the last. */
-export function stills(frames: number, every = EVERY): number[] {
-  const out: number[] = [];
-  for (let n = 0; n < frames - 1; n += every) out.push(n);
-  return [...out, frames - 1];
+/** Longer than this for the film to come, and the visitor is better off landing at once. */
+const PATIENCE_MS = 9000;
+
+type Sott = { file: Promise<Blob>; part: number; hear: Set<(part: number) => void> };
+const sott = new Map<Lag, Sott>();
+
+/** Fetches a film once: when the pointer nears the portal, or when it is opened. */
+export function saekja(l: Lag): Sott {
+  const had = sott.get(l);
+  if (had) return had;
+  const s: Sott = { part: 0, hear: new Set(), file: Promise.resolve(new Blob()) };
+  const say = (p: number) => { s.part = p; s.hear.forEach(f => f(p)); };
+  s.file = (async () => {
+    const r = await fetch(slod(l), { signal: AbortSignal.timeout(PATIENCE_MS) });
+    if (!r.ok || !r.body) throw new Error(String(r.status));
+    const of = Number(r.headers.get('Content-Length')) || 3_500_000, parts: BlobPart[] = [], from = r.body.getReader();
+    for (let got = 0; ;) {
+      const { done, value } = await from.read();
+      if (done) break;
+      parts.push(value);
+      say(Math.min(1, (got += value.length) / of));
+    }
+    say(1);
+    return new Blob(parts, { type: 'video/mp4' });
+  })();
+  /* one that failed may be asked for again */
+  s.file.catch(() => { sott.delete(l); });
+  sott.set(l, s);
+  return s;
 }
 
-const load = (src: string, signal: AbortSignal) => new Promise<HTMLImageElement>((ok, no) => {
-  const img = new Image();
-  img.onload = () => ok(img);
-  img.onerror = () => no(new Error(src));
-  signal.addEventListener('abort', () => { img.src = ''; no(new DOMException('', 'AbortError')); }, { once: true });
-  img.src = src;
-});
-
-export async function filma(canvas: HTMLCanvasElement, flight: Flight, { signal, onLoad }: { signal: AbortSignal; onLoad: (part: number) => void }): Promise<void> {
-  const box = canvas.getBoundingClientRect();
-  const shape: FlightShape = flightShape(flight, box.width, box.height);
-  const set = flight[shape]!;
-  const list = stills(flight.frames);
-  let done = 0;
-  const pictures = await Promise.all(list.map(n => load(flightFrame(flight, shape, n), signal).then(i => { onLoad(++done / list.length); return i; })));
-  await Promise.all(pictures.map(p => p.decode().catch(() => {})));
+/** Plays the film in `v` and is done when it has landed. Rejects when it can't be had or played. */
+export async function filma(v: HTMLVideoElement, l: Lag, { signal, onLoad, onFly }: { signal: AbortSignal; onLoad: (part: number) => void; onFly: () => void }): Promise<void> {
+  const s = saekja(l);
+  onLoad(s.part);
+  s.hear.add(onLoad);
+  signal.addEventListener('abort', () => s.hear.delete(onLoad), { once: true });
+  const file = await s.file;
   if (signal.aborted) return;
-  const ctx = canvas.getContext('2d', { alpha: false });
-  if (!ctx) return;
-  canvas.width = Math.round(canvas.clientWidth);
-  canvas.height = Math.round(canvas.clientHeight);
-  /* the stills are cut out of their sky, so the land hangs in one night all the way down */
-  const sky = ctx.createLinearGradient(0, 0, 0, canvas.height);
-  sky.addColorStop(0, '#0a0f22');
-  sky.addColorStop(1, '#3a3350');
-  const put = (k: number, look: readonly number[], d: number, alpha: number) => {
-    const w = warp(set.shots[list[k]], look, d, set.width, set.height);
-    const c = cover(canvas.width, canvas.height, set.width, set.height), s = c.width / set.width;
-    ctx.globalAlpha = alpha;
-    /* a point x of the still is drawn at centre + (x - from) * scale, in the still's own pixels, then laid on the screen */
-    ctx.drawImage(pictures[k], c.x + (set.width / 2 - w.from.x * w.scale) * s, c.y + (set.height / 2 - w.from.y * w.scale) * s, set.width * w.scale * s, set.height * w.scale * s);
-  };
-  await new Promise<void>(end => {
-    const t0 = performance.now();
-    const step = (now: number) => {
-      if (signal.aborted) { end(); return; }
-      const p = Math.min(1, (now - t0) / FLIGHT_MS);
-      const at = easeFlight(p) * (flight.frames - 1);
-      let k = 0;
-      while (k < list.length - 2 && at >= list[k + 1]) k++;
-      const f = Math.min(1, (at - list[k]) / (list[k + 1] - list[k]));
-      const cam = cameraAt(set.shots[list[k]], set.shots[list[k + 1]], f);
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      put(k, cam.look, cam.d, 1);
-      if (fade(f) > 0) put(k + 1, cam.look, cam.d, fade(f));
-      if (p < 1) requestAnimationFrame(step); else end();
-    };
-    requestAnimationFrame(step);
-  });
+  const url = URL.createObjectURL(file);
+  try {
+    await new Promise<void>((ok, no) => {
+      let slow: ReturnType<typeof setTimeout> | undefined;
+      const end = (f: () => void) => () => { clearTimeout(slow); f(); };
+      v.onended = end(ok);
+      v.onerror = end(() => no(new Error('film')));
+      signal.addEventListener('abort', end(ok), { once: true });
+      v.onplaying = () => { onFly(); clearTimeout(slow); slow = setTimeout(ok, (v.duration || 6) * 1000 + 1500); };
+      slow = setTimeout(() => no(new Error('film')), 4000);
+      v.src = url;
+      v.play().catch(no);
+    });
+  } finally { v.onended = v.onerror = v.onplaying = null; URL.revokeObjectURL(url); }
+}
+
+/** A visitor who has asked for less data, or less motion, lands at once. */
+export function viljaFilm(): boolean {
+  const save = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  return !save && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
