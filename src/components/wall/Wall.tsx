@@ -1,6 +1,6 @@
 'use client';
 
-import Umgjord from '@/components/hendi/Umgjord';
+import Umgjord from '@/components/sneid/Umgjord';
 // A member's wall: their wanted poster at the top, the pin slot under it
 // when it is their own, and everything they have pinned, newest first.
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
@@ -467,7 +467,7 @@ export default function Wall({ initial, places, initialStats = null, initialLed 
   const nextPhoto     = useCallback(() => stepPhoto(1), [stepPhoto]);
 
   return (
-    <Umgjord held="eftirlyst">
+    <Umgjord here="eftirlyst">
       <main id="efni" className="b-wrap b-page w-page">
 
         {welcome && isOwner && (

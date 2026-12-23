@@ -7,7 +7,7 @@ import { useEffect, useRef } from 'react';
    signal.ts). One canvas at a third of the screen's size, stretched with its
    pixels showing, moved on the game's own tick, twenty steps a second, and
    still while the tab is out of sight. Not drawn at all under reduced
-   motion, and not fetched when there is neither (Hendi.tsx). */
+   motion, and not fetched when there is neither (Sneid.tsx). */
 
 const TICK_MS = 50;
 const CELL = 3;
@@ -60,5 +60,5 @@ export default function Vedur({ snow, fireworks }: { snow: boolean; fireworks: b
     document.addEventListener('visibilitychange', run);
     return () => { clearInterval(timer); ro.disconnect(); document.removeEventListener('visibilitychange', run); };
   }, [snow, fireworks]);
-  return <canvas ref={ref} className="h-vedur" aria-hidden="true" />;
+  return <canvas ref={ref} className="sn-vedur" aria-hidden="true" />;
 }

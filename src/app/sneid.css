@@ -1,0 +1,285 @@
+/* The front page (src/components/sneid): the block of the world hanging in
+   its sky, and the little that is said round it. Everything on the block is
+   placed in blocks: --e is how many pixels one of them is, worked out from
+   the screen alone, so the picture, the rooms' mouths and the names stand
+   right before any script has run. The type is Joðletur, drawn on eight
+   pixels, so it is only ever set at multiples of eight. The rooms are in
+   herbergi.css, the portal in flug.css. */
+
+.sn {
+  --bh: 384; --bb: 480;                                   /* the picture, in blocks */
+  --e: min(100vw / 490, 100svh / 402);
+  --vx: calc((100vw - var(--bb) * var(--e)) / 2 + 2vw);
+  --vy: calc(100svh - (var(--bh) + 2) * var(--e));         /* its lowest corner stands near the foot of the screen */
+  --kantur: calc(2rem + var(--safe-left));
+  --d: 2px;                                               /* the bevel of a plate */
+  --blar: #1f2a44; --blar-ljos: #4a5d8c; --blar-dokk: #111828; --gull: #ffd76a; --dauft: #b9c6e6;
+  --snid: inset var(--d) var(--d) 0 var(--blar-ljos), inset calc(-1 * var(--d)) calc(-1 * var(--d)) 0 var(--blar-dokk);
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #5a9bea;
+  color: #fff;
+  font: 400 1rem/1.25 var(--font-jod);
+  -webkit-font-smoothing: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.sn :where(h1, h2, h3, h4, p, ul, ol, figure) { margin: 0; padding: 0; font: inherit; }
+.sn :where(ul, ol) { list-style: none; }
+.sn :where(button) { font: inherit; color: inherit; text-shadow: inherit; border: 0; padding: 0; background: none; cursor: pointer; border-radius: 0; text-align: left; }
+.sn :where(a) { color: inherit; text-decoration: none; }
+.sn :where(i, em) { font-style: normal; }
+.sn :where(b, strong) { font-weight: 400; }
+.sn :where(img, canvas, iframe) { display: block; max-width: none; }
+.sn :where(a, button, input):focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.sn-falid { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sn-rod { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+.sn-rod--thett { flex-wrap: nowrap; }
+
+/* a plate: what is said over the picture is said on one of these */
+.sn-plata { background: var(--blar); box-shadow: var(--snid); }
+.sn :is(a, button).sn-plata:active { background: #16203a; }
+@media (hover: hover) { .sn :is(a, button).sn-plata:hover:not(:disabled) { background: #2d3d63; } }
+.sn .sn-hnappur { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0.125rem 1rem 0; background: #33436c; color: #fff; text-shadow: none; line-height: 1; white-space: nowrap; box-shadow: inset 2px 2px 0 #5d73ab, inset -2px -2px 0 #1b2541; }
+.sn .sn-hnappur--or { width: 2.75rem; padding: 0; font-size: 1.5rem; }
+.sn .sn-hnappur--gras { background: #3f7a2a; box-shadow: inset 2px 2px 0 #6fb04a, inset -2px -2px 0 #27521a; }
+.sn .sn-hnappur[aria-pressed='true'] { background: #3f7a2a; box-shadow: inset 2px 2px 0 #27521a, inset -2px -2px 0 #6fb04a; }
+.sn .sn-hnappur:disabled { opacity: 0.5; cursor: default; }
+@media (hover: hover) { .sn .sn-hnappur:hover:not(:disabled) { background: #46598c; } .sn .sn-hnappur--gras:hover:not(:disabled) { background: #4f9436; } }
+
+/* one of the sixteen pixel pictures */
+.sn-ic { --i: 2px; display: block; width: calc(16 * var(--i)); height: calc(16 * var(--i)); flex: none; background: url('/sneid/hlutir.png') calc(var(--n) * -16 * var(--i)) 0 / auto calc(16 * var(--i)) no-repeat; image-rendering: pixelated; }
+
+/* ── the sky ───────────────────────────────────────────────────────────── */
+.sn-himinn { position: absolute; inset: 0; background: linear-gradient(#2a62bf, #4f90e4 34%, #9ccdfa 74%, #cfe7fa); }
+.sn-himinn i { position: absolute; display: block; }
+.sn-himinn__solsetur, .sn-himinn__nott, .sn-stjornur { inset: 0; transition: opacity 0.4s linear; }
+.sn-himinn__solsetur { background: linear-gradient(#29356f, #8a4a78 38%, #d9705a 62%, #f6a356 82%, #ffd28a); opacity: var(--so); }
+.sn-himinn__nott { background: linear-gradient(#060918, #101737 60%, #1f2a5a); opacity: var(--no); }
+.sn-stjornur { background: url('/sneid/flisar/stjornur.webp') 0 0 / 768px; image-rendering: pixelated; opacity: calc(var(--no) * 0.9); }
+/* square, and the size the game has them: they rise on the right, which is east, and set on the left */
+.sn-sol, .sn-tungl { width: 4.5rem; height: 4.5rem; margin: -2.25rem; left: 0; top: 0; transform: translate(calc(var(--ax) * 100vw), calc(var(--ay) * 100svh)); }
+.sn-sol { background: #fff8d8; box-shadow: 0 0 0 8px #ffe98a, 0 0 0 16px rgb(255 233 138 / 0.35); opacity: calc(1 - var(--no)); }
+.sn-tungl { background: linear-gradient(#c9d2e4, #c9d2e4) 1.25rem 0.75rem / 1rem 1rem no-repeat, linear-gradient(#c9d2e4, #c9d2e4) 2.75rem 2.25rem / 0.75rem 1rem no-repeat, #eef2fb; box-shadow: 0 0 0 8px rgb(200 214 255 / 0.12); opacity: var(--no); }
+.sn-sky { background: center / contain no-repeat; opacity: calc(0.95 - var(--no) * 0.86 - var(--so) * 0.25); animation: sn-reka 160s linear infinite alternate; }
+.sn-sky--1 { background-image: url('/sneid/sky-1.webp'); width: 15rem; height: 9.2rem; right: 8vw; top: 17svh; }
+.sn-sky--2 { background-image: url('/sneid/sky-2.webp'); width: 21rem; height: 11rem; left: 37vw; top: -5rem; animation-duration: 210s; }
+.sn-sky--3 { background-image: url('/sneid/sky-3.webp'); width: 16rem; height: 8.3rem; left: -3rem; bottom: 21svh; animation-duration: 190s; }
+@keyframes sn-reka { from { transform: translateX(-4vw); } to { transform: translateX(6vw); } }
+
+/* ── the block ─────────────────────────────────────────────────────────── */
+.sn-svid { position: absolute; inset: 0; touch-action: none; cursor: grab; }
+.sn-svid.er-dregid { cursor: grabbing; }
+.sn-kubbur, .sn-nofn { position: absolute; left: var(--vx); top: var(--vy); width: calc(var(--bb) * var(--e)); height: calc(var(--bh) * var(--e)); }
+.sn-kubbur { transform-origin: 0 0; }
+.er-a-ferd .sn-kubbur { will-change: transform; }
+.sn-nofn { pointer-events: none; }
+.sn-ljos, .sn-ljos img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sn-ljos + .sn-ljos { transition: opacity 0.25s linear; }
+.sn-ljos img { -webkit-user-drag: none; pointer-events: none; }
+.sn .sn-flis { inset: auto; opacity: 0; } .sn .sn-flis.is-in { opacity: 1; }
+.sn-svid :is(.sn-op, .sn-nafn, .sn-rumnafn, .sn-inni) { --u: var(--bu); --v: var(--bv); --w: var(--bw); --h: var(--bhh, var(--bh)); --l: var(--bl, 0); --o: var(--bo, 0); }
+
+/* a room's mouth: leaning as its face of the block does */
+.sn .sn-op { --h: var(--bh); position: absolute; left: calc(var(--u) * var(--e)); top: calc((var(--v) - var(--h)) * var(--e)); width: calc(var(--w) * var(--e)); height: calc(var(--h) * var(--e)); transform-origin: 0 100%; transform: matrix(1, var(--s), 0, 1, 0, 0); }
+.sn .sn-op:focus-visible { outline: none; box-shadow: inset 0 0 0 2px #fff, 0 0 0 1px #000; }
+@media (hover: hover) { .sn .sn-op:hover { box-shadow: inset 0 0 0 2px #fff; background: rgb(255 240 200 / 0.12); } }
+
+/* the names: on poles over the roofs, the same size however near the view is */
+.sn-nofn > * { position: absolute; left: 0; top: 0; }
+.sn-nafn, .sn-rumnafn, .sn-inni, .sn-nofn > .b-lad { transform: translate(calc(var(--x, 0px) + var(--u) * var(--e) * var(--k, 1)), calc(var(--y, 0px) + (var(--v) - var(--l, 0)) * var(--e) * var(--k, 1))) translate(-50%, -100%); }
+.sn .sn-nafn { padding-top: 0.125rem; pointer-events: auto; white-space: nowrap; }
+.sn-nafn b, .sn-rumnafn, .sn-inni b { display: block; background: rgb(12 14 24 / 0.72); padding: 0.125rem 0.5rem 0; line-height: 1.375rem; }
+.sn-nafn b { transform: translateX(calc(var(--o, 0) * var(--e))); }
+.sn-nafn::after { content: ''; position: absolute; left: calc(50% - 1px); top: 100%; width: 2px; height: calc(var(--l) * var(--e) * var(--k, 1)); background: rgb(255 255 255 / 0.8); pointer-events: none; }
+.sn .sn-nafn[aria-pressed='true'] { z-index: 2; } .sn-nafn[aria-pressed='true'] b { background: #fff; color: #14141c; }
+@media (hover: hover) { .sn .sn-nafn:hover { z-index: 3; } .sn-nafn:hover b { background: #fff; color: #14141c; } }
+.er-seint-breid { display: none; } .er-nar .er-seint-breid { display: block; }
+/* close up the roof itself is in sight, and a pole need not be raised over it */
+.er-nar .sn-nafn { --l: min(var(--bl, 0), 20); }
+.er-bara-mjo { display: none !important; }
+.sn-inni { display: grid; justify-items: center; z-index: 2; } .sn-inni b { background: #2f6b22; }
+.sn-inni img { width: 24px; height: 24px; image-rendering: pixelated; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #000; margin-top: 4px; }
+/* the splash: cut into the dark rock under the gold, along the face it is on */
+.sn .sn-upphropun { --u: 13; --v: 236; pointer-events: auto; width: calc(84 * var(--e)); min-height: 2.75rem; color: #ffff55; text-shadow: 2px 2px 0 #26260a; transform-origin: 0 0; transform: translate(calc(var(--x, 0px) + var(--u) * var(--e) * var(--k, 1)), calc(var(--y, 0px) + var(--v) * var(--e) * var(--k, 1))) matrix(1, 0.5446, 0, 1, 0, 0); }
+.sn-upphropun span { display: block; text-wrap: balance; animation: sn-poppa 0.18s steps(3); } @keyframes sn-poppa { from { opacity: 0; } }
+.er-a-stad :is(.sn-rumnafn, .sn-upphropun) { opacity: 0; pointer-events: none; }
+
+/* ── what is said round it ─────────────────────────────────────────────── */
+.sn-hud { position: absolute; pointer-events: none; } .sn-hud :is(a, button, .sn-timi) { pointer-events: auto; }
+.sn-titill { left: var(--kantur); top: calc(2rem + var(--safe-top)); }
+.sn-titill h1 { font-size: 2rem; line-height: 2.5rem; text-shadow: 3px 3px 0 rgb(14 24 58 / 0.6); }
+.sn-titill h1 > span:last-child { display: block; }
+.sn .sn-vistfang { display: inline-flex; align-items: center; gap: 0.75rem; min-height: 2.75rem; padding: 0.125rem 1rem 0; margin-top: 1rem; } .sn-vistfang i { color: var(--gull); }
+.sn-horn { right: calc(2rem + var(--safe-right)); top: calc(2rem + var(--safe-top)); display: grid; justify-items: end; gap: 0.75rem; }
+.sn-stada { display: grid; justify-items: end; text-align: right; text-shadow: 2px 2px 0 rgb(14 24 58 / 0.7); line-height: 1.5rem; }
+.sn-stada a { display: block; }
+.sn-stada .is-on .sn-stada__ord { color: #a6ff8a; }
+.sn-stada__rod { display: flex; justify-content: flex-end; align-items: center; gap: 0.5rem; } .sn-stada img { width: 16px; height: 16px; image-rendering: pixelated; }
+.sn-stada__kvold { color: #ffe08a; }
+.sn .sn-horn__meira { min-height: 2.75rem; padding: 0.125rem 1rem 0; }
+.sn-fotur { left: var(--kantur); right: calc(2rem + var(--safe-right)); bottom: calc(1.75rem + var(--safe-bottom)); display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; }
+.sn-fotur__timi { display: flex; align-items: stretch; gap: 0.5rem; width: min(24rem, 34vw); }
+.sn-timi { flex: 1; padding: 0.75rem 1rem 0.25rem; min-width: 0; }
+.sn-timi p { display: flex; gap: 1rem; } .sn-timi output { margin-left: auto; } .sn-timi button { color: var(--gull); padding: 0.5rem; margin: -0.5rem; }
+.sn-timi input { appearance: none; display: block; width: 100%; height: 2.25rem; margin: 0; background: none; cursor: pointer; }
+.sn-timi input::-webkit-slider-runnable-track { height: 12px; background: linear-gradient(90deg, #141a3a 0 24%, #f0a052 0 33%, #bfe0fb 0 71%, #f0a052 0 83%, #141a3a 0); box-shadow: 0 0 0 2px #0b0f1c; }
+.sn-timi input::-moz-range-track { height: 12px; background: linear-gradient(90deg, #141a3a 0 24%, #f0a052 0 33%, #bfe0fb 0 71%, #f0a052 0 83%, #141a3a 0); box-shadow: 0 0 0 2px #0b0f1c; }
+.sn-timi input::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -8px; background: #fff6cf; border: 6px solid #ffd76a; box-shadow: 0 0 0 2px #0b0f1c; border-radius: 0; }
+.sn-timi input::-moz-range-thumb { width: 16px; height: 16px; background: #fff6cf; border: 6px solid #ffd76a; box-shadow: 0 0 0 2px #0b0f1c; border-radius: 0; }
+.sn-naerni { display: grid; gap: 0.25rem; }
+.sn .sn-naerni button { width: 2.75rem; min-height: 2rem; flex: 1; display: grid; place-items: center; font-size: 1.5rem; line-height: 1; } .sn .sn-naerni button:disabled { cursor: default; color: #6d7ca6; }
+.sn-naerni i { width: 14px; height: 14px; box-shadow: inset 0 0 0 2px currentColor; }
+.sn-dyr { display: grid; grid-template-columns: repeat(3, 10.75rem); gap: 0.5rem; }
+.sn .sn-dyr a { display: grid; grid-template-columns: auto 1fr; align-content: start; gap: 0 0.75rem; padding: 0.5rem 0.75rem 0.375rem; min-height: 5.25rem; line-height: 1.25rem; min-width: 0; }
+.sn-dyr .sn-ic { display: none; }
+.sn-dyr strong { grid-column: 1 / -1; font-size: 1.5rem; line-height: 1.75rem; white-space: nowrap; } .sn-dyr em { font-size: 1rem; color: #14141c; background: var(--gull); padding: 0.125rem 0.375rem 0; margin-left: 0.5rem; vertical-align: 0.25rem; }
+.sn-dyr a > span:last-child { grid-column: 1 / -1; color: var(--dauft); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
+
+/* near the ground the words step aside, and what stays has a plate under it */
+.sn-titill h1 { transition: opacity 0.2s linear; } .er-naer .sn-titill h1 { opacity: 0; }
+.er-naer .sn-stada a { background: rgb(12 14 24 / 0.72); padding: 0.125rem 0.625rem 0; }
+
+/* with a place come to, the doors give way to its card */
+.er-a-stad .sn-dyr { visibility: hidden; }
+
+/* ── a place ───────────────────────────────────────────────────────────── */
+.sn-spjald { position: absolute; z-index: 3; right: calc(2rem + var(--safe-right)); top: 50%; transform: translateY(-50%); width: 25rem; animation: sn-inn 0.18s steps(5); user-select: text; }
+.sn-spjald > img { width: 100%; height: 13.5rem; object-fit: cover; background: #16203a; border: 0 solid; }
+.sn-spjald__ord { padding: 1rem 1.25rem 0; line-height: 1.5rem; } .sn-spjald h2 { font-size: 1.5rem; line-height: 2rem; } .sn-dauft { color: var(--dauft); }
+.sn-spjald > .sn-rod { padding: 1rem 1.25rem 1.25rem; } .sn-spjald .sn-rod--thett { margin-left: auto; gap: 0.5rem; padding: 0; }
+.sn .sn-loka { position: absolute; right: 0.5rem; top: 0.5rem; width: 2.75rem; height: 2.75rem; display: grid; place-items: center; background: var(--blar); box-shadow: var(--snid); line-height: 1; font-size: 1.5rem; }
+@media (hover: hover) { .sn .sn-loka:hover { background: #8a3a2c; } }
+@keyframes sn-inn { from { opacity: 0; translate: 0 1rem; } }
+
+/* ── the drawer ────────────────────────────────────────────────────────── */
+.sn-meira { position: absolute; z-index: 4; right: calc(2rem + var(--safe-right)); top: calc(9.5rem + var(--safe-top)); width: min(20rem, 100vw - 2rem); padding: 0.75rem; display: grid; gap: 0.5rem; animation: sn-inn 0.14s steps(4); }
+.sn-meira .b-sound svg { width: 1.5rem; height: 1.5rem; }
+
+/* ── underground (herbergi.css has the rooms) ──────────────────────────── */
+.er-nidri { background: #2c2c30; }
+.er-hulid :is(.sn-himinn, .sn-svid, .sn-hud, .sn-vedur) { visibility: hidden; transition: visibility 0s 0.3s; }
+.er-hulid .sn-himinn i { animation-play-state: paused; }
+.sn-undir { position: absolute; inset: 0; z-index: 5; }
+.kemur-inn { animation: sn-opnast 0.28s steps(7); } @keyframes sn-opnast { from { clip-path: inset(38% 30%); } to { clip-path: inset(0); } }
+.kemur-h { animation: sn-fra-h 0.32s cubic-bezier(0.2, 0.7, 0.3, 1); } @keyframes sn-fra-h { from { transform: translateX(100%); } }
+.kemur-v { animation: sn-fra-v 0.32s cubic-bezier(0.2, 0.7, 0.3, 1); } @keyframes sn-fra-v { from { transform: translateX(-100%); } }
+.kemur-n { animation: sn-fra-n 0.32s cubic-bezier(0.2, 0.7, 0.3, 1); } @keyframes sn-fra-n { from { transform: translateY(100%); } }
+.kemur-u { animation: sn-fra-u 0.32s cubic-bezier(0.2, 0.7, 0.3, 1); } @keyframes sn-fra-u { from { transform: translateY(-100%); } }
+
+/* the strip of ground at the foot: grass on top, the rooms let into it */
+.sn-jardlag { --h: 3.75rem; position: absolute; z-index: 6; left: 50%; bottom: 0; transform: translateX(-50%); display: flex; gap: 0.375rem; padding: 1rem 0.5rem calc(0.5rem + var(--safe-bottom)); background: url('/sneid/flisar/gras.webp') 0 0 / 192px 48px repeat-x, #6f5136; image-rendering: pixelated; box-shadow: 0 -3px 0 #2b3f1c, 3px 0 0 #2a1c10, -3px 0 0 #2a1c10; }
+.sn .sn-jardlag > * { position: relative; display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; padding: 0 0.875rem 0 0.625rem; background: #2c2019; box-shadow: inset 2px 2px 0 #150e09, inset -2px -2px 0 #7d5e40; white-space: nowrap; line-height: 1; }
+.sn .sn-jardlag > [aria-current] { background: #e9c069; color: #26180a; box-shadow: inset 2px 2px 0 #fff0b8, inset -2px -2px 0 #a87a2c; }
+@media (hover: hover) { .sn .sn-jardlag > :not([aria-current]):hover { background: #4a3727; } }
+.sn-jardlag span:not(.sn-ic) { padding-top: 0.125rem; }
+.sn-jardlag em { color: #14141c; background: var(--gull); padding: 0.125rem 0.25rem 0; }
+.sn-stigi { width: 32px; height: 32px; background: url('/sneid/flisar/stigi.webp') 0 0 / 32px; image-rendering: pixelated; }
+
+/* ── the chat (Chat.tsx): under the address, where there is only sky behind it ── */
+.sn .b-chat { position: absolute; left: 0; top: calc(100% + 1rem); width: 19rem; display: flex; flex-direction: column; align-items: flex-start; pointer-events: auto; }
+.sn .b-chat__line { box-sizing: border-box; width: 100%; padding: 0.25rem 0.5rem 0.125rem; background: rgb(8 10 20 / 0.62); text-align: left; overflow-wrap: anywhere; animation: sn-lina 0.12s linear backwards, sn-fara 1s linear forwards; }
+.sn .b-chat.is-open .b-chat__line { animation: none; background: rgb(8 10 20 / 0.8); }
+.sn .b-chat.is-open { max-height: 50svh; overflow: auto; }
+.sn .b-chat__queue { color: #b8b8c0; } .sn .b-chat__sys { color: #ffff55; } .sn .b-chat__item { color: #8fd0ff; } .sn .b-chat__adv { color: #6dff6d; } .sn .b-chat__adv--challenge { color: #ff8cff; }
+.sn .b-chat__close { margin: 0.25rem 0; padding: 0.75rem 1rem; background: var(--blar); box-shadow: var(--snid); }
+@keyframes sn-lina { from { opacity: 0; } } @keyframes sn-fara { to { opacity: 0; } }
+
+/* ── the weather, and the game's own notice ────────────────────────────── */
+.sn-vedur { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; pointer-events: none; }
+.sn .b-toast, .b-toast[popover] { position: fixed; inset: calc(1rem + var(--safe-top)) 1rem auto auto; margin: 0; width: min(24rem, 100vw - 2rem); display: flex; align-items: center; gap: 1rem; padding: 1rem; border: 0; background: #1f2a44; color: #fff; font: 400 1rem/1.5 var(--font-jod); text-shadow: none; box-shadow: 0 0 0 3px #0b0f1c, inset 2px 2px 0 #4a5d8c, inset -2px -2px 0 #111828; animation: sn-tilkynning 0.3s steps(6); }
+.b-toast.is-leaving { animation: sn-tilkynning 0.3s steps(6) reverse forwards; }
+@keyframes sn-tilkynning { from { transform: translateX(110%); } }
+.b-toast .b-paper__nail { display: none; }
+.b-toast::before { content: ''; flex: none; width: 48px; height: 48px; background: url('/sneid/hlutir.png') calc(33 * -48px) 0 / auto 48px no-repeat; image-rendering: pixelated; }
+.b-toast__text { display: grid; min-width: 0; } .b-toast__title { font-weight: 400; color: #ffd76a; } .b-toast__data { overflow-wrap: anywhere; }
+.sn .b-toasts { position: absolute; }
+
+/* the day's Yule Lad: in the wood on the hill, by the fire, or up on the letters */
+.sn .b-lad { --u: 268; --v: 54; z-index: 1; line-height: 0; pointer-events: auto; }
+.sn .b-lad--fire { --u: 446; --v: 199; } .sn .b-lad--hero { --u: 60; --v: 246; }
+.sn .b-lad__who { width: 2.75rem; height: 3.75rem; display: grid; place-items: end center; --tc-red: #b8301c; --tc-brown: #5a3a22; --tc-yellow: #e8b52c; --ink: #26140c; }
+.sn .b-lad__who svg { width: 1.875rem; height: 2.625rem; }
+.sn .b-lad__note { position: absolute; left: 50%; bottom: calc(100% + 0.5rem); translate: -50%; width: min(18rem, 70vw); display: grid; gap: 0.25rem; padding: 1rem; background: var(--blar); box-shadow: var(--snid); line-height: 1.5; }
+.sn .b-lad__note b { color: var(--gull); } .sn .b-lad__note small { font-size: 1rem; color: var(--dauft); }
+.sn .b-lad--hero .b-lad__note { left: 0; translate: -20%; } .sn .b-lad--fire .b-lad__note { translate: -85%; }
+
+/* ── the death screen: a page that is not there, broke, or could not be reached.
+      The visitor has fallen out under the block, and sees it from the void ── */
+.sn-dauda { overflow: auto; display: grid; place-items: center; padding: 1.5rem; text-align: center; background: linear-gradient(rgb(90 0 0 / 0.5), rgb(60 4 10 / 0.86) 62%), url('/sneid/breid-nott-1200.webp') 50% -4svh / max(130vw, 110svh) auto no-repeat #120509; }
+.sn-dauda__ord { display: grid; justify-items: center; gap: 1rem; max-width: 34rem; text-shadow: 2px 2px 0 #2a0606; }
+.sn-dauda h1 { font-size: 4rem; line-height: 1.1; text-shadow: 8px 8px 0 #2a0606; }
+.sn-dauda b { color: #ffff55; }
+.sn-dauda__text { line-height: 1.5; }
+.sn-dauda__takkar { display: grid; gap: 0.75rem; width: min(25rem, 100%); margin-top: 1rem; }
+
+/* ── a big screen ──────────────────────────────────────────────────────── */
+@media (min-width: 1800px) and (min-height: 960px) {
+  .sn { --kantur: 3rem; }
+  .sn-dyr { grid-template-columns: repeat(3, 14rem); }
+}
+/* ── a laptop low on height, a tablet on its side ──────────────────────── */
+/* where the block reaches up beside the title, the title is smaller */
+@media (max-height: 1040px) and (min-aspect-ratio: 4/5) { .sn-titill h1 { font-size: 1.5rem; line-height: 2rem; text-shadow: 2px 2px 0 rgb(14 24 58 / 0.6); } }
+@media (max-width: 1180px), (max-height: 740px) {
+  .sn-titill h1 { font-size: 1.5rem; line-height: 2rem; text-shadow: 2px 2px 0 rgb(14 24 58 / 0.6); }
+  .sn { --kantur: calc(1.25rem + var(--safe-left)); } .sn-titill, .sn-horn { top: calc(1.25rem + var(--safe-top)); } .sn-horn, .sn-fotur { right: calc(1.25rem + var(--safe-right)); } .sn-fotur { bottom: calc(1rem + var(--safe-bottom)); }
+  .sn-dyr { grid-template-columns: repeat(3, auto); } .sn .sn-dyr a { min-height: 2.75rem; padding: 0.25rem 0.875rem 0; align-content: center; } .sn-dyr strong { font-size: 1rem; line-height: 2.25rem; } .sn-dyr a > span:last-child { display: none; } .sn-dyr em { vertical-align: 0; }
+  .sn-spjald { width: min(21rem, 38vw); } .sn-spjald > img { height: min(11rem, 26svh); }
+  .sn-jardlag span:not(.sn-ic) { display: none; } .sn .sn-jardlag > * { padding: 0 0.625rem; } .sn .sn-jardlag > [aria-current] span { display: block; }
+}
+@media (max-width: 1180px) { .sn-rumnafn { display: none; } }
+
+/* ── a screen on its end: the narrow cut (Kubbur.tsx, NARROW) ──────────── */
+@media (max-aspect-ratio: 4/5) {
+  .sn {
+    --bh: 240; --bb: 240; --ofan: calc(13.25rem + var(--safe-top)); --nedan: calc(12.5rem + var(--safe-bottom)); --kantur: 1rem;
+    --e: min(100vw / 238, (100svh - var(--ofan) - var(--nedan) + 2rem) / 238);
+    --vx: calc((100vw - var(--bb) * var(--e)) / 2);
+    --vy: calc(var(--ofan) + (100svh - var(--ofan) - var(--nedan) - var(--bh) * var(--e)) / 2);
+  }
+  .sn-svid :is(.sn-op, .sn-nafn, .sn-inni) { --u: var(--mu); --v: var(--mv); --w: var(--mw); --l: var(--ml, 0); --o: var(--mo, 0); } .er-nar .sn-nafn { --l: min(var(--ml, 0), 18); } .sn .sn-op { --h: var(--mh); }
+  .sn .sn-nafn { padding-top: 0.75rem; }
+  .er-bara-breid { display: none !important; } .er-bara-mjo { display: block !important; }
+  .er-seint-breid { display: block; } .er-seint-mjo { display: none !important; } .er-nar .er-seint-mjo { display: block !important; }
+  .sn-titill { top: calc(1rem + var(--safe-top)); right: 1rem; } .sn-titill h1 { font-size: 1.5rem; line-height: 1.875rem; text-shadow: 2px 2px 0 rgb(14 24 58 / 0.6); }
+  .sn .sn-vistfang { margin-top: 0.75rem; }
+  .sn-horn { top: calc(5.5rem + var(--safe-top)); left: 1rem; right: 1rem; display: block; } .sn .sn-horn__meira { position: absolute; right: 0; top: 3.5rem; }
+  .sn-stada { position: absolute; left: 0; top: 3.375rem; justify-items: start; text-align: left; line-height: 1.375rem; } .sn-stada__rod { justify-content: flex-start; }
+  /* a night planned is a line more, and the block makes room for it */
+  .er-kvold { --ofan: calc(15.75rem + var(--safe-top)); } .sn-stada__kvold { line-height: 1.625rem; } .sn-stada__kvold i { display: none; } .sn-stada a { white-space: nowrap; }
+  .sn-fotur { left: 0.75rem; right: 0.75rem; bottom: calc(0.75rem + var(--safe-bottom)); flex-direction: column-reverse; align-items: stretch; gap: 0.5rem; }
+  .sn-fotur__timi { width: auto; } .sn-timi { padding: 0.625rem 0.875rem 0; }
+  .sn-dyr { grid-template-columns: repeat(3, 1fr); gap: 0.375rem; } .sn .sn-dyr a { min-height: 2.75rem; padding: 0.125rem 0.25rem 0; text-align: center; grid-template-columns: 1fr; align-content: center; justify-items: center; } .sn-dyr strong { font-size: 1rem; line-height: 1.25rem; } .sn-dyr a > span:last-child { display: none; } .sn-dyr em { margin-left: 0.25rem; padding: 0 0.25rem; }
+  /* there is no room for the chat to print by itself; it is opened from Meira */
+  .sn .b-chat:not(.is-open) { display: none; } .sn .b-chat.is-open { position: fixed; z-index: 5; top: auto; left: 0.75rem; right: 0.75rem; bottom: calc(0.75rem + var(--safe-bottom)); width: auto; max-width: none; max-height: 60svh; box-shadow: 0 0 0 3px #0b0f1c; background: rgb(8 10 20 / 0.9); }
+  /* two fingers do what the buttons do; only the way back out is needed */
+  .sn-naerni { display: none; } .er-naer .sn-naerni { display: grid; } .sn .sn-naerni button:first-child { display: none; }
+  .sn-spjald { left: 0.75rem; right: 0.75rem; top: auto; bottom: calc(0.75rem + var(--safe-bottom)); width: auto; transform: none; } .sn-spjald > img { height: min(12rem, 24svh); }
+  .sn-spjald__ord { padding: 0.75rem 1rem 0; } .sn-spjald > .sn-rod { padding: 0.75rem 1rem 1rem; }
+  .er-a-stad :is(.sn-fotur, .sn-stada) { visibility: hidden; }
+  .sn-meira { left: 0.75rem; right: 0.75rem; top: calc(12.25rem + var(--safe-top)); width: auto; }
+  .sn-himinn .sn-sky--2 { display: none; } .sn-sky--1 { right: -3rem; top: 21svh; width: 11rem; height: 6.7rem; } .sn-sky--3 { bottom: 15svh; width: 12rem; height: 6.2rem; } .sn-sol, .sn-tungl { width: 3rem; height: 3rem; margin: -1.5rem; transform: translate(calc(71vw + var(--ax) * 38vw), calc(var(--ay) * 34rem)); } .sn-sol { box-shadow: 0 0 0 4px #ffe98a, 0 0 0 8px rgb(255 233 138 / 0.35); } .sn-tungl { background-size: 0.75rem 0.75rem, 0.5rem 0.75rem; background-position: 0.75rem 0.5rem, 1.75rem 1.5rem; }
+  /* the rock under the letters is too narrow for it here */
+  .sn .sn-upphropun { display: none; }
+  .sn .b-lad { --u: 120; --v: 62; } .sn .b-lad--fire { --u: 158; --v: 176; } .sn .b-lad--hero { --u: 32; --v: 112; } .sn .b-lad__who svg { width: 1.25rem; height: 1.75rem; }
+  .sn-jardlag { left: 0; right: 0; transform: none; gap: 0.125rem; padding-inline: 0.25rem; justify-content: space-between; } .sn .sn-jardlag > * { flex: 1; justify-content: center; padding: 0; gap: 0; } .sn .sn-jardlag > [aria-current] span:not(.sn-ic) { display: none; } .sn-jardlag em { position: absolute; right: 0; top: -0.25rem; }
+  .sn-dauda h1 { font-size: 3rem; text-shadow: 6px 6px 0 #2a0606; } .sn-dauda { background-size: auto, 220vw auto; background-position: 0 0, 50% 6svh; }
+}
+/* a short phone: the words draw closer together, and the names wait until the view is near */
+@media (max-aspect-ratio: 4/5) and (max-height: 700px) { .sn { --ofan: calc(9.5rem + var(--safe-top)); } .sn.er-kvold { --ofan: calc(11.75rem + var(--safe-top)); } .sn-titill h1 { font-size: 1rem; line-height: 1.25rem; } .sn .sn-vistfang { margin-top: 0.5rem; } .sn-horn { top: calc(3.75rem + var(--safe-top)); } .sn-nofn .sn-nafn { display: none !important; } .er-nar .sn-nofn .sn-nafn:not(.er-bara-breid) { display: block !important; } }
+/* a phone on its side */
+@media (max-height: 540px) and (min-aspect-ratio: 4/5) {
+  .sn-nofn .sn-nafn, .sn .sn-upphropun { display: none; } .er-nar .sn-nofn .sn-nafn { display: block; }
+  .sn-titill h1 { font-size: 1rem; line-height: 1.375rem; } .sn .sn-vistfang { margin-top: 0.5rem; } .sn-fotur__timi { width: 16rem; } .sn-naerni { display: none; }
+  .sn-dyr { grid-template-columns: repeat(2, auto); gap: 0.375rem; } .sn .b-chat { display: none; }
+  .sn-spjald { top: 0.75rem; bottom: 0.75rem; transform: none; width: 19rem; overflow: auto; } .sn-spjald > img { height: 7rem; }
+  .sn-meira { top: 0.75rem; max-height: calc(100svh - 1.5rem); overflow: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sn *, .sn *::before { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .sn-sky { animation: none; }
+  .sn .b-chat__line { animation-duration: 0.01ms, 0.01ms !important; }
+}

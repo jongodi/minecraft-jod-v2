@@ -1,0 +1,156 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { DEFAULT_CONFIG } from '@/lib/map-types';
+import { PLATES } from '@/components/badlands/data';
+import { hourIn, roofAt } from '@/lib/home-data';
+import { LJOS, RUM, TILE, birta, innan, klukka, ljosin, mal, midja, namedIn, nofn, op, opensAt, stadir, varpa, way, type Snid } from '../rum';
+
+const CUTS: Snid[] = ['breid', 'mjo'];
+/* the town's own places, as the map's editor has them */
+const TOWN: [number, string, number, number, number][] = [
+  [6, 'Seyðaturninn', -7015, 94, -8903],
+  [7, 'Feneyjar', -6781, 84, -8842],
+  [8, 'Ráðhúsið', -6846, 62, -8922],
+  [9, 'Þorpið', -6935, 64, -8933],
+  [10, 'Blöðruparadís', -6989, 164, -8861],
+  [11, 'Nýibær', -6918, 66, -8928],
+  [12, 'Vitinn', -6657, 64, -8825],
+  [13, 'Blómasafn', -6728, 79, -8828],
+  [14, 'Dýragarður', -6919, 69, -8855],
+  [15, 'Bankinn', -6826, 67, -8873],
+  [16, 'Höfðasetur', -6797, 64, -9034],
+  [17, 'Goðasetur', -7007, 62, -8929],
+];
+const map = { ...DEFAULT_CONFIG, locations: TOWN.map(([id, label, x, y, z]) => ({ ...DEFAULT_CONFIG.locations[0], id, label, world: { x, y, z } })) };
+const all = stadir({ map, plates: PLATES, pinned: {}, roofAt });
+
+describe('what a hash opens', () => {
+  it('opens the room it names, the portal and the drawer', () => {
+    expect(opensAt('#taflan', '/')).toBe('taflan');
+    expect(opensAt('#hillan', '/')).toBe('hillan');
+    expect(opensAt('#flug', '/')).toBe('flug');
+    expect(opensAt('#meira', '/')).toBe('meira');
+  });
+  it('keeps the older names: the drawer, and the room the crew had, which is the night on a night\'s address', () => {
+    expect(opensAt('#birgdir', '/')).toBe('meira');
+    expect(opensAt('#hopur', '/')).toBe('eftirlyst');
+    expect(opensAt('#hopur', '/kvold')).toBe('kvold');
+    expect(opensAt('#hopur', '/kvold/abc')).toBe('kvold');
+  });
+  it('opens nothing for no hash, one it does not know, or the world, which is the page itself', () => {
+    for (const h of ['', '#', '#top', '#heimur', '#vistfang', '#%E0']) expect(opensAt(h, '/')).toBeNull();
+  });
+});
+
+describe('the place an address names', () => {
+  it('reads both kinds of link', () => {
+    expect(namedIn('/stadur/6', '')).toBe(6);
+    expect(namedIn('/', '?stadur=7')).toBe(7);
+    expect(namedIn('/', '')).toBeNull();
+    expect(namedIn('/', '?stadur=x')).toBeNull();
+  });
+  it('takes a print the crew pinned where the album has no picture', () => {
+    const bare = { ...DEFAULT_CONFIG, locations: [{ ...DEFAULT_CONFIG.locations[0], photoId: '' }] };
+    const print = { id: 'p', filename: '/api/blob/x.webp', caption: '', uploadedAt: '', takenAt: null, username: 'joenana', entryId: 'e' };
+    expect(stadir({ map: bare, plates: PLATES, pinned: { 1: { count: 1, prints: [print] } } })[0].photo).toBe('/api/blob/x.webp');
+    expect(stadir({ map: bare, plates: PLATES, pinned: {} })[0].photo).toBeNull();
+  });
+});
+
+describe('the rooms in the block', () => {
+  it('has a mouth inside the picture for every room and the portal, in both cuts, and no two of them overlap', () => {
+    for (const s of CUTS) {
+      const g = mal(s), mouths = [...RUM.map(r => r.id), 'gatt' as const].map(id => ({ id, o: op(s, id), m: midja(op(s, id)) }));
+      for (const { m } of mouths) { expect(m.u).toBeGreaterThan(0); expect(m.u).toBeLessThan(g.pw); expect(m.v).toBeGreaterThan(0); expect(m.v).toBeLessThan(g.ph); }
+      for (const a of mouths) for (const b of mouths) {
+        if (a.id === b.id) continue;
+        expect(Math.abs(a.m.u - b.m.u) >= (a.o.w + b.o.w) / 2 || Math.abs(a.m.v - b.m.v) >= (a.o.h + b.o.h) / 2, `${s}: ${a.id} and ${b.id}`).toBe(true);
+      }
+    }
+  });
+  it('knows which way each lies from another', () => {
+    expect(way('taflan', 'eftirlyst')).toBe('h');
+    expect(way('kvold', 'taflan')).toBe('v');
+    expect(way('taflan', 'hillan')).toBe('n');
+    expect(way('einvigi', 'kvold')).toBe('u');
+  });
+});
+
+describe('where a point of the world falls in the picture', () => {
+  it('puts the corners of the cut on the picture, south and west in front of north and east', () => {
+    for (const s of CUTS) {
+      const g = mal(s), at = (x: number, z: number, y = 62) => varpa(s, { x: g.x + x, y, z: g.z + z });
+      const front = at(g.ex, g.d), back = at(g.w, 0), left = at(g.ex, 0), right = at(g.w, g.d);
+      expect(front.v).toBeGreaterThan(back.v);
+      expect(left.u).toBeLessThan(front.u);
+      expect(right.u).toBeGreaterThan(front.u);
+      expect(at(g.ex, g.d, -64).v).toBeLessThan(g.ph);
+      expect(left.u).toBeGreaterThanOrEqual(0);
+      expect(right.u).toBeLessThanOrEqual(g.pw);
+    }
+  });
+  it('rises straight up with height', () => {
+    const low = varpa('breid', { x: -6800, y: 62, z: -8900 }), high = varpa('breid', { x: -6800, y: 162, z: -8900 });
+    expect(high.u).toBe(low.u);
+    expect(low.v - high.v).toBeCloseTo(83.9, 0);
+  });
+  it('leaves out what is off the block', () => {
+    expect(innan('breid', { x: 9607, z: 4364 })).toBe(false);
+    expect(innan('mjo', { x: -6657, z: -8825 })).toBe(false);
+    expect(innan('breid', { x: -6657, z: -8825 })).toBe(true);
+    expect(roofAt({ x: 9607, z: 4364 })).toBeNull();
+  });
+});
+
+describe('the names over the roofs', () => {
+  it('lays no two shown from afar over each other, and keeps each plate on the picture', () => {
+    for (const s of CUTS) {
+      const wide = (id: number) => all.find(p => p.id === id)!.name.length * (s === 'breid' ? 4.4 : 5.9);
+      const shown = nofn(s, all).filter(n => !n.late).map(n => ({ n, mid: n.u + n.o, half: wide(n.id) / 2, top: n.v - n.l }));
+      expect(shown.length).toBeGreaterThan(4);
+      for (const a of shown) {
+        expect(a.mid - a.half).toBeGreaterThanOrEqual(0);
+        expect(a.mid + a.half).toBeLessThanOrEqual(mal(s).pw);
+        for (const b of shown) if (a.n.id !== b.n.id) expect(Math.abs(a.mid - b.mid) >= a.half + b.half || Math.abs(a.top - b.top) >= 11, `${s}: ${a.n.id} and ${b.n.id}`).toBe(true);
+      }
+    }
+  });
+});
+
+describe('the light of the hour', () => {
+  it('is day at noon, sunset at half past six and night at midnight', () => {
+    expect(ljosin(12)).toEqual(['dagur']);
+    expect(ljosin(18.5)).toEqual(['solsetur']);
+    expect(ljosin(0)).toEqual(['nott']);
+    expect(ljosin(23.75)).toEqual(['nott']);
+    expect(ljosin(17)).toEqual(['dagur', 'solsetur']);
+    expect(ljosin(20)).toEqual(['solsetur', 'nott']);
+  });
+  it('never jumps: a quarter of an hour changes it a little', () => {
+    for (let t = 0; t < 23.75; t += 0.25) {
+      const a = birta(t), b = birta(t + 0.25);
+      if (a.nott < 1 || b.nott < 1) expect(Math.abs(a.solsetur - b.solsetur)).toBeLessThanOrEqual(0.2);
+      expect(Math.abs(a.nott - b.nott)).toBeLessThanOrEqual(0.2);
+    }
+  });
+  it('writes the clock, and keeps the hour of Reykjavík', () => {
+    expect(klukka(9.75)).toBe('09:45');
+    expect(klukka(0)).toBe('00:00');
+    expect(klukka(23.999)).toBe('00:00');
+    expect(hourIn(Date.UTC(2026, 6, 1, 13, 30))).toBe(13.5);
+  });
+});
+
+describe('the pictures', () => {
+  it('has every one the page can ask for', () => {
+    const missing: string[] = [];
+    const want = (f: string) => { if (!existsSync(join(process.cwd(), 'public/sneid', f))) missing.push(f); };
+    for (const s of CUTS) for (const l of LJOS) {
+      for (const w of mal(s).widths) want(`${s}-${l}-${w}.webp`);
+      for (const n of mal(s).tiles) want(`${s}/${l}/${Math.floor(n / 100)}-${n % 100}.webp`);
+    }
+    expect(missing).toEqual([]);
+    expect(TILE).toBeGreaterThan(0);
+  });
+});

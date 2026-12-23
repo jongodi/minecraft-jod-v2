@@ -178,13 +178,14 @@ const nextConfig = {
         source: `/kort/:id(${BASE_ID})/assets/:path*`,
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },
-      /* The flight's stills, the town's lights and the map's still are asked
-         for with the sync that made them in ?v= (map-flight.ts, data.ts), so
+      /* The flight's stills, the town's lights, the map's still and the front
+         page's block are asked for with the sync or the drawing that made them
+         in ?v= (map-flight.ts, data.ts, components/sneid/rum.ts), so
          an address with a version never changes, and a return visit had sent
          forty requests back to the server for pictures it already held. Only
          an address that carries its version is kept for good; a bare one keeps
          the default, so a new sync is never answered with an old picture. */
-      ...['/map-flight/:file', '/map-lights-:n(\\d+).webp', '/map-poster.webp'].map(source => ({
+      ...['/map-flight/:file', '/map-lights-:n(\\d+).webp', '/map-poster.webp', '/sneid/:path*'].map(source => ({
         source,
         has: [{ type: 'query', key: 'v' }],
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],

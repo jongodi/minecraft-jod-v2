@@ -1,7 +1,7 @@
 'use client';
 
 import '@/app/badlands.css';
-import Umgjord from '@/components/hendi/Umgjord';
+import Umgjord from '@/components/sneid/Umgjord';
 import '@/app/board.css';
 import '@/app/wall.css';
 import { useEffect, useMemo, useState } from 'react';
@@ -131,7 +131,7 @@ export default function RollCall({ initialPlayers, initialCrew = null, initialNi
   const mostRow = most ? (players ?? []).find(p => p.username.toLowerCase() === most) : undefined;
 
   return (
-    <Umgjord held="eftirlyst">
+    <Umgjord here="eftirlyst">
       <main id="efni" className="b-wrap b-page">
         {staleLink && (
           <p className="w-welcome" role="status">Þessi innskráningartengill er útrunninn eða þegar notaður. Fáðu nýjan í pósti undir „Þetta er ég“ á veggnum þínum, eða hjá stjórnandanum.</p>

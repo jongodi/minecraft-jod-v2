@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Hendi from '@/components/hendi/Hendi';
+import Sneid from '@/components/sneid/Sneid';
 import { baseLinks } from '@/lib/bluemap-bases';
 import { loadHomeData } from '@/lib/home-data';
 import { nightMetadata, sharedNight } from '@/lib/night-share';
@@ -18,5 +18,5 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Kvold() {
   const initial = await loadHomeData();
-  return <Hendi bases={baseLinks()} initial={initial} />;
+  return <Sneid bases={baseLinks()} initial={initial} />;
 }

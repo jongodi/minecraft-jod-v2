@@ -14,7 +14,7 @@ export default function OfflinePage() {
     <LostScreen
       title="Tengingin rofnaði"
       cause="Sambandið við JOÐ slitnaði."
-      actions={<Link href="/" className="h-hnappur">Aftur í heiminn</Link>}
+      actions={<Link href="/" className="sn-hnappur">Aftur í heiminn</Link>}
     >
       Tækið nær ekki á netið núna. Reyndu aftur þegar sambandið er komið.
     </LostScreen>

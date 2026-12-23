@@ -1,4 +1,4 @@
-import Hendi from '@/components/hendi/Hendi';
+import Sneid from '@/components/sneid/Sneid';
 import { baseLinks } from '@/lib/bluemap-bases';
 import { loadHomeData } from '@/lib/home-data';
 
@@ -12,5 +12,5 @@ export const revalidate = 30;
 
 export default async function Home() {
   const initial = await loadHomeData();
-  return <Hendi bases={baseLinks()} initial={initial} />;
+  return <Sneid bases={baseLinks()} initial={initial} />;
 }

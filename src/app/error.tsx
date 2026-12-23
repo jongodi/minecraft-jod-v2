@@ -19,10 +19,10 @@ export default function PageError({ error, reset }: { error: Error & { digest?: 
       title="Ljósið slokknaði"
       cause="Eitthvað fór úrskeiðis við að birta síðuna."
       actions={<>
-        <button type="button" className="h-hnappur" onClick={retry}>Reyna aftur</button>
+        <button type="button" className="sn-hnappur" onClick={retry}>Reyna aftur</button>
         {/* a whole new load, not the router: what broke may be the page's own state */}
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-        <a href="/" className="h-hnappur">Titilskjár</a>
+        <a href="/" className="sn-hnappur">Titilskjár</a>
       </>}
     >
       Reyndu aftur, eða farðu aftur í sólsetrið og komdu síðar.

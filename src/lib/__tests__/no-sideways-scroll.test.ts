@@ -19,8 +19,9 @@ describe('no sideways scroll', () => {
     expect(rule(css('globals.css'), 'html')).toMatch(/overflow-x:\s*hidden/);
   });
 
-  it('the front page and the world behind the others stand still in the screen and hide what leaves them', () => {
-    expect(rule(css('hendi.css'), '.h')).toMatch(/position:\s*fixed[\s\S]*overflow:\s*hidden/);
-    expect(rule(css('umgjord.css'), '.u-heimur')).toMatch(/position:\s*fixed/);
+  it('the front page stands still in the screen and hides what leaves it, and the ground behind the others ends where they do', () => {
+    expect(rule(css('sneid.css'), '.sn')).toMatch(/position:\s*fixed[\s\S]*overflow:\s*hidden/);
+    expect(rule(css('umgjord.css'), '.u')).toMatch(/position:\s*relative/);
+    expect(rule(css('umgjord.css'), '.u-jord')).toMatch(/position:\s*absolute;\s*inset:\s*0/);
   });
 });

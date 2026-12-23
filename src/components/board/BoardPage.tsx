@@ -1,7 +1,7 @@
 'use client';
 
 import '@/app/badlands.css';
-import Umgjord from '@/components/hendi/Umgjord';
+import Umgjord from '@/components/sneid/Umgjord';
 import type { BoardFilter, BoardResponse } from '@/lib/board-types';
 import { seedSession, type CrewSessionSeed } from '@/components/badlands/hooks';
 import Board from './Board';
@@ -16,7 +16,7 @@ export default function BoardPage({ initial, session, initialFilter, drawn, nigh
   /* who the server found looking, so a member's slot is in the markup */
   seedSession(session);
   return (
-    <Umgjord held="taflan">
+    <Umgjord here="taflan">
       <main id="efni" className="b-wrap b-page t-page">
         <div className="b-page__head t-page__head">
           <div>

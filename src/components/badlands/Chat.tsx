@@ -208,6 +208,13 @@ function Chat({ active, covered, server, onOpen }: Props) {
     return () => window.removeEventListener('keydown', onKey, true);
   }, [open, covered, toggle]);
 
+  /* the same from a button elsewhere on the page, for whoever has no T to press (Meira.tsx) */
+  useEffect(() => {
+    const onChat = () => setOpen(true);
+    window.addEventListener('jod:chat', onChat);
+    return () => window.removeEventListener('jod:chat', onChat);
+  }, []);
+
   const lines: Printed[] = open ? log.map(line => ({ line, key: keyOf(line), inMs: 0, outMs: 0, until: Infinity })) : shown;
   const held = open ? 0 : Math.max(0, lines.length - most);
   const visible = open ? lines : lines.slice(-most);
