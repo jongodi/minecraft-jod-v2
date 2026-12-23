@@ -2,7 +2,7 @@
 
 import '@/app/hendi.css';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import type { BaseLink } from '@/lib/base-links';
 import type { HomeData } from '@/lib/home-data';
@@ -29,7 +29,7 @@ import Sjon, { heimsmynd, type Utsyni } from './Sjon';
 import Stada from './Stada';
 import StoraKort from './StoraKort';
 import Upphropun from './Upphropun';
-import { HLUTIR, beside, hlutur, namedIn, opensAt, stadir, startAt, type HlutId, type OpnId, type Stadur } from './hlutir';
+import { HLUTIR, KORT_STORT, beside, hlutur, namedIn, opensAt, startAt, type HlutId, type OpnId, type Stadur } from './hlutir';
 
 /* Each window is a file of its own, fetched when it is opened, or a moment
    before, when the pointer comes to its slot. */
@@ -82,9 +82,8 @@ export default function Hendi({ bases, initial, place }: HendiProps) {
   const calm = useReducedMotionPref();
   const news = useBoardNews();
   useTabLantern(server);
-  const { nights, plates, packs, facts } = initial;
+  const { nights, plates, places, packs, facts } = initial;
 
-  const places = useMemo(() => stadir(initial), [initial]);
   const [at, setAt] = useState(() => startAt(places, place));
   const [plate, setPlate] = useState(0);
   const [held, setHeld] = useState<HlutId>('heimur');
@@ -228,6 +227,11 @@ export default function Hendi({ bases, initial, place }: HendiProps) {
     const go = () => setAwake(true);
     if (w.requestIdleCallback) w.requestIdleCallback(go, { timeout: 2500 }); else setTimeout(go, 1200);
   }, []);
+  /* the hands and the map they raise, so it comes up at the first tap */
+  useEffect(() => {
+    if (!awake) return;
+    for (const src of ['/hendi/hendur.webp', KORT_STORT.src]) { const i = new Image(); i.fetchPriority = 'low'; i.src = src; }
+  }, [awake]);
   useEffect(() => {
     if (!travelled) return;
     for (const step of [1, -1]) {
@@ -247,7 +251,7 @@ export default function Hendi({ bases, initial, place }: HendiProps) {
     <div ref={root} className={`h${open ? ` er-opid er-${open}` : ''}${windowed ? ' er-gluggi' : ''}${travelled ? ' er-farid' : ''}`}>
       <div className="h-sjon"><Sjon view={view} /></div>
       {effects && !calm && awake && open !== 'flug' && <Himinn nights={nights} snow={season.snow} fireworks={season.fireworks} list={server.online ? server.list : []} />}
-      <NightTitle nights={nights} />
+      {awake && <NightTitle nights={nights} />}
 
       <main id="efni">
         <div className="h-efri">
@@ -287,17 +291,17 @@ export default function Hendi({ bases, initial, place }: HendiProps) {
         {open === 'myndir' && <Myndir plates={plates} at={plate} onTurn={flettaMynd} onClose={loka} />}
         {open === 'einvigi' && <Einvigi onClose={loka} />}
         {open === 'birgdir' && <Birgdir held={held} onTake={nota} onClose={loka} />}
-        {open === 'flug' && <Flug server={server} to={flight.to} follow={flight.follow} onClose={loka}
+        {open === 'flug' && <Flug server={server} bases={bases} to={flight.to} follow={flight.follow} onClose={loka}
           onPlace={id => { const i = places.findIndex(s => s.id === id); if (i >= 0) { setAt(i); setTravelled(true); } }} />}
       </main>
 
       {/* the day's Yule Lad hides in one of three spots */}
-      {open === null && (['mesa', 'fire', 'hero'] as const).map(spot => <YuleLad key={spot} season={season} spot={spot} />)}
+      {awake && open === null && (['mesa', 'fire', 'hero'] as const).map(spot => <YuleLad key={spot} season={season} spot={spot} />)}
       <p className="h-heiti" aria-live="polite">{hlutur(held).name}</p>
       <Belti held={held} counts={{ taflan: news.count ?? 0, hillan: packs, myndir: plates.length }} haus={poster ? <Haus /> : undefined}
         onUse={nota} onNear={warm} more={open === 'birgdir'} onMore={() => (open === 'birgdir' ? loka() : opna('birgdir'))} />
       <ToastHost />
-      <AdvancementToasts />
+      {awake && <AdvancementToasts />}
     </div>
   );
 }

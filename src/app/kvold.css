@@ -12,7 +12,7 @@
 .h-gluggi--kvold .b-night--none > .b-btn { grid-column: 1 / -1; justify-self: start; }
 .h-gluggi--kvold .b-night__kicker { color: #7a2413; }
 .h-gluggi--kvold .b-night__title { font-size: 1.5rem; line-height: 1.25; color: #000; }
-.h-gluggi--kvold .b-note { color: #45454b; }
+.h-gluggi--kvold .b-note { color: #3f3f45; }
 .h-gluggi--kvold q { quotes: '„' '“'; }
 .h-gluggi--kvold .b-link { text-decoration: underline; text-underline-offset: 0.25em; color: #26262b; padding-block: 0.25rem; }
 .h-gluggi--kvold .b-err { color: #9c1c0c; }
@@ -68,7 +68,7 @@
 .h-gluggi--kvold .b-railwrap__arrow { display: none; }
 .h .h-gluggi--kvold .b-annall__fire { flex: 0 0 8.5rem; display: grid; justify-items: center; align-content: end; gap: 0.25rem; padding: 0.75rem 0.5rem; background: var(--panell); box-shadow: var(--inn); text-align: center; }
 .h .h-gluggi--kvold .b-annall__fire.is-on { background: #dcdce1; }
-.h-gluggi--kvold .b-annall__sub { color: #45454b; }
+.h-gluggi--kvold .b-annall__sub { color: #3f3f45; }
 .h-gluggi--kvold .w-note-card { flex: 0 0 12rem; background: #c6c6ca; padding: 0.5rem; display: grid; gap: 0.5rem; }
 .h-gluggi--kvold .w-note-card img { width: 100%; height: 6.5rem; object-fit: cover; }
 .h-gluggi--kvold .w-note-card__who { display: flex; align-items: center; gap: 0.5rem; } .h-gluggi--kvold .w-note-card__who img { width: 16px; height: 16px; } .h-gluggi--kvold .w-note-card__who b { font-weight: 400; }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { baseUrl, type BaseLink } from '@/lib/base-links';
 import { FLIGHT } from '@/lib/map-flight';
 import PlayerHead from '@/components/badlands/PlayerHead';
 import { CREW, MAP_POSTER, MAP_URL } from '@/components/badlands/data';
@@ -24,6 +25,8 @@ type Message = { source?: string; type?: string; tiles?: number; of?: number; id
 
 interface Props {
   server: ServerState;
+  /** the other bases, each with a 3D map of its own */
+  bases: readonly BaseLink[];
   /** fly on to this place once the world is there */
   to: Stadur | null;
   /** and keep with this friend */
@@ -36,7 +39,7 @@ interface Props {
 /** Fljúga um heiminn: the whole screen is the 3D world. The rocket carries
     the visitor down from high over the land while the live map loads, and it
     takes over where the flight lands. */
-export default function Flug({ server, to, follow, onPlace, onClose }: Props) {
+export default function Flug({ server, bases, to, follow, onPlace, onClose }: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
   const film = useRef<HTMLCanvasElement>(null);
   const close = useRef<HTMLButtonElement>(null);
@@ -139,6 +142,7 @@ export default function Flug({ server, to, follow, onPlace, onClose }: Props) {
           <button key={n} type="button" className="h-hnappur h-hnappur--haus" aria-pressed={with_ === n} aria-label={with_ === n ? `Hætta að elta: ${n}` : `Elta: ${n}`}
             onClick={() => { if (with_ === n) { jod()?.unfollow(); setWith(null); } else keep(n); }}><PlayerHead name={n} size={24} alt="" /></button>
         ))}
+        {open && bases.map(b => <a key={b.id} className="h-hnappur h-flug__annad" href={baseUrl(b.id)}>{b.name}</a>)}
       </div>
       <p className="h-flug__ord" role="status">{note || (with_ ? `Fylgi: ${with_}` : '')}</p>
     </section>

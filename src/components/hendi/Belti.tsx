@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import type Link from 'next/link';
 import Mynd from './Mynd';
 import { HLUTIR, type HlutId } from './hlutir';
 
@@ -21,10 +21,12 @@ interface Props {
   more?: boolean;
   /** on the pages beside the front page each slot is a link to where it leads */
   href?: (id: HlutId) => string | null;
+  /** next/link, handed in by those pages: the front page has no use for it and need not carry it */
+  link?: typeof Link;
 }
 
 /** The hotbar: the site's menu, on every page, one slot to a key. */
-export default function Belti({ held, counts = {}, haus, onUse, onNear, onMore, more = false, href }: Props) {
+export default function Belti({ held, counts = {}, haus, onUse, onNear, onMore, more = false, href, link: To }: Props) {
   /* on a phone the fifth slot is what was last taken out of the inventory */
   const at = HLUTIR.findIndex(h => h.id === held);
   const fifth = at >= FIMM ? at : FIMM;
@@ -45,8 +47,8 @@ export default function Belti({ held, counts = {}, haus, onUse, onNear, onMore, 
           {n > 0 && <span className={`h-holf__tala${h.id === 'taflan' ? ' h-holf__tala--ny' : ''}`} aria-hidden="true">{n}</span>}
         </>;
         const to = href?.(h.id);
-        return to
-          ? <Link key={h.id} {...all} href={to} prefetch={false} aria-current={h.id === held ? 'page' : undefined}>{inner}</Link>
+        return to && To
+          ? <To key={h.id} {...all} href={to} prefetch={false} aria-current={h.id === held ? 'page' : undefined}>{inner}</To>
           : <button key={h.id} {...all} type="button" aria-pressed={h.id === held} onClick={() => onUse(h.id)}>{inner}</button>;
       })}
       <button type="button" className="h-holf h-holf--meira" aria-label="Birgðir" aria-expanded={more} onClick={onMore}><i /><i /><i /></button>

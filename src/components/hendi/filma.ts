@@ -1,14 +1,17 @@
 /* The way down into the world, as a film: the stills map:flight took from
    high over the land down to the start view of the 3D map, each drawn where
    the camera between it and the next would have seen it (src/lib/map-flight.ts),
-   so a third of them make an even flight. Drawn on a canvas once they are
+   so half of them make an even flight. Drawn on a canvas once they are
    here; the live map loads behind it and takes over where it lands. */
 import { cameraAt, cover, easeFlight, flightFrame, flightShape, warp, type Flight, type FlightShape } from '@/lib/map-flight';
 
-const EVERY = 3;
+const EVERY = 2;
 const FLIGHT_MS = 4200;
+/* The next still comes in over the middle of the way to it, not all along it:
+   two of them half through each other show every tower twice. */
+const fade = (f: number) => { const t = Math.min(1, Math.max(0, (f - 0.3) / 0.4)); return t * t * (3 - 2 * t); };
 
-/** Which of the stills are fetched: every third, and always the last. */
+/** Which of the stills are fetched: every other one, and always the last. */
 export function stills(frames: number, every = EVERY): number[] {
   const out: number[] = [];
   for (let n = 0; n < frames - 1; n += every) out.push(n);
@@ -34,8 +37,12 @@ export async function filma(canvas: HTMLCanvasElement, flight: Flight, { signal,
   if (signal.aborted) return;
   const ctx = canvas.getContext('2d', { alpha: false });
   if (!ctx) return;
-  const size = () => { canvas.width = Math.round(canvas.clientWidth); canvas.height = Math.round(canvas.clientHeight); };
-  size();
+  canvas.width = Math.round(canvas.clientWidth);
+  canvas.height = Math.round(canvas.clientHeight);
+  /* the stills are cut out of their sky, so the land hangs in one night all the way down */
+  const sky = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  sky.addColorStop(0, '#0a0f22');
+  sky.addColorStop(1, '#3a3350');
   const put = (k: number, look: readonly number[], d: number, alpha: number) => {
     const w = warp(set.shots[list[k]], look, d, set.width, set.height);
     const c = cover(canvas.width, canvas.height, set.width, set.height), s = c.width / set.width;
@@ -53,8 +60,11 @@ export async function filma(canvas: HTMLCanvasElement, flight: Flight, { signal,
       while (k < list.length - 2 && at >= list[k + 1]) k++;
       const f = Math.min(1, (at - list[k]) / (list[k + 1] - list[k]));
       const cam = cameraAt(set.shots[list[k]], set.shots[list[k + 1]], f);
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
       put(k, cam.look, cam.d, 1);
-      if (f > 0) put(k + 1, cam.look, cam.d, f);
+      if (fade(f) > 0) put(k + 1, cam.look, cam.d, fade(f));
       if (p < 1) requestAnimationFrame(step); else end();
     };
     requestAnimationFrame(step);

@@ -13,9 +13,11 @@ const DROP_MS = 110;
 const at = (g: { x: number; y: number; w: number; h?: number }) =>
   ({ '--x': g.x, '--y': g.y, '--w': g.w, '--h': g.h ?? g.w }) as React.CSSProperties;
 
+/* Asked for at a little over half the size it is drawn at: it is flat colours
+   on a four pixel arm, and the small file is a quarter of the large one. */
 const Armur = () => (
   // eslint-disable-next-line @next/next/no-img-element
-  <img className="h-p" src="/hendi/hond.webp" alt="" width={1063} height={1419} style={at(GEOM.hond)} draggable={false} fetchPriority="high" />
+  <img className="h-p" src="/hendi/hond.webp" srcSet="/hendi/hond-480.webp 480w, /hendi/hond.webp 1063w" sizes="min(48vh, 58vw)" alt="" width={1063} height={1419} style={at(GEOM.hond)} draggable={false} fetchPriority="high" />
 );
 
 /** The map in one hand: the same map the two hands raise, small, with where the visitor is on it. */
@@ -24,7 +26,7 @@ function Kort({ place }: { place: Stadur | undefined }) {
   return (
     <span className="h-kort">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/hendi/kort-litid.png" alt="" width={192} height={192} draggable={false} fetchPriority="high" />
+      <img src="/hendi/kort-litid.webp" alt="" width={192} height={192} draggable={false} fetchPriority="high" />
       {at && <i className="h-her" style={{ left: `${at.left * 100}%`, top: `${at.top * 100}%` }} />}
     </span>
   );

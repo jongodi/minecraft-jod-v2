@@ -180,11 +180,11 @@
 .h-gluggi--kvold { width: min(48rem, 100vw - 2rem); }
 .h-gluggi__haus { display: flex; align-items: center; gap: 1rem; padding-bottom: calc(3 * var(--u)); }
 .h-gluggi__haus h2 { font-size: 1.5rem; line-height: 2.75rem; flex: 1; white-space: nowrap; }
-.h-gluggi__tala { color: #55555c; text-align: right; line-height: 1.25; }
+.h-gluggi__tala { color: #4a4a51; text-align: right; line-height: 1.25; }
 .h-gluggi__innihald { overflow: auto; overscroll-behavior: contain; min-height: 0; scrollbar-color: #6c6c74 #a9a9ae; padding: var(--u); }
-.h .h-loka { width: 2.75rem; height: 2.75rem; font-size: 1.5rem; line-height: 1; background: #8d8d94; color: #fff; box-shadow: 0 0 0 var(--u) var(--svart), inset var(--u) var(--u) 0 #bcbcc3, inset calc(-1 * var(--u)) calc(-1 * var(--u)) 0 #55555c; }
+.h .h-loka { width: 2.75rem; height: 2.75rem; font-size: 1.5rem; line-height: 1; background: #75757d; color: #fff; box-shadow: 0 0 0 var(--u) var(--svart), inset var(--u) var(--u) 0 #bcbcc3, inset calc(-1 * var(--u)) calc(-1 * var(--u)) 0 #55555c; }
 @media (hover: hover) { .h .h-loka:hover { background: #a8483a; } }
-.h-smatt, .h-tomt { color: #55555c; }
+.h-smatt, .h-tomt { color: #4a4a51; }
 .h-smatt { margin-top: 1rem !important; }
 .h-gluggi .h-holf { background: #8b8b91; box-shadow: inset var(--u) var(--u) 0 #37373d, inset calc(-1 * var(--u)) calc(-1 * var(--u)) 0 #fff; }
 
@@ -200,10 +200,11 @@
 .h-listi__ord { display: grid; line-height: 1.25; }
 .h-listi__ord b { font-weight: 400; color: #000; }
 .h-listi__ord span { color: #7a2413; }
-.h-listi__ord small { font-size: 1rem; color: #4a4a50; }
+.h-listi__ord small { font-size: 1rem; color: #3f3f45; }
 .h-listi__tala { font-size: 1.5rem; color: #000; text-align: right; }
-.h-listi__naest { display: flex; flex-wrap: wrap; gap: 0 1rem; margin-top: 0.5rem !important; color: #4a4a50; }
-.h-listi__naest i { font-style: normal; color: #26262b; }
+.h-listi__naest { display: flex; flex-wrap: wrap; gap: 0 1rem; margin-top: 0.5rem !important; color: #3f3f45; }
+.h-listi__vika { color: #7a2413; }
+.h-listi__vika i, .h-listi__naest i { font-style: normal; color: #26262b; }
 @media (hover: hover) { .h-folk a:hover, .h-listi__rod:hover { background-color: #d6d6dc; } }
 
 /* the chest */
@@ -219,7 +220,7 @@
 .h-birgdir { display: grid; grid-template-columns: 1fr 1fr; gap: var(--u); }
 .h .h-birgdir__rod { width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem; text-align: left; padding-right: 0.75rem; min-height: var(--slot); line-height: 1.25; }
 .h-birgdir__rod[aria-current] { background: #dcdce1 !important; }
-.h-birgdir kbd { font: inherit; color: #6a6a71; }
+.h-birgdir kbd { font: inherit; color: #505057; }
 @media (hover: none) { .h-birgdir kbd { display: none; } }
 @media (hover: hover) { .h .h-birgdir__rod:hover { background: #dcdce1; } }
 .h-birgdir__meira { margin-top: 0.5rem; }
@@ -235,7 +236,7 @@
 .h-bok__sida + .h-bok__sida { box-shadow: inset calc(2 * var(--u)) 0 0 #d8c59b; }
 .h-bok__sida--tom { display: grid; place-items: center; text-align: center; }
 .h-bok__lina + .h-bok__lina { margin-top: 1rem; }
-.h-bok__lina time { display: block; color: #8a6433; margin-bottom: 0.25rem; }
+.h-bok__lina time { display: block; color: #7a5526; margin-bottom: 0.25rem; }
 .h-bok__lina b { font-weight: 400; color: #7a2413; }
 .h-bok__lina p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; overflow-wrap: anywhere; }
 .h-bok__lina img { width: 100%; height: 9rem; object-fit: cover; margin-bottom: 0.5rem; background: #d8c59b; box-shadow: 0 0 0 var(--u) #b09a6c; }
@@ -302,13 +303,13 @@
 .h .b-toast, .b-toast[popover] { position: fixed; inset: calc(1rem + var(--safe-top)) 1rem auto auto; margin: 0; width: min(24rem, 100vw - 2rem); display: flex; align-items: center; gap: 1rem; padding: 1rem; border: 0; background: #212124; color: #fff; font: 400 1rem/1.5 var(--font-jod); text-shadow: none; box-shadow: 0 0 0 3px #000, inset 0 0 0 3px #55555c; animation: h-tilkynning 0.3s steps(6); }
 .b-toast.is-leaving { animation: h-tilkynning 0.3s steps(6) reverse forwards; }
 @keyframes h-tilkynning { from { transform: translateX(110%); } }
-.b-toast .b-paper__nail, .b-toast .b-seal { display: none; }
+.b-toast .b-paper__nail { display: none; }
 .b-toast::before { content: ''; flex: none; width: 48px; height: 48px; background: url('/hendi/hlutir.png') calc(33 * -48px) 0 / auto 48px no-repeat; image-rendering: pixelated; }
 .b-toast__text { display: grid; min-width: 0; } .b-toast__title { font-weight: 400; color: #ffff55; } .b-toast__data { overflow-wrap: anywhere; }
 .h .b-toasts { position: absolute; }
 
 /* ── the death screen: a page that is not there, broke, or could not be reached ── */
-.h-dauda { overflow: auto; display: grid; place-items: center; padding: 1.5rem; text-align: center; background: linear-gradient(rgb(80 0 0 / 0.62), rgb(128 32 32 / 0.8)), url('/hendi/kort.png') 50% 50% / max(200vw, 200svh) auto #5a1a1a; image-rendering: pixelated; }
+.h-dauda { overflow: auto; display: grid; place-items: center; padding: 1.5rem; text-align: center; background: linear-gradient(rgb(80 0 0 / 0.62), rgb(128 32 32 / 0.8)), url('/hendi/kort.webp') 50% 50% / max(200vw, 200svh) auto #5a1a1a; image-rendering: pixelated; }
 .h-dauda__ord { display: grid; justify-items: center; gap: 1rem; max-width: 34rem; }
 .h-dauda h1 { font-size: clamp(3rem, 12vw, 4.5rem); line-height: 1.1; text-shadow: 0.125em 0.125em 0 #3f0f0f; }
 .h-dauda b { font-weight: 400; color: #ffff55; }
@@ -356,6 +357,7 @@
   .h-heiti { bottom: calc(var(--belti-b) + var(--belti) + 0.75rem); }
   /* the game on a phone prints its chat under the bars, clear of the thumbs */
   .h .b-chat { position: relative; left: auto; bottom: auto; width: 100%; margin-top: 2.25rem; }
+  .h .b-chat.is-open { max-height: 42svh; }
   .h .b-chat:not(.is-open) .b-chat__line { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .h-gluggi { --efst: calc(0.75rem + var(--safe-top)); --nedst: calc(var(--belti-b) + var(--belti) + 1rem); width: calc(100vw - 1rem); padding: 0.625rem; }
   .h-folk { grid-template-columns: 1fr 1fr; } .h-folk a { grid-template-columns: auto 1fr; align-items: center; justify-items: start; gap: 0.625rem; padding: 0.5rem 0.625rem; text-align: left; } .h-folk img { width: 32px; height: 32px; }
@@ -375,7 +377,7 @@
   .h-flug__takkar { left: calc(0.75rem + var(--safe-left)); top: calc(0.75rem + var(--safe-top)); }
   .h .b-lad, .h .b-lad--hero, .h .b-lad--fire { left: calc(50% + 1.9 * var(--slot)); } .h .b-lad__note { left: auto; right: -2.5rem; }
 }
-@media (max-width: 380px) { .h-stada__fjoldi { display: none; } }
+@media (max-width: 430px) { .h-stada__fjoldi { display: none; } }
 @media (max-width: 340px) { .h-belti .h-ic { transform: scale(0.6667); } }
 /* a phone on its side: the title gives way to the hand, where you are goes up into the corner, the chat down into the other */
 @media (max-height: 540px) and (orientation: landscape) {

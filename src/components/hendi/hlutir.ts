@@ -1,9 +1,9 @@
 /* What the visitor can hold. The hotbar is the site's menu, and what is in
    the hand is where they are: each thing opens one part of the site, and has
    a hash of its own so a link can hand it over. */
-import type { MapLocation } from '@/lib/map-types';
-import type { HomeData } from '@/lib/home-data';
-import { handCase, sentenceCase, titleCase } from '@/components/badlands/data';
+import type { MapConfig } from '@/lib/map-types';
+import type { PlacePrints } from '@/lib/crew-places';
+import { handCase, sentenceCase, titleCase, type Plate } from '@/components/badlands/data';
 
 export type HlutId = 'heimur' | 'taflan' | 'eftirlyst' | 'kvold' | 'hillan' | 'flug' | 'myndir' | 'einvigi' | 'vistfang';
 export type OpnId = HlutId | 'birgdir';
@@ -82,8 +82,8 @@ export interface Stadur {
 
 /** Every place on the map, with the picture to stand in: its own from the
     album, else the first print the crew have pinned to it. */
-export function stadir({ map, plates, pinned }: Pick<HomeData, 'map' | 'plates' | 'pinned'>): Stadur[] {
-  return map.locations.map((l: MapLocation) => ({
+export function stadir({ map, plates, pinned }: { map: MapConfig; plates: readonly Plate[]; pinned: Record<string, PlacePrints> }): Stadur[] {
+  return map.locations.map(l => ({
     id: l.id,
     name: titleCase(handCase(l.label)),
     sub: l.sublabel ? sentenceCase(l.sublabel) : '',
@@ -104,9 +104,9 @@ export function startAt(all: readonly Stadur[], wanted?: number): number {
   return home >= 0 ? home : Math.max(0, find(s => s.photo !== null));
 }
 
-/* The map in the hand: public/hendi/kort.png, one block to a pixel, drawn
+/* The map in the hand: public/hendi/kort.webp, one block to a pixel, drawn
    from the world's own top view in the game's map colours. */
-export const KORT_STORT = { src: '/hendi/kort.png', x: -7012, z: -9100, size: 384 } as const;
+export const KORT_STORT = { src: '/hendi/kort.webp', x: -7012, z: -9100, size: 384 } as const;
 
 /** Where a point of the world lies on the map, in parts of its side; past the
     edge it is held at the edge, as the game holds a marker that is off the map. */
