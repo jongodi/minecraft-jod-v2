@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { CREW, SERVER_IP, SITE_NAME } from '@/components/badlands/data';
+import { CREW, HEITI, SERVER_IP } from '@/components/badlands/data';
 import { getStatus } from '@/lib/server-status';
 
 /* Drawn afresh every minute: the card a pasted link shows is the block in its
@@ -9,7 +9,7 @@ import { getStatus } from '@/lib/server-status';
    it whether the server is on and who is in, so a link in a chat says it too. */
 export const revalidate = 60;
 
-export const alt = `${SITE_NAME} · Minecraft-heimurinn okkar. ${SERVER_IP}`;
+export const alt = `${HEITI}. ${SERVER_IP}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 
@@ -24,11 +24,9 @@ async function tonight(): Promise<{ word: string; row: string; on: boolean }> {
     const months = ['jan.', 'feb.', 'mar.', 'apr.', 'maí', 'jún.', 'júl.', 'ágú.', 'sep.', 'okt.', 'nóv.', 'des.'];
     return { word: 'Slökkt á þjóninum', row: last ? `síðast kveikt ${last.getUTCDate()}. ${months[last.getUTCMonth()]}` : 'enginn inni', on: false };
   } catch {
-    return { word: 'Minecraft-heimurinn okkar', row: 'síðan sumarið 2024', on: false };
+    return { word: 'Heimur JOÐ', row: 'síðan sumarið 2024', on: false };
   }
 }
-
-const SHADE = '4px 4px 0 rgba(14, 24, 58, 0.6)';
 
 export default async function Image() {
   const [now, picture, font] = await Promise.all([
@@ -38,16 +36,13 @@ export default async function Image() {
   ]);
   return new ImageResponse(
     (
-      <div style={{ width: '100%', height: '100%', display: 'flex', position: 'relative', fontFamily: 'Jodletur', color: '#fff' }}>
+      <div style={{ width: '100%', height: '100%', display: 'flex', position: 'relative', fontFamily: 'Jodletur' }}>
         {/* eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text */}
         <img src={`data:image/jpeg;base64,${picture.toString('base64')}`} width={1200} height={630} style={{ position: 'absolute', left: 0, top: 0 }} />
-        <div style={{ position: 'absolute', left: 56, top: 56, display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
-          <div style={{ display: 'flex', fontSize: 80, lineHeight: 1.1, textShadow: SHADE }}>{SITE_NAME}</div>
-          <div style={{ display: 'flex', marginTop: 8, fontSize: 32, lineHeight: 1.25, textShadow: SHADE }}>Heimur vinahópsins</div>
-        </div>
-        <div style={{ position: 'absolute', left: 56, bottom: 56, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', padding: '20px 28px 14px', background: '#1f2a44', borderTop: '4px solid #4a5d8c', borderLeft: '4px solid #4a5d8c', borderRight: '4px solid #111828', borderBottom: '4px solid #111828' }}>
-          <div style={{ display: 'flex', fontSize: 32, lineHeight: 1.25, color: now.on ? '#a6ff8a' : '#fff' }}>{now.word}</div>
-          <div style={{ display: 'flex', fontSize: 24, lineHeight: 1.35, color: '#b9c6e6' }}>{now.row}</div>
+        {/* the title is on the block; what is said beside it is where to go, and who is there */}
+        <div style={{ position: 'absolute', left: 48, bottom: 40, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', color: '#0b1428' }}>
+          <div style={{ display: 'flex', fontSize: 40, lineHeight: 1.2 }}>{SERVER_IP}</div>
+          <div style={{ display: 'flex', fontSize: 24, lineHeight: 1.35 }}>{now.on ? now.row : `${now.word}, ${now.row}`}</div>
         </div>
       </div>
     ),

@@ -35,7 +35,7 @@ export interface HomeData {
   season: Season;
   /** the line under each room's name: the newest thing in it */
   lines: Record<RumId, string>;
-  /** the world's own numbers, as splash lines by the gold letters (Upphropun.tsx) */
+  /** the world's own numbers, as splash lines in the menu (Upphropun.tsx) */
   facts: string[];
   /** the hour in the crew's own time zone as the page was drawn, 0 to 24: the light it opens in */
   hour: number;

@@ -33,10 +33,10 @@
 .sn-kvold .b-nights__feed { display: flex; gap: 0.75rem; align-items: flex-start; margin-top: 0.5rem; }
 .sn-kvold :is(.b-nights__feedicon, .b-btn__icon) { width: 1.5rem; height: 1.5rem; flex: none; }
 
-.sn .sn-kvold .b-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 1rem; background: #6d6d74; color: #fff; text-shadow: 2px 2px 0 #3f3f3f; line-height: 1; box-shadow: 0 0 0 var(--u) #000, inset var(--u) var(--u) 0 #aaaab2, inset calc(-1 * var(--u)) calc(-1 * var(--u)) 0 #45454c; margin: var(--u); }
-.sn .sn-kvold .b-btn--solid, .sn .sn-kvold .b-btn[aria-pressed='true'] { background: #4d7a38; box-shadow: 0 0 0 var(--u) #000, inset var(--u) var(--u) 0 #7fb562, inset calc(-1 * var(--u)) calc(-1 * var(--u)) 0 #2f4d22; }
+.sn .sn-kvold .b-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 1rem; background: #6e6e6e; color: #fff; text-shadow: 2px 2px 0 #373737; line-height: 1; box-shadow: 0 0 0 2px #000, inset 2px 2px 0 #a9a9a9, inset -2px -4px 0 #4c4c4c; margin: 2px; }
+.sn .sn-kvold .b-btn--solid, .sn .sn-kvold .b-btn[aria-pressed='true'] { background: #575757; color: #ffff55; box-shadow: 0 0 0 2px #000, inset 2px 4px 0 #3c3c3c, inset -2px -2px 0 #7f7f7f; }
 .sn .sn-kvold .b-btn:disabled { opacity: 0.6; cursor: default; }
-@media (hover: hover) { .sn .sn-kvold .b-btn:hover:not(:disabled) { background: #7c86b8; } }
+@media (hover: hover) { .sn .sn-kvold .b-btn:hover:not(:disabled) { color: #ffffa0; box-shadow: 0 0 0 2px #fff, inset 2px 2px 0 #a9a9a9, inset -2px -4px 0 #4c4c4c; } }
 
 /* a letter's answer, on the paper it came on */
 .sn-kvold .b-paper { background: #efe2c4; color: #3b2d1c; padding: 1rem; display: grid; gap: 0.75rem; box-shadow: inset 0 0 0 var(--u) #d8c59b; }

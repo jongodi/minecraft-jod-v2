@@ -1,13 +1,13 @@
 import type { MetadataRoute } from 'next';
-import { SITE_NAME } from '@/components/badlands/data';
+import { HEITI } from '@/components/badlands/data';
 
 /* So a phone can keep the site on its home screen under the map from
    the hand, and open it without the browser's frame. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${SITE_NAME} · Minecraft-heimurinn okkar`,
+    name: HEITI,
     short_name: 'JOÐ',
-    description: 'Minecraft-heimur vinahópsins síðan sumarið 2024. play.jodcraft.world',
+    description: 'Minecraft-heimur vinahópsins. play.jodcraft.world',
     start_url: '/',
     display: 'standalone',
     orientation: 'any',

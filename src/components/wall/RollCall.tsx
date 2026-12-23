@@ -11,7 +11,6 @@ import { sinceAt } from '@/components/badlands/night';
 import type { CrewSummary } from '@/app/api/crew/route';
 import type { FeedEntry } from '@/app/api/crew/feed/route';
 import PlayerHead from '@/components/badlands/PlayerHead';
-import { Lantern, Seal } from '@/components/badlands/Bits';
 import { useMounted, useServerStatus } from '@/components/badlands/hooks';
 import { NightLine } from '@/components/badlands/NightLine';
 import { seedNights } from '@/components/badlands/night';
@@ -51,7 +50,7 @@ function Charge({ outlaw, waiting }: { outlaw: Outlaw | undefined; waiting: bool
   return <PosterCharge p={posted(best)} />;
 }
 
-/** The roll call: one poster per member on one notice board, with the
+/** The roll call: one poster per member on the stone, with the
     newest thing pinned on any wall nailed up beside them (the rest is on
     the board, /taflan). Each poster says what its
     member is wanted for; the outlaw of the most charges hangs first at
@@ -167,23 +166,12 @@ export default function RollCall({ initialPlayers, initialCrew = null, initialNi
               const isMost = m.username.toLowerCase() === most && !!outlaw;
               return (
               <div key={m.username} className={`b-hang${isIn(m.username) ? ' is-in' : ''}${isMost ? ' b-rollcall__most' : ''}`}>
-                {/* someone in the game now: a lit lantern hung over their poster, its light on the paper; said after
-                    their name, since a name for the whole link replaced the charge and the bounty it carries */}
-                {isIn(m.username) && <span className="b-poster__lamp" aria-hidden="true"><Lantern lit /></span>}
-                <Link href={`/crew/${m.username}`} className={`b-paper b-paper--torn b-poster b-poster--crew${isMost ? ' b-poster--most' : ''}${m.cover ? ' has-cover' : ''}`}>
-                  {m.cover && (
-                    /* the most wanted poster's print is the largest thing on the first screen (its LCP): asked for at once, the rest when scrolled to */
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img className="b-poster__cover" {...photoProps(m.cover, isMost ? PHOTO_SIZES.board : PHOTO_SIZES.strip)} alt="" aria-hidden="true" loading={isMost ? "eager" : "lazy"} fetchPriority={isMost ? "high" : undefined} decoding="async" />
-                  )}
-                  <span className="b-paper__nail b-paper__nail--l" aria-hidden="true" />
-                  <span className="b-paper__nail b-paper__nail--r" aria-hidden="true" />
-                  <span className="b-poster__mast" aria-hidden="true">Eftirlýst</span>
+                <Link href={`/crew/${m.username}`} className={`b-poster b-poster--crew${isMost ? ' b-poster--most' : ''}`}>
                   {isMost && outlaw ? (<>
                     {/* the board's own outlaw: the whole figure, as on their wall, and the aliases their charges earn them */}
                     <span className="b-poster__kicker">Mest eftirlýst á JOÐ</span>
                     <div className="b-poster__img b-poster__img--full"><PlayerHead name={m.username} size={96} full alt="" /></div>
-                    <div className="b-poster__name">{m.username}{isIn(m.username) && <span className="b-visually-hidden">, inni í leiknum núna</span>}</div>
+                    <div className="b-poster__name">{m.username}{isIn(m.username) && <em><span className="b-visually-hidden">, </span>inni</em>}</div>
                     <span className="b-poster__aliases">{outlaw.led.slice(0, 3).map(id => <span key={id}>„{whole(tabOf(id).nick)}“</span>)}</span>
                     <span className="b-poster__charge">eftirlýst fyrir {outlaw.led.length} {plural(outlaw.led.length, 'sök', 'sakir')}</span>
                     {/* the rewards, set as a printed poster sets them: each charge, a run of dots, the bounty in red */}
@@ -196,7 +184,7 @@ export default function RollCall({ initialPlayers, initialCrew = null, initialNi
                     </ul>
                   </>) : (<>
                     <div className="b-poster__img"><PlayerHead name={m.username} size={128} alt="" /></div>
-                    <div className="b-poster__name">{m.username}{isIn(m.username) && <span className="b-visually-hidden">, inni í leiknum núna</span>}</div>
+                    <div className="b-poster__name">{m.username}{isIn(m.username) && <em><span className="b-visually-hidden">, </span>inni</em>}</div>
                     <Charge outlaw={outlaw} waiting={players === null} />
                   </>)}
                   {crew === null ? (<>
@@ -211,7 +199,6 @@ export default function RollCall({ initialPlayers, initialCrew = null, initialNi
                     {/* a bare wall says so once, in the line above; its two zeros keep their height so the board's rows stay level */}
                     <div className="b-poster__meta" aria-hidden={m.entryCount + m.photoCount === 0 || undefined} style={m.entryCount + m.photoCount === 0 ? { visibility: 'hidden' } : undefined}><span className="b-nowrap">{m.entryCount} {plural(m.entryCount, 'færsla', 'færslur')}</span> · <span className="b-nowrap">{m.photoCount} {plural(m.photoCount, 'mynd', 'myndir')}</span></div>
                   </>)}
-                  {isMost && <Seal className="b-poster__seal" />}
                 </Link>
               </div>
               );

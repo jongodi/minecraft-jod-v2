@@ -4,9 +4,9 @@ import { useEffect, useState } from 'react';
 import { plural } from '@/lib/format';
 import { WORLD_BORN } from '@/components/badlands/data';
 
-/* The title screen's splash: what the game tilts in yellow by its logo, one
-   line picked at random each time the title comes up. The logo here is the
-   gold in the rock, so it is cut into the rock under it. These are facts about
+/* The title screen's splash: what the game says in yellow by its logo, one
+   line picked at random each time the title comes up. Here it is under the
+   site's name in the menu (Meira.tsx). These are facts about
    this world, in the game's exclaiming voice; what is true tonight (who is
    in, a night planned) is picked first when there is any. A press brings the
    next, so every one of them can be read. */

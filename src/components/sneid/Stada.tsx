@@ -57,9 +57,10 @@ function Stada({ server, night }: { server: ServerState; night: ReturnType<typeo
   return (
     <div className="sn-stada">
       <a href="#eftirlyst" className={online ? 'is-on' : undefined}>
-        <span className="sn-stada__ord" role="status" aria-live="polite">{said.word}</span>
+        {/* with somebody in, the heads say that it is on */}
+        <span className={online && players > 0 ? 'sn-falid' : 'sn-stada__ord'} role="status" aria-live="polite">{said.word}</span>
         <span key={own ? 'own' : 'drawn'} className="sn-stada__rod" suppressHydrationWarning>
-          {online && inside.map(n => <PlayerHead key={n} name={n} size={16} alt={inside.length < 3 ? '' : n} />)}{row}
+          {online && inside.map(n => <PlayerHead key={n} name={n} size={24} alt={inside.length < 3 ? '' : n} />)}{row}
         </span>
       </a>
       {/* told from the clock, which the server read before the browser does */}

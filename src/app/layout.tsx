@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
-import { SERVER_IP, SITE_NAME, TITLE_TEMPLATE } from '@/components/badlands/data';
+import { HEITI, SERVER_IP, SITE_NAME, TITLE_TEMPLATE } from '@/components/badlands/data';
 import Offline from './Offline';
 
 /* One family, one file of three kilobytes: Joðletur, drawn for the site on
@@ -21,8 +21,8 @@ const jod = localFont({
    so a page made at build and a page made on request name the same worker. */
 const DEPLOY = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) || undefined;
 
-const TITLE = `${SITE_NAME} · Minecraft-heimurinn okkar`;
-const DESCRIPTION = `Minecraft-heimur vinahópsins síðan sumarið 2024. Staða þjónsins, hver er inni, landakort, myndir úr leiknum og tölfræði leikmanna. ${SERVER_IP}`;
+const TITLE = HEITI;
+const DESCRIPTION = `Minecraft-heimur vinahópsins: staða þjónsins, hver er inni, landakort, myndir úr leiknum og tölfræði leikmanna. ${SERVER_IP}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://jodcraft.world'),
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: TITLE,
     siteName: SITE_NAME,
-    description: `Minecraft-heimur vinahópsins, frá 2024. ${SERVER_IP}`,
+    description: `Minecraft-heimur vinahópsins. ${SERVER_IP}`,
     type: 'website',
     locale: 'is_IS',
   },

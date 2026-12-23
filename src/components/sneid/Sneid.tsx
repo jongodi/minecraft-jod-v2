@@ -8,7 +8,7 @@ import type { BaseLink } from '@/lib/base-links';
 import type { HomeData } from '@/lib/home-data';
 import type { PlayNightResponse } from '@/app/api/playnight/route';
 import type { Svif } from '@/effects/svif';
-import { CREW, SERVER_IP, SITE_NAME, plainClick } from '@/components/badlands/data';
+import { CREW, HEITI, SERVER_IP, SITE_NAME, plainClick } from '@/components/badlands/data';
 import { copyText, modalOpen, seedStatus, useEffectsAllowed, useReducedMotionPref, useServerStatus } from '@/components/badlands/hooks';
 import { lostLayer, lostEffect } from '@/components/badlands/lost';
 import { seedNights, usePlayNight } from '@/components/badlands/night';
@@ -22,11 +22,9 @@ import { useBoardNews } from '@/components/board/news';
 import Himinn from './Himinn';
 import Jardlag from './Jardlag';
 import Kubbur, { NARROW } from './Kubbur';
-import Mynd from './Mynd';
 import Stada, { useNightLine } from './Stada';
 import Timi from './Timi';
-import Upphropun from './Upphropun';
-import { LJOS, RUM, birta, innan, isRumId, ljosin, mal, midja, namedIn, op, opensAt, varpa, way, type Ljos, type OpnId, type RumId, type Snid, type Stadur } from './rum';
+import { LJOS, RUM, birta, dimmt, innan, isRumId, ljosin, mal, midja, namedIn, op, opensAt, varpa, way, type Ljos, type OpnId, type RumId, type Snid, type Stadur } from './rum';
 
 /* Each room is a file of its own, fetched when it is gone into, or a moment
    before, when the pointer comes to its door. */
@@ -78,6 +76,7 @@ export default function Sneid({ bases, initial, place }: SneidProps) {
   useTabLantern(server);
   const { nights, plates, places, lines, facts } = initial;
   const night = useNightLine(nights, server);
+  const says = useMemo(() => (night ? { ...lines, kvold: `${night.when}, ${night.who}` } : lines), [lines, night?.when, night?.who]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [open, setOpen] = useState<OpnId | null>(null);
   const [from, setFrom] = useState<'inn' | 'v' | 'h' | 'u' | 'n' | null>(null);   // the way the room is come into
@@ -114,7 +113,7 @@ export default function Sneid({ bases, initial, place }: SneidProps) {
     return () => { clearTimeout(first); clearInterval(id); };
   }, [ask]);
   const weight = useMemo(() => { const b = birta(lit); return { dagur: 1, solsetur: b.solsetur, nott: b.nott }; }, [lit]);
-  const sky = birta(hour);
+  const dark = dimmt(hour);
 
   /* ── going about ───────────────────────────────────────────────────── */
   /** The view on a place, set beside its card, or whole again where it is not on this cut of the block. */
@@ -255,43 +254,37 @@ export default function Sneid({ bases, initial, place }: SneidProps) {
   const under = open !== null && isRumId(open);
   const covered = under || open === 'flug';
   return (
-    <div className={`sn${under ? ' er-nidri' : ''}${covered ? ' er-hulid' : ''}${here ? ' er-a-stad' : ''}${away ? ' er-naer' : ''}${night ? ' er-kvold' : ''}`}>
-      <Himinn hour={hour} solsetur={sky.solsetur} nott={sky.nott} />
-      <main id="efni" onClick={e => { if (chosen !== null && !(e.target as Element).closest('button, a, .sn-spjald, .sn-hud')) velja(null); }}>
+    <div className={`sn${under ? ' er-nidri' : ''}${covered ? ' er-hulid' : ''}${here ? ' er-a-stad' : ''}${away ? ' er-naer' : ''}${night ? ' er-kvold' : ''}${dark ? ' er-nott' : ''}`} style={{ '--no': birta(hour).nott } as React.CSSProperties}>
+      <Himinn hour={hour} />
+      <main id="efni" onClick={e => { if (chosen !== null && !(e.target as Element).closest('button, a, .sn-spjald, .sn-fotur, .sn-horn')) velja(null); }}>
         <Kubbur places={places} chosen={chosen} lights={asked} weight={weight} onLight={onLight} online={!!server.online && !covered} onReady={onReady}
-          onPlace={velja} onRoom={opna} onPortal={gatt} onNear={warm} onAway={setAway}>
-          <Upphropun inside={inside} planned={night !== null} facts={facts} />
+          onPlace={velja} onRoom={opna} onPortal={gatt} onNear={warm} onAway={setAway} news={count ?? 0} lines={says}>
           {/* the day's Yule Lad hides in one of three spots: up in the wood, by the fire, or on the letters */}
           {awake && !covered && (['mesa', 'fire', 'hero'] as const).map(spot => <YuleLad key={spot} season={season} spot={spot} />)}
         </Kubbur>
         {effects && !calm && awake && !covered && <Vedrid nights={nights} snow={season.snow} fireworks={season.fireworks} list={server.online ? server.list : []} />}
 
-        <header className="sn-hud sn-titill">
-          <h1><span className="sn-falid">{SITE_NAME}: </span>Heimur vinahópsins <span>síðan sumarið 2024</span></h1>
-          <button type="button" className="sn-plata sn-vistfang" onClick={afrita}>{SERVER_IP} <i>afrita</i></button>
-          {awake && <Chat active={!covered} covered={covered} server={server} />}
-        </header>
+        {/* the title is built into the block; this is it for those who are read to */}
+        <h1 className="sn-falid">{HEITI}</h1>
         <div className="sn-hud sn-horn">
           <Stada server={server} night={night} />
-          <button type="button" className="sn-plata sn-horn__meira" aria-expanded={open === 'meira'} onClick={() => (open === 'meira' ? loka() : opna('meira'))} onPointerEnter={() => warm('meira')}>Meira</button>
+          <button type="button" className="sn-hnappur" aria-expanded={open === 'meira'} onClick={() => (open === 'meira' ? loka() : opna('meira'))} onPointerEnter={() => warm('meira')}>Meira</button>
         </div>
+        <div className="sn-hud sn-spjallid">{awake && <Chat active={!covered} covered={covered} server={server} />}</div>
         <div className="sn-hud sn-fotur">
+          <p className="sn-vistfang"><button type="button" onClick={afrita} aria-label={`Afrita ${SERVER_IP}`}>{SERVER_IP}</button><button type="button" className="sn-hnappur" onClick={afrita} aria-hidden="true" tabIndex={-1}>Afrita</button></p>
+          <nav className="sn-dyr" aria-label="Herbergin">
+            {RUM.map(r => <a key={r.id} href={`#${r.id}`} onPointerEnter={() => warm(r.id)} onFocus={() => warm(r.id)}>{r.name}{r.id === 'taflan' && !!count && <em aria-label={`${count} ólesið`}>{count}</em>}</a>)}
+          </nav>
           <div className="sn-fotur__timi">
-            <Timi hour={hour} own={set !== null} onHour={moveHour} onNear={askAll} onNow={() => setSet(null)} />
+            <Timi hour={hour} own={set !== null} night={dark} onHour={moveHour} onNear={askAll} onNow={() => setSet(null)} />
             <div className="sn-naerni">
-              <button type="button" className="sn-plata" onClick={() => view.current?.nalgast(1.6)} aria-label="Nær">+</button>
-              {away ? <button type="button" className="sn-plata" onClick={() => velja(null)} aria-label="Allur kubburinn"><i aria-hidden="true" /></button> : <button type="button" className="sn-plata" disabled aria-label="Allur kubburinn"><i aria-hidden="true" /></button>}
+              <button type="button" onClick={() => view.current?.nalgast(1 / 1.6)} aria-label="Fjær" disabled={!away}>−</button>
+              <button type="button" onClick={() => view.current?.nalgast(1.6)} aria-label="Nær">+</button>
             </div>
           </div>
-          <nav className="sn-dyr" aria-label="Herbergin">
-            {RUM.map(r => (
-              <a key={r.id} href={`#${r.id}`} className="sn-plata" onPointerEnter={() => warm(r.id)} onFocus={() => warm(r.id)}>
-                <Mynd n={r.icon} /><strong>{r.name}{r.id === 'taflan' && !!count && <em aria-label={`${count} ólesið`}>{count}</em>}</strong>
-                <span>{r.id === 'kvold' && night ? `${night.when}, ${night.who}` : lines[r.id]}</span>
-              </a>
-            ))}
-          </nav>
         </div>
+        {away && !here && !covered && <button type="button" className="sn-hud sn-hnappur sn-ut" onClick={() => velja(null)}>Allur heimurinn</button>}
         {here && !open && <Stadarspjald place={here} bases={bases} onStep={d => velja((chosen! + d + places.length) % places.length)} onFly={() => fljuga(here)} onShare={() => void deila(here)} onClose={() => velja(null)} />}
         {awake && <NightTitle nights={nights} />}
 
@@ -307,7 +300,7 @@ export default function Sneid({ bases, initial, place }: SneidProps) {
         )}
         {open === 'flug' && <Flug server={server} bases={bases} to={flight.to} follow={flight.follow} onClose={shutFlight}
           onPlace={id => { const i = places.findIndex(s => s.id === id); if (i >= 0) back.current = i; }} />}
-        {open === 'meira' && <Meira onPortal={gatt} onClose={loka} />}
+        {open === 'meira' && <Meira inside={inside} planned={night !== null} facts={facts} onPortal={gatt} onClose={loka} />}
       </main>
       {under && <Jardlag here={open} news={count ?? 0} onGo={opna} onUp={loka} onNear={warm} />}
       <ToastHost />

@@ -5,6 +5,9 @@ export const SERVER_IP = 'play.jodcraft.world';
    the footer's credit and the link previews carry it. The mark and the hero
    keep the wordmark, JOÐ, which is also the word the players say. */
 export const SITE_NAME = 'JOÐcraft';
+/* The title: what the block has built into its west side (scripts/sneid/stafir.py),
+   and what the front page is called in a tab and in a link. */
+export const HEITI = 'Heimur JOÐ síðan sumarið 2024';
 /* The day the world was born (its first day in the summer of 2024, as the
    hero says): the splash and the board mark its birthday. Set it to the real
    date, as the game's own files give it, before the first birthday is kept;

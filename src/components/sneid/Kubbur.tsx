@@ -1,11 +1,11 @@
 'use client';
 
-import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import PlayerHead from '@/components/badlands/PlayerHead';
 import { CREW } from '@/components/badlands/data';
 import { useLivePlayers } from '@/components/badlands/livePlayers';
 import { svif, type Syn, type Svif } from '@/effects/svif';
-import { HALLI, LJOS, RUM, TEIKNING, TILE, innan, mal, midja, nofn, op, varpa, type Ljos, type Op, type RumId, type Snid, type Stadur } from './rum';
+import { HALLI, LJOS, RUM, SKY, TEIKNING, TILE, hittir, innan, mal, nofn, op, varpa, type Ljos, type Op, type RumId, type Snid, type Stadur } from './rum';
 
 const SNID: readonly Snid[] = ['breid', 'mjo'];
 /** The narrow cut is for a screen that stands on end; the stylesheet draws the same line. */
@@ -67,6 +67,10 @@ export interface KubburProps {
   onPortal: () => void;
   onNear: (id: string) => void;
   onAway: (away: boolean) => void;
+  /** unread notes, said on the board's own door */
+  news: number;
+  /** what is new in each room, said where the pointer is */
+  lines: Record<RumId, string>;
   /** handed the way to move the view once it is there, and null when it goes */
   onReady: (view: Svif | null) => void;
   /** what else stands on the block (the day's Yule Lad) */
@@ -75,9 +79,11 @@ export interface KubburProps {
 
 const face = (o: Op) => ({ u: o.u, v: o.v, w: o.w, h: o.h, s: o.right ? -HALLI : HALLI });
 
-/** The block itself: the picture, the rooms in its side, the names over its
-    roofs and whoever is in the game, where they stand. */
-function Kubbur({ places, chosen, lights, weight, onLight, online, onPlace, onRoom, onPortal, onNear, onAway, onReady, children }: KubburProps) {
+/** The block itself: the picture, with the site's title and the rooms' names
+    built into it, the doors to the rooms, the names over its roofs and
+    whoever is in the game, where they stand. A building can be pressed
+    itself; its name need not be. */
+function Kubbur({ places, chosen, lights, weight, onLight, online, onPlace, onRoom, onPortal, onNear, onAway, onReady, news, lines, children }: KubburProps) {
   const stage = useRef<HTMLDivElement>(null);
   const [snid, setSnid] = useState<Snid>('breid');
   const [near, setNear] = useState(false);
@@ -120,11 +126,30 @@ function Kubbur({ places, chosen, lights, weight, onLight, online, onPlace, onRo
     const b = face(op('breid', id)), m = face(op('mjo', id));
     return vars({ '--bu': b.u, '--bv': b.v, '--bw': b.w, '--bh': b.h, '--mu': m.u, '--mv': m.v, '--mw': m.w, '--mh': m.h, '--s': b.s });
   };
-  const over = (id: RumId | 'gatt') => { const o = op('breid', id), m = midja(o); return vars({ '--bu': px(m.u), '--bv': px(m.v - o.h / 2 + 2) }); };
+  /* the game's tooltip, by the pointer, over a door */
+  const [door, setDoor] = useState<RumId | 'gatt' | null>(null);
+  const tip = useRef<HTMLParagraphElement>(null), spot = useRef({ x: 0, y: 0 });
+  const lay = useCallback((t: HTMLParagraphElement | null) => {
+    tip.current = t;
+    if (t) t.style.transform = `translate(${Math.min(spot.current.x + 18, window.innerWidth - t.offsetWidth - 8)}px, ${Math.max(8, spot.current.y - t.offsetHeight - 6)}px)`;
+  }, []);
+  const follow = (e: { clientX: number; clientY: number }) => { spot.current = { x: e.clientX, y: e.clientY }; lay(tip.current); };
+  const come = (id: RumId | 'gatt') => (e: React.PointerEvent) => { onNear(id === 'gatt' ? 'flug' : id); if (e.pointerType === 'mouse') { follow(e); setDoor(id); } };
+  const go = () => setDoor(null);
+  /* which building the pointer is on: the picture is one image, so it is asked of the map */
+  const [hot, setHot] = useState<number | null>(null);
+  const under = useCallback((e: { clientX: number; clientY: number; target: EventTarget }): number | null => {
+    if ((e.target as Element).closest('button, a')) return null;
+    const plane = stage.current?.querySelector('.sn-kubbur')?.getBoundingClientRect(), g = mal(cut.current);
+    return plane ? hittir(cut.current, places, { u: ((e.clientX - plane.left) / plane.width) * g.pw, v: ((e.clientY - plane.top) / plane.height) * g.ph }) : null;
+  }, [places]);
 
   return (
-    <div ref={stage} className={`sn-svid${near ? ' er-nar' : ''}`}>
+    <div ref={stage} className={`sn-svid${near ? ' er-nar' : ''}${hot !== null ? ' er-yfir' : ''}`}
+      onPointerMove={e => { if (e.pointerType !== 'mouse') return; if (!e.buttons) setHot(under(e)); if (door) follow(e); }} onPointerLeave={() => setHot(null)}
+      onClick={e => { const i = under(e); if (i !== null) { e.stopPropagation(); onPlace(i); } }}>
       <div className="sn-kubbur" data-svif="mynd">
+        {SKY.map(s => <i key={s.n} className="sn-sky" aria-hidden="true" style={vars({ '--bu': s.u, '--bv': s.v, '--mu': s.mu, '--mv': s.mv, '--w': s.w, '--h': s.h, backgroundImage: `url(/sneid/sky-${s.n}.webp${TEIKNING})` })} />)}
         {LJOS.filter(l => lights.includes(l)).map((l, i) => (
           <div key={l} className="sn-ljos" style={{ opacity: weight[l] }}>
             <Mynd light={l} first={i === 0} onLoad={() => onLight(l)} />
@@ -132,15 +157,15 @@ function Kubbur({ places, chosen, lights, weight, onLight, online, onPlace, onRo
           </div>
         ))}
         {RUM.map(r => (
-          <button key={r.id} type="button" className="sn-op" style={mouth(r.id)} aria-label={r.name} onClick={() => onRoom(r.id)} onPointerEnter={() => onNear(r.id)} onFocus={() => onNear(r.id)} />
+          <button key={r.id} type="button" className="sn-op" style={mouth(r.id)} aria-label={r.id === 'taflan' && news > 0 ? `${r.name}, ${news} ólesið` : r.name} onClick={() => { go(); onRoom(r.id); }} onPointerEnter={come(r.id)} onPointerLeave={go} onFocus={() => onNear(r.id)}>
+            {r.id === 'taflan' && news > 0 && <em aria-hidden="true">{news > 99 ? '99' : news}</em>}
+          </button>
         ))}
-        <button type="button" className="sn-op sn-op--gatt" style={mouth('gatt')} aria-label="Gáttin: heimurinn í þrívídd" onClick={onPortal} onPointerEnter={() => onNear('flug')} onFocus={() => onNear('flug')} />
+        <button type="button" className="sn-op sn-op--gatt" style={mouth('gatt')} aria-label="Gáttin: heimurinn í þrívídd" onClick={() => { go(); onPortal(); }} onPointerEnter={come('gatt')} onPointerLeave={go} onFocus={() => onNear('flug')} />
       </div>
       <div className="sn-nofn" data-svif="nofn">
-        {RUM.map(r => <span key={r.id} className="sn-rumnafn" style={over(r.id)} aria-hidden="true">{r.name}</span>)}
-        <span className="sn-rumnafn sn-rumnafn--gatt" style={over('gatt')} aria-hidden="true">Gáttin</span>
         {names.map(({ p, i, w, t }) => (
-          <button key={p.id} type="button" className={`sn-nafn${w ? '' : ' er-bara-mjo'}${t ? '' : ' er-bara-breid'}${w?.late ? ' er-seint-breid' : ''}${t?.late ? ' er-seint-mjo' : ''}`} aria-pressed={chosen === i}
+          <button key={p.id} type="button" className={`sn-nafn${w ? '' : ' er-bara-mjo'}${t ? '' : ' er-bara-breid'}${w?.late ? ' er-seint-breid' : ''}${t?.late ? ' er-seint-mjo' : ''}${hot === i ? ' er-heitt' : ''}`} aria-pressed={chosen === i}
             style={vars({ '--bu': w?.u, '--bv': w?.v, '--bl': w?.l, '--bo': w?.o || undefined, '--mu': t?.u, '--mv': t?.v, '--ml': t?.l, '--mo': t?.o || undefined })} onClick={() => onPlace(i)}>
             <b>{p.name}</b>
           </button>
@@ -155,6 +180,7 @@ function Kubbur({ places, chosen, lights, weight, onLight, online, onPlace, onRo
         })}
         {children}
       </div>
+      {door && <p key={door} ref={lay} className="sn-abending" aria-hidden="true"><b>{door === 'gatt' ? 'Gáttin' : RUM.find(r => r.id === door)!.name}</b>{door === 'gatt' ? 'heimurinn í þrívídd' : lines[door]}</p>}
     </div>
   );
 }

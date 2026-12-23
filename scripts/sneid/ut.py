@@ -13,7 +13,7 @@ for f in os.listdir(OUT):
 Y=math.pi/4; T=math.radians(33)
 RT=(math.cos(Y),0,math.sin(Y)); UP=(math.sin(Y)*math.sin(T),math.cos(T),-math.cos(Y)*math.sin(T))
 LIGHTS=['dagur','solsetur','nott']; UNIT=10; TILE=48
-CUTS={'breid':dict(x=-7500+476+14,z=-9500+430,w=382,d=286,ex=16,oy=53,pw=480,ph=384,plan='plan-breid.txt',widths=(1200,1800,2400)),
+CUTS={'breid':dict(x=-7500+476+14,z=-9500+430,w=382,d=286,ex=16,oy=47,pw=480,ph=384,plan='plan-breid.txt',widths=(1200,1800,2400)),
       'mjo':dict(x=-7500+476+52,z=-9500+430+130,w=198,d=156,ex=26,oy=50.5,pw=240,ph=240,plan='plan-mjo.txt',widths=(480,720,1080))}
 geo={}
 for n,c in CUTS.items():
@@ -23,7 +23,7 @@ for n,c in CUTS.items():
     rooms={}
     for l in open(os.path.join(HERE,c['plan'])):
         k,f,u,w,y,h,_=l.split(); f,u,w,y,h=map(int,(f,u,w,y,h))
-        if k=='letters': continue
+        if k in('letters','ord'): continue
         y+=64
         if f==1: a=P(u+c['ex'],y,c['d']); b=P(u+w+c['ex'],y,c['d'])
         else: a=P(c['ex'],y,u); b=P(c['ex'],y,u+w)

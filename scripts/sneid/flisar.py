@@ -31,20 +31,6 @@ def ore(a,bx,by,cols):
         a[(by*16+y)%a.shape[0],(bx*16+x)%a.shape[1]]=hexc(cols[i%len(cols)])
         a[(by*16+y+1)%a.shape[0],(bx*16+x)%a.shape[1]]*=.72
 GULL=['fff3a0','f5c93f','fff3a0','e0a52a']; KOL=['26262a','3a3a40','1c1c20']; JARN=['e0b79a','c99676','f0d2bc']; KOPAR=['d97b52','6fb59a','b85f3c']; DEM=['a8f5ee','54dcd2','d9fffb','2fb8b0']; RAUD=['ff3b2b','c8170c','ff8272']
-berg=stone(160,160,['747474','7f7f7f','8b8b8b','696969'])
-dirt=grain(160,160,['7b5a3c','8a6545','6a4c32','96714e'],[.4,.3,.2,.1])
-for bx,by in ((2,1),(3,1),(2,2),(7,7),(8,7)): berg[by*16:by*16+16,bx*16:bx*16+16]=dirt[by*16:by*16+16,bx*16:bx*16+16]
-for bx,by,c in ((5,0,KOL),(6,0,KOL),(6,1,KOL),(1,5,JARN),(1,6,JARN),(8,3,KOPAR),(9,3,KOPAR),(4,8,GULL),(6,5,KOL)): ore(berg,bx,by,c)
-save('berg',berg)
-def deep(h,w):
-    a=stone(h,w,['48484d','515157','5c5c63','3e3e43'])
-    for y in range(0,h,4):
-        m=rng.random(w)<.55; a[y,m]*=.80
-    return a
-djup=deep(160,160)
-for bx,by,c in ((1,1,RAUD),(1,2,RAUD),(5,3,DEM),(6,3,DEM),(8,7,GULL),(3,8,DEM),(8,1,KOL),(4,6,RAUD)): ore(djup,bx,by,c)
-save('djup',djup)
-b=stone(32,64,['3a3a3a','565656','8a8a8a','1d1d1d']); save('berggrunnur',b)
 g=grain(16,64,['7b5a3c','8a6545','6a4c32','96714e'],[.4,.3,.2,.1]); gr=grain(16,64,['5d9c3c','6fb04a','4f8a32','7fbf58'],[.4,.3,.2,.1])
 for x in range(64):
     d=3+rng.integers(0,3); g[:d,x]=gr[:d,x]
@@ -80,8 +66,6 @@ lo=np.zeros((16,16,3))
 for x in range(16): lo[:,x]=hexc(['3b2714','46301a','523a21','2f1e0e'][[1,2,0,1,3,1,2,2,0,1,3,1,2,0,1,3][x]])*(1+.05*rng.standard_normal((16,1)))
 save('bjalki',lo)
 cave=stone(160,160,['4d4d50','545457','5d5d61','434346']); save('hellir',cave)
-save('obsidian',stone(32,32,['120d1e','1b1430','3a2560','0c0816']))
-nr=stone(32,32,['6d2f2c','7c3a36','8f4a44','53211f']); save('netherberg',nr)
 # the portal, eight frames of a slow swirl
 fr=[]
 yy,xx=np.mgrid[0:32,0:32]
@@ -96,10 +80,6 @@ def sprite(n,rows,pal,w=16):
         for x,ch in enumerate(r):
             if ch!='.': a[y,x]=hexc(pal[ch]); al[y,x]=255
     return a,al
-L=["......d.........","......dd........",".......d........","......dd........","......d.........","......dd........",".....dddd.......","....dddddd......","....dYyyYd......","....dyWWyd......","....dyWWyd......","....dyyyyd......","....dYyyYd......","....dddddd......","................","................"]
-a,al=sprite('l',[r[:12] for r in L],dict(d='3c4148',Y='e8902c',y='ffb84a',W='fff2b0')); save('ljosker',a,al)
-CH=["................","................",".oooooooooooooo.",".ohhhhhhhhhhhho.",".ohwwwwwwwwwwho.",".owwwwwwwwwwwwo.",".owwwwwssswwwwo.",".oddddds.sddddo.",".ooooooSSSooooo.",".ohhhhhsSshhhho.",".owwwwwwwwwwwwo.",".owwwwwwwwwwwwo.",".owddwwwwwwddwo.",".owwwwwwwwwwwwo.",".odddddddddddddo"[:16],".oooooooooooooo."]
-a,al=sprite('k',[r.replace('s.s','sSs')[:16] for r in CH],dict(o='2b1a0a',h='c98f3f',w='a9722b',d='7c511c',s='e8e4d8',S='b9b5a8')); save('kista',a,al)
 F=[["................","................",".......r........","......rr........","......ror.......",".....rooro......",".....royoor.....","....rooyyor.....","....royyyyor....","....royWWyor....","....rooWWoor....","..bbbrooorrbbb..",".bddbbeeeebbddb.",".bbbbbbbbbbbbbb.","..bddb....bddb..","................"],
    ["................","........r.......","........rr......","........or......",".....r.ror......",".....rroor......","....rooyor......","....royyoor.....","....royyyyor....","....royWWyor....","....rooWWoor....","..bbbroooorbbb..",".bddbbeeeebbddb.",".bbbbbbbbbbbbbb.","..bddb....bddb..","................"],
    ["................","......r.........","................","......rr........",".....ror........",".....roor.r.....",".....royorr.....","....royyyor.....","....royyyyor....","....royWWyor....","....rooWWoor....","..bbbrooorrbbb..",".bddbbeeeebbddb.",".bbbbbbbbbbbbbb.","..bddb....bddb..","................"]]
@@ -113,6 +93,8 @@ for y in range(16): w[y]*=.82+.3*np.sin((y+1)/17*np.pi)
 w*=1+.06*rng.standard_normal((16,48,1)); 
 for x in (0,1,46,47): w[:,x]=hexc('b08a55')
 al=np.full((16,48),255,np.uint8); al[0,:1]=0; al[0,-1:]=0; al[-1,:1]=0; al[-1,-1:]=0; al[:5]=0; save('drumbur',w,al)
+# the fire's light on the cave wall, a pixel to a block: one level less for every block away, as the game counts it
+yy,xx=np.mgrid[0:16,0:31]; lv=np.clip(15-(abs(xx-15)+(15-yy)),0,15); save('birta',np.tile(hexc('ff9038'),(16,31,1)),(108*(lv/15)**1.7).astype(np.uint8))
 st=np.zeros((16,16,3)); al=np.zeros((16,16),np.uint8)
 for x in (2,3,12,13): st[:,x]=hexc('8a6236' if x in(2,12) else '5a3b20'); al[:,x]=255
 for y in (2,3,7,8,12,13): st[y,1:15]=hexc('a87a45' if y in(2,7,12) else '6d4a28'); al[y,1:15]=255

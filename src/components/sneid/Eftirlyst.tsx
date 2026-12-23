@@ -19,7 +19,8 @@ const WEEK_OF: Partial<Record<StatKey, keyof WeekPlayer>> = {
 };
 
 /** Eftirlýst: the crew's heads along the wall, each the way to their own
-    wall, and under them a poster for everything one of them is wanted for. */
+    wall, and under them a poster for everything one of them is wanted
+    for: the face, and the number, as large as they come. */
 export default function Eftirlyst({ server, onClose }: { server: ServerState; onClose: () => void }) {
   const stats = useStats();
   const lower = server.online ? server.list.map(n => n.toLowerCase()) : [];
@@ -45,12 +46,10 @@ export default function Eftirlyst({ server, onClose }: { server: ServerState; on
           {rows.map(({ tab, first, rest, week }) => (
             <li key={tab.id} className="sn-eftirlystur">
               <Link href={`/crew/${first.name}`}>
-                <span className="sn-eftirlystur__ord">Eftirlýst</span>
-                <b>{tab.label}</b>
                 <PlayerHead name={first.name} size={96} alt="" />
-                <span className="sn-eftirlystur__nafn">{first.name}</span>
-                <span className="sn-eftirlystur__vid">„{tab.nick}“</span>
                 <strong>{tab.unit(first.val)}</strong>
+                <span className="sn-eftirlystur__nafn">{first.name}, „{tab.nick}“</span>
+                <b>{tab.label}</b>
               </Link>
               {(rest.length > 0 || week) && (
                 <p>

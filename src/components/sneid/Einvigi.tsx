@@ -75,7 +75,7 @@ export default function Einvigi({ onClose }: { onClose: () => void }) {
   const last = shots[shots.length - 1];
   const hits = shots.filter((s): s is number => s !== null);
   const top = hits.length ? Math.min(...hits) : null;
-  const call = phase === 'idle' ? ['Einvígi', 'Skjóttu um leið og skotmarkið birtist. Ýttu til að byrja.']
+  const call = phase === 'idle' ? ['Þrjú skot', 'Skjóttu um leið og skotmarkið birtist. Ýttu til að byrja.']
     : phase === 'hold' ? ['Bíddu…', 'ekki strax']
     : phase === 'draw' ? ['Skjóttu!', '']
     : phase === 'result' ? (last === null ? ['Of snemma', 'þetta skot telst ekki'] : [`${last} ms`, rankOf(last)])
@@ -89,6 +89,8 @@ export default function Einvigi({ onClose }: { onClose: () => void }) {
           onKeyDown={e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!e.repeat) press(); } }}>
           <span className="sn-einvigi__kall" aria-hidden="true"><b>{call[0]}</b><span>{call[1]}</span></span>
           {(phase === 'draw' || (phase === 'result' && last !== null)) && <span className="sn-skotmark" style={{ left: `${spot.x}%`, top: `${spot.y}%` }} aria-hidden="true" />}
+          {/* the target hangs in the middle until the game is on */}
+          {phase === 'idle' && <span className="sn-skotmark" style={{ left: '50%', top: '64%' }} aria-hidden="true" />}
         </button>
         <p className="sn-falid" role="status">{call.join('. ')}</p>
         <div className="sn-einvigi__stig">

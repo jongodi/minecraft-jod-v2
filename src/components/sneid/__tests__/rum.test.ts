@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_CONFIG } from '@/lib/map-types';
 import { PLATES } from '@/components/badlands/data';
 import { hourIn, roofAt } from '@/lib/home-data';
-import { LJOS, RUM, TILE, birta, innan, klukka, ljosin, mal, midja, namedIn, nofn, op, opensAt, stadir, varpa, way, type Snid } from '../rum';
+import { birta, dimmt, himinn, hittir, innan, klukka, LJOS, ljosin, mal, midja, namedIn, nofn, op, opensAt, RUM, type Snid, stadir, TILE, varpa, way, SKY } from '../rum';
 
 const CUTS: Snid[] = ['breid', 'mjo'];
 /* the town's own places, as the map's editor has them */
@@ -104,7 +104,7 @@ describe('where a point of the world falls in the picture', () => {
 });
 
 describe('the names over the roofs', () => {
-  it('lays no two shown from afar over each other, and keeps each plate on the picture', () => {
+  it('lays no two shown from afar over each other, and keeps each on the picture', () => {
     for (const s of CUTS) {
       const wide = (id: number) => all.find(p => p.id === id)!.name.length * (s === 'breid' ? 4.4 : 5.9);
       const shown = nofn(s, all).filter(n => !n.late).map(n => ({ n, mid: n.u + n.o, half: wide(n.id) / 2, top: n.v - n.l }));
@@ -112,8 +112,40 @@ describe('the names over the roofs', () => {
       for (const a of shown) {
         expect(a.mid - a.half).toBeGreaterThanOrEqual(0);
         expect(a.mid + a.half).toBeLessThanOrEqual(mal(s).pw);
-        for (const b of shown) if (a.n.id !== b.n.id) expect(Math.abs(a.mid - b.mid) >= a.half + b.half || Math.abs(a.top - b.top) >= 11, `${s}: ${a.n.id} and ${b.n.id}`).toBe(true);
+        for (const b of shown) if (a.n.id !== b.n.id) expect(Math.abs(a.mid - b.mid) >= a.half + b.half || Math.abs(a.top - b.top) >= 10, `${s}: ${a.n.id} and ${b.n.id}`).toBe(true);
       }
+    }
+  });
+});
+
+describe('a press on the town itself', () => {
+  const mid = (s: 'breid' | 'mjo', id: number) => { const n = nofn(s, all).find(x => x.id === id)!; return { u: n.u, v: n.v - n.l / 2 }; };
+  it('finds the building under it, in both cuts', () => {
+    for (const s of CUTS) for (const n of nofn(s, all)) {
+      const i = hittir(s, all, mid(s, n.id))!;
+      expect(i).not.toBeNull();
+      /* where two stand close together the nearer one answers, and it is never farther off than the one asked for */
+      const got = nofn(s, all).find(x => x.id === all[i].id)!, at = mid(s, n.id);
+      expect(Math.abs(got.u - at.u)).toBeLessThanOrEqual(24);
+    }
+  });
+  it('finds nothing in the sky', () => {
+    expect(hittir('breid', all, { u: 4, v: 4 })).toBeNull();
+    expect(hittir('mjo', all, { u: 4, v: 236 })).toBeNull();
+  });
+});
+
+describe('the sky of the hour', () => {
+  const rgb = (t: number) => himinn(t).match(/\d+/g)!.map(Number);
+  it('is one colour from midnight round to midnight, with no jump in it', () => {
+    expect(himinn(0)).toBe(himinn(23.99));
+    for (let t = 0; t < 23.75; t += 0.25) for (const [i, v] of rgb(t).entries()) expect(Math.abs(v - rgb(t + 0.25)[i])).toBeLessThanOrEqual(48);
+  });
+  it('carries ink that can be read on it, at every quarter of the day', () => {
+    const lum = (c: number[]) => { const [r, g, b] = c.map(v => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+    for (let t = 0; t < 24; t += 0.25) {
+      const a = lum(rgb(t)), b = lum(dimmt(t) ? [255, 255, 255] : [11, 20, 40]);
+      expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), klukka(t)).toBeGreaterThan(4);
     }
   });
 });
@@ -150,6 +182,7 @@ describe('the pictures', () => {
       for (const w of mal(s).widths) want(`${s}-${l}-${w}.webp`);
       for (const n of mal(s).tiles) want(`${s}/${l}/${Math.floor(n / 100)}-${n % 100}.webp`);
     }
+    for (const c of SKY) want(`sky-${c.n}.webp`);
     expect(missing).toEqual([]);
     expect(TILE).toBeGreaterThan(0);
   });

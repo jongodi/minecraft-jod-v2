@@ -130,6 +130,25 @@ export function birta(t: number): { solsetur: number; nott: number } {
   if (t < 12) return { solsetur: 1 - ramp(t, 7.5, 9), nott: 1 - ramp(t, 5.5, 7) };
   return { solsetur: ramp(t, 16, 18), nott: ramp(t, 19, 21) };
 }
+/* The sky's colour through the day. It goes from blue to the sunset by way of
+   pale gold, and into the night by way of violet, as a sky does: straight
+   from the one to the other it would be grey halfway. */
+const LITIR: readonly (readonly [number, number, number, number])[] = [
+  [5.5, 16, 18, 44], [6.5, 72, 58, 116], [7.4, 236, 150, 104], [8.2, 243, 208, 160], [9.2, 150, 196, 232],
+  [15.8, 150, 196, 232], [16.8, 243, 208, 160], [17.8, 236, 150, 104], [19, 186, 92, 118], [20, 72, 58, 116], [21, 16, 18, 44],
+];
+function litur(t: number): [number, number, number] {
+  const i = LITIR.findIndex(k => k[0] > t);
+  if (i <= 0) return [16, 18, 44];
+  const [a, ...c] = LITIR[i - 1], [b, ...d] = LITIR[i], p = (t - a) / (b - a);
+  return [0, 1, 2].map(n => Math.round(c[n] + (d[n] - c[n]) * p)) as [number, number, number];
+}
+export const himinn = (t: number): string => `rgb(${litur(t).join(' ')})`;
+/** Whether the sky is so dark at this hour that what is written on it is white. */
+export function dimmt(t: number): boolean {
+  const [r, g, b] = litur(t).map(v => (v / 255) ** 2.2);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.18;
+}
 /** The pictures an hour needs, the lowest first. */
 export function ljosin(t: number): Ljos[] {
   const { solsetur, nott } = birta(t);
@@ -143,33 +162,49 @@ export function klukka(t: number): string {
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 }
 
+/* ── the clouds ────────────────────────────────────────────────────────── */
+/** The clouds round the block, drawn at its own scale (scripts/sneid/sky.py):
+    where each one's upper left corner is in either cut, and how large it is, in the picture's units. */
+export const SKY = geo.sky as { n: number; u: number; v: number; mu: number; mv: number; w: number; h: number }[];
+
 /* ── the names over the roofs ──────────────────────────────────────────── */
 export interface Nafn {
   id: number;
-  /** the foot of its pole in the picture, and how tall the pole is */
+  /** the place's foot in the picture, and how far over it the name stands */
   u: number; v: number; l: number;
-  /** how far the plate is moved along so it stays on the screen */
+  /** how far the name is moved along so it stays on the screen */
   o: number;
-  /** it would lie over another name from afar, so it waits until the visitor is near */
+  /** it would lie over another name from afar, so it waits until the visitor is near, or on the building */
   late: boolean;
 }
-/* how wide a name is and how tall its plate, in blocks, on the screens each cut is laid out for */
-const PLATE: Record<Snid, { letter: number; pad: number; tall: number; sky: number }> = { breid: { letter: 4.4, pad: 8, tall: 13, sky: 2 }, mjo: { letter: 5.9, pad: 10, tall: 23, sky: -24 } };
-const LIFTS = [0, 9, 18, 28, 38];
+/* how wide a letter is and how tall a line, in blocks, on the screens each cut is laid out for, and the sky it may reach into */
+const LINA: Record<Snid, { letter: number; pad: number; tall: number; sky: number }> = { breid: { letter: 4.4, pad: 6, tall: 10, sky: 2 }, mjo: { letter: 6.2, pad: 9, tall: 14, sky: -20 } };
+/** How far over a place's foot its roofs reach in the picture. */
+const upp = (p: Stadur & { world: Punktur }): number => Math.max(5, ((p.roof ?? p.world.y) - p.world.y) * UY + 3);
+const aBlokkinni = (s: Snid, places: readonly Stadur[]) => places.filter((p): p is Stadur & { world: Punktur } => !!p.world && innan(s, p.world));
 
-/** Where the names stand: each over the roofs round its place, raised until
-    it is clear of those before it, and kept back if it never is. */
+/** Where the names stand: each right over the roofs of its place, a step
+    higher if another is there already, and kept back if that is not enough. */
 export function nofn(s: Snid, places: readonly Stadur[]): Nafn[] {
-  const { letter, pad, tall, sky } = PLATE[s], g = mal(s), out: Nafn[] = [], put: { a: number; b: number; t: number }[] = [];
-  /* the longest poles stand at the back, so the front ones are laid first */
-  const inn = places.filter((p): p is Stadur & { world: Punktur } => !!p.world && innan(s, p.world));
-  for (const p of [...inn].sort((a, b) => a.id - b.id)) {
-    const foot = varpa(s, p.world), up = Math.max(12, ((p.roof ?? p.world.y) - p.world.y) * UY + 9);
+  const { letter, pad, tall, sky } = LINA[s], g = mal(s), out: Nafn[] = [], put: { a: number; b: number; t: number }[] = [];
+  for (const p of [...aBlokkinni(s, places)].sort((a, b) => a.id - b.id)) {
+    const foot = varpa(s, p.world), up = upp(p);
     const half = (p.name.length * letter + pad) / 2, mid = Math.min(g.pw - half - 3, Math.max(half + 3, foot.u));
     const clear = (l: number) => put.every(o => mid + half < o.a || mid - half > o.b || Math.abs(foot.v - l - o.t) > tall);
-    const lift = LIFTS.map(x => up + x).find(l => foot.v - l > tall + sky && clear(l)) ?? [0.7, 0.45].map(x => up * x).find(l => foot.v - l > tall + sky && clear(l));
+    const lift = [up, up + 7].find(l => foot.v - l > tall + sky && clear(l));
     out.push({ id: p.id, u: +foot.u.toFixed(1), v: +foot.v.toFixed(1), l: +(lift ?? up).toFixed(1), o: +(mid - foot.u).toFixed(1), late: lift === undefined });
     if (lift !== undefined) put.push({ a: mid - half, b: mid + half, t: foot.v - lift });
   }
   return out;
+}
+
+/** The place whose buildings a point of the picture is on, if it is on any:
+    the nearest one, measured from the line between its foot and its roof. */
+export function hittir(s: Snid, places: readonly Stadur[], at: { u: number; v: number }): number | null {
+  let best: number | null = null, least = s === 'breid' ? 24 : 20;
+  for (const p of aBlokkinni(s, places)) {
+    const foot = varpa(s, p.world), top = foot.v - upp(p), v = Math.min(foot.v, Math.max(top, at.v)), d = Math.hypot(at.u - foot.u, at.v - v);
+    if (d < least) { least = d; best = places.indexOf(p); }
+  }
+  return best;
 }

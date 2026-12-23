@@ -19,6 +19,7 @@ static inline uint32_t tint(uint32_t c,float k){return rgb((c&255)/255.f*k,((c>>
 static inline int solid(int x,int y,int z){return x>=0&&z>=0&&y>=0&&x<W&&z<D&&y<HH&&V[I(x,y,z)];}
 static void set(int x,int y,int z,uint32_t c){if(x>=0&&z>=0&&y>=0&&x<W&&z<D&&y<HH)V[I(x,y,z)]=c;}
 static void setE(int x,int y,int z,uint32_t c,int e){if(x>=0&&z>=0&&y>=0&&x<W&&z<D&&y<HH){V[I(x,y,z)]=c;E[I(x,y,z)]=e;}}
+static int bare; // no ore: beside the words a speck of it reads as a full stop
 static uint32_t rock(int x,int y,int z,int gy){ // y in voxel space, world y = y+YB
   int wy=y+YB; float n=.9f+.2f*rnd(x,y,z), big=vn(x*.09f,wy*.13f,z*.09f);
   int d=gy-wy;
@@ -28,7 +29,7 @@ static uint32_t rock(int x,int y,int z,int gy){ // y in voxel space, world y = y
   float r,g,b; if(wy<deep){r=.265f;g=.265f;b=.30f;n=.84f+.3f*rnd(x,y,z);if((wy%3)==0)n*=.93f;} else {r=.50f;g=.50f;b=.505f;if(big>.66f){r=.60f;g=.59f;b=.58f;}else if(big<.3f){r=.555f;g=.455f;b=.40f;}}
   // ore veins
   float o=vn(x*.42f+9,wy*.42f,z*.42f+5);
-  if(o>.888f&&rnd(x,y+9,z)>.25f){float t=vn(x*.06f,9,z*.06f+wy*.05f); if(wy<deep){ if(t>.42f)return rgb(.36f,.88f,.88f); return rgb(.80f,.16f,.13f);} if(t<.42f)return rgb(.15f,.15f,.16f); if(t<.6f)return rgb(.86f,.66f,.52f); if(t<.72f) return rgb(.98f,.80f,.28f); return rgb(.80f,.45f,.31f);}
+  if(!bare&&o>.888f&&rnd(x,y+9,z)>.25f){float t=vn(x*.06f,9,z*.06f+wy*.05f); if(wy<deep){ if(t>.42f)return rgb(.36f,.88f,.88f); return rgb(.80f,.16f,.13f);} if(t<.42f)return rgb(.15f,.15f,.16f); if(t<.6f)return rgb(.86f,.66f,.52f); if(t<.72f) return rgb(.98f,.80f,.28f); return rgb(.80f,.45f,.31f);}
   return rgb(r*n,g*n,b*n);
 }
 static const char*JOD[3][7]={{"....##","....##","....##","....##","##..##","######",".####."},{".####.","######","##..##","##..##","##..##","######",".####."},{"..####..","..#####.","..##..##","#####.##","..##..##","..#####.","..####.."}};
@@ -50,7 +51,7 @@ int main(int c_,char**a){
   for(int z=0;z<D;z++)for(int x=0;x<W;x++){size_t i=(size_t)z*W+x,t=(size_t)(z+cz0)*TW+x+cx0;int hy=tH[t],k=tK[t],gg0=tG[t];K[i]=k;L[i]=tL[t];if(x<EX&&k!=4)continue;float r=tC[t*3]/255.f,gg=tC[t*3+1]/255.f,b=tC[t*3+2]/255.f;
     int wat=k==1||k==5;if(k==5){size_t q=t;while(tK[q]!=1&&q>0)q--;r=tC[q*3]/255.f;gg=tC[q*3+1]/255.f;b=tC[q*3+2]/255.f;}
     int gy=wat?62:(k==0?hy:gg0);if(gy>hy&&k!=1)gy=hy;
-    int bed=wat?62-(int)(5+9*vn(x*.05f,2,z*.05f)):gy;
+    int bed=gy;if(wat){int nw=0;for(int j=-6;j<=6;j+=2)for(int i=-6;i<=6;i+=2){int X=x+cx0+i,Z=z+cz0+j;if(X<0||Z<0||X>=TW||Z>=TD){nw++;continue;}int q=tK[(size_t)Z*TW+X];nw+=q==1||q==5;}float dp=5+9*vn(x*.05f,2,z*.05f),m=1+nw*.42f;bed=62-(int)(dp<m?dp:m);}
     if(x>=EX)for(int y=YB;y<=gy;y++){uint32_t c;
       if(wat&&y>bed){float q=.94f+.12f*rnd(x/2,y/2,z/2),d=(62-y)/14.f;c=y==62?rgb(r*(.97f+.06f*rnd(x,1,z)),gg*(.97f+.06f*rnd(x,1,z)),b*(.98f+.04f*rnd(x,1,z))):rgb((.20f-.08f*d)*q,(.40f-.16f*d)*q,(.80f-.24f*d)*q);}
       else if(wat&&y>bed-3)c=rgb(.80f*(.93f+.14f*rnd(x,y,z)),.73f,.54f);
@@ -64,10 +65,22 @@ int main(int c_,char**a){
   #define P(u_,y_,d_) (face?(u_)+EX:(d_)+EX),(y_),(face?(D-1-(d_)):(u_))
   FILE*pl=fopen(a[4],"r");char kindw[16];int face,A0,A1,A2,A3,A4;
   while(pl&&fscanf(pl,"%15s %d %d %d %d %d %d",kindw,&face,&A0,&A1,&A2,&A3,&A4)==7){
-   if(!strcmp(kindw,"letters")){int u=A2,cx=A0,ytop=A1-YB; // face u0 ytop scale depth -
-    for(int k=0;k<3;k++){int lw=strlen(JOD[k][0]);for(int r=0;r<7;r++)for(int q=0;q<lw;q++)if(JOD[k][r][q]=='#')for(int p=0;p<u*u;p++){int U=cx+q*u+p%u,y=ytop-r*u-p/u;
-        for(int d=0;d<=A3;d++){if(d<A3)set(P(U,y,d),0);else{int mm=((U/4)+(y/4))%2;float q2=(mm?.95f:1.f)*(.94f+.1f*rnd(U/2,y/2,3));setE(P(U,y,d),rgb(1.f*q2,.79f*q2,.40f*q2),3);}}}
+   if(!strcmp(kindw,"letters")){int u=A2,cx=A0,ytop=A1-YB; // u0 ytop scale raised: the name, built of gold blocks that stand out of the face
+    for(int k=0;k<3;k++){int lw=strlen(JOD[k][0]);for(int r=0;r<7;r++)for(int q=0;q<lw;q++)if(JOD[k][r][q]=='#')for(int p=0;p<u*u;p++){int pu=p%u,pv=p/u,U=cx+q*u+pu,y=ytop-1-r*u-pv;
+        // each block is bevelled: a bright edge above and to the left, a dark one below and to the right, a few scratches between
+        float g=(pv==0||pu==0)?1.13f:(pv==u-1||pu==u-1)?.80f:(.95f+.10f*rnd(U,y,3));if(pu>1&&pv>1&&pu<u-2&&pv<u-2&&(pu+pv+q*3+r*5)%7==0)g=1.12f;
+        for(int d=-A3;d<2;d++)setE(P(U,y,d),rgb(.86f*g,.56f*g,.13f*g),6);}
       cx+=(lw+1)*u;}
+    continue;}
+   if(!strcmp(kindw,"ord")){int u=A2,n=A4,lw=0;static char wb[16][200];FILE*wf=fopen("stafir.txt","r");int cnt;fscanf(wf,"%d",&cnt); // u0, top of the capitals, scale, raised, which word
+    for(int i=0;i<=n;i++){fscanf(wf,"%d",&lw);for(int r=0;r<16;r++)fscanf(wf,"%199s",wb[r]);}fclose(wf);
+    for(int y=-6;y<=16*u+6;y++)for(int x=-10;x<=lw*u+10;x++)for(int d=0;d<3;d++){int U=A0+x,Y=A1-YB-1-(y-4*u),px,py,pz;{int q[3]={P(U,Y,d)};px=q[0];py=q[1];pz=q[2];}
+      if(px<EX||px>=W||pz<0||pz>=D||py<0||py>=HH)continue;uint32_t was=V[I(px,py,pz)];if(was&&was==rock(px+cx0,py,pz+cz0,62)){bare=1;V[I(px,py,pz)]=rock(px+cx0,py,pz+cz0,62);bare=0;}}
+    #define WB(r_,q_) ((r_)>=0&&(r_)<16&&(q_)>=0&&(q_)<lw&&wb[r_][q_]=='#')
+    for(int y=0;y<17*u;y++)for(int x=0;x<(lw+1)*u;x++){int r=y/u,q=x/u,U=A0+x,Y=A1-YB-1-(y-4*u);
+      if(WB(r,q)){float g=.965f+.06f*rnd(U,Y,3);for(int d=-A3;d<2;d++)setE(P(U,Y,d),A3?rgb(.94f*g,.91f*g,.83f*g):rgb(.98f*g,.95f*g,.87f*g),A3?6:7);continue;}
+      // the game's own shadow under its letters, one drawn pixel down and to the right, cut into the rock
+      if(y>=u&&x>=u&&WB((y-u)/u,(x-u)/u)){set(P(U,Y,0),0);float q=.8f+.4f*rnd(U,Y,9);set(P(U,Y,1),rgb(.13f*q,.13f*q,.16f*q));}}
     continue;}
    int rt=!strcmp(kindw,"taflan")?0:!strcmp(kindw,"eftirlyst")?1:!strcmp(kindw,"hillan")?2:!strcmp(kindw,"kvold")?3:!strcmp(kindw,"myndir")?4:!strcmp(kindw,"einvigi")?5:6; int u0=A0,rw=A1,ry=A2-YB,rh=A3,rd=A4;
    static const float WL[7][3]={{.62f,.46f,.29f},{.47f,.47f,.49f},{.50f,.345f,.21f},{0},{.60f,.58f,.55f},{.62f,.36f,.27f},{0}};
@@ -109,8 +122,8 @@ int main(int c_,char**a){
   // ---- block light: flood from the real light map and from what glows ----
   {typedef struct{int16_t x,y,z;float l;}Q;size_t cap=60000000;Q*q=malloc(sizeof(Q)*cap);size_t qh=0,qt=0;
    for(int z=0;z<D;z++)for(int x=0;x<W;x++){size_t i=(size_t)z*W+x;int y=top[i];if(L[i]>3&&K[i]!=4&&y<HH-1){float v=K[i]==1?L[i]*.72f:L[i];if(v>BL[I(x,y,z)]){BL[I(x,y,z)]=v;q[qt++]=(Q){x,y,z,v};}}
-     for(int yy=0;yy<top[i];yy++){int e=E[I(x,yy,z)];if(e&&e<4)for(int k=0;k<6;k++){int X=x+(k==0)-(k==1),Y=yy+(k==2)-(k==3),Z=z+(k==4)-(k==5);if(X<EX||Y<0||Z<0||X>=W||Z>=D||Y>=HH||V[I(X,Y,Z)])continue;float v=e==3?(yy>62-YB?16:30):9;if(v>BL[I(X,Y,Z)]){BL[I(X,Y,Z)]=v;q[qt++]=(Q){X,Y,Z,v};}}}}
-   while(qh<qt&&qt<cap-8){Q p=q[qh++];if(p.l<BL[I(p.x,p.y,p.z)]-.01f)continue;for(int k=0;k<6;k++){int X=p.x+(k==0)-(k==1),Y=p.y+(k==2)-(k==3),Z=p.z+(k==4)-(k==5);if(X<EX||Y<0||Z<0||X>=W||Z>=D||Y>=HH||V[I(X,Y,Z)])continue;float v=p.l-1.f;if(v>1&&v>BL[I(X,Y,Z)]){BL[I(X,Y,Z)]=v;q[qt++]=(Q){X,Y,Z,v};}}}
+     for(int yy=0;yy<top[i];yy++){int e=E[I(x,yy,z)];if((e&&e<4)||(e>=6&&light))for(int k=0;k<6;k++){int X=x+(k==0)-(k==1),Y=yy+(k==2)-(k==3),Z=z+(k==4)-(k==5);if(X<EX-6||Y<0||Z<0||X>=W||Z>=D||Y>=HH||V[I(X,Y,Z)])continue;float v=e>=6?10:e==3?(yy>62-YB?16:30):9;if(v>BL[I(X,Y,Z)]){BL[I(X,Y,Z)]=v;q[qt++]=(Q){X,Y,Z,v};}}}}
+   while(qh<qt&&qt<cap-8){Q p=q[qh++];if(p.l<BL[I(p.x,p.y,p.z)]-.01f)continue;for(int k=0;k<6;k++){int X=p.x+(k==0)-(k==1),Y=p.y+(k==2)-(k==3),Z=p.z+(k==4)-(k==5);if(X<EX-6||Y<0||Z<0||X>=W||Z>=D||Y>=HH||V[I(X,Y,Z)])continue;float v=p.l-1.f;if(v>1&&v>BL[I(X,Y,Z)]){BL[I(X,Y,Z)]=v;q[qt++]=(Q){X,Y,Z,v};}}}
    fprintf(stderr,"light cells %zu\n",qt);free(q);}
   {typedef struct{int16_t x,y,z;float l;}Q;size_t cap=60000000;Q*q=malloc(sizeof(Q)*cap);size_t qh=0,qt=0;
    for(int z=0;z<D;z++)for(int x=0;x<W;x++){size_t i=(size_t)z*W+x;
@@ -155,7 +168,8 @@ int main(int c_,char**a){
       int inr=hp[1]<62-YB&&sh<.5f; // inside the rock the lamps lead by day too
       float bb=bl*bl*(.35f+.65f*bl)*(inr&&light<2?1.05f:LAMP[light])*(.55f+.45f*occ);lr+=bb*1.10f;lg+=bb*.76f;lb+=bb*.40f;
       float bp=0;{int x=ip[0]+(int)nn[0],y=ip[1]+(int)nn[1],z=ip[2]+(int)nn[2];if(x>=0&&y>=0&&z>=0&&x<W&&y<HH&&z<D)bp=BP[I(x,y,z)]/15;}bp=bp*bp*(.55f+.45f*occ);lr+=bp*.62f;lg+=bp*.24f;lb+=bp*1.05f;
-      if(em==5){lr=.96f;lg=.93f;lb=.88f;}else if(em==3||em==4){lr=1.12f;lg=1.08f;lb=1.0f;}else if(em==2){if(light==2){lr=lg=lb=1;cr=1.05f;cg=.80f;cb=.44f;}else if(light==1){cr=cr*.4f+.62f;cg=cg*.4f+.42f;cb=cb*.4f+.18f;}}
+      if(em==5){lr=.96f;lg=.93f;lb=.88f;}else if(em==3||em==4){lr=1.12f;lg=1.08f;lb=1.0f;}else if(em>=6){if(em==7&&light==0){lr=lr*.35f+.62f;lg=lg*.35f+.61f;lb=lb*.35f+.58f;}else if(light==2){lr=lg=lb=.97f;}else if(light==1){lr=lr*.6f+.45f;lg=lg*.6f+.40f;lb=lb*.6f+.36f;}}
+      else if(em==2){if(light==2){lr=lg=lb=1;cr=1.05f;cg=.80f;cb=.44f;}else if(light==1){cr=cr*.4f+.62f;cg=cg*.4f+.42f;cb=cb*.4f+.18f;}}
       else{ // a grain on each face, seen only close up
         float a0=ax==0?hp[2]:hp[0],a1=ax==1?hp[2]:hp[1];int g0=(int)floorf(a0*4),g1=(int)floorf(a1*4);float gr=.955f+.09f*rnd(g0,g1,ip[0]*3+ip[1]*5+ip[2]*7);cr*=gr;cg*=gr;cb*=gr;}
       float r=cr*lr,g=cg*lg,b=cb*lb; r=r/(1+.16f*r)*1.12f;g=g/(1+.16f*g)*1.12f;b=b/(1+.16f*b)*1.12f;

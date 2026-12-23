@@ -1,4 +1,4 @@
-import { SERVER_IP, SITE_NAME } from '@/components/badlands/data';
+import { SERVER_IP, HEITI } from '@/components/badlands/data';
 import SiteCard from '../opengraph-image';
 
 /* The board's link card is the site's own, drawn every minute with tonight's
@@ -11,7 +11,7 @@ import SiteCard from '../opengraph-image';
    Next reads it from this file as it stands. */
 export const revalidate = 60;
 
-export const alt = `${SITE_NAME} · Minecraft-heimurinn okkar. ${SERVER_IP}`;
+export const alt = `${HEITI}. ${SERVER_IP}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = 'image/png';
 

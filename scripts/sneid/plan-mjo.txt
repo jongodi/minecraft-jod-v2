@@ -1,5 +1,8 @@
-letters 0 9 45 6 2 0
-gatt 0 48 60 -56 30 12
+ord 0 12 55 3 0 0
+letters 0 14 30 6 2 0
+ord 0 12 -17 2 0 2
+ord 0 12 -39 2 0 3
+gatt 0 90 40 -58 21 12
 taflan 1 8 74 18 24 10
 eftirlyst 1 90 74 18 24 9
 kvold 1 8 74 -14 26 15

@@ -26,14 +26,9 @@ for r,l in enumerate(G):
 s+=cell(B,1.5,3,5,3,'#2a1a0c')+cell(B,2,3.4,4,2.6,'#ffb347')+cell(B,2,5.2,4,.8,'#a8652a')
 s+='</svg>'
 open(R+'src/app/icon.svg','w').write(s)
-# --- share picture
-sky=Image.new('RGB',(1200,630)); d=ImageDraw.Draw(sky)
-st=[(0,(42,98,191)),(.34,(79,144,228)),(.74,(156,205,250)),(1,(207,231,250))]
-for y in range(630):
-    t=y/629
-    for (a,ca),(b,cb) in zip(st,st[1:]):
-        if a<=t<=b: k=(t-a)/(b-a); d.line([(0,y),(1200,y)],fill=tuple(round(ca[i]+(cb[i]-ca[i])*k) for i in range(3)))
-for n,x,y,w in ((2,300,-60,330),(1,20,470,230),(3,1010,40,240)):
+# --- share picture: the block on its sky, near enough that the title is read in a chat
+sky=Image.new('RGB',(1200,630),(150,196,232))
+for n,x,y,w in ((2,-90,190,240),(3,70,-30,230)):
     c=Image.open(R+f'public/sneid/sky-{n}.webp').convert('RGBA'); c=c.resize((w,round(c.height*w/c.width)),Image.LANCZOS); sky.paste(c,(x,y),c)
-b=Image.open('sn/breid-0.png'); w=800; b=b.resize((w,round(w*.8)),Image.LANCZOS); sky.paste(b,(418,-4),b)
+b=Image.open('sn/breid-0.png'); w=900; b=b.resize((w,round(w*.8)),Image.LANCZOS); sky.paste(b,(292,-126),b)
 sky.save(R+'public/sneid/deiling.jpg',quality=88)

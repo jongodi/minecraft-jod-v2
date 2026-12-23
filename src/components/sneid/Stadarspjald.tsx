@@ -25,15 +25,14 @@ export default function Stadarspjald({ place, bases, onStep, onFly, onShare, onC
   useDialogFocus(close);
   const spot = place.world ? mapAt(bases, MAIN_BOUNDS, place.world) : null;
   return (
-    <section className="sn-spjald sn-plata" role="dialog" aria-label={place.name}>
+    <section className="sn-spjald" role="dialog" aria-label={place.name}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      {place.photo && <img key={place.id} {...photoProps(place.photo, '(max-aspect-ratio: 4/5) 100vw, 400px')} alt={`Skjáskot: ${place.name}`} />}
-      <button ref={close} type="button" className="sn-loka" onClick={onClose} aria-label={`Loka: ${place.name}`}>✕</button>
+      {place.photo && <img key={place.id} {...photoProps(place.photo, '(max-aspect-ratio: 4/5) 100vw, 420px')} alt={`Skjáskot: ${place.name}`} />}
       <div className="sn-spjald__ord">
         <h2>{place.name}</h2>
         {place.sub && <p>{place.sub}</p>}
-        {place.builders.length > 0 && <p className="sn-dauft">Byggði: {andList(place.builders)}</p>}
-        {place.world && <p className="sn-dauft">{place.world.x} / {place.world.y} / {place.world.z}</p>}
+        {place.builders.length > 0 && <p>Byggði: {andList(place.builders)}</p>}
+        {place.world && <p>XYZ: {place.world.x} / {place.world.y} / {place.world.z}</p>}
       </div>
       <div className="sn-rod">
         {spot === 'main' && <button type="button" className="sn-hnappur" onClick={onFly}>Sjá í 3D</button>}
@@ -42,6 +41,7 @@ export default function Stadarspjald({ place, bases, onStep, onFly, onShare, onC
         <span className="sn-rod sn-rod--thett">
           <button type="button" className="sn-hnappur sn-hnappur--or" onClick={() => onStep(-1)} aria-label="Fyrri staður">←</button>
           <button type="button" className="sn-hnappur sn-hnappur--or" onClick={() => onStep(1)} aria-label="Næsti staður">→</button>
+          <button ref={close} type="button" className="sn-hnappur sn-hnappur--or" onClick={onClose} aria-label={`Loka: ${place.name}`}>✕</button>
         </span>
       </div>
     </section>

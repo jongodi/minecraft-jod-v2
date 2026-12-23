@@ -15,7 +15,7 @@ import Herbergi from './Herbergi';
 const HANGS = 30;
 
 /** Taflan: the newest from the crew and the server, each a note or a picture
-    on the wall. Writing and answering is on the board's own page. */
+    pinned to the wall, and the very newest large enough to read from the door. Writing and answering is on the board's own page. */
 export default function Taflan({ onClose }: { onClose: () => void }) {
   const [items, setItems] = useState<BoardItem[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -33,15 +33,15 @@ export default function Taflan({ onClose }: { onClose: () => void }) {
   useEffect(() => { if (items && me !== undefined) markSeen(newestAt(stampsOf(items), me), me); }, [items, me]);
   const lines = items?.slice(0, HANGS).map(lina) ?? [];
   return (
-    <Herbergi id="taflan" onClose={onClose} aside={<Link href="/taflan" className="sn-hnappur sn-hnappur--gras">Skrifa á töfluna</Link>}>
-      <div className="sn-tafla">
+    <Herbergi id="taflan" onClose={onClose} aside={<Link href="/taflan" className="sn-hnappur">Skrifa á töfluna</Link>}>
+      <div>
         {lines.length > 0 ? (
           <ul className="sn-midar">
-            {lines.map(l => (
-              <li key={l.id}>
+            {lines.map((l, i) => (
+              <li key={l.id} className={i === 0 ? 'er-nyjast' : undefined}>
                 <Link href={l.href} prefetch={false} className={l.photo ? 'sn-midi sn-midi--mynd' : 'sn-midi'}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {l.photo && <img {...photoProps(l.photo, '(min-width: 900px) 300px, 90vw')} alt="" loading="lazy" />}
+                  {l.photo && <img {...photoProps(l.photo, i === 0 ? '(min-width: 900px) 560px, 90vw' : '(min-width: 900px) 300px, 90vw')} alt="" loading={i === 0 ? undefined : 'lazy'} />}
                   <time>{l.when}</time>
                   <p>{l.who && <b>{l.who} </b>}{l.text}</p>
                 </Link>

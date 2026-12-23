@@ -1,16 +1,15 @@
 /* The frame round every page beside the front page (Umgjord.tsx): the ground
    under the town, grass at the top and rock below, and the strip of rooms at
    the foot. What the crew pinned keeps its wood and its paper; what is the
-   site's own is on the same blue plates as on the front page. */
+   site's own is plain words and the same stone buttons as on the front page. */
 
-.u { --bar: 3.5rem; --doorbar: 6.5rem; --blar: #1f2a44; min-height: 100svh; position: relative; padding-bottom: calc(8rem + var(--safe-bottom)); --lantern: #ffd76a; --lantern-deep: #ffd76a; }
-.u-jord { position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 5rem, rgb(14 12 12 / 0.62) 11rem) , url('/sneid/flisar/gras.webp') 0 4rem / 192px 48px repeat-x, linear-gradient(#4f90e4, #9ccdfa) 0 0 / 100% 4rem no-repeat, url('/sneid/flisar/berg.webp') 0 7rem / 480px; image-rendering: pixelated; }
+.u { --bar: 3.5rem; --doorbar: 6.5rem; min-height: 100svh; position: relative; padding-bottom: calc(8rem + var(--safe-bottom)); --lantern: #ffd76a; --lantern-deep: #ffd76a; }
+.u-jord { position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 5rem, rgb(14 12 12 / 0.45) 14rem) , url('/sneid/flisar/gras.webp') 0 4rem / 192px 48px repeat-x, linear-gradient(#96c4e8, #96c4e8) 0 0 / 100% 4rem no-repeat, url('/sneid/flisar/hellir.webp') 0 7rem / 640px; image-rendering: pixelated; }
 
-.u-haus { position: relative; z-index: 2; display: flex; align-items: center; gap: 1.5rem; height: calc(4rem + var(--safe-top)); max-width: var(--wrap); margin-inline: auto; padding: var(--safe-top) var(--gutter) 0; font: 400 1rem/1 var(--font-jod); text-shadow: 2px 2px 0 rgb(14 24 58 / 0.7); color: #fff; }
+.u-haus { position: relative; z-index: 2; display: flex; align-items: center; gap: 1.5rem; height: calc(4rem + var(--safe-top)); max-width: var(--wrap); margin-inline: auto; padding: var(--safe-top) var(--gutter) 0; font: 400 1rem/1 var(--font-jod); color: #0b1428; }
 .u-haus a { display: inline-flex; align-items: center; min-height: 2.75rem; }
-.u-haus > a:first-child { font-size: 1.5rem; text-shadow: 3px 3px 0 #5a3014; color: #ffd76a; margin-right: auto; }
-.u-haus__stada.is-on { color: #c8ffb4; }
-.u-haus__eg img { width: 32px; height: 32px; image-rendering: pixelated; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #000; }
+.u-haus > a:first-child { font-size: 1.5rem; margin-right: auto; }
+.u-haus__eg img { width: 32px; height: 32px; image-rendering: pixelated; }
 @media (hover: hover) { .u-haus a:hover { text-decoration: underline; text-underline-offset: 0.3em; } }
 
 /* the strip of ground stands on the foot of the screen, over the page */
@@ -25,9 +24,22 @@
 @media (min-width: 760px) { .u .b-page { padding-top: 5rem; } }
 .u .b-page__head > div { display: grid; gap: 0.75rem; }
 
-/* a button that stands on the rock is one of the site's plates; on paper and on wood it stays ink */
-.u .b-btn { --stein: #33436c; }
-.u :is(.b-page__head, .t-join, .t-slot, .t-board__head, .w-login, .b-modal, .w-modal) .b-btn:not(.b-paper *, .w-sign *), .u .t-filter { background: var(--stein, var(--blar)); color: #fff; border: 0; text-shadow: none; box-shadow: inset 2px 2px 0 #5d73ab, inset -2px -2px 0 #1b2541; }
-.u .t-filter__n { color: #ccd6f0; font-weight: 400; }
-.u .t-filter.is-on { background: #3f7a2a; color: #fff; box-shadow: inset 2px 2px 0 #27521a, inset -2px -2px 0 #6fb04a; } .u .t-filter.is-on .t-filter__n { color: #fff; }
-@media (hover: hover) { .u .t-filter:hover:not(.is-on), .u .b-page__head .b-btn:hover { background: #46598c; color: #fff; } }
+/* a button that stands on the rock is the site's own stone one; on paper and on wood it stays ink */
+.u :is(.b-page__head, .t-join, .t-slot, .t-board__head, .w-login, .b-modal, .w-modal) .b-btn:not(.b-paper *, .w-sign *), .u .t-filter { background: #6e6e6e; color: #fff; border: 0; text-shadow: 2px 2px 0 #373737; box-shadow: 0 0 0 2px #000, inset 2px 2px 0 #a9a9a9, inset -2px -4px 0 #4c4c4c; }
+.u .t-filter__n { color: #dcdcdc; font-weight: 400; }
+.u .t-filter.is-on { background: #4a4a4a; color: #ffff55; box-shadow: 0 0 0 2px #000, inset 2px 4px 0 #333, inset -2px -2px 0 #7f7f7f; } .u .t-filter.is-on .t-filter__n { color: #ffff55; }
+@media (hover: hover) { .u .t-filter:hover:not(.is-on), .u .b-page__head .b-btn:hover { background: #6e6e6e; color: #ffffa0; box-shadow: 0 0 0 2px #fff, inset 2px 2px 0 #a9a9a9, inset -2px -4px 0 #4c4c4c; } }
+
+/* ── the roll call (RollCall.tsx): the same posters as in the room in the
+      rock, on the stone itself: the face in one ink, then what is said ── */
+.u .b-rollcall { padding: 0; background: none; box-shadow: none; gap: 2rem; align-items: start; }
+.u .b-rollcall::before, .u .b-rollcall::after, .u .b-rollcall > .b-hang.is-in::before { content: none; }
+.u .b-rollcall > .b-hang:nth-child(even) { margin-top: 1.25rem; }
+.u .b-rollcall .b-poster { display: block; justify-items: normal; padding: 1rem 1rem 1.25rem; text-align: left; background: #e2c891; color: #35240f; box-shadow: inset 0 0 0 4px #cfb078, inset 0 -8px 0 #b8955c, 4px 8px 0 rgb(0 0 0 / 0.42); --ink-soft: #35240f; --ink-faint: #664718; --tc-red: #7a1f10; }
+.u .b-rollcall .b-poster__img { width: 100%; margin: 0 0 1rem; padding: 0; background: none; box-shadow: none; mix-blend-mode: multiply; } .u .b-rollcall .b-poster__img img { filter: sepia(0.85) contrast(1.1) brightness(0.96); background: none; }
+.u .b-rollcall .b-poster__name { margin: 0; font-size: 1.5rem; line-height: 2rem; white-space: normal; overflow-wrap: anywhere; } .u .b-rollcall .b-poster__name em { float: right; font-style: normal; font-size: 1rem; color: #2f6b22; }
+.u .b-rollcall :is(.b-poster__alias, .b-poster__place, .b-poster__charge, .b-poster__note, .b-poster__seen, .b-poster__meta, .b-poster__reward) { font-size: 1rem; line-height: 1.375rem; font-weight: 400; letter-spacing: 0; text-transform: none; text-wrap: wrap; }
+.u .b-rollcall :is(.b-poster__alias, .b-poster__place, .b-poster__charge) { display: block; margin: 0; } .u .b-rollcall .b-poster__held { justify-items: start; } .u .b-rollcall :is(.b-poster__bounty, .b-poster__aliases) { display: flex; justify-content: flex-start; margin: 0; } .u .b-rollcall :is(.b-poster__note, .b-poster__seen) { margin-top: 0.75rem; } .u .b-rollcall .b-poster__meta { margin-top: 0; }
+.u .b-rollcall .b-poster--most { padding: 1.25rem 1.5rem 1.75rem; } .u .b-rollcall .b-poster--most .b-poster__img--full { width: 45%; float: left; margin: 0 1.5rem 0.5rem 0; } .u .b-rollcall .b-poster--most .b-poster__name { font-size: 2rem; line-height: 2.5rem; } .u .b-rollcall .b-poster__kicker { margin: 0; letter-spacing: 0; text-transform: none; font-size: 1rem; display: block; } .u .b-rollcall .b-poster__ledger { width: auto; clear: both; border-top: 0; }
+@media (max-width: 639.98px) { .u .b-rollcall { gap: 1.25rem 1rem; } .u .b-rollcall > .b-hang:nth-child(even) { margin-top: 0; } .u .b-rollcall .b-poster--crew:not(.b-poster--most) { padding: 0.75rem 0.75rem 1.125rem; } .u .b-rollcall .b-poster--crew:not(.b-poster--most) .b-poster__name { font-size: 1rem; line-height: 1.375rem; } }
+@media (hover: hover) { .u .b-rollcall .b-poster:hover .b-poster__name { color: #7a1f10; } }

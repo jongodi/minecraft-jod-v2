@@ -1,142 +1,126 @@
-/* The rooms in the rock, seen from the front where the block is cut
-   (src/components/sneid/Herbergi.tsx). Everything is built of the same
-   blocks: --b is one, sixteen drawn pixels, four of the screen's to each on
-   a computer and three on a phone (public/sneid/flisar, drawn by
+/* The rooms in the rock, stood in (src/components/sneid/Herbergi.tsx): one
+   wall to a room and it fills the screen, a beam along the top, a floor at
+   the foot. Every wall is drawn at four of the screen's pixels to one of its
+   own, three on a phone (public/sneid/flisar, drawn by
    scripts/sneid/flisar.py). Loaded with the first room gone into. */
 
 .sn-rum {
-  --b: 64px; --f: '/sneid/flisar';
-  position: absolute; inset: 0; overflow: hidden auto; overscroll-behavior: contain;
-  padding: calc(2 * var(--b)) var(--b) calc(3 * var(--b) + var(--safe-bottom));
-  background: url('/sneid/flisar/gras.webp') 0 0 / calc(4 * var(--b)) var(--b) repeat-x local, url('/sneid/flisar/berg.webp') 0 var(--b) / calc(10 * var(--b)) local;
-  image-rendering: pixelated; user-select: text; scrollbar-color: #6a6a70 #2c2c30; line-height: 1.5rem;
+  --p: 4px; --b: calc(16 * var(--p)); --d: 32px; --myrkur: 0.44;
+  --veggur: url('/sneid/flisar/eik.webp'); --golf: url('/sneid/flisar/greni.webp'); --vstaerd: calc(32 * var(--p));
+  position: absolute; inset: 0 0 calc(3.5rem + var(--safe-bottom)); overflow: hidden auto; overscroll-behavior: contain;
+  background: linear-gradient(rgb(12 8 4 / var(--myrkur)), rgb(12 8 4 / var(--myrkur))) local, var(--veggur) 0 0 / var(--vstaerd) local;
+  image-rendering: pixelated; user-select: text; scrollbar-color: #6a6a70 #120d0b; line-height: 1.5rem;
 }
-/* the lower row lies in the deep rock */
-.sn-rum:is(.sn-rum--hillan, .sn-rum--myndir, .sn-rum--einvigi) { background: url('/sneid/flisar/djup.webp') 0 0 / calc(10 * var(--b)) local; }
 .sn-rum img { image-rendering: auto; } .sn-rum :is(.sn-hausar, .sn-eftirlystur, .b-night, .b-annall) img { image-rendering: pixelated; }
+.sn-rum__salur { position: relative; min-height: 100%; display: flex; flex-direction: column; isolation: isolate; }
+/* the beam, and the dark under it, a drawn pixel at a time as the game shades a corner */
+.sn-rum__salur::before { content: ''; height: calc(8 * var(--p)); flex: none; background: url('/sneid/flisar/bjalki.webp') 0 0 / var(--b); box-shadow: 0 var(--p) 0 rgb(0 0 0 / 0.55), 0 calc(3 * var(--p)) 0 rgb(0 0 0 / 0.3), 0 calc(6 * var(--p)) 0 rgb(0 0 0 / 0.16); }
+.sn-rum__haus { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; padding: 3.5rem 0 2rem; }
+.sn-rum :is(.sn-rum__haus, .sn-rum__innihald) { box-sizing: border-box; width: min(76rem, 100% - 5rem); margin-inline: auto; }
+.sn-rum__haus h2 { font-size: 4rem; line-height: 3.5rem; text-shadow: 8px 8px 0 rgb(0 0 0 / 0.62); }
+.sn-rum__innihald { flex: 1; padding-bottom: 4rem; }
+.sn-rum__golf { position: relative; flex: none; height: calc(12 * var(--p)); background: linear-gradient(rgb(0 0 0 / 0.42), rgb(0 0 0 / 0.42)), var(--golf) 0 0 / calc(32 * var(--p)); box-shadow: inset 0 var(--p) 0 rgb(255 255 255 / 0.12), 0 calc(-1 * var(--p)) 0 rgb(0 0 0 / 0.5); display: flex; align-items: flex-end; justify-content: center; gap: 1.5rem; }
+.sn-rum__golf > i { position: relative; bottom: calc(10 * var(--p)); flex: none; }
+.sn-tomt, .sn-smatt { background: var(--lina); padding: 0.375rem 0.75rem 0.125rem !important; width: fit-content; } .sn-smatt { margin-top: 2.5rem !important; }
 
-.sn-rum__salur {
-  --veggur: url('/sneid/flisar/eik.webp'); --golf: url('/sneid/flisar/greni.webp'); --myrkur: 0.44;
-  position: relative; isolation: isolate; box-sizing: border-box; max-width: 72rem; min-height: calc(100svh - 5 * var(--b) - var(--safe-bottom)); margin-inline: auto; display: flex; flex-direction: column;
-  border: calc(var(--b) / 2) solid transparent;
-  background: linear-gradient(rgb(12 8 4 / var(--myrkur)), rgb(12 8 4 / var(--myrkur))) padding-box, var(--veggur) 0 0 / calc(2 * var(--b)) padding-box, url('/sneid/flisar/bjalki.webp') 0 0 / var(--b) border-box;
-  /* the corner under the ceiling is darker, a drawn pixel at a time, as the game shades one */
-  box-shadow: inset 0 8px 0 rgb(0 0 0 / 0.34), inset 0 20px 0 rgb(0 0 0 / 0.24), inset 0 36px 0 rgb(0 0 0 / 0.14), inset 12px 0 0 rgb(0 0 0 / 0.18), inset -12px 0 0 rgb(0 0 0 / 0.18);
-}
-/* the lanterns' light on the wall, in rings as wide as the game's own steps */
-.sn-rum__salur::before { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  --l: rgb(255 186 92 / 0.10) 0 4.5rem, rgb(255 186 92 / 0.075) 0 8rem, rgb(255 186 92 / 0.05) 0 12rem, rgb(255 186 92 / 0.028) 0 17rem, transparent 0;
-  background: radial-gradient(circle at 12% 4rem, var(--l)), radial-gradient(circle at 50% 4rem, var(--l)), radial-gradient(circle at 88% 4rem, var(--l)); }
-.sn-ljosker { position: absolute; top: 0; width: var(--b); height: calc(var(--b) * 0.875); margin-left: calc(var(--b) / -2); background: url('/sneid/flisar/ljosker.webp') 0 0 / 100% 100%; }
-.sn-ljosker:nth-of-type(1) { left: 12%; } .sn-ljosker:nth-of-type(2) { left: 50%; } .sn-ljosker:nth-of-type(3) { left: 88%; }
-
-.sn-rum__haus { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 2rem; padding: calc(var(--b) + 0.75rem) 2rem 1.5rem; }
-/* the sign hangs from the ceiling on two chains */
-.sn-skilti { position: relative; font-size: 2rem !important; line-height: 2.5rem !important; padding: 0.625rem 1.5rem 0.375rem !important; background: linear-gradient(rgb(255 220 160 / 0.08), rgb(255 220 160 / 0.08)), url('/sneid/flisar/greni.webp') 0 0 / 128px; box-shadow: 0 0 0 4px #2e1d0d, 0 8px 0 4px rgb(0 0 0 / 0.3); text-shadow: 3px 3px 0 #241406; white-space: nowrap; }
-.sn-skilti::before { content: ''; position: absolute; left: 1rem; right: 1rem; bottom: calc(100% + 4px); height: calc(var(--b) + 0.5rem); background: repeating-linear-gradient(#50565e 0 8px, #2f343a 0 12px) 0 0 / 4px 100% no-repeat, repeating-linear-gradient(#50565e 0 8px, #2f343a 0 12px) 100% 0 / 4px 100% no-repeat; }
-.sn .sn-hnappur--upp i { width: 24px; height: 24px; margin-left: -0.25rem; background: url('/sneid/flisar/stigi.webp') 0 0 / 24px; }
-.sn-rum__innihald { flex: 1; padding: 0.5rem 2rem 2.5rem; }
-.sn-rum__golf { position: relative; height: calc(var(--b) * 0.75); background: linear-gradient(rgb(0 0 0 / 0.1), rgb(0 0 0 / 0.3)), var(--golf) 0 0 / calc(2 * var(--b)); display: flex; align-items: flex-end; justify-content: center; gap: 1.5rem; }
-.sn-rum__golf > i { position: relative; bottom: calc(var(--b) * 0.75); flex: none; }
-.sn-tomt, .sn-smatt { background: rgb(12 14 24 / 0.72); padding: 0.75rem 1rem 0.5rem !important; width: fit-content; } .sn-smatt { margin-top: 2rem !important; color: #d5d5dc; }
-
-/* ── Taflan: notes and pictures on the board ───────────────────────────── */
-.sn-rum--taflan { --veggur: url('/sneid/flisar/eik.webp'); }
-.sn-tafla { padding: 1.25rem; background: linear-gradient(rgb(20 10 4 / 0.42), rgb(20 10 4 / 0.42)), url('/sneid/flisar/dokk.webp') 0 0 / 128px; box-shadow: 0 0 0 8px #54371c, 0 0 0 12px #26160a, 0 12px 0 12px rgb(0 0 0 / 0.25), inset 0 8px 0 rgb(0 0 0 / 0.35); }
-.sn-midar { columns: 17rem; column-gap: 1.25rem; } .sn-midar > li { break-inside: avoid; padding-bottom: 1.25rem; }
-.sn .sn-midi { display: block; padding: 0.875rem 1rem 0.75rem; background: #ecdfc0; color: #35281a; box-shadow: inset 0 -4px 0 #cdbb8f, 4px 4px 0 rgb(0 0 0 / 0.35); overflow-wrap: anywhere; }
-.sn-midi time { display: block; color: #7a5526; } .sn-midi b { color: #8a2a16; }
+/* ── Taflan: notes and pictures, pinned to the oak ─────────────────────── */
+.sn-midar { columns: 17rem; column-gap: 1.5rem; } .sn-midar > li { break-inside: avoid; padding-bottom: 1.5rem; } .sn-midar > .er-nyjast { column-span: all; padding-bottom: 2rem; }
+.sn .sn-midi { position: relative; display: block; padding: 1.25rem 1rem 0.75rem; background: var(--blad); color: var(--blad-blek); box-shadow: inset 0 -4px 0 var(--blad-skuggi), 4px 4px 0 rgb(0 0 0 / 0.4); overflow-wrap: anywhere; }
+/* the pin */
+.sn-midi::before { content: ''; position: absolute; left: 50%; top: 4px; width: 8px; height: 8px; margin-left: -4px; background: #b8301c; box-shadow: inset 4px 4px 0 -2px #ef7a5a, 2px 2px 0 rgb(0 0 0 / 0.35); }
+.sn-midi time { display: block; color: #7a5526; } .sn-midi b { color: var(--rautt); }
 .sn-midi p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; line-clamp: 6; overflow: hidden; }
-/* a picture hangs in a frame, and what is said of it is under it */
-.sn .sn-midi--mynd { padding: 0.5rem 0.5rem 0.75rem; box-shadow: inset 0 0 0 4px #7a5530, 4px 4px 0 rgb(0 0 0 / 0.35); background: #ecdfc0; } .sn-midi--mynd img { width: 100%; height: 11rem; object-fit: cover; background: #cdbb8f; } .sn-midi--mynd :is(time, p) { padding-inline: 0.5rem; } .sn-midi--mynd time { padding-top: 0.625rem; }
+.sn-midi--mynd img { width: 100%; height: 11rem; object-fit: cover; background: var(--blad-skuggi); margin-bottom: 0.75rem; }
+.er-nyjast .sn-midi { width: fit-content; max-width: 46rem; padding: 1.75rem 1.75rem 1.25rem; } .er-nyjast p { font-size: 1.5rem; line-height: 2.125rem; } .er-nyjast .sn-midi--mynd img { width: 34rem; max-width: 100%; height: auto; aspect-ratio: 16 / 9; }
 @media (hover: hover) { .sn a.sn-midi:hover { background: #fff6dc; } }
-.sn-midi--einn { max-width: 24rem; margin-inline: auto; } .sn-midi--einn button { text-decoration: underline; text-underline-offset: 0.25em; padding: 0.5rem; margin: -0.5rem; }
-.sn-tafla__eldra { display: grid; justify-items: center; }
+.sn-midi--einn { width: fit-content; } .sn-midi--einn button { text-decoration: underline; text-underline-offset: 0.25em; padding: 0.5rem; margin: -0.5rem; }
+.sn-tafla__eldra { margin-top: 0.5rem !important; }
 
-/* ── Eftirlýst: heads on the stone, and the posters ────────────────────── */
-.sn-rum--eftirlyst .sn-rum__salur { --veggur: url('/sneid/flisar/steinn.webp'); --golf: url('/sneid/flisar/steinn.webp'); --myrkur: 0.42; }
-.sn-hausar { display: grid; grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); gap: 1rem 0.5rem; margin-bottom: 2.5rem !important; }
-.sn-hausar a { position: relative; display: grid; justify-items: center; gap: 0.75rem; padding: 0.5rem 0; } .sn-hausar img { width: 64px; height: 64px; box-shadow: 0 0 0 4px #2b2b2f, 0 8px 0 4px rgb(0 0 0 / 0.35); }
-.sn-hausar span { background: rgb(12 14 24 / 0.72); padding: 0.125rem 0.5rem 0; margin-top: 0.25rem; } .sn-hausar em { position: absolute; top: 0; left: calc(50% + 1rem); background: #2f6b22; padding: 0.125rem 0.375rem 0; }
-.sn-hausar .is-inni img { box-shadow: 0 0 0 4px #7dff6a, 0 8px 0 4px rgb(0 0 0 / 0.35); }
-@media (hover: hover) { .sn-hausar a:hover span { background: #fff; color: #14141c; } }
-.sn-spjold { display: grid; grid-template-columns: repeat(auto-fill, minmax(14.5rem, 1fr)); gap: 1.75rem 1.5rem; }
-.sn-eftirlystur { display: flex; flex-direction: column; background: #e8d3a2; color: #3b2917; box-shadow: inset 0 0 0 4px #cdb27a, inset 0 -8px 0 #cdb27a, 4px 4px 0 rgb(0 0 0 / 0.4); text-align: center; }
-.sn-eftirlystur a { display: grid; justify-items: center; gap: 0.25rem; padding: 1.25rem 1rem 0.75rem; }
-.sn-eftirlystur__ord { font-size: 1.5rem; color: #7a1f10; line-height: 1.75rem; } .sn-eftirlystur a > b { min-height: 3rem; display: grid; place-items: center; line-height: 1.375rem; }
-.sn-eftirlystur img { width: 96px; height: 96px; margin: 0.5rem 0; box-shadow: 0 0 0 4px #3b2917; }
-.sn-eftirlystur__nafn { font-size: 1.5rem; line-height: 1.75rem; overflow-wrap: anywhere; } .sn-eftirlystur__vid { color: #7a1f10; } .sn-eftirlystur strong { font-size: 1.5rem; line-height: 2rem; }
-.sn-eftirlystur > p { margin-top: auto; padding: 0.625rem 1rem 1.25rem; display: grid; color: #5a4022; box-shadow: inset 0 2px 0 #cdb27a; margin-inline: 4px; line-height: 1.375rem; } .sn-eftirlystur > p i { color: #2a1a0b; } .sn-eftirlystur__vika { color: #7a1f10; }
-@media (hover: hover) { .sn-eftirlystur a:hover .sn-eftirlystur__nafn { text-decoration: underline; text-underline-offset: 0.2em; } }
+/* ── Eftirlýst: the crew, and the posters on the stone ─────────────────── */
+.sn-rum--eftirlyst { --veggur: url('/sneid/flisar/steinn.webp'); --golf: url('/sneid/flisar/steinn.webp'); --myrkur: 0.5; }
+.sn-hausar { display: flex; flex-wrap: wrap; gap: 1.5rem 2rem; margin-bottom: 3.5rem !important; }
+.sn-hausar a { display: grid; justify-items: center; gap: 0.625rem; text-shadow: 2px 2px 0 #18181b; line-height: 1.25rem; } .sn-hausar img { width: 64px; height: 64px; box-shadow: 8px 8px 0 rgb(0 0 0 / 0.4); }
+.sn-hausar em { color: #7dff6a; margin-top: -0.5rem; } .sn-hausar .is-inni span { color: #7dff6a; }
+@media (hover: hover) { .sn-hausar a:hover span { color: var(--gult); } }
+.sn-spjold { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 2.5rem 2rem; align-items: start; }
+.sn-eftirlystur { background: #e2c891; color: #35240f; box-shadow: inset 0 0 0 4px #cfb078, inset 0 -8px 0 #b8955c, 4px 8px 0 rgb(0 0 0 / 0.42); }
+.sn-eftirlystur:nth-child(even) { margin-top: 1.25rem; }
+.sn-eftirlystur a { display: grid; padding: 1rem 1rem 0.5rem; } .sn-eftirlystur img { width: 100%; height: auto; aspect-ratio: 1; margin-bottom: 1rem; filter: sepia(0.85) contrast(1.1) brightness(0.96); mix-blend-mode: multiply; }
+.sn-eftirlystur strong { font-size: 2rem; line-height: 2.25rem; } .sn-eftirlystur__nafn { color: #7a1f10; line-height: 1.375rem; overflow-wrap: anywhere; } .sn-eftirlystur a > b { line-height: 1.375rem; }
+.sn-eftirlystur > p { padding: 0.25rem 1rem 1.25rem; display: grid; color: #664718; line-height: 1.375rem; } .sn-eftirlystur > p i { color: #35240f; }
+@media (hover: hover) { .sn-eftirlystur a:hover strong { color: #7a1f10; } }
+/* the first of them hangs large, the face on one side and the number on the other */
+@media (min-width: 761px) {
+  .sn-eftirlystur:first-child { position: relative; grid-column: span 2; } .sn-eftirlystur:first-child a { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, auto) 1fr; column-gap: 1.5rem; padding: 1.25rem 1.25rem 1.75rem; }
+  .sn-eftirlystur:first-child img { grid-row: 1 / -1; margin: 0; } .sn-eftirlystur:first-child strong { font-size: 3rem; line-height: 3.25rem; } .sn-eftirlystur:first-child :is(.sn-eftirlystur__nafn, a > b) { font-size: 1.5rem; line-height: 1.875rem; }
+  .sn-eftirlystur:first-child > p { position: absolute; left: 50%; right: 1.25rem; bottom: 0.5rem; padding: 0 0 1.25rem 0.75rem; }
+}
 
-/* ── Spilakvöld: the cave ──────────────────────────────────────────────── */
-.sn-rum--kvold .sn-rum__salur { --veggur: url('/sneid/flisar/hellir.webp'); --golf: url('/sneid/flisar/hellir.webp'); --myrkur: 0.5; border-width: 0; padding: calc(var(--b) / 2);
-  background: linear-gradient(rgb(12 8 4 / var(--myrkur)), rgb(12 8 4 / var(--myrkur))), var(--veggur) 0 0 / calc(10 * var(--b)); box-shadow: none;
-  /* no beams here: the rock's own steps, half a block at a time, are the edge of it */
-  clip-path: polygon(0 calc(2.5 * var(--b)), calc(0.5 * var(--b)) calc(2.5 * var(--b)), calc(0.5 * var(--b)) calc(1.5 * var(--b)), calc(1 * var(--b)) calc(1.5 * var(--b)), calc(1 * var(--b)) calc(1 * var(--b)), calc(2.5 * var(--b)) calc(1 * var(--b)), calc(2.5 * var(--b)) calc(0.5 * var(--b)), calc(5 * var(--b)) calc(0.5 * var(--b)), calc(5 * var(--b)) 0, calc(100% - 4.5 * var(--b)) 0, calc(100% - 4.5 * var(--b)) calc(0.5 * var(--b)), calc(100% - 3 * var(--b)) calc(0.5 * var(--b)), calc(100% - 3 * var(--b)) calc(1 * var(--b)), calc(100% - 1 * var(--b)) calc(1 * var(--b)), calc(100% - 1 * var(--b)) calc(2 * var(--b)), calc(100% - 0.5 * var(--b)) calc(2 * var(--b)), calc(100% - 0.5 * var(--b)) calc(3.5 * var(--b)), 100% calc(3.5 * var(--b)), 100% calc(100% - 3 * var(--b)), calc(100% - 0.5 * var(--b)) calc(100% - 3 * var(--b)), calc(100% - 0.5 * var(--b)) calc(100% - 1.5 * var(--b)), calc(100% - 1 * var(--b)) calc(100% - 1.5 * var(--b)), calc(100% - 1 * var(--b)) calc(100% - 0.5 * var(--b)), calc(100% - 2.5 * var(--b)) calc(100% - 0.5 * var(--b)), calc(100% - 2.5 * var(--b)) 100%, calc(3 * var(--b)) 100%, calc(3 * var(--b)) calc(100% - 0.5 * var(--b)), calc(1 * var(--b)) calc(100% - 0.5 * var(--b)), calc(1 * var(--b)) calc(100% - 2 * var(--b)), calc(0.5 * var(--b)) calc(100% - 2 * var(--b)), calc(0.5 * var(--b)) calc(100% - 4 * var(--b)), 0 calc(100% - 4 * var(--b))); }
-.sn-kvold { max-width: 54rem; margin-inline: auto; }
-.sn-rum--kvold .sn-rum__salur::before { --l: rgb(255 150 60 / 0.16) 0 6rem, rgb(255 150 60 / 0.12) 0 11rem, rgb(255 150 60 / 0.08) 0 17rem, rgb(255 150 60 / 0.045) 0 25rem, rgb(255 150 60 / 0.02) 0 34rem, transparent 0; background: radial-gradient(circle at 50% calc(100% - 5rem), var(--l)); animation: sn-flokt 1.6s steps(2) infinite alternate; }
-@keyframes sn-flokt { from { opacity: 0.86; } }
-.sn-rum--kvold .sn-ljosker { display: none; }
-.sn-bal { width: calc(1.5 * var(--b)); height: calc(1.5 * var(--b)); background: url('/sneid/flisar/bal.webp') 0 0 / 300% 100%; animation: sn-bal 0.6s steps(3) infinite; } @keyframes sn-bal { to { background-position: 150% 0; } }
+/* ── Spilakvöld: the cave, lit by the fire on its floor ────────────────── */
+.sn-rum--kvold { --veggur: url('/sneid/flisar/hellir.webp'); --golf: url('/sneid/flisar/hellir.webp'); --vstaerd: calc(160 * var(--p)); --myrkur: 0.52; }
+.sn-rum--kvold .sn-rum__salur::before { background: #1c1b1d; clip-path: none; }
+.sn-rum--kvold .sn-rum__salur::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: url('/sneid/flisar/birta.webp') 50% calc(100% - 12 * var(--p)) / calc(31 * var(--b)) calc(16 * var(--b)) no-repeat; animation: sn-flokt 1.6s steps(2) infinite alternate; }
+@keyframes sn-flokt { from { opacity: 0.88; } }
+.sn-kvold { max-width: 54rem; }
+.sn-rum--kvold .sn-rum__innihald { padding-bottom: calc(3 * var(--b)); }
+.sn-bal { width: calc(2 * var(--b)); height: calc(2 * var(--b)); background: url('/sneid/flisar/bal.webp') 0 0 / 300% 100%; animation: sn-bal 0.6s steps(3) infinite; } @keyframes sn-bal { to { background-position: 150% 0; } }
 .sn-drumbur { width: calc(2.25 * var(--b)); height: calc(0.75 * var(--b)); background: url('/sneid/flisar/drumbur.webp') 0 100% / 100% 100% no-repeat; }
-.sn-rum--kvold .sn-rum__innihald { padding-bottom: calc(2.25 * var(--b)); } .sn-rum--kvold .sn-rum__haus { padding-inline: 3rem; } .sn-rum--hillan .sn-rum__innihald { padding-bottom: calc(1.75 * var(--b)); }
 
-/* ── Á hillunni: shelves, and the game's tooltip ───────────────────────── */
-.sn-rum--hillan .sn-rum__salur { --veggur: url('/sneid/flisar/greni.webp'); --golf: url('/sneid/flisar/dokk.webp'); --myrkur: 0.4; }
-.sn-rum--hillan .sn-rum__innihald { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 2rem 2.5rem; align-items: start; }
-.sn-hillur { display: flex; flex-wrap: wrap; gap: 2.25rem 2rem; } .sn-hillur section { flex: 1 1 calc(var(--fjoldi) * 5rem); min-width: min(100%, 11rem); display: flex; flex-direction: column; }
-.sn-hillur h3 { background: rgb(12 14 24 / 0.72); width: fit-content; padding: 0.125rem 0.625rem 0; margin-bottom: 0.75rem; }
-.sn-hillur ul { display: flex; flex-wrap: wrap; row-gap: 1.75rem; }
-.sn-hillur li { flex: 0 0 auto; padding: 0 0.375rem; box-shadow: 0 16px 0 #a87b45, 0 18px 0 #6d4a28, 0 26px 0 rgb(0 0 0 / 0.28); margin-bottom: 16px; }
-.sn-hillur ul { padding-bottom: 0.75rem; }
-.sn .sn-hillur button { display: grid; place-items: center; width: 4.25rem; height: 4.25rem; padding: 0.375rem; }
-.sn-hillur svg { width: 3.5rem; height: 3.5rem; --ink: #1a120c; --tc-red: #c23a28; --tc-yellow: #f2c23c; background: #d9c49a; box-shadow: 0 0 0 4px #7a5530, 0 0 0 6px #2e1d0d; }
-.sn .sn-hillur button[aria-pressed='true'] svg { background: #fff2c4; box-shadow: 0 0 0 4px #ffd76a, 0 0 0 6px #2e1d0d; }
-@media (hover: hover) { .sn .sn-hillur button:hover svg { background: #fff2c4; } }
-.sn-midill { position: sticky; top: 2rem; min-height: 14rem; background: #17081f; box-shadow: 0 0 0 3px #17081f, inset 0 0 0 3px #4a21a0, 0 12px 0 rgb(0 0 0 / 0.3); padding: 1rem 1.25rem 0.75rem; }
-.sn-midill b { display: block; color: #ffff77; } .sn-midill i { display: block; color: #b9b0ff; }
-.sn-kista { width: var(--b); height: var(--b); background: url('/sneid/flisar/kista.webp') 0 0 / 100% 100%; }
+/* ── Á hillunni: a chest stood open, and the game's tooltip ────────────── */
+.sn-rum--hillan { --veggur: url('/sneid/flisar/greni.webp'); --golf: url('/sneid/flisar/dokk.webp'); --myrkur: 0.46; }
+.sn-rum--hillan .sn-rum__innihald { display: grid; grid-template-columns: auto minmax(16rem, 22rem); justify-content: start; gap: 2rem; align-items: start; }
+.sn-kista { --holf: 72px; padding: 0.75rem 1rem 1rem; background: #c6c6c6; box-shadow: 0 0 0 4px #000, inset 4px 4px 0 #fff, inset -4px -4px 0 #555, 12px 12px 0 4px rgb(0 0 0 / 0.4); }
+.sn-kista h3 { color: #3f3f3f; line-height: 2rem; padding-top: 0.25rem; }
+.sn-kista ul { display: grid; grid-template-columns: repeat(9, var(--holf)); }
+.sn-kista li { height: var(--holf); background: #8b8b8b; box-shadow: inset 4px 4px 0 #373737, inset -4px -4px 0 #fff; }
+.sn .sn-kista button { width: 100%; height: 100%; display: grid; place-items: center; outline-offset: -4px; }
+.sn-kista svg { width: calc(var(--holf) - 16px); height: calc(var(--holf) - 16px); --ink: #17120e; --tc-red: #c23a28; --tc-yellow: #ffd04a; }
+.sn .sn-kista button[aria-pressed='true'] { background: rgb(255 255 255 / 0.45) content-box; padding: 4px; }
+@media (hover: hover) { .sn .sn-kista button:hover { background: rgb(255 255 255 / 0.45) content-box; padding: 4px; } }
+.sn .sn-midill { position: sticky; top: 2rem; padding: 0.875rem 1rem 0.625rem; text-shadow: 2px 2px 0 #1c1c1c; }
+.sn-midill b { display: block; } .sn-midill i { display: block; color: #7a7aff; } .sn-midill p { color: #b4b4b4; }
 
 /* ── Myndir: the gallery ───────────────────────────────────────────────── */
-.sn-rum--myndir .sn-rum__salur { --veggur: url('/sneid/flisar/kalk.webp'); --golf: url('/sneid/flisar/dokk.webp'); --myrkur: 0.36; }
-.sn-rammar { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.5rem), 1fr)); gap: 2rem 1.75rem; }
-.sn .sn-rammar button { display: block; width: 100%; } .sn-rammar img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #8a857a; box-shadow: 0 0 0 6px #6b4626, 0 0 0 8px #2e1d0d, 0 12px 0 8px rgb(0 0 0 / 0.26); }
-.sn-rammar span { display: table; margin: 1.25rem auto 0; background: #f0ece2; color: #26221a; padding: 0.25rem 0.75rem 0.125rem; box-shadow: inset 0 -3px 0 #c4bdac; }
-@media (hover: hover) { .sn-rammar button:hover img { box-shadow: 0 0 0 6px #ffd76a, 0 0 0 8px #2e1d0d, 0 12px 0 8px rgb(0 0 0 / 0.26); } }
-.sn-stadir__heiti { font-size: 1.5rem !important; line-height: 2rem !important; margin: 3rem 0 1rem !important; text-shadow: 2px 2px 0 rgb(0 0 0 / 0.6); }
-.sn-stadir { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.75rem; }
-.sn .sn-stadir button { width: 100%; height: 100%; min-height: 3.5rem; padding: 0.625rem 1rem 0.5rem; background: linear-gradient(rgb(0 0 0 / 0.25), rgb(0 0 0 / 0.25)), url('/sneid/flisar/greni.webp') 0 0 / 96px; box-shadow: inset 0 0 0 3px #2e1d0d; text-shadow: 2px 2px 0 #1c0f04; line-height: 1.375rem; } .sn-stadir :is(b, span) { display: block; } .sn-stadir span { color: #ecd9b4; }
-@media (hover: hover) { .sn .sn-stadir button:hover { box-shadow: inset 0 0 0 3px #ffd76a; } }
+.sn-rum--myndir { --veggur: url('/sneid/flisar/kalk.webp'); --golf: url('/sneid/flisar/dokk.webp'); --myrkur: 0.5; }
+.sn-rammar { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 2.25rem 2rem; }
+.sn .sn-rammar button { display: block; width: 100%; } .sn-rammar img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #6a665e; box-shadow: 0 0 0 4px #3b2714, 8px 8px 0 4px rgb(0 0 0 / 0.36); }
+.sn-rammar span { display: block; margin-top: 0.875rem; text-shadow: 2px 2px 0 #1c1a16; }
+@media (hover: hover) { .sn-rammar button:hover img { box-shadow: 0 0 0 4px #fff, 8px 8px 0 4px rgb(0 0 0 / 0.36); } .sn-rammar button:hover span { color: var(--gult); } }
+@media (min-width: 1001px) { .sn-rammar li:first-child { grid-column: span 2; grid-row: span 2; } .sn-rammar li:first-child span { font-size: 1.5rem; line-height: 2rem; } }
+.sn-stadir__heiti { font-size: 2rem !important; line-height: 2.5rem !important; margin: 4rem 0 1.25rem !important; text-shadow: 4px 4px 0 rgb(0 0 0 / 0.6); }
+.sn-stadir { columns: 17rem; column-gap: 2rem; }
+.sn-stadir li { break-inside: avoid; } .sn .sn-stadir button { display: block; min-height: 3.5rem; padding: 0.375rem 0; text-shadow: 2px 2px 0 #1c1a16; line-height: 1.375rem; } .sn-stadir :is(b, span) { display: block; } .sn-stadir span { color: #c9c4b8; }
+@media (hover: hover) { .sn-stadir button:hover b { color: var(--gult); } }
 .sn-staerri { position: fixed; inset: 0; z-index: 9; background: rgb(8 8 14 / 0.96); display: grid; grid-template-rows: minmax(0, 1fr) auto; image-rendering: auto; }
 .sn-staerri > img { width: 100%; height: 100%; object-fit: contain; animation: sn-lina 0.2s linear; }
 .sn-staerri__fotur { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 2rem; padding: 1rem 1.5rem calc(1rem + var(--safe-bottom)); } .sn-staerri__fotur p :is(b, span) { display: block; } .sn-staerri__fotur p b { font-size: 1.5rem; line-height: 2rem; } .sn-staerri__fotur p span { color: #c8c8d4; }
 
 /* ── Einvígi: the range ────────────────────────────────────────────────── */
-.sn-rum--einvigi .sn-rum__salur { --veggur: url('/sneid/flisar/mur.webp'); --golf: url('/sneid/flisar/sandur.webp'); --myrkur: 0.46; } .sn-rum--einvigi .sn-rum__golf { background-size: auto, calc(4 * var(--b)); }
-.sn-rum--einvigi .sn-rum__innihald { display: flex; padding: 0; }
+.sn-rum--einvigi { --veggur: url('/sneid/flisar/mur.webp'); --golf: url('/sneid/flisar/sandur.webp'); --myrkur: 0.5; }
+.sn-rum--einvigi .sn-rum__haus { padding-bottom: 0; } .sn-rum--einvigi .sn-rum__golf { background-size: auto, calc(64 * var(--p)); } .sn-rum--einvigi .sn-rum__innihald { width: 100%; display: flex; padding: 0; }
 .sn-einvigi { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 24rem; }
 .sn .sn-einvigi__vollur { position: relative; flex: 1; touch-action: manipulation; user-select: none; outline-offset: -8px !important; }
-.sn-einvigi__kall { position: absolute; left: 1rem; right: 1rem; top: 0.5rem; display: grid; gap: 0.75rem; justify-items: center; text-align: center; } .sn-einvigi__kall b { font-size: 3rem; line-height: 1; text-shadow: 6px 6px 0 #1e0e0a; } .sn-einvigi__kall span { background: rgb(12 14 24 / 0.72); padding: 0.125rem 0.625rem 0; } .sn-einvigi__kall span:empty { display: none; }
+.sn-einvigi__kall { position: absolute; left: 1rem; right: 1rem; top: 14%; display: grid; gap: 0.75rem; justify-items: center; text-align: center; } .sn-einvigi__kall b { font-size: 3rem; line-height: 1; text-shadow: 6px 6px 0 #1e0e0a; } .sn-einvigi__kall span { background: rgb(12 14 24 / 0.72); padding: 0.125rem 0.625rem 0; } .sn-einvigi__kall span:empty { display: none; }
 .is-draw .sn-einvigi__kall b { color: #ffff55; } .is-ogilt .sn-einvigi__kall b { color: #ff8a7a; } .is-hitt .sn-einvigi__kall b { color: #7dff6a; }
 .sn-skotmark { position: absolute; width: calc(1.75 * var(--b)); height: calc(1.75 * var(--b)); margin: calc(-0.875 * var(--b)); background: url('/sneid/flisar/skotmark.webp') 0 0 / 100% 100%; image-rendering: pixelated; box-shadow: 0 0 0 4px #2a120c, 0 12px 0 4px rgb(0 0 0 / 0.3); }
 .is-hitt .sn-skotmark { animation: sn-hitt 0.2s steps(3) forwards; } @keyframes sn-hitt { to { transform: scale(0.2); opacity: 0; } }
 .sn-einvigi__stig { display: flex; align-items: center; justify-content: center; gap: 0.75rem; padding: 1rem; } .sn-holf { width: 4.5rem; height: 3.5rem; display: grid; place-items: center; background: rgb(12 14 24 / 0.72); box-shadow: inset 2px 2px 0 #0b0f1c, inset -2px -2px 0 #6a5044; } .sn-holf .sn-ic { opacity: 0.4; } .sn-holf.is-ogilt { color: #ff8a7a; } .sn-einvigi__best { margin-left: 0.75rem; text-shadow: 2px 2px 0 #1e0e0a; }
 .sn-einvigi__skrad { position: absolute; left: 1rem; right: 1rem; top: 45%; text-align: center; }
 
-/* narrower than two columns: the tooltip lies over the foot of the shelves, clear of the strip of ground */
-@media (max-width: 1000px) { .sn-rum--hillan .sn-rum__innihald { display: block; } .sn-midill { top: auto; bottom: 0; min-height: 0; margin-top: 1.75rem; padding: 0.75rem 1rem 0.5rem; } .sn-midill:not(.is-valinn) { position: static; } }
+
+/* narrower than two columns: the tooltip lies under the chest */
+@media (max-width: 1100px) { .sn-kista { --holf: min(72px, (100vw - 5rem - 2rem) / 9); } .sn-rum--hillan .sn-rum__innihald { display: block; } .sn .sn-midill { position: static; margin-top: 1.5rem; max-width: 34rem; } }
 
 @media (max-width: 760px), (max-height: 540px) {
-  .sn-rum { --b: 48px; padding: calc(1.25 * var(--b)) 0.375rem calc(5rem + var(--safe-bottom)); }
-  .sn-rum__salur { min-height: calc(100svh - 1.25 * var(--b) - 5rem - var(--safe-bottom)); border-width: 12px; }
-  .sn-rum__haus { padding: calc(var(--b) + 0.25rem) 0.75rem 1.25rem; gap: 0.75rem; } .sn-rum__haus > .sn-rod { display: contents; } .sn-rum__haus a { order: 1; } .sn-rum__innihald { padding: 0 0.75rem 2rem; }
-  .sn-skilti { font-size: 1.5rem !important; line-height: 1.75rem !important; padding: 0.5rem 1rem 0.25rem !important; text-shadow: 2px 2px 0 #241406; }
-  .sn-tafla { padding: 0.75rem; box-shadow: 0 0 0 4px #54371c, 0 0 0 6px #26160a; } .sn-midar > li { padding-bottom: 0.75rem; }
-  .sn-hausar { grid-template-columns: 1fr 1fr; gap: 0.5rem 0.25rem; } .sn-hausar a { display: flex; align-items: center; gap: 0.75rem; } .sn-hausar img { width: 40px; height: 40px; margin: 4px; } .sn-hausar span { background: none; text-shadow: 2px 2px 0 #101014; padding: 0; margin: 0; } .sn-hausar em { left: 0.75rem; top: auto; bottom: 0; }
-  .sn-spjold { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; } .sn-eftirlystur a { padding: 1rem 0.5rem 0.5rem; } .sn-eftirlystur__ord, .sn-eftirlystur__nafn, .sn-eftirlystur strong { font-size: 1rem; line-height: 1.25rem; } .sn-eftirlystur img { width: 64px; height: 64px; } .sn-eftirlystur > p { padding: 0.5rem 0.5rem 1rem; } .sn-eftirlystur > p span { overflow-wrap: anywhere; }
-  .sn-stadir { grid-template-columns: 1fr 1fr; gap: 0.5rem; } .sn .sn-stadir button { padding: 0.5rem 0.75rem; }
-
+  .sn-rum { --p: 3px; }
+  .sn-rum :is(.sn-rum__haus, .sn-rum__innihald) { width: calc(100% - 2rem); }
+  .sn-rum__haus { padding: 2.25rem 0 1.5rem; gap: 0.75rem; flex-wrap: wrap; } .sn-rum__haus h2 { font-size: 2rem; line-height: 2rem; text-shadow: 4px 4px 0 rgb(0 0 0 / 0.62); } .sn-rum__haus > .sn-rod { flex-wrap: nowrap; gap: 0.5rem; } .sn-rum__haus .sn-hnappur { padding-inline: 0.625rem; }
+  .sn-rum__innihald { padding-bottom: 2.5rem; }
+  .sn-midar > li { padding-bottom: 1rem; } .er-nyjast .sn-midi { padding: 1.5rem 1rem 1rem; }
+  .sn-hausar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem 0.25rem; margin-bottom: 2.5rem !important; } .sn-hausar img { width: 48px; height: 48px; box-shadow: 6px 6px 0 rgb(0 0 0 / 0.4); } 
+  .sn-spjold { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 1rem; } .sn-eftirlystur a { padding: 0.75rem 0.75rem 0.375rem; } .sn-eftirlystur strong { font-size: 1.5rem; line-height: 1.75rem; } .sn-eftirlystur > p { padding: 0.25rem 0.75rem 1rem; } .sn-eftirlystur > p span { overflow-wrap: anywhere; }
+  .sn-eftirlystur:first-child { grid-column: 1 / -1; } .sn-eftirlystur:first-child a { grid-template-columns: 2fr 3fr; grid-template-rows: repeat(3, auto) 1fr; column-gap: 1rem; } .sn-eftirlystur:first-child img { grid-row: 1 / -1; margin: 0; } .sn-eftirlystur:first-child strong { font-size: 2rem; line-height: 2.25rem; } .sn-eftirlystur:nth-child(even) { margin-top: 0; }
+  .sn-kista { --holf: calc((100vw - 2rem - 1.25rem) / 9); padding: 0.375rem 0.625rem 0.625rem; box-shadow: 0 0 0 3px #000, inset 3px 3px 0 #fff, inset -3px -3px 0 #555; } .sn-kista li { box-shadow: inset 2px 2px 0 #373737, inset -2px -2px 0 #fff; } .sn-kista svg { width: 32px; height: 32px; }
+  .sn-rammar { gap: 1.5rem; } .sn-stadir { columns: 2; column-gap: 1rem; }
   .sn-einvigi__kall b { font-size: 2rem; text-shadow: 4px 4px 0 #1e0e0a; } .sn-holf { width: 3.75rem; }
-  .sn-rum--kvold .sn-rum__salur { padding: 0.75rem 0.375rem calc(var(--b) / 2); clip-path: polygon(0 calc(1.5 * var(--b)), calc(0.25 * var(--b)) calc(1.5 * var(--b)), calc(0.25 * var(--b)) calc(0.75 * var(--b)), calc(1 * var(--b)) calc(0.75 * var(--b)), calc(1 * var(--b)) calc(0.25 * var(--b)), calc(2.5 * var(--b)) calc(0.25 * var(--b)), calc(2.5 * var(--b)) 0, calc(100% - 3 * var(--b)) 0, calc(100% - 3 * var(--b)) calc(0.25 * var(--b)), calc(100% - 1.25 * var(--b)) calc(0.25 * var(--b)), calc(100% - 1.25 * var(--b)) calc(0.5 * var(--b)), calc(100% - 0.25 * var(--b)) calc(0.5 * var(--b)), calc(100% - 0.25 * var(--b)) calc(2.5 * var(--b)), 100% calc(2.5 * var(--b)), 100% calc(100% - 3 * var(--b)), calc(100% - 0.25 * var(--b)) calc(100% - 3 * var(--b)), calc(100% - 0.25 * var(--b)) calc(100% - 1 * var(--b)), calc(100% - 0.75 * var(--b)) calc(100% - 1 * var(--b)), calc(100% - 0.75 * var(--b)) calc(100% - 0.25 * var(--b)), calc(100% - 2 * var(--b)) calc(100% - 0.25 * var(--b)), calc(100% - 2 * var(--b)) 100%, calc(2.5 * var(--b)) 100%, calc(2.5 * var(--b)) calc(100% - 0.25 * var(--b)), calc(0.75 * var(--b)) calc(100% - 0.25 * var(--b)), calc(0.75 * var(--b)) calc(100% - 1.5 * var(--b)), calc(0.25 * var(--b)) calc(100% - 1.5 * var(--b)), calc(0.25 * var(--b)) calc(100% - 4 * var(--b)), 0 calc(100% - 4 * var(--b))); } .sn-rum--kvold .sn-rum__haus { padding-inline: 1.25rem; }
 }
