@@ -259,7 +259,7 @@
   .sn-horn { left: 1rem; top: calc(0.75rem + var(--safe-top)); display: block; } .sn .sn-horn > .sn-hnappur { position: absolute; right: 0; top: 0; margin-right: 0; } .sn-stada, .sn-stada a { justify-items: start; text-align: left; }
   .sn-stada a { white-space: nowrap; } .sn-stada__kvold i { display: none; }
   /* a night planned is a line more, and the block makes room for it */
-  .er-kvold { --ofan: calc(5.5rem + var(--safe-top)); } .sn-stada__kvold { margin-top: 0.75rem; }
+  .er-kvold { --ofan: calc(5.5rem + var(--safe-top)); } .sn-stada__kvold { margin-top: 0.75rem; } .er-naer .sn-stada__kvold { display: none; }
   .sn-fotur { bottom: calc(0.75rem + var(--safe-bottom)); flex-direction: column; align-items: stretch; gap: 0; }
   .sn-vistfang { flex-direction: row; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 3.5rem; } .sn-vistfang > button:first-child { min-height: 3rem; font-size: 1.5rem; line-height: 2rem; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; } .sn-vistfang > .sn-hnappur { display: none; }
   .sn-dyr { display: grid; grid-template-columns: 1fr 1fr; margin-block: 0.25rem 0.5rem; }
