@@ -1,10 +1,10 @@
-// Fetches the part of the 3D map's copy the town stands on, the way the site
-// itself reads it, into a folder: the detailed tiles, the map's settings and
+// Fetches the part of the 3D map's copy the town stands on, from the site
+// itself as any visitor's browser does, into a folder: the detailed tiles, the map's settings and
 // its list of textures. Reads only. Usage: node .github/town/read.mjs <folder>
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 
-const BASE = 'http://localhost:3000', OUT = process.argv[2];
+const BASE = 'https://jodcraft.world', OUT = process.argv[2];
 mkdirSync(OUT, { recursive: true });
 const site = await (await fetch(`${BASE}/bluemap/settings.json`)).json();
 const ROOT = `${site.mapDataRoot}/world`;
@@ -31,7 +31,7 @@ const tiles = [];
 for (let x = Math.floor((box.x0 - translate[0]) / tileSize[0]); x * tileSize[0] + translate[0] <= box.x1; x++)
   for (let z = Math.floor((box.z0 - translate[1]) / tileSize[1]); z * tileSize[1] + translate[1] <= box.z1; z++) tiles.push([x, z]);
 let next = 0, bytes = 0, none = 0;
-await Promise.all(Array.from({ length: 6 }, async () => {
+await Promise.all(Array.from({ length: 4 }, async () => {
   while (next < tiles.length) {
     const [x, z] = tiles[next++], b = await get(`tiles/0/x${part(x)}/z${part(z)}.prbm.gz`);
     if (!b) { none++; continue; }

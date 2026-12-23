@@ -1,8 +1,9 @@
 name: Town
 
 # Reads the town's own blocks out of the 3D map's copy, once, so the block on
-# the front page can be drawn from what is really built. Read only: nothing is
-# written to the store. What was read is committed to this branch as one file,
+# the front page can be drawn from what is really built. It is read off the
+# site's own public addresses, as a visitor's browser reads it, so it needs no
+# secret. What was read is committed to this branch as one file,
 # locked to a key that is not in the repository (.github/town/lock.crt is its
 # public half). Runs on this branch and no other.
 
@@ -32,22 +33,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: npm
-
-      - name: Install dependencies
-        run: npm ci
 
       - name: Read the town
-        run: |
-          npx next dev -p 3000 > next-dev.log 2>&1 &
-          for i in $(seq 1 90); do curl -sf -o /dev/null http://localhost:3000/bluemap/settings.json && break; sleep 2; done
-          node .github/town/read.mjs "$RUNNER_TEMP/town"
-        env:
-          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
-
-      - name: The dev server's log
-        if: failure()
-        run: tail -n 60 next-dev.log || true
+        run: node .github/town/read.mjs "$RUNNER_TEMP/town"
 
       - name: Lock it and commit it
         run: |
