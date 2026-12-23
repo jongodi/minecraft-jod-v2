@@ -4,7 +4,7 @@ The site of the private JOÐcraft Minecraft server: the front page is a real pie
 
 ## Status
 - Last: 2026-12-23, this branch (`feat/sneidin`) builds idea 1, "Sneiðin" (`src/components/sneid`). It grew out of `feat/i-hendi`, which builds idea 2, "Í hendi"; only one of them is to be merged. Before that, 2026-12-16, `motion` 15 replaced `framer-motion` 11, ESLint 9 with flat config.
-- Next: a script that reads a new `scripts/sneid/heimur.npz` out of the map copy, so `map-sync` can redraw the block; it is the town of 2026-12-23. Then refactor the places the React Compiler lint rules warn about, then make those rules errors again.
+- Next: a script that reads a new `scripts/sneid/heimur.npz` out of the map copy, so `map-sync` can redraw the block; the town on it is that of the last map copy, 2026-10-04. A new copy needs a new flight film too (`scripts/flug/teikna.sh`). Then refactor the places the React Compiler lint rules warn about, then make those rules errors again.
 - Decisions (newest first, ten at most):
   - The block is his real town, carved from the map's own data (`scripts/sneid/teikna.sh`), never an invented one. The title "Heimur JOÐ síðan sumarið 2024" and the rooms' names are built into it. Rooms and words are moved in the plan files and the block drawn again.
   - The site lives at jodcraft.world only, never play.jod.cool.
@@ -16,7 +16,8 @@ The site of the private JOÐcraft Minecraft server: the front page is a real pie
 - Screenshots and overflow check at 1440 and 390 px: `node scripts/shots.mjs shots / /crew` (`REDUCE=1` for reduced motion). Performance: `node scripts/perf.mjs fyrir /`.
 - Signed-in local data: start Redis, set `REDIS_URL` and the local `CREW_TOKEN_*` values from the README, then `npm run seed` (writes only to localhost).
 - New Minecraft version: `npm run advancements -- <version>` refreshes `src/lib/advancements.json` with the Icelandic names.
-- The block: `scripts/sneid/teikna.sh` draws it again (about fifteen minutes; needs gcc and python with numpy, scipy, opencv, pillow).
+- The block: `scripts/sneid/teikna.sh` draws it again (about 20 minutes; needs gcc and python with numpy, scipy, opencv, pillow).
+- The flight film: `scripts/flug/teikna.sh`, after the block, when `public/map-flight` or `map-poster.webp` has changed (half an hour; needs ffmpeg too).
 - Map tooling: the `map:*` scripts and the `map-sync`, `map-bases` and `map-flight` workflows.
 
 ## Rules

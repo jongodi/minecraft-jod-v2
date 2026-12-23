@@ -7,13 +7,15 @@ This is the second of the two directions he liked on 23 December 2026. The first
 
 ## The block
 
-It is his town, not a drawing of it. The top is the map's own top view, a block at a time. The walls are carved and coloured from the 80 stills of the 3D map in `public/map-flight`, which each know the camera they were taken with: a block the stills see sky through, or disagree on the colour of, is not there. That is why the lighthouse is red and white and the clock tower stands where it does. Drawn by `scripts/sneid/teikna.sh` in about fifteen minutes; it is a picture and does not change by itself when something is built.
+It is his town, not a drawing of it, as it stood when the map was last copied, 4 October 2026. The top is the map's own top view, a block at a time. The walls are carved and coloured from the 80 stills of the 3D map in `public/map-flight`, which each know the camera they were taken with: a block the stills see sky through, or disagree on the colour of, is not there. That is why the lighthouse is red and white and the clock tower stands where it does. Drawn by `scripts/sneid/teikna.sh` in about twenty five minutes; it is a picture and does not change by itself when something is built.
 
-What is guessed: walls no still ever saw (most that face south) take the nearest wall's colour, and the lit windows are placed by rule.
+**What it is made of.** The map gives each block's own average colour, which is as good as its name: `#7b5d39` is spruce planks, `#63b799` old copper, `#ffab51` a shroomlight. `efni.py` sorts every block by it into one of thirty materials, and each has a picture of its own, sixteen by sixteen, drawn by `aferd.py`. Grass has dirt under it, leaves have holes and stand on trunks, petals lie flat in the grass, and a lamp post is as thin as a lamp post. Sixteen pixels to a block when it is drawn, so a brick is a brick close up.
+
+What is guessed: a wall is what the stills saw of it, in small pictures taken at night, snapped to the blocks its own building shows on its roof and to stone brick and planks. Walls no still ever saw (most that face south) take after the nearest one, the lit windows are placed by rule, and a trunk stands where a crown is highest.
 
 The words are part of it. The title and the rooms' names are set in Joðletur by `stafir.py` and built into the rock by `sneid.c`, a block or three to each drawn pixel, with the game's own text shadow cut behind them. They catch the sun, light up at night, and are read by nobody but the eye: the page's `h1` and the doors' labels say the same to a screen reader. No ore is left beside a word, where a speck of it reads as a full stop.
 
-Two cuts: `breid`, 366 by 286 blocks, and `mjo`, 172 by 156, for a screen on its end. Three lights: day, sunset, night. Three widths of each, and tiles of ten pixels to a block for close up. `sneid.json` holds where everything lies in the picture, in blocks, and the page places names, players and doors by the same sums (`varpa` in `rum.ts`).
+Two cuts: `breid`, 366 by 286 blocks, and `mjo`, 172 by 156, for a screen on its end. Three lights: day, sunset, night. Seven widths of the wide one and five of the narrow, close enough together that a plain screen gets a picture of its own size and not a stretched one, given back the edge that making them smaller takes. Tiles of sixteen pixels to a block come as soon as the view is nearer than that picture is sharp. `sneid.json` holds where everything lies in the picture, in blocks, and the page places names, players and doors by the same sums (`varpa` in `rum.ts`).
 
 ## Tokens
 
@@ -42,6 +44,7 @@ The parts are the game's own, each used for what the game uses it for. A thing t
 | Part | In the game | Here |
 |---|---|---|
 | Stone button | Every menu | The only button there is |
+| Portal | A portal | The way to the 3D map; it swirls until there is somewhere to fly |
 | Tooltip, dark purple | Over an item | By the pointer over a door, with what is new inside; beside the chest |
 | Lines on dark strips | F3 | A place: its name, who built it, XYZ |
 | Darkened world and a column of buttons | The pause menu | Meira, with the yellow splash under the name |
@@ -52,7 +55,9 @@ The parts are the game's own, each used for what the game uses it for. A thing t
 
 **The names of places.** With a mouse the town is left in peace: a name comes up over the building the pointer is on. Close up, and on a touch screen, they are all there. A building can be pressed itself.
 
-**The rooms.** Stood in, not looked at: the room's own wall fills the screen, under a beam and over a floor. No two are laid out alike. Taflan: notes on oak, the newest large. Eftirlýst: posters that are mostly a face, in one ink, and a number. Spilakvöld: the cave and its fire. Á hillunni: the chest. Myndir: a gallery wall with one large picture. Einvígi: the range.
+**The rooms.** Stood in, not looked at: the room's own wall fills the screen, under a beam and over a floor. No two are laid out alike. Taflan: notes on oak, the newest large. Eftirlýst: posters that are mostly a face, in one ink, and a number. Spilakvöld: the cave and its fire. Á hillunni: the chest. Myndir: a gallery wall with one large picture. Einvígi: the range. The target hangs somewhere new each time and has to be hit; the arrow stays in the wall where it struck, so a miss is seen for what it was.
+
+**The flight.** A film, sixty frames a second, from high over the land to the very view the 3D map opens on. It is under way as the portal lets go and slows down to a stand. The film's last picture, the still under it and the map's first view are the same view, so the hand-over is a change of nothing. Nothing that loads may be seen loading, and nothing that moves may be drawn by the page's own thread.
 
 **The clouds.** Twelve blocks to a square and four thick, at the block's own scale and moving with it.
 
@@ -70,7 +75,7 @@ The parts are the game's own, each used for what the game uses it for. A thing t
 
 ## Speed
 
-A phone's first load is about 315 kB in all: one picture of the block (40 to 126 kB by its screen), 184 kB of script, 12 kB of styles and the font. The other two lights are fetched when the hour is touched, tiles when the view is near, a room when its door is approached. Nothing heavy is imported by `Sneid.tsx`. `src/app/badlands.css` belongs to the board and the walls and must not reach the front page.
+A phone's first load is about 330 kB in all: one picture of the block (43 to 171 kB by its screen and the hour), 185 kB of script, 12 kB of styles and the font. The other two lights are fetched when the hour is touched, tiles when the view is near, a room when its door is approached, the film of the flight (3.4 MB, 2.5 on a phone) when the portal is. Nothing heavy is imported by `Sneid.tsx`. `src/app/badlands.css` belongs to the board and the walls and must not reach the front page.
 
 ## Never
 
@@ -83,7 +88,9 @@ A phone's first load is about 315 kB in all: one picture of the block (40 to 126
 - Moving a room or a word in the plan files without drawing the block again: the doors are placed by `sneid.json`, which comes out of the same run.
 - A type size off the 8 px grid, bold, or a second typeface. It stops being pixels.
 - A page scroll on the front page. The wheel is the camera's.
-- The game's own textures. Every block in the rooms is drawn by `scripts/sneid/flisar.py`.
+- The game's own textures. Every block in the rooms is drawn by `scripts/sneid/flisar.py`, and every one on the big block by `scripts/sneid/aferd.py`.
+- A block of one flat colour, or a tree, a flower or a post that is a cube.
+- A flight made of stills on a canvas. It waits for the page, and shows it.
 - How many friends there are. Write "vinahópurinn".
 
 ## Dómar
@@ -96,3 +103,6 @@ A phone's first load is about 315 kB in all: one picture of the block (40 to 126
 - 2026-12-23 | JOÐcraft | rejected | a long thin arm on the phone | the hand must be accurate and the right size on desktop and phone
 - 2026-12-23 | JOÐcraft | rejected | the first dress of "Sneiðin": navy panels in every corner, a grid of six cards, name pills on poles, a gradient sky, rooms framed inside frames | "like ai-made or ai slop"; it could have been any game's site
 - 2026-12-23 | JOÐcraft | asked for | the title is "Heimur JOÐ síðan sumarið 2024" | his own words; they replace "Heimur vinahópsins síðan sumarið 2024"
+- 2026-12-23 | JOÐcraft | rejected | the block's texture: flat blocks in smudged colours, soft on a plain screen | "looks low quality"; it looked better in screenshots taken at twice the sharpness than on his own screen
+- 2026-12-23 | JOÐcraft | rejected | the fly-in as a cross-fade of stills | "it stutters and is almost like a slideshow"; it has to be smooth all the way down to the landing
+- 2026-12-23 | JOÐcraft | asked for | Einvígi: the target has to be hit, a shot beside it is a miss | a duel is about aim, not only about being quick
