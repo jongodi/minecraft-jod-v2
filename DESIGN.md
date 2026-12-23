@@ -1,67 +1,72 @@
-# Design: JOÐcraft, "Í hendi"
+# Design: JOÐcraft, "Sneiðin"
 
-**The idea.** The site is played in first person. The world is the page, the hotbar is the menu, and what you hold is where you are.
-**Shows up in.** Layout: one screen that never scrolls, a real screenshot of a place the crew built, with the game's interface over it. Navigation: nine slots under the keys 1 to 9, the wheel, and a thumb. Components: windows open the way the game opens a chest, a book, a map. Motion: the hand drops and comes up with the next thing; the view leans and the hand comes after it. Words: the server's own, in the game's Icelandic.
+**The idea.** The site is a real piece of the world, cut out down to bedrock. The town stands on it, lit as the hour is, and the site's rooms are dug into its side.
+**Shows up in.** Layout: one screen that never scrolls, the block in the middle of its sky. Navigation: you go to things, into the rock for a room, down to a roof for a place, through a portal for the 3D world. Components: rooms built of blocks, with what they are for on the back wall. Motion: one camera. Words: names on poles, and little else.
 
-It replaced "Last Light in the Badlands" in December 2026. What the crew make (posters, signs, notes) kept its paper and its wood; the plank bar, the lanterns, the mesas and the evening that ran with the scroll are gone.
+This is the second of the two directions he liked on 23 December 2026. The first, "Í hendi", is on `feat/i-hendi`.
+
+## The block
+
+It is his town, not a drawing of it. The top is the map's own top view, a block at a time. The walls are carved and coloured from the 80 stills of the 3D map in `public/map-flight`, which each know the camera they were taken with: a block the stills see sky through, or disagree on the colour of, is not there. That is why the lighthouse is red and white and the clock tower stands where it does. Drawn by `scripts/sneid/teikna.sh` in about fifteen minutes; it is a picture and does not change by itself when something is built.
+
+What is guessed: walls no still ever saw (most that face south) take the nearest wall's colour, and the lit windows are placed by rule.
+
+Two cuts: `breid`, 366 by 286 blocks, and `mjo`, 172 by 156, for a screen on its end. Three lights: day, sunset, night. Three widths of each, and tiles of ten pixels to a block for close up. `sneid.json` holds where everything lies in the picture, in blocks, and the page places names, players and doors by the same sums (`varpa` in `rum.ts`).
 
 ## Tokens
 
-`src/app/tokens.css` holds the site's; `.h` in `src/app/hendi.css` holds the interface's.
+`src/app/tokens.css` holds the site's; `.sn` in `src/app/sneid.css` holds the front page's.
 
 | Token | Value | Job |
 |---|---|---|
-| `--u` | 3 px, 2 px on a phone, 4 px from 1700 by 960 | One pixel of the game's interface: every border, bevel and gap |
-| `--i` | 3 px, 4 px on a big screen | One pixel of the things in the slots |
-| `--v` | the lesser of the screen's height and 124 % of its width | The height of the game's view: the hand and everything in it are measured by it |
-| `--cx`, `--cy` | worked out from `--v` | The middle of that view, moved in and up where the hand would leave the screen or meet the hotbar |
-| `--t`, `--s` | 24 and 16 px, 16 and 16 on a phone, 32 and 16 on a big screen | What the screen says, what a window says |
+| `--e` | the lesser of a 490th of the screen's width and a 402nd of its height | One block of the picture, in pixels. Everything on the block is placed in it, so it is right before any script runs |
+| `--x`, `--y`, `--k` | set by the camera | How far the view has moved and how near it is |
+| `--b` | 64 px, 48 on a phone | One block of a room: sixteen drawn pixels |
 
-Colour: the world gives it. The interface is grey: `#c6c6ca` for a window (ink `#3a3a40`, 6.6:1), `#6d6d74` for a stone button (white, 5.1:1), black at 50 to 72 % under text that lies on the world. Yellow `#ffff55` is what the game says itself, green `#61c93f` is on, orange is the fire. The name runs `#ffefb8` to `#f27431` over brown `#5a3014`. Tooltips are the game's: `#17081f` with a purple rim.
+Colour: the world and the hour give it. What is said over the picture stands on a plate, `#1f2a44` with `#4a5d8c` above and `#111828` below (white, 14:1; soft text `#b9c6e6`, 8:1). Gold `#ffd76a` is what can be pressed inside a plate and what is new. Paper `#ecdfc0` with ink `#35281a` is what the crew wrote. Purple is the portal and the game's tooltip.
 
-Type: Joðletur alone, one file of 3 kB, on an 8 px grid. Sizes are multiples of 8 px and nothing else, or it goes soft. No bold, no italic. Text on the world carries a hard shadow of an eighth of its size, as the game's does.
+Type: Joðletur alone, on an 8 px grid. Sizes are multiples of 8 px and nothing else, or it goes soft. No bold, no italic. Text on the sky carries a hard shadow.
 
-Shape: no radius, no blur, no soft shadow. A raised edge is light above and left, dark below and right; a slot is the other way round.
+Shape: no radius, no blur, no soft shadow. Shade is laid a drawn pixel at a time, as the game shades a corner.
 
-Motion: steps, not curves, for anything the interface does. The hand 110 ms down, 160 up. The two hands raise the map in 260 ms. The flight 4.2 s. Under `prefers-reduced-motion` nothing moves by itself and the world is still dragged by a finger.
+Motion: into a room 560 ms, the room open at 400; to a place 900 ms; home 700. Between rooms the next slides in from where it lies in the block. The fire has three frames. Under `prefers-reduced-motion` every journey is a cut.
 
 ## Parts
 
-**The hand.** Drawn by `scripts/hendi/teikna.py` with the game's own first person transforms and its 70 degree view, so the arm is 55 to 60 % as wide as the map it holds. A bare hand in a lopapeysa sleeve, ours and not one of the game's. The map and the wanted poster are held in the hand; anything that is an item floats in its place with no arm, as in the game. A held map faces you flat: it never tilts. The end of the arm is never on the screen.
+**The rooms.** Six in the south face, in the order they lie: Taflan, Eftirlýst, Spilakvöld, over Á hillunni, Myndir, Einvígi. The upper row lies under the grass, the lower in the deep rock. Each has its own walls (oak, stone brick, bare cave, spruce, pale stone, red brick), a sign on two chains, lanterns, and a floor. A room is as deep as it needs to be and scrolls by itself.
 
-**The map.** One picture, small in one hand and large in two, in the game's map colours, one block to a pixel. Markers are white, the place you stand in is red, the one nearest the pointer is yellow and larger. A place beyond the edge sits on the edge. In the town the markers stand closer than a finger is wide, so the map takes the tap and picks the nearest.
+**The gold.** JOÐ in the west face is the logo. The yellow splash is cut into the rock under it, along the face, where the screen is wide enough.
 
-**The hotbar.** 182 by 22 of the interface's pixels, as the game's. Nine slots on a computer; on a phone the first four, a fifth that is whatever was last taken out, and three dots for the inventory. Yellow counts are news, white counts are stacks. It is on every page.
+**The portal.** Under the gold, the way into the live 3D map, which begins with the flight down.
 
-**The bars.** The server is a boss bar, green and as full as the crew who are in. The next night is an orange one under it.
+**The names.** Each stands over the roofs round its place and is raised until it is clear of the others; one that never is waits until the view is near.
 
-**The windows.** Grey for lists, a book for Taflan, a chest for the packs, the open world for photos, the duel and the flight. The world is dimmed behind a window and the hotbar stays lit.
+**The strip of ground.** Underground and on every other page the way about is a strip of the ground itself: grass on top, the ladder up, the six rooms.
 
-**The death screen.** The 404, a page that broke and no network are the game's own: the red veil, the score, two stone buttons.
+**The hour.** The slider is a whole day, and starts at what the clock in Reykjavík says.
 
-Quiet: F3 lines say where you are. The chat prints what happened and goes after ten seconds. The splash is a fact, tilted 8 degrees. Snow falls in December. The day's Yule Lad stands on the hotbar.
+**The death screen.** Whoever falls out of the world sees the block from the void, through the red veil.
 
 ## Layout and navigation
 
-- **Front page, desktop.** The world, the name in the upper third, the map in the lower right, where you are in the upper left, chat lower left, hotbar in the middle of the foot. After the first journey the name steps aside for good and the world is the picture.
-- **Front page, phone.** The bars and the name on top, chat under them (where the game's phone version prints it, clear of the thumbs), the map half the screen's width above the hotbar, the place and its two arrows beside the arm. The picture is twice the screen's width: drag to look.
-- **Taflan, the walls, a wall.** They scroll. The same world, dimmed, the same hotbar, and the experience bar filling as you read. Paper and wood for what the crew made, stone for the site's own buttons.
-- **Back** always leads out to the world, however many windows were looked in. Every window has a hash, every place an address.
+- **Front page, desktop.** Title and address upper left, chat under them, the server upper right, the hour lower left, the six doors lower right with the newest thing in each.
+- **Front page, phone.** The same, stacked: title, address, server, the narrow block, the doors in the order the rooms lie, the hour. Chat is opened from Meira.
+- **Taflan, the walls, a wall.** They scroll down through the rock.
+- **Back** always leads up to the world, however many rooms were looked in. Every room has a hash, every place an address.
 
 ## Speed
 
-The first load is one picture of the world (about 37 kB on a phone), the arm (16 kB), the small map (12 kB), the font (3 kB) and 14 kB of styles. Every window is a file of its own, fetched when its slot is approached. Nothing heavy is imported by `Hendi.tsx`. `src/app/badlands.css` belongs to the board and the walls and must not reach the front page: the 404 is in every page's first load, so what it imports, every page pays for.
+A phone's first load is about 300 kB in all: one picture of the block (38 to 119 kB by its screen), 183 kB of script, 12 kB of styles and the font. The other two lights are fetched when the hour is touched, tiles when the view is near, a room when its door is approached. Nothing heavy is imported by `Sneid.tsx`. `src/app/badlands.css` belongs to the board and the walls and must not reach the front page.
 
 ## Never
 
-- A tilted or resized hand. Change the transforms in `scripts/hendi` and draw it again: a thin arm was the first thing he saw on a phone.
+- A generic isometric island. If it is not his town, it does not go on the page.
+- Moving a room in the plan files without drawing the block again: the doors are placed by `sneid.json`, which comes out of the same run.
 - A type size off the 8 px grid, bold, or a second typeface. It stops being pixels.
-- A page scroll on the front page. The wheel is the hotbar's.
-- A plain nav bar or a hamburger beside the hotbar. The hotbar is the idea.
-- Text straight on the picture without its shadow or a dark strip under it.
+- A page scroll on the front page. The wheel is the camera's.
+- Text straight on the block. It goes on a plate.
 - Rounded corners, glass, glow or gradients on the interface.
-- A drawn or generated scene where a real screenshot exists. The world is theirs.
-- The game's own textures, or Steve and Alex. Everything held is drawn for the site.
+- The game's own textures. Every block in the rooms is drawn by `scripts/sneid/flisar.py`.
 - How many friends there are. Write "vinahópurinn".
 
 ## Dómar
@@ -70,4 +75,5 @@ The first load is one picture of the world (about 37 kB on a phone), the arm (16
 - 2026-12-06 | JOÐcraft | rejected | soft pixel type | it has to be real blocky letters
 - 2026-12-23 | JOÐcraft | approved | idea 2 "Í hendi", first person with the hotbar as the menu | build this one first
 - 2026-12-23 | JOÐcraft | approved | idea 1 "Sneiðin", a cutaway of the world | liked, may come later
+- 2026-12-23 | JOÐcraft | asked for | idea 1 built in full on a branch of its own, after idea 2 | both are to be seen side by side; no verdict yet
 - 2026-12-23 | JOÐcraft | rejected | a long thin arm on the phone | the hand must be accurate and the right size on desktop and phone

@@ -1,12 +1,12 @@
 # CLAUDE.md: JOÐcraft website (jodcraft.world)
 
-The site of the private JOÐcraft Minecraft server, played in first person: the world is the page, the hotbar is the menu, and what is in the hand is where you are. Behind the slots: the map, the notice board (Taflan), Eftirlýst, play nights, the datapack shelf, the 3D world, photos and a duel; beside them the crew's walls. README.md is the full spec, in Icelandic; DESIGN.md records the design.
+The site of the private JOÐcraft Minecraft server: the front page is a real piece of the world cut out down to bedrock, with the site's rooms dug into its side. The rooms: the notice board (Taflan), Eftirlýst, play nights, the datapack shelf, photos and a duel; a portal leads to the 3D world, and beside them are the crew's walls. README.md is the full spec, in Icelandic; DESIGN.md records the design.
 
 ## Status
-- Last: 2026-12-23, the front page rebuilt as "Í hendi" (`src/components/hendi`), the other pages framed to match, the old evening removed. Before that, 2026-12-16, `motion` 15 replaced `framer-motion` 11, ESLint 9 with flat config; before that CLAUDE.md, the dash check in CI, em dashes swept.
-- Next: redraw the map in the hand (`public/hendi/kort*.webp`) as part of `map-sync`; it is a picture from 2026-12-23. Then refactor the places the React Compiler lint rules warn about, then make those rules errors again.
+- Last: 2026-12-23, this branch (`feat/sneidin`) builds idea 1, "Sneiðin" (`src/components/sneid`). It grew out of `feat/i-hendi`, which builds idea 2, "Í hendi"; only one of them is to be merged. Before that, 2026-12-16, `motion` 15 replaced `framer-motion` 11, ESLint 9 with flat config.
+- Next: a script that reads a new `scripts/sneid/heimur.npz` out of the map copy, so `map-sync` can redraw the block; it is the town of 2026-12-23. Then refactor the places the React Compiler lint rules warn about, then make those rules errors again.
 - Decisions (newest first, ten at most):
-  - Front page: idea 2 "Í hendi". The arm is drawn with the game's transforms (`scripts/hendi`), never resized by hand. Idea 1 "Sneiðin" is liked and may come later.
+  - The block is his real town, carved from the map's own data (`scripts/sneid/teikna.sh`), never an invented one. Rooms are moved in the plan files and the block drawn again.
   - The site lives at jodcraft.world only, never play.jod.cool.
   - Plain CSS with tokens in `src/app/tokens.css`; no UI framework. Motion is only used for pointer movement (map, photos, menu).
 
@@ -16,10 +16,11 @@ The site of the private JOÐcraft Minecraft server, played in first person: the 
 - Screenshots and overflow check at 1440 and 390 px: `node scripts/shots.mjs shots / /crew` (`REDUCE=1` for reduced motion). Performance: `node scripts/perf.mjs fyrir /`.
 - Signed-in local data: start Redis, set `REDIS_URL` and the local `CREW_TOKEN_*` values from the README, then `npm run seed` (writes only to localhost).
 - New Minecraft version: `npm run advancements -- <version>` refreshes `src/lib/advancements.json` with the Icelandic names.
+- The block: `scripts/sneid/teikna.sh` draws it again (about fifteen minutes; needs gcc and python with numpy, scipy, opencv, pillow).
 - Map tooling: the `map:*` scripts and the `map-sync`, `map-bases` and `map-flight` workflows.
 
 ## Rules
-- Design goes through smekkur; this project's canon section is JOÐcraft. DESIGN.md holds the parts and the "Never" list: one typeface on an 8 px grid, the interface in the game's grey, paper and wood only for what the crew made, no page scroll on the front page.
+- Design goes through smekkur; this project's canon section is JOÐcraft. DESIGN.md holds the parts and the "Never" list: one typeface on an 8 px grid, words on plates, paper and wood for what the crew made, no page scroll on the front page.
 - `src/app/badlands.css` is for the board and the walls. Nothing the front page or the 404 imports may pull it in.
 - Every effect is its own module in `src/effects/` and switches off under `prefers-reduced-motion`.
 - All user-facing text is Icelandic, with `is-IS` dates and numbers. Display names for internal ids live in `src/lib/icelandic.ts`; what crew members write is stored exactly as typed.
