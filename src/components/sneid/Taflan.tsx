@@ -33,7 +33,7 @@ export default function Taflan({ onClose }: { onClose: () => void }) {
   useEffect(() => { if (items && me !== undefined) markSeen(newestAt(stampsOf(items), me), me); }, [items, me]);
   const lines = items?.slice(0, HANGS).map(lina) ?? [];
   return (
-    <Herbergi id="taflan" onClose={onClose} aside={<Link href="/taflan" className="sn-hnappur">Skrifa á töfluna</Link>}>
+    <Herbergi id="taflan" onClose={onClose} aside={<Link href="/taflan" className="sn-hnappur">Skrifa<span className="sn-breitt"> á töfluna</span></Link>}>
       <div>
         {lines.length > 0 ? (
           <ul className="sn-midar">

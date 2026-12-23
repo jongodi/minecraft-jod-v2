@@ -61,6 +61,11 @@ export type Snid = 'breid' | 'mjo';
 export const TILE = geo.tile;
 /** Which drawing of the block this is, in the address of every picture of it, so a browser may keep them for good. */
 export const TEIKNING = `?v=${geo.v}`;
+/** The picture of a room this screen will stand in, the one herbergi.css picks, so it can be fetched on the way there. */
+export function rumMynd(id: RumId): string {
+  const dense = window.devicePixelRatio > 1, tall = window.matchMedia('(max-aspect-ratio: 13 / 20)').matches;
+  return `/sneid/rum/${id}-${tall ? (dense ? 'h2' : 'h1') : dense || window.innerHeight >= 1100 ? 'b2' : 'b1'}.avif${TEIKNING}`;
+}
 interface Mal { x: number; z: number; w: number; d: number; ex: number; oy: number; pw: number; ph: number; widths: number[]; fall: number; rooms: Record<string, number[]>; tiles: number[] }
 export const mal = (s: Snid): Mal => geo[s];
 

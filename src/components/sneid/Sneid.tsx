@@ -24,7 +24,7 @@ import Jardlag from './Jardlag';
 import Kubbur, { NARROW } from './Kubbur';
 import Stada, { useNightLine } from './Stada';
 import Timi from './Timi';
-import { LJOS, RUM, birta, dimmt, innan, isRumId, ljosin, mal, midja, namedIn, op, opensAt, varpa, way, type Ljos, type OpnId, type RumId, type Snid, type Stadur } from './rum';
+import { LJOS, RUM, birta, dimmt, innan, isRumId, ljosin, mal, midja, namedIn, op, opensAt, rumMynd, varpa, way, type Ljos, type OpnId, type RumId, type Snid, type Stadur } from './rum';
 
 /* Each room is a file of its own, fetched when it is gone into, or a moment
    before, when the pointer comes to its door. */
@@ -43,7 +43,10 @@ const Meira = dynamic(() => load.meira().catch(lostLayer), { ssr: false });
 const Stadarspjald = dynamic(() => load.stadur().catch(lostLayer), { ssr: false });
 const Chat = dynamic(() => import('@/components/badlands/Chat').catch(lostEffect), { ssr: false });
 const Vedur = dynamic(() => import('@/effects/Vedur').catch(lostEffect), { ssr: false });
-const warm = (id: string) => { if (id in load) load[id as keyof typeof load]().catch(() => { /* asked again when it is gone into */ }); };
+const warm = (id: string) => {
+  if (id in load) load[id as keyof typeof load]().catch(() => { /* asked again when it is gone into */ });
+  if (isRumId(id)) new Image().src = rumMynd(id);
+};
 
 /* into a room: the view closes in on its mouth, and the room opens before it is quite there */
 const IN_MS = 560;

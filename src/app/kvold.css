@@ -2,7 +2,7 @@
    parts (PlayNight, Calendar, NightNumbers, Annall), written on paper by the
    light of the fire. Loaded with the room and not before. */
 
-.sn-kvold { --u: 3px; color: #35281a; text-shadow: none; --panell: #ecdfc0; --inn: inset 0 -4px 0 #cdbb8f; --ink: #26140c; --tc-brown: #6b4526; --tc-red: #c8401c; --tc-yellow: #ffc13a; --tc-orange: #f08030; --lantern: #ffb23a; --sun: #ffe49a; --stone: #6d6d74; }
+.sn-kvold { --u: 3px; color: #35281a; text-shadow: none; --panell: var(--bladid); --inn: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -3px 5px -2px rgb(110 80 40 / 0.4), var(--skuggi); --ink: #26140c; --tc-brown: #6b4526; --tc-red: #c8401c; --tc-yellow: #ffc13a; --tc-orange: #f08030; --lantern: #ffb23a; --sun: #ffe49a; --stone: #6d6d74; }
 .sn-kvold .b-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .sn-kvold :is(.b-night, .b-annall) { display: grid; gap: 1rem; }
 .sn-kvold .b-nights { display: grid; gap: calc(3 * var(--u)); justify-items: start; }
@@ -26,7 +26,7 @@
 .sn-kvold .b-night__head img { width: 24px; height: 24px; image-rendering: pixelated; }
 .sn-kvold .b-night__head.is-in img { box-shadow: 0 0 0 2px #3f7d2c; }
 .sn-kvold .b-night__options { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: calc(3 * var(--u)); }
-.sn-kvold .b-night__option { display: grid; gap: 0.5rem; align-content: end; padding: 0.75rem; background: #f7eed6; box-shadow: var(--inn); }
+.sn-kvold .b-night__option { display: grid; gap: 0.5rem; align-content: end; padding: 0.75rem; background: #f7eed6; box-shadow: inset 0 0 0 1px rgb(110 80 40 / 0.22); }
 .sn-kvold .b-night__option.is-on { background: #dfe8c4; }
 .sn-kvold .b-night__when, .sn-kvold .b-night__count { color: #000; }
 .sn-kvold .b-night__one { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem 1.5rem; }
@@ -75,7 +75,7 @@
 
 /* what the game counted of an evening */
 .sn-kvold .b-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--u); }
-.sn-kvold .b-stat { display: grid; background: #f7eed6; box-shadow: var(--inn); padding: 0.625rem; } .sn-kvold .b-stat__v { font-size: 1.5rem; line-height: 1.25; color: #000; } .sn-kvold .b-stat__met { color: #7a2413; }
+.sn-kvold .b-stat { display: grid; background: #f7eed6; box-shadow: inset 0 0 0 1px rgb(110 80 40 / 0.22); padding: 0.625rem; } .sn-kvold .b-stat__v { font-size: 1.5rem; line-height: 1.25; color: #000; } .sn-kvold .b-stat__met { color: #7a2413; }
 .sn-kvold .w-adv__list { display: grid; gap: 0.25rem; }
 
 /* what stands on the rock itself, not on paper */

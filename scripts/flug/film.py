@@ -2,7 +2,7 @@
 # that a picture from anywhere between two stills, both of them brought there and matched to each other.
 import numpy as np, cv2, ctypes, json, os
 from PIL import Image
-HERE=os.path.dirname(os.path.abspath(__file__)); R=os.path.join(HERE,'../../'); LAND=R+'scripts/sneid/.vinna/'
+HERE=os.path.dirname(os.path.abspath(__file__)); R=os.path.join(HERE,'../../'); LAND=''
 lib=ctypes.CDLL('./geisli.so'); cv2.setNumThreads(2)
 P=lambda a:a.ctypes.data_as(ctypes.c_void_p)
 z=np.load(R+'scripts/sneid/heimur.npz'); H=np.ascontiguousarray(z['h'].astype(np.int16))
