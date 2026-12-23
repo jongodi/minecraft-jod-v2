@@ -3,7 +3,7 @@ name: Town
 # Reads the town's own blocks out of the 3D map's copy, once, so the block on
 # the front page can be drawn from what is really built. Read only: nothing is
 # written to the store. What was read is committed to this branch as one file,
-# locked to a key that is not in the repository (.github/town/cert.pem is its
+# locked to a key that is not in the repository (.github/town/lock.crt is its
 # public half). Runs on this branch and no other.
 
 on:
@@ -52,7 +52,7 @@ jobs:
       - name: Lock it and commit it
         run: |
           tar -C "$RUNNER_TEMP" -cf - town | xz -9 -T0 --memlimit=6GiB > "$RUNNER_TEMP/town.tar.xz"
-          openssl cms -encrypt -binary -stream -aes-256-cbc -in "$RUNNER_TEMP/town.tar.xz" -outform DER -out .github/town/town.cms .github/town/cert.pem
+          openssl cms -encrypt -binary -stream -aes-256-cbc -in "$RUNNER_TEMP/town.tar.xz" -outform DER -out .github/town/town.cms .github/town/lock.crt
           ls -la .github/town
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
