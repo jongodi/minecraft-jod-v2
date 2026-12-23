@@ -207,7 +207,7 @@ export async function crewUuids(): Promise<Record<string, string>> {
   return map;
 }
 
-/** The charges not in the stats files: the best draw at the campfire, posted
+/** The charges not in the stats files: the quickest hit in Einvígi, posted
     from each member's wall; the play nights someone said they would come to
     and didn't (src/lib/play-night.ts); and the advancements each was first
     of the crew to, from the daily copy (src/lib/advancements.ts). */
@@ -215,7 +215,7 @@ export async function withCharges(players: PlayerStat[]): Promise<PlayerStat[]> 
   let out = players;
   try {
     const walls = await readAllProfiles();
-    const best = new Map(walls.map(p => [p.username.toLowerCase(), p.bestDrawMs ?? 0]));
+    const best = new Map(walls.map(p => [p.username.toLowerCase(), p.bestAimMs ?? 0]));
     const bounties = bountyCounts(walls);
     out = out.map(p => ({ ...p, drawMs: best.get(p.username.toLowerCase()) ?? 0, bounties: bounties[p.username.toLowerCase()] ?? 0 }));
   } catch { /* the draws and the calls stay as they were */ }

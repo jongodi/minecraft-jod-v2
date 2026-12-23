@@ -74,8 +74,8 @@ export default async function CrewWallPage({ params, searchParams }: Props) {
      not their play time swapped for it when the live numbers come. */
   const charged = snapshot ? await withCharges(snapshot.players).catch(() => snapshot.players) : null;
   const mine = charged?.find(p => sameUser(p.username, profile.username));
-  /* their best draw is on the wall just read, which is newer than any copy */
-  const stats = mine ? { ...mine, drawMs: profile.bestDrawMs ?? 0 } : null;
+  /* their quickest hit is on the wall just read, which is newer than any copy */
+  const stats = mine ? { ...mine, drawMs: profile.bestAimMs ?? 0 } : null;
   const standing = charged ? standingOf(charged, profile.username) : undefined;
   /* only this member's, with their names: the list of every advancement stays on the server */
   const advancements = crewAdvancements ? { list: wallAdvancements(profile.username, crewAdvancements), of: ADVANCEMENT_COUNT, missing: missingAdvancements(profile.username, crewAdvancements) } : null;

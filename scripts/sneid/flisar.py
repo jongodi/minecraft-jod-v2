@@ -87,6 +87,9 @@ pal=dict(r='d8401c',o='f28a24',y='ffc93c',W='fff6c0',b='5a3b20',d='8a6236',e='ff
 parts=[sprite('b',f,pal) for f in F]; save('bal',np.concatenate([p[0] for p in parts],1),np.concatenate([p[1] for p in parts],1))
 yy,xx=np.mgrid[0:16,0:16]; r=np.hypot(xx-7.5,yy-7.5); m=np.maximum(abs(xx-7.5),abs(yy-7.5)); t=np.tile(hexc('efe6d8'),(16,16,1)); red=hexc('c23a28')
 t[(m<6.6)&(r>=5.4)|(r<3.6)]=red; t[r<1.6]=hexc('f5c93f'); t*=1+.035*rng.standard_normal((16,16,1)); save('skotmark',t)
+# an arrow that has struck, seen from behind: its feathers and its nock, and the hole it made
+O=['..hfh..','.hhfhh.','hhdfdhh','fffnfff','hhdfdhh','.hhfhh.','..hfh..']
+a,al=sprite('o',[r.replace('h','.') if y in(0,6) else r for y,r in enumerate(O)],dict(f='f2efe6',n='5a3b20',d='1a0f0a',h='1a0f0a')); al[a.sum(-1)==sum(hexc('1a0f0a'))]=150; save('or',a,al)
 D=["................","dddddddddddddddd","hhhhhhhhhhhhhhhh"]
 w=np.tile(hexc('5a3e22'),(16,48,1))
 for y in range(16): w[y]*=.82+.3*np.sin((y+1)/17*np.pi)

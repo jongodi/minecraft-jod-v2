@@ -115,8 +115,10 @@ export interface CrewProfile {
   entries:      CrewEntry[];
   /** the print that stands behind the poster and on the link card */
   coverPhotoId: string | null;
-  /** the fastest draw at the campfire, in milliseconds; null until posted */
+  /** the fastest draw of the older duel, where a press anywhere was a hit, in milliseconds; kept, but no longer shown */
   bestDrawMs:   number | null;
+  /** the quickest hit in Einvígi, in milliseconds; null or absent until posted */
+  bestAimMs?:   number | null;
 }
 
 /* Walls written before the wall existed kept notes and pictures apart. */
@@ -287,14 +289,16 @@ export function normalizeProfile(raw: unknown, username: string): CrewProfile {
 
   const photoIds = new Set(entries.flatMap(e => e.photos.map(p => p.id)));
   const cover = typeof s.coverPhotoId === 'string' && photoIds.has(s.coverPhotoId) ? s.coverPhotoId : null;
-  const best  = typeof s.bestDrawMs === 'number' && Number.isFinite(s.bestDrawMs) && s.bestDrawMs > 0 ? Math.round(s.bestDrawMs) : null;
+  const time = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.round(v) : null);
+  const aim = time(s.bestAimMs);
 
   return {
     username:     typeof s.username === 'string' && s.username ? s.username : username,
     bio:          str(s.bio, LIMITS.bio),
     entries:      entries.slice(0, LIMITS.entries),
     coverPhotoId: cover,
-    bestDrawMs:   best,
+    bestDrawMs:   time(s.bestDrawMs),
+    ...(aim === null ? {} : { bestAimMs: aim }),
   };
 }
 

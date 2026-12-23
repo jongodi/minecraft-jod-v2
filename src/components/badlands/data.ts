@@ -117,7 +117,7 @@ export const STAT_TABS = [
   { id: 'recordsPlayed',  nick: 'Plötu\u00ADsnúðurinn', label: 'Plötur spilaðar',            unit: num },
   { id: 'firsts',         nick: 'Braut\u00ADryðjandinn', label: 'Afrek unnin fyrst allra',    unit: (v: number) => `${num(v)} afrek` },
   { id: 'bounties',       nick: 'Hausa\u00ADveiðarinn', label: 'Óskir uppfylltar fyrir verðlaun', unit: (v: number) => `${num(v)} ${plural(v, 'ósk', 'óskir')}` },
-  { id: 'drawMs',         nick: 'Fógetinn',       label: 'Hraðasta skotið við varðeldinn', unit: ms, low: true },
+  { id: 'drawMs',         nick: 'Fógetinn',       label: 'Hraðasta skotið í einvígi', unit: ms, low: true },
   { id: 'noShows',        nick: 'Svikarinn',      label: 'Sagðist mæta en kom ekki',  unit: (v: number) => `${num(v)} kvöld` },
   { id: 'attended',       nick: 'Fasta­gesturinn', label: 'Mætti á flest spilakvöld',  unit: (v: number) => `${num(v)} kvöld` },
 ] as const;

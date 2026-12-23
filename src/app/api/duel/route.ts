@@ -4,12 +4,12 @@ import { getCrewSession, updateProfile, wallError } from '@/lib/crew';
 
 export const dynamic = 'force-dynamic';
 
-/* A draw quicker than this is not a human hand; the game itself calls anything
-   under 200 a sheriff. */
-const MIN_MS = 80;
+/* A target seen, aimed at and hit quicker than this is not a human hand; the
+   game itself calls anything under 450 a sheriff. */
+const MIN_MS = 150;
 const MAX_MS = 5000;
 
-/** Post a draw from the campfire to the board. Only a better time replaces the old one. */
+/** Post a hit from Einvígi to the board. Only a better time replaces the old one. */
 export async function POST(req: NextRequest) {
   const session = await getCrewSession();
   if (!session) return NextResponse.json({ error: 'Skráðu þig inn á veggnum þínum til að komast á spjaldið.' }, { status: 401 });
@@ -25,11 +25,12 @@ export async function POST(req: NextRequest) {
   try {
     await updateProfile(session.username, p => {
       improved = false;   /* the change may run again on a newer wall */
-      if (p.bestDrawMs === null || ms < p.bestDrawMs) { p.bestDrawMs = ms; improved = true; }
-      best = p.bestDrawMs ?? ms;
+      const had = p.bestAimMs ?? null;
+      if (had === null || ms < had) { p.bestAimMs = ms; improved = true; }
+      best = p.bestAimMs ?? ms;
     });
   } catch (e) {
     return wallError(e, 'Tíminn komst ekki á spjaldið.', 'POST duel');
   }
-  return NextResponse.json({ username: session.username, bestDrawMs: best, improved });
+  return NextResponse.json({ username: session.username, bestAimMs: best, improved });
 }

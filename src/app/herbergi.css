@@ -99,12 +99,17 @@
 .sn-rum--einvigi { --veggur: url('/sneid/flisar/mur.webp'); --golf: url('/sneid/flisar/sandur.webp'); --myrkur: 0.5; }
 .sn-rum--einvigi .sn-rum__haus { padding-bottom: 0; } .sn-rum--einvigi .sn-rum__golf { background-size: auto, calc(64 * var(--p)); } .sn-rum--einvigi .sn-rum__innihald { width: 100%; display: flex; padding: 0; }
 .sn-einvigi { position: relative; flex: 1; display: flex; flex-direction: column; min-height: 24rem; }
-.sn .sn-einvigi__vollur { position: relative; flex: 1; touch-action: manipulation; user-select: none; outline-offset: -8px !important; }
+.sn .sn-einvigi__vollur { position: relative; flex: 1; overflow: hidden; touch-action: none; cursor: crosshair; user-select: none; outline-offset: -8px !important; }
 .sn-einvigi__kall { position: absolute; left: 1rem; right: 1rem; top: 14%; display: grid; gap: 0.75rem; justify-items: center; text-align: center; } .sn-einvigi__kall b { font-size: 3rem; line-height: 1; text-shadow: 6px 6px 0 #1e0e0a; } .sn-einvigi__kall span { background: rgb(12 14 24 / 0.72); padding: 0.125rem 0.625rem 0; } .sn-einvigi__kall span:empty { display: none; }
 .is-draw .sn-einvigi__kall b { color: #ffff55; } .is-ogilt .sn-einvigi__kall b { color: #ff8a7a; } .is-hitt .sn-einvigi__kall b { color: #7dff6a; }
 .sn-skotmark { position: absolute; width: calc(1.75 * var(--b)); height: calc(1.75 * var(--b)); margin: calc(-0.875 * var(--b)); background: url('/sneid/flisar/skotmark.webp') 0 0 / 100% 100%; image-rendering: pixelated; box-shadow: 0 0 0 4px #2a120c, 0 12px 0 4px rgb(0 0 0 / 0.3); }
-.is-hitt .sn-skotmark { animation: sn-hitt 0.2s steps(3) forwards; } @keyframes sn-hitt { to { transform: scale(0.2); opacity: 0; } }
-.sn-einvigi__stig { display: flex; align-items: center; justify-content: center; gap: 0.75rem; padding: 1rem; } .sn-holf { width: 4.5rem; height: 3.5rem; display: grid; place-items: center; background: rgb(12 14 24 / 0.72); box-shadow: inset 2px 2px 0 #0b0f1c, inset -2px -2px 0 #6a5044; } .sn-holf .sn-ic { opacity: 0.4; } .sn-holf.is-ogilt { color: #ff8a7a; } .sn-einvigi__best { margin-left: 0.75rem; text-shadow: 2px 2px 0 #1e0e0a; }
+/* it swings into place in two frames, so there is something to catch the eye; hit, it is knocked back; left hanging, it drops */
+.is-draw .sn-skotmark { animation: sn-birtist 0.1s steps(2); } @keyframes sn-birtist { from { transform: scale(0.6); } }
+.is-hitt .sn-skotmark { animation: sn-hitt 0.24s steps(4); } @keyframes sn-hitt { 40% { transform: scale(0.86) rotate(-6deg); } }
+.is-late .sn-skotmark { animation: sn-datt 0.5s steps(8) forwards; } @keyframes sn-datt { to { transform: translateY(60svh) rotate(24deg); } }
+/* the arrow, end on, where it stands */
+.sn-or { position: absolute; width: calc(7 * var(--p)); height: calc(7 * var(--p)); margin: calc(-3.5 * var(--p)); background: url('/sneid/flisar/or.webp') 0 0 / 100% 100%; image-rendering: pixelated; pointer-events: none; animation: sn-or 0.16s steps(3); } @keyframes sn-or { from { transform: scale(2.4); } }
+.sn-einvigi__stig { display: flex; align-items: center; justify-content: center; gap: 0.75rem; padding: 1rem; } .sn-holf { width: 4.5rem; height: 3.5rem; display: grid; place-items: center; background: rgb(12 14 24 / 0.72); box-shadow: inset 2px 2px 0 #0b0f1c, inset -2px -2px 0 #6a5044; } .sn-holf .sn-ic { opacity: 0.4; } .sn-holf.is-ogilt { color: #ff8a7a; } .sn-einvigi__best { margin-left: 0.75rem; text-shadow: 2px 2px 0 #1e0e0a; white-space: nowrap; }
 .sn-einvigi__skrad { position: absolute; left: 1rem; right: 1rem; top: 45%; text-align: center; }
 
 
