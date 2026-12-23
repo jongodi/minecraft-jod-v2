@@ -37,3 +37,6 @@ scripts/out/
 
 # the map data: a local copy for development, served from Vercel Blob on the site
 public/bluemap-data/
+
+# the workings of scripts/sneid/teikna.sh
+scripts/sneid/.vinna/
