@@ -147,7 +147,7 @@ h1::after, h2::after { display: none; }
 
 /* ─── on the map: players, notes, and the places ───────────────── */
 #app .map-state-message { padding: 0 1rem; color: #fff; text-align: center; text-shadow: 2px 2px 0 #17120f; }
-#bm-app-err { position: fixed; inset: 0; padding: 2rem max(2rem, 50% - 18rem); display: grid; place-content: center; background: #17120f; color: #fff; line-height: 1.5rem; text-align: center; }
+#bm-app-err { position: fixed; inset: 0; box-sizing: border-box; width: auto; height: auto; padding: 2rem max(2rem, 50% - 18rem); display: grid; place-content: center; background: #17120f; color: #fff; line-height: 1.5rem; text-align: center; }
 
 /* a player: the name the game floats over a head */
 #map-container .bm-marker-player { filter: none; }
