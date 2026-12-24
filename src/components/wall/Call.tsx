@@ -57,10 +57,10 @@ export default function Call({ username, entryId, bounty, me, isOwner, onChange 
       {state === 'done' && <span className="w-call__stamp" aria-hidden="true">{bounty.takenBy ? 'Í höfn' : 'Lokað'}</span>}
       {me && (
         <div className="w-call__acts">
-          {state === 'open' && !isOwner && <button type="button" className="b-btn b-btn--solid b-btn--small" onClick={() => act('take')} disabled={busy}>Ég tek þetta að mér</button>}
+          {state === 'open' && !isOwner && <button type="button" className="b-btn b-btn--small" onClick={() => act('take')} disabled={busy}>Ég tek þetta að mér</button>}
           {state === 'taken' && mine && <button type="button" className="b-btn b-btn--small" onClick={() => act('drop')} disabled={busy}>Hætta við</button>}
           {isOwner && state !== 'done' && (
-            <button type="button" className={`b-btn b-btn--small${state === 'taken' ? ' b-btn--solid' : ''}`} onClick={() => act('done')} disabled={busy}>
+            <button type="button" className="b-btn b-btn--small" onClick={() => act('done')} disabled={busy}>
               {state === 'taken' ? 'Komið í höfn' : 'Loka óskinni'}
             </button>
           )}

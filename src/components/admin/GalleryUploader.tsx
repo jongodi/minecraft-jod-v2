@@ -142,7 +142,7 @@ export default function GalleryUploader({ onUploaded }: { onUploaded: (photo: Ad
         onDrop={onDrop}
       >
         <input ref={inputRef} type="file" accept="image/*" multiple disabled={disabled} onChange={e => run(Array.from(e.target.files ?? []))} className="a-sr" id="gallery-upload" />
-        <label htmlFor="gallery-upload" className={`a-btn a-btn--primary${disabled ? '' : ''}`} aria-disabled={disabled}>{busy ? 'Hleð upp' : 'Hlaða upp myndum'}</label>
+        <label htmlFor="gallery-upload" className="a-btn a-btn--primary" aria-disabled={disabled}>{busy ? 'Hleð upp' : 'Hlaða upp myndum'}</label>
         <span className="a-help">
           {!storage ? 'Athuga geymslu'
             : storage.mode === 'none' ? <span className="a-update--err">{storage.error ?? 'Myndageymsla er ekki stillt. Bættu BLOB_READ_WRITE_TOKEN við á Vercel.'}</span>

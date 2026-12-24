@@ -243,6 +243,14 @@
   /* notched corners, one pixel each */
   --notch: polygon(var(--px) 0, calc(100% - var(--px)) 0, 100% var(--px), 100% calc(100% - var(--px)), calc(100% - var(--px)) 100%, var(--px) 100%, 0 calc(100% - var(--px)), 0 var(--px));
 
+  /* ── what things are made of: the crew's paper, the posters' hide and the
+     woods, drawn from the game's own blocks (scripts/sneid), and the soft
+     shadow of a thing that hangs in a lit room ── */
+  --bladid: #ecdfc0 url('/sneid/rum/bladid.webp') 0 0 / 512px;
+  --skinn:  #e0c792 url('/sneid/rum/skinn.webp') 0 0 / 512px;
+  --fjol:   #be9d68 url('/sneid/efni/fjol-oak.webp') 0 0 / 512px 384px;
+  --skuggi: 0 1px 1px rgb(0 0 0 / 0.35), 0 4px 6px rgb(0 0 0 / 0.32), 0 14px 22px -6px rgb(0 0 0 / 0.5);
+
   /* ── elevation: what lifts off the surface casts a hard shadow straight
      down in the night's colour, one, two or four of the art's pixels deep,
      and the higher it hangs the fainter its shadow: a tag or a slip on a
@@ -285,9 +293,9 @@
    place's tag on the world's rail is tinted with it (src/lib/sign-wood.ts). The pale ones keep the dark ink; the dark ones take
    paper for their words and the lantern itself for what can be pressed, the
    way every control on the night does. Every ink is checked on its board. */
-.w-sign--birch    { --sign: oklch(0.849 0.066 93.1); --sign-2: oklch(0.788 0.074 91.8); --sign-rim: oklch(0.638 0.069 89.7); }   /* ink 11.3:1, soft 7.3:1 */
-.w-sign--cherry   { --sign: oklch(0.856 0.044 32.2); --sign-2: oklch(0.793 0.056 31.1); --sign-rim: oklch(0.668 0.064 26.5); }   /* ink 11.3:1, soft 7.4:1 */
-.w-sign--spruce, .w-sign--mangrove, .w-sign--dark-oak {
+.w-sign--birch    { --fjol: #d0be8e url('/sneid/efni/fjol-birch.webp') 0 0 / 512px 384px; --sign: oklch(0.849 0.066 93.1); --sign-2: oklch(0.788 0.074 91.8); --sign-rim: oklch(0.638 0.069 89.7); }   /* ink 11.3:1, soft 7.3:1 */
+.w-sign--cherry   { --fjol: #e4bab0 url('/sneid/efni/fjol-cherry.webp') 0 0 / 512px 384px; --sign: oklch(0.856 0.044 32.2); --sign-2: oklch(0.793 0.056 31.1); --sign-rim: oklch(0.668 0.064 26.5); }   /* ink 11.3:1, soft 7.4:1 */
+.w-sign--spruce, .w-sign--mangrove {
   --sign-ink: var(--paper);
   --sign-soft: var(--tc-white);
   --sign-lantern: var(--lantern);
@@ -295,9 +303,8 @@
   --sign-line: rgb(from var(--glint) r g b / 0.22);
   --sign-lamp: var(--tc-white);   /* a lit lantern's iron, which dark wood would swallow */
 }
-.w-sign--spruce   { --sign: oklch(0.37 0.049 64.1); --sign-2: oklch(0.432 0.054 64.5); --sign-rim: oklch(0.461 0.056 65.7); }   /* paper 7.8:1, soft 5.3:1, lantern 5.2:1 */
-.w-sign--mangrove { --sign: oklch(0.384 0.059 30.7); --sign-2: oklch(0.437 0.065 32); --sign-rim: oklch(0.47 0.069 32.2); }   /* paper 7.5:1, soft 5.1:1, lantern 5.0:1; the brown side of its red, so it never reads as a warning */
-.w-sign--dark-oak { --sign: oklch(0.301 0.043 53.5); --sign-2: oklch(0.361 0.05 53.3); --sign-rim: oklch(0.383 0.055 54.4); }   /* paper 10.1:1, soft 6.9:1, lantern 6.7:1 */
+.w-sign--spruce   { --fjol: #5c422a url('/sneid/efni/fjol-spruce.webp') 0 0 / 512px 384px; --sign: oklch(0.37 0.049 64.1); --sign-2: oklch(0.432 0.054 64.5); --sign-rim: oklch(0.461 0.056 65.7); }   /* paper 7.8:1, soft 5.3:1, lantern 5.2:1 */
+.w-sign--mangrove { --fjol: #662e2a url('/sneid/efni/fjol-mangrove.webp') 0 0 / 512px 384px; --sign: oklch(0.384 0.059 30.7); --sign-2: oklch(0.437 0.065 32); --sign-rim: oklch(0.47 0.069 32.2); }   /* paper 7.5:1, soft 5.1:1, lantern 5.0:1; the brown side of its red, so it never reads as a warning */
 /* The keyboard's ring on what is not the night. The lantern itself is 1.5:1
    on paper and 1.1:1 on oak, a ring that could hardly be seen there, so a
    sheet of paper rings in the lantern's ink (5.4:1, 4.7 on its darker

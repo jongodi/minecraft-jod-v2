@@ -59,7 +59,7 @@
 /* room for the hotbar at the foot of a phone */
 @media (max-width: 759.98px) { .b { padding-bottom: calc(var(--doorbar) + var(--safe-bottom)); } }
 .b-wrap { position: relative; z-index: 1; width: 100%; max-width: var(--wrap); margin-inline: auto; padding-inline: var(--gutter); }
-.b-title { font-family: var(--font-display); font-weight: 400; font-size: var(--fs-2xl); line-height: var(--lh-tight); color: var(--paper); letter-spacing: -0.02em; }
+.b-title { font-family: var(--font-display); font-weight: 400; font-size: var(--fs-2xl); line-height: var(--lh-tight); color: var(--paper); }
 .b-lede { font-size: var(--fs-lg); line-height: 1.5; color: var(--text-soft); max-width: var(--measure); }
 .b-note { font-size: var(--fs-sm); color: var(--text-faint); line-height: 1.5; }
 .b-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--sp-3) var(--sp-6); margin-bottom: var(--sp-6); }
@@ -77,41 +77,36 @@
 /* a link whose question is already out (Reyna aftur, while it asks) is not
    to be pressed until it is answered, so it lays the amber down */
 .b-link[aria-disabled='true'], .b-paper .b-link[aria-disabled='true'] { color: inherit; text-decoration: none; cursor: progress; }
+/* the one button there is: the game's own, stone with a black edge, lit from
+   above, and a white edge under the pointer, as on the front page (sneid.css) */
 .b-btn {
+  --steinn: 0 0 0 2px #000, inset 2px 2px 0 #a9a9a9, inset -2px -4px 0 #4c4c4c;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: var(--sp-2);
-  min-height: var(--tap);
-  padding: var(--sp-2) var(--sp-4);
-  border: var(--px) solid var(--lantern);
-  border-radius: var(--radius);
-  color: var(--lantern);
-  font-family: var(--font-data);
-  font-weight: 400;
-  font-size: var(--fs-data);
-  letter-spacing: 0.04em;
+  max-width: 100%;
+  min-height: 2.5rem;
+  padding: 0.125rem var(--sp-4) 0;
+  border: 0;
+  background: #6e6e6e;
+  color: #fff;
+  font: 400 1rem/1.25 var(--font-jod);
   text-decoration: none;
+  text-shadow: 2px 2px 0 #373737;
   white-space: nowrap;
-  transition: background var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+  box-shadow: var(--steinn);
 }
 /* a label longer than a narrow phone is wide wraps inside its button rather than running off the edge */
-.b-btn { max-width: 100%; }
 @media (max-width: 399px) { .b-btn { white-space: normal; text-align: center; } }
-.b-btn:focus-visible { background: var(--lantern); color: var(--night); }
-@media (hover: hover) { .b-btn:hover { background: var(--lantern); color: var(--night); } }
-.b-btn[disabled], .b-btn[aria-disabled='true'] { opacity: 0.45; cursor: default; }
-.b-btn--solid { background: var(--lantern); color: var(--night); box-shadow: var(--bevel); }
-.b-btn--solid:active { box-shadow: var(--bevel-in); }
-@media (hover: hover) { .b-btn--solid:hover { background: var(--lantern-deep); border-color: var(--lantern-deep); color: var(--night); } }
-.b-btn--small { min-height: 2.25rem; padding: var(--sp-1) var(--sp-3); }
+.b-btn:active, .b-btn.is-on, .b-btn[aria-pressed='true'] { background: #575757; box-shadow: 0 0 0 2px #000, inset 2px 4px 0 #3c3c3c, inset -2px -2px 0 #7f7f7f; }
+.b-btn.is-on, .b-btn[aria-pressed='true'] { color: #ffff55; }
+.b-btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; box-shadow: var(--steinn), 0 0 0 6px #000; }
+@media (hover: hover) { .b-btn:hover:not([disabled], [aria-disabled='true'], .is-on, [aria-pressed='true']) { color: #ffffa0; box-shadow: 0 0 0 2px #fff, inset 2px 2px 0 #a9a9a9, inset -2px -4px 0 #4c4c4c; } }
+.b-btn[disabled], .b-btn[aria-disabled='true'] { background: #2c2c2c; color: #a0a0a0; text-shadow: none; box-shadow: 0 0 0 2px #000; cursor: default; }
+.b-btn--small { min-height: 2.25rem; padding-inline: var(--sp-3); }
 /* a small button is still a thumb's target where there is a thumb */
-@media (pointer: coarse) { .b-btn--small { min-height: var(--tap); } }
-/* a tool over the world: paper on a dark pane, lit when pressed */
-.b-btn--ghost { border-color: rgb(from var(--paper) r g b / 0.35); color: var(--paper); background: var(--veil); }
-.b-btn--ghost:focus-visible,
-.b-btn--ghost.is-on { background: var(--lantern); border-color: var(--lantern); color: var(--night); }
-@media (hover: hover) { .b-btn--ghost:hover { background: var(--lantern); border-color: var(--lantern); color: var(--night); } }
+@media (pointer: coarse) { .b-btn, .b-btn--small { min-height: var(--tap); } }
 
 /* ─── the press ──────────────────────────────────────────────────
    Whatever can be pressed sinks into what it is set in while it is held,
@@ -307,7 +302,6 @@
   font-weight: 400;
   font-size: var(--fs-hero);
   line-height: 0.8;
-  letter-spacing: -0.02em;
   color: var(--paper);
   overflow-wrap: normal;
   /* Cut from the strata: under every edge that faces down, the five clays of
@@ -657,7 +651,6 @@
    line between the two is one thing to read.
    ═══════════════════════════════════════════════════════════════ */
 
-.b-btn,
 .b-lb__count,
 .b-arrowbtn,
 .b-lb__close,
@@ -667,11 +660,6 @@
 .b-frame-pic__no {
   font-family: var(--font-data);
   font-weight: 400;
-}
-
-/* capitals in the bitmap face take a little air; nothing else is tracked */
-.b-btn {
-  letter-spacing: 0.04em;
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -691,7 +679,7 @@
 .b-nightline:focus-visible .b-nightline__kicker { text-decoration: underline var(--px); text-underline-offset: 0.35em; }
 @media (hover: hover) { .b-nightline:hover .b-nightline__kicker { text-decoration: underline var(--px); text-underline-offset: 0.35em; } }
 .b-nightline__text { display: grid; gap: var(--px); min-width: 0; }
-.b-nightline__kicker { font-weight: 600; font-size: var(--fs-sm); letter-spacing: 0.04em; text-transform: uppercase; color: var(--lantern); }
+.b-nightline__kicker { font-weight: 600; font-size: var(--fs-sm); color: var(--lantern); }
 .b-nightline.is-embers .b-nightline__kicker { color: var(--tc-white); }
 .b-nightline .b-night__heads { margin-top: var(--px); }
 
@@ -729,7 +717,7 @@
 /* the calendar to subscribe to: one quiet line under the fires, its glyph on the first line's cap height */
 .b-nights__feed { display: flex; align-items: flex-start; gap: var(--sp-2); margin: 0; }
 .b-nights__feedicon { flex: none; width: 1em; height: 1em; margin-top: 0.3em; }
-.b-night__kicker { font-weight: 600; font-size: var(--fs-sm); letter-spacing: 0.04em; text-transform: uppercase; color: var(--tc-yellow); }
+.b-night__kicker { font-weight: 600; font-size: var(--fs-sm); color: var(--tc-yellow); }
 .b-night--over .b-night__kicker { color: var(--tc-white); }
 .b-night__top { display: grid; gap: var(--sp-1); }
 .b-night__title { font-family: var(--font-display); font-weight: 400; font-size: var(--fs-lg); line-height: 1.1; color: var(--paper); }
@@ -855,10 +843,8 @@
 .b-paper {
   position: relative;
   color: var(--ink);
-  background: var(--paper);
-  border: var(--px) solid var(--tc-brown);
-  clip-path: var(--notch);
-  overflow: hidden;
+  background: var(--bladid);
+  box-shadow: var(--skuggi);
 }
 /* torn top and bottom, in whole pixels */
 .b-paper--torn {
@@ -869,41 +855,24 @@
     100% calc(100% - 4px), 95% calc(100% - 4px), 95% 100%, 88% 100%, 88% calc(100% - 8px), 80% calc(100% - 8px), 80% calc(100% - 2px), 72% calc(100% - 2px), 72% calc(100% - 6px), 64% calc(100% - 6px), 64% 100%, 56% 100%, 56% calc(100% - 4px), 48% calc(100% - 4px), 48% calc(100% - 8px), 40% calc(100% - 8px), 40% calc(100% - 2px), 32% calc(100% - 2px), 32% calc(100% - 6px), 24% calc(100% - 6px), 24% 100%, 16% 100%, 16% calc(100% - 4px), 8% calc(100% - 4px), 8% calc(100% - 8px), 0 calc(100% - 8px)
   );
 }
-.b-paper::before {
-  /* weathering: two soft stains and a faint fibre grain */
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(60% 40% at 90% 10%, rgb(from var(--tc-brown) r g b / 0.12), transparent 70%),
-    radial-gradient(50% 50% at 10% 100%, rgb(from var(--tc-brown) r g b / 0.10), transparent 70%),
-    repeating-linear-gradient(90deg, rgb(from var(--tc-brown) r g b / 0.025) 0 1px, transparent 1px 3px);
-}
 .b-paper > * { position: relative; }
 .b-paper__nail {
   position: absolute;
-  top: var(--sp-3);
+  top: var(--sp-2);
   left: 50%;
-  width: calc(var(--px) * 3);
-  height: calc(var(--px) * 3);
-  margin-left: calc(var(--px) * -1.5);
-  background: var(--ink);
-  box-shadow: var(--px) var(--px) 0 rgb(from var(--ink) r g b / 0.25);
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  background: var(--tc-red);
+  box-shadow: inset 2px 2px 0 rgb(255 255 255 / 0.35), 2px 3px 2px rgb(0 0 0 / 0.4);
   z-index: 1;
 }
 .b-paper__nail--l { left: var(--sp-4); margin-left: 0; }
 .b-paper__nail--r { left: auto; right: var(--sp-4); margin-left: 0; }
-.b-paper__kicker { font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-faint); }
+.b-paper__kicker { font-size: var(--fs-sm); font-weight: 600; color: var(--ink-faint); }
 .b-paper p { line-height: var(--lh-text); }
 .b-paper .b-link { color: var(--lantern-ink); }
 @media (hover: hover) { .b-paper .b-link:hover { color: var(--ink); } }
-.b-paper .b-btn { color: var(--lantern-ink); border-color: var(--lantern-ink); }
-.b-paper .b-btn:focus-visible { background: var(--lantern-ink); color: var(--paper); }
-@media (hover: hover) { .b-paper .b-btn:hover { background: var(--lantern-ink); color: var(--paper); } }
-/* the one lit button on a sheet is the lantern itself, with ink on it */
-.b-paper .b-btn--solid { background: var(--lantern); border-color: var(--lantern-ink); color: var(--ink); }
-@media (hover: hover) { .b-paper .b-btn--solid:hover { background: var(--ink); border-color: var(--ink); } }
 .b-paper .b-note { color: var(--ink-faint); }
 
 /* ─── campfire: the footer ────────────────────────────────────── */

@@ -3,7 +3,8 @@
 import '@/app/sneid.css';
 import '@/app/umgjord.css';
 
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
+import { preload } from 'react-dom';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { modalOpen, useCrewSession, useServerStatus } from '@/components/badlands/hooks';
@@ -13,15 +14,20 @@ import PlayerHead from '@/components/badlands/PlayerHead';
 import ToastHost from '@/components/badlands/Toast';
 import { useBoardNews } from '@/components/board/news';
 import Jardlag from './Jardlag';
-import { RUM, type RumId } from './rum';
+import { LJOS_STRAX, RUM, ljosNu, type RumId } from './rum';
 
 /* the two rooms with a page of their own; the rest are gone into from the front page */
 const PAGE: Partial<Record<RumId, string>> = { taflan: '/taflan', eftirlyst: '/crew' };
 const leads = (id: RumId) => PAGE[id] ?? `/#${id}`;
 
+/* on the server there is nothing to lay out, and React says so of a layout effect there */
+const useEarly = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+const hourNow = () => { const d = new Date(); return d.getUTCHours() + d.getUTCMinutes() / 60; };
+
 /** What every page beside the front page stands in: the ground under the
-    town. The grass is at the top, the rock gets deeper as the page is read,
-    and the same strip of rooms is at the foot, under the same keys. */
+    town. The town itself stands on the horizon in the light of the hour, the
+    rock gets deeper as the page is read, and the same strip of rooms is at
+    the foot, under the same keys. */
 export default function Umgjord({ here, children }: { here: RumId; children: ReactNode }) {
   const server = useServerStatus();
   const { me } = useCrewSession();
@@ -29,6 +35,17 @@ export default function Umgjord({ here, children }: { here: RumId; children: Rea
   const router = useRouter();
   const path = usePathname();
   useTabLantern(server);
+  preload('/sneid/rum/gras.avif', { as: 'image', type: 'image/avif', fetchPriority: 'high' });
+  /* The page may have been drawn hours ago, so the light is read here: by the
+     script below while the page is read, before anything of it is painted,
+     and by this for a visit from inside the site and as the evening goes on. */
+  const page = useRef<HTMLDivElement>(null);
+  useEarly(() => {
+    const read = () => { if (page.current) page.current.dataset.ljos = ljosNu(hourNow()); };
+    read();
+    const id = setInterval(read, 300_000);
+    return () => clearInterval(id);
+  }, []);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || modalOpen()) return;
@@ -45,8 +62,9 @@ export default function Umgjord({ here, children }: { here: RumId; children: Rea
 
   const state = server.online ? (server.players ? `${server.players} inni` : 'þjónninn er opinn') : server.life === 'off' ? 'slökkt á þjóninum' : '';
   return (
-    <div className="b u">
-      <div className="u-jord" aria-hidden="true" />
+    <div className="b u" ref={page} data-ljos="dagur" suppressHydrationWarning>
+      <script dangerouslySetInnerHTML={{ __html: LJOS_STRAX }} />
+      <div className="u-utsyni" aria-hidden="true" /><div className="u-jord" aria-hidden="true" />
       <header className="u-haus">
         <Link href="/" aria-label="JOÐcraft, forsíða">JOÐcraft</Link>
         {state && <Link href="/#eftirlyst" prefetch={false} className={`u-haus__stada${server.online ? ' is-on' : ''}`}>{state}</Link>}

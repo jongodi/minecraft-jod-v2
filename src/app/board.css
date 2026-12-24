@@ -27,8 +27,6 @@
      the floor is the smallest size in the scale, for the narrowest roll-call cards */
   font-size: clamp(var(--fs-sm), 12.5cqi, var(--fs-xl));
   line-height: 1;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--ink);
   white-space: nowrap;
 }
@@ -131,7 +129,7 @@
 .b-poster--crew:focus-visible { outline: calc(var(--px) * 2) solid var(--lantern-ink); outline-offset: calc(var(--px) * -6); }
 .b-poster--crew .b-poster__img { margin-top: var(--sp-4); width: min(100%, 7.5rem); }
 .b-poster--crew .b-poster__name { margin-top: var(--sp-3); }
-.b-poster__reward { font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-faint); }
+.b-poster__reward { font-size: var(--fs-sm); font-weight: 600; color: var(--ink-faint); }
 .b-poster__meta { margin-top: var(--sp-2); font-size: var(--fs-sm); color: var(--ink-faint); }
 /* when a member was last in the game: small print in the faint ink, as the meta line is */
 .b-poster__seen { margin-top: var(--sp-2); font-size: var(--fs-sm); color: var(--ink-faint); }
@@ -158,7 +156,7 @@
 .b-rollcall > .b-rollcall__most { grid-column: 1 / -1; }
 @media (min-width: 640px) { .b-rollcall > .b-rollcall__most { grid-column: span 2; grid-row: span 2; } }
 .b-poster--most { display: flex; flex-direction: column; align-items: center; padding: var(--sp-6) var(--sp-5) var(--sp-4); }
-.b-poster__kicker { margin-top: var(--sp-4); font-family: var(--font-data); font-size: var(--fs-data); line-height: 1.3; letter-spacing: 0.04em; text-transform: uppercase; color: var(--tc-red); }
+.b-poster__kicker { margin-top: var(--sp-4); font-family: var(--font-data); font-size: var(--fs-data); line-height: 1.3; color: var(--tc-red); }
 .b-poster--most .b-poster__img--full { width: min(38%, 9.5rem); margin-top: var(--sp-3); }
 @media (max-width: 639.98px) { .b-poster--most .b-poster__img--full { width: 6.5rem; } }
 .b-poster__img--full img { aspect-ratio: 1 / 2; object-fit: contain; object-position: center bottom; background: var(--paper-2); }
@@ -179,9 +177,9 @@
 .b-poster--most > .b-poster__seal { align-self: flex-end; margin-top: auto; padding-top: var(--sp-3); }
 
 /* the newest thing pinned on any wall, nailed up in the space the board has left beside the posters */
-.b-rollcall__news { display: grid; align-content: start; justify-items: center; gap: var(--sp-3); }
-.b-rollcall__news .w-note-card { flex: none; width: 100%; }
-.b-rollcall__more { justify-self: center; }
+.b-rollcall__news { grid-column: 1 / -1; display: grid; justify-items: start; gap: 1.5rem; margin-top: 1rem; }
+.b-rollcall__news h2 { font: 400 1.5rem/2rem var(--font-jod); color: #fff; text-shadow: 3px 3px 0 #26262a; }
+.b-rollcall__news .w-note-card { flex: none; width: min(100%, 36rem); }
 /* A member's charges on their wall (Wall.tsx), set as a printed poster sets
    its rewards: one line each, the charge, a run of dots, the number in the
    bitmap face, the dots meeting the number on the label's last line. What
@@ -209,7 +207,7 @@
 .b-modal__alt .b-link { border: 0; padding: 0; }
 .b-modal__alt .b-link:disabled { opacity: 0.6; cursor: default; }
 .b-modal__ok { margin-top: var(--sp-3); font-size: var(--fs-sm); color: var(--ink-soft); }
-.b-modal__label { display: block; margin: var(--sp-3) 0 var(--sp-1); font-weight: 600; font-size: var(--fs-sm); letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); }
+.b-modal__label { display: block; margin: var(--sp-3) 0 var(--sp-1); font-weight: 600; font-size: var(--fs-sm); color: var(--ink-soft); }
 .b-modal__sub + .b-modal__label { margin-top: 0; }
 .b-modal__check { display: flex; gap: var(--sp-2); align-items: flex-start; margin-top: var(--sp-3); font-size: var(--fs-sm); color: var(--ink-soft); cursor: pointer; }
 .b-modal__check input { margin-top: 0.2em; accent-color: var(--lantern-ink); flex: none; }
@@ -265,4 +263,4 @@
 
 /* a night's total that topped every night before: a red Met stamp, struck askew the way the done stamp is */
 .b-stat.is-record .b-stat__v { position: relative; }
-.b-stat__met { position: absolute; right: calc(var(--sp-5) * -1); top: calc(var(--sp-2) * -1); padding: 0 var(--sp-1); border: var(--px) solid var(--tc-red); color: var(--tc-red); font-family: var(--font-data); font-size: var(--fs-chip); line-height: 1.6; letter-spacing: 0.08em; text-transform: uppercase; transform: rotate(-12deg); pointer-events: none; }
+.b-stat__met { position: absolute; right: calc(var(--sp-5) * -1); top: calc(var(--sp-2) * -1); padding: 0 var(--sp-1); border: var(--px) solid var(--tc-red); color: var(--tc-red); font-family: var(--font-data); font-size: var(--fs-chip); line-height: 1.6; letter-spacing: 0.08em; transform: rotate(-12deg); pointer-events: none; }

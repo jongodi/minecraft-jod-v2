@@ -118,8 +118,8 @@ export function NightBoard({ server }: { server: ServerState }) {
           <Unanswered lost={lost} onRetry={refresh} />
           {me && !lost && <Subscribe />}
         </div>
-        {me ? <button type="button" className="b-btn b-btn--solid b-btn--small" onClick={() => setLighting(true)}>Kveikja bál</button>
-            : !lost && <Link href="/crew" className="b-btn b-btn--small b-btn--ghost">Skrá mig inn</Link>}
+        {me ? <button type="button" className="b-btn b-btn--small" onClick={() => setLighting(true)}>Kveikja bál</button>
+            : !lost && <Link href="/crew" className="b-btn b-btn--small">Skrá mig inn</Link>}
       </section>
     );
   }
@@ -256,8 +256,8 @@ function NightFire({ night, kicker, me, lost, server, busy, err, picked, letter,
                 <span className="b-note">{o.yes.length ? `${o.yes.length} ${plural(o.yes.length, 'kemst', 'komast')}` : 'enginn enn'}</span>
                 {me && (
                   <span className="b-inline">
-                    <button type="button" className={`b-btn b-btn--small${on ? ' b-btn--solid' : ''}`} aria-pressed={on} disabled={busy} onClick={() => toggle(o.id)}>Ég kemst{on && <CheckIcon className="b-btn__icon" />}</button>
-                    {mineIsBy && <button type="button" className="b-btn b-btn--small b-btn--ghost" disabled={busy} onClick={() => onRun({ action: 'choose', option: o.id })}>Velja</button>}
+                    <button type="button" className="b-btn b-btn--small" aria-pressed={on} disabled={busy} onClick={() => toggle(o.id)}>Ég kemst{on && <CheckIcon className="b-btn__icon" />}</button>
+                    {mineIsBy && <button type="button" className="b-btn b-btn--small" disabled={busy} onClick={() => onRun({ action: 'choose', option: o.id })}>Velja</button>}
                   </span>
                 )}
               </li>
@@ -291,15 +291,15 @@ function NightFire({ night, kicker, me, lost, server, busy, err, picked, letter,
         <div className="b-inline b-night__mine">
           {night.phase !== 'open' && night.phase !== 'live' && (
             <>
-              <button type="button" className={`b-btn b-btn--small${mine.length ? ' b-btn--solid' : ''}`} aria-pressed={mine.length > 0} disabled={busy} onClick={() => onRun({ action: 'vote', yes: [chosen!.id] })}>Mæti</button>
+              <button type="button" className="b-btn b-btn--small" aria-pressed={mine.length > 0} disabled={busy} onClick={() => onRun({ action: 'vote', yes: [chosen!.id] })}>Mæti</button>
               <button type="button" className={`b-btn b-btn--small${saidNo ? ' is-on' : ''}`} aria-pressed={saidNo} disabled={busy} onClick={() => onRun({ action: 'vote', yes: [] })}>Kemst ekki</button>
             </>
           )}
           {night.phase === 'open' && mine.length > 0 && (
-            <button type="button" className="b-btn b-btn--small b-btn--ghost" disabled={busy} onClick={() => onRun({ action: 'vote', yes: [] })}>Kemst ekki</button>
+            <button type="button" className="b-btn b-btn--small" disabled={busy} onClick={() => onRun({ action: 'vote', yes: [] })}>Kemst ekki</button>
           )}
           {(night.phase === 'soon' || night.phase === 'live') && mine.length > 0 && (server.life === 'off' || server.life === 'crashed') && (
-            <button type="button" className="b-btn b-btn--solid" disabled={busy} onClick={() => onRun({ action: 'start' })}>Kveikja á þjóninum</button>
+            <button type="button" className="b-btn" disabled={busy} onClick={() => onRun({ action: 'start' })}>Kveikja á þjóninum</button>
           )}
           {(night.phase === 'soon' || night.phase === 'live') && isChanging(server.life) && (
             <span className="b-note">{server.life === 'stopping' ? 'Þjónninn er að slokkna.' : 'Þjónninn er að vakna, komdu inn eftir augnablik.'}</span>
@@ -308,13 +308,13 @@ function NightFire({ night, kicker, me, lost, server, busy, err, picked, letter,
           {(night.phase === 'soon' || night.phase === 'live') && (
             <span className="b-visually-hidden" role="status">{isChanging(server.life) ? (server.life === 'stopping' ? 'Þjónninn er að slokkna.' : 'Þjónninn er að vakna, komdu inn eftir augnablik.') : ''}</span>
           )}
-          <button type="button" className="b-btn b-btn--small b-btn--ghost" onClick={onShare}>Deila</button>
+          <button type="button" className="b-btn b-btn--small" onClick={onShare}>Deila</button>
           {/* a chosen night goes in the phone's calendar: a calendar file, opened by the calendar app */}
           {night.phase !== 'open' && night.phase !== 'live' && (
-            <a href={`/kvold/${night.id}/dagatal.ics`} className="b-btn b-btn--small b-btn--ghost"><CalendarIcon className="b-btn__icon" />Í dagatalið</a>
+            <a href={`/kvold/${night.id}/dagatal.ics`} className="b-btn b-btn--small"><CalendarIcon className="b-btn__icon" />Í dagatalið</a>
           )}
           {mineIsBy && night.phase !== 'live' && (
-            <button type="button" className="b-btn b-btn--small b-btn--ghost" disabled={busy} onClick={() => { if (confirm('Slökkva bálið? Kvöldið fellur niður.')) onRun({ action: 'cancel' }); }}>Slökkva bálið</button>
+            <button type="button" className="b-btn b-btn--small" disabled={busy} onClick={() => { if (confirm('Slökkva bálið? Kvöldið fellur niður.')) onRun({ action: 'cancel' }); }}>Slökkva bálið</button>
           )}
         </div>
       )}
@@ -359,19 +359,19 @@ function LetterSlip({ night, letter, busy, onSend, onDrop }: {
               <div className="b-inline">
                 {night.options.map(o => {
                   const on = yes.includes(o.id);
-                  return <button key={o.id} type="button" className={`b-btn b-btn--small${on ? ' b-btn--solid' : ''}`} aria-pressed={on} disabled={busy} onClick={() => toggle(o.id)}>{WhenAt(o.at)}{on && <CheckIcon className="b-btn__icon" />}</button>;
+                  return <button key={o.id} type="button" className="b-btn b-btn--small" aria-pressed={on} disabled={busy} onClick={() => toggle(o.id)}>{WhenAt(o.at)}{on && <CheckIcon className="b-btn__icon" />}</button>;
                 })}
               </div>
             ) : (
               <div className="b-inline">
-                <button type="button" className={`b-btn b-btn--small${yes.length ? ' b-btn--solid' : ''}`} aria-pressed={yes.length > 0} disabled={busy} onClick={() => setYes([chosen!.id])}>Mæti</button>
-                <button type="button" className={`b-btn b-btn--small${!yes.length ? ' b-btn--solid' : ''}`} aria-pressed={yes.length === 0} disabled={busy} onClick={() => setYes([])}>Kemst ekki</button>
+                <button type="button" className="b-btn b-btn--small" aria-pressed={yes.length > 0} disabled={busy} onClick={() => setYes([chosen!.id])}>Mæti</button>
+                <button type="button" className="b-btn b-btn--small" aria-pressed={yes.length === 0} disabled={busy} onClick={() => setYes([])}>Kemst ekki</button>
               </div>
             )}
           </>
         )}
         <div className="b-inline">
-          {!closed && <button type="button" className="b-btn b-btn--solid" disabled={busy} onClick={() => onSend(yes)}>{busy ? 'Sendi…' : yes.length ? 'Staðfesta svarið' : 'Staðfesta: kemst ekki'}</button>}
+          {!closed && <button type="button" className="b-btn" disabled={busy} onClick={() => onSend(yes)}>{busy ? 'Sendi…' : yes.length ? 'Staðfesta svarið' : 'Staðfesta: kemst ekki'}</button>}
           <button type="button" className="b-btn b-btn--small" onClick={onDrop}>{closed ? 'Loka' : 'Hætta við'}</button>
         </div>
       </div>
@@ -467,7 +467,7 @@ function LightFire({ busy, err, habit, onLight, onCancel }: { busy: boolean; err
           <select className="b-input b-night__select" aria-label={`Tími ${i + 1}, klukkan`} value={r.time} onChange={e => set(i, 'time', e.target.value)}>
             {TIME_CHOICES.map(t => <option key={t} value={t} disabled={late(r.day, t)}>kl. {t}</option>)}
           </select>
-          {rows.length > 1 && <button type="button" className="b-btn b-btn--small b-btn--ghost b-night__drop" aria-label={`Fjarlægja tíma ${i + 1}`} onClick={() => { setOpen(null); setRows(rs => rs.filter((_, k) => k !== i)); }}><CloseIcon className="b-btn__icon" /></button>}
+          {rows.length > 1 && <button type="button" className="b-btn b-btn--small b-night__drop" aria-label={`Fjarlægja tíma ${i + 1}`} onClick={() => { setOpen(null); setRows(rs => rs.filter((_, k) => k !== i)); }}><CloseIcon className="b-btn__icon" /></button>}
           {open === i && <Calendar value={r.day} today={today} min={first} max={last} triggerId={trigger(i)} onPick={v => pick(i, v)} onClose={close} />}
         </div>
       ))}
@@ -475,13 +475,13 @@ function LightFire({ busy, err, habit, onLight, onCancel }: { busy: boolean; err
       <p className="b-visually-hidden" role="status">{held ? 'Ef tímarnir eru fleiri en einn þarf sá fyrsti að vera eftir minnst þrjár klukkustundir, svo hópurinn nái að svara.' : ''}</p>
       {rows.length < 3 && (
         /* a second time brings the three-hour rule in: any time that falls short of it moves to the first that does not */
-        <button type="button" className="b-btn b-btn--small b-btn--ghost" onClick={addTime}>+ Annar tími</button>
+        <button type="button" className="b-btn b-btn--small" onClick={addTime}>+ Annar tími</button>
       )}
       <input className="b-input" placeholder="Hvað á að gera? (má sleppa)" maxLength={80} value={note} onChange={e => setNote(e.target.value)} aria-label="Hvað á að gera" />
       {err && <p className="b-err" role="alert">{err}</p>}
       <div className="b-inline">
-        <button type="submit" className="b-btn b-btn--solid" disabled={busy}>{busy ? 'Kveiki…' : 'Kveikja bál'}</button>
-        <button type="button" className="b-btn b-btn--ghost" onClick={onCancel}>Hætta við</button>
+        <button type="submit" className="b-btn" disabled={busy}>{busy ? 'Kveiki…' : 'Kveikja bál'}</button>
+        <button type="button" className="b-btn" onClick={onCancel}>Hætta við</button>
       </div>
     </form>
   );

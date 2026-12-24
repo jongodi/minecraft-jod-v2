@@ -23,34 +23,29 @@
   display: inline-flex; align-items: center; gap: var(--sp-2);
   min-height: var(--tap);
   padding: var(--sp-1) var(--sp-3);
-  color: var(--tc-white);
-  font-family: var(--font-data);
-  font-size: var(--fs-data);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  background: var(--dusk-2);
-  box-shadow: var(--bevel-in), 0 0 0 var(--px) var(--wood-dark);
+  background: #6e6e6e;
+  color: #fff;
+  text-shadow: 2px 2px 0 #373737;
+  box-shadow: 0 0 0 2px #000, inset 2px 2px 0 #a9a9a9, inset -2px -4px 0 #4c4c4c;
 }
-.t-filter__n { font-family: var(--font-text); font-size: var(--fs-sm); font-weight: 600; color: var(--text-faint); letter-spacing: 0; }
-@media (hover: hover) { .t-filter:hover { color: var(--paper); } }
+.t-filter__n { color: #dcdcdc; }
+@media (hover: hover) { .t-filter:hover:not(.is-on) { color: #ffffa0; box-shadow: 0 0 0 2px #fff, inset 2px 2px 0 #a9a9a9, inset -2px -4px 0 #4c4c4c; } }
 .t-filter:focus-visible { outline: var(--px) solid var(--lantern); outline-offset: var(--px); }
 .t-filter:active > * { translate: var(--press); }
-/* the filter in hand, framed in light as the game frames the slot in hand */
-.t-filter.is-on { color: var(--lantern); box-shadow: var(--bevel-in), 0 0 0 var(--px) var(--paper); }
-.t-filter.is-on .t-filter__n { color: var(--lantern); }
-.t-filter--me { color: var(--lantern); }
+/* the filter in hand is pressed in, its words in the game's yellow for what is chosen */
+.t-filter.is-on, .t-filter.is-on .t-filter__n { color: #ffff55; }
+.t-filter.is-on { background: #4a4a4a; box-shadow: 0 0 0 2px #000, inset 2px 4px 0 #333, inset -2px -2px 0 #7f7f7f; }
 
 /* the slot to put things up hangs the width of the board */
 .t-board .w-pin { max-width: none; margin-inline: 0; }
 
 /* a visitor: who the board belongs to, and their heads, each the way in */
-.t-join { display: grid; gap: var(--sp-3); padding: var(--sp-4); background: var(--pane); box-shadow: 0 0 0 var(--px) var(--wood-dark); clip-path: var(--notch); }
+.t-join { display: grid; gap: var(--sp-3); }
 .t-join__text { max-width: 60ch; font-size: var(--fs-sm); line-height: var(--lh-night); color: var(--text-soft); }
 /* The crew to sign in as, each head in a slot of the game's hotbar, sunk side
    by side into one strip as the items under a sign are: a thumb's reach each
    (they were 36 px), all eight in a row where they fit, and four and four on
-   a phone, as the crew's room stands its portraits, where the eighth used to
-   wrap alone under the other seven. */
+   a phone, as the crew's room stands its portraits. */
 .t-join__heads { list-style: none; display: grid; grid-template-columns: repeat(8, var(--tap)); gap: var(--px); justify-content: start; }
 @media (max-width: 479.98px) { .t-join__heads { grid-template-columns: repeat(4, var(--tap)); } }
 .t-join__head {
@@ -59,8 +54,8 @@
   place-items: center;
   width: var(--tap);
   height: var(--tap);
-  background: var(--dusk-2);
-  box-shadow: var(--bevel-in), 0 0 0 var(--px) var(--wood-dark);
+  background: #8b8b8b;
+  box-shadow: inset 2px 2px 0 #373737, inset -2px -2px 0 #fff;
 }
 .t-join__head img { display: block; width: 2rem; height: 2rem; image-rendering: pixelated; }
 /* lit up under the pointer as the game's slot is, and the head sinks while pressed */
@@ -72,28 +67,11 @@
 /* ─── the days ─────────────────────────────────────────────────── */
 .t-day { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
 .t-day + .t-day { margin-top: var(--sp-4); }
-/* the day, with the five clays run out beside it: the strata divide the days as they divide the hours */
-.t-day__head {
-  display: flex; align-items: center; gap: var(--sp-3);
-  font-family: var(--font-data);
-  font-size: var(--fs-data);
-  font-weight: 400;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--paper);
-  text-shadow: var(--px) var(--px) 0 var(--night);
-}
-.t-day__head::after {
-  content: '';
-  flex: 1;
-  height: calc(var(--px) * 5);
-  background: linear-gradient(180deg, var(--tc-orange) 0 20%, var(--tc-yellow) 20% 40%, var(--tc-white) 40% 60%, var(--tc-red) 60% 80%, var(--tc-brown) 80%);
-  box-shadow: var(--lift-1);
-}
+/* the day, on the rock over what was put up on it */
+.t-day__head { font: 400 1.5rem/2rem var(--font-jod); color: #fff; text-shadow: 3px 3px 0 #26262a; }
 .t-list { list-style: none; display: grid; gap: var(--sp-4); }
 .t-item { position: relative; min-width: 0; }
-/* paper stands off the boards by a hard shadow, on a wrapper, since the slip is cut to its notched shape */
-.t-item:not(.t-item--post) { filter: drop-shadow(0 calc(var(--px) * 2) 0 rgb(from var(--night) r g b / 0.55)); max-width: 44rem; }
+.t-item:not(.t-item--post) { max-width: 44rem; }
 
 /* Nýtt, and Til þín: paper tags pinned on the corner of what is new to the
    one looking, or calls them by name; red ink, as the posters' rewards are */
@@ -107,8 +85,6 @@
   font-size: var(--fs-sm);
   font-weight: 600;
   line-height: 1.3;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   box-shadow: var(--lift-1);
 }
 .t-tag--me { background: var(--lantern); color: var(--ink); border-color: var(--lantern-deep); }
@@ -122,13 +98,8 @@
   align-items: start;
   padding: var(--sp-4) var(--sp-4) var(--sp-3);
   color: var(--ink);
-  background: var(--paper);
-  border: var(--px) solid var(--tc-brown);
-  clip-path: var(--notch);
-}
-.t-notice::before {
-  content: ''; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(60% 40% at 90% 10%, rgb(from var(--tc-brown) r g b / 0.1), transparent 70%), repeating-linear-gradient(90deg, rgb(from var(--tc-brown) r g b / 0.025) 0 1px, transparent 1px 3px);
+  background: var(--bladid);
+  box-shadow: var(--skuggi);
 }
 .t-notice > * { position: relative; }
 .t-notice .t-notice__nail { position: absolute; top: var(--sp-2); }
@@ -227,8 +198,6 @@
   font-size: var(--fs-sm);
   font-weight: 600;
   line-height: 1.3;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   box-shadow: var(--lift-1);
 }
 
@@ -289,8 +258,8 @@
 .t-board__side { display: grid; gap: var(--sp-4); align-content: start; min-width: 0; }
 .t-side__title { font-family: var(--font-display); font-weight: 400; font-size: var(--fs-lg); line-height: var(--lh-tight); color: var(--paper); }
 .t-side__night .b-nightline { max-width: none; }
-.t-side__block { display: grid; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4) var(--sp-4); color: var(--ink); background: var(--paper); border: var(--px) solid var(--tc-brown); clip-path: var(--notch); }
-.t-side__kicker { font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--tc-red); }
+.t-side__block { display: grid; gap: var(--sp-2); padding: var(--sp-4); color: var(--ink); background: var(--bladid); box-shadow: var(--skuggi); }
+.t-side__kicker { font-size: var(--fs-sm); font-weight: 600; color: var(--tc-red); }
 .t-side__none { font-size: var(--fs-sm); color: var(--ink-faint); }
 .t-side__list { list-style: none; display: grid; gap: var(--sp-1); }
 .t-side__item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 var(--sp-2); align-items: start; width: 100%; min-height: var(--tap); padding: var(--sp-1) 0; text-align: left; color: var(--ink); }

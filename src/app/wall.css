@@ -23,19 +23,19 @@
   .w-page > .w-poster { position: sticky; top: var(--poster-top, 5.5rem); }
   .w-page .w-wall { max-width: none; }
 }
-/* the lantern's tint laid on the night itself, solid: see-through, it let the moon and the stars through onto its words */
-.w-welcome { position: relative; max-width: 52rem; width: 100%; margin-inline: auto; padding: var(--sp-3) var(--sp-7) var(--sp-3) var(--sp-4); background: linear-gradient(color-mix(in srgb, var(--lantern) 12%, transparent), color-mix(in srgb, var(--lantern) 12%, transparent)), var(--night); border: var(--px) solid var(--lantern); color: var(--paper); font-size: var(--fs-md); line-height: 1.5; }
-.w-welcome > button:last-child:not(.w-welcome__act):not(.w-welcome__go) { position: absolute; right: 0; top: 0; display: grid; place-items: center; width: var(--tap); height: 100%; min-height: var(--tap); color: var(--lantern); }
+/* a slip of paper laid over the top of the page: what the site has to say to the one who is in */
+.w-welcome { position: relative; max-width: 52rem; width: 100%; margin-inline: auto; padding: var(--sp-4) var(--sp-7) var(--sp-4) var(--sp-4); background: var(--bladid); box-shadow: var(--skuggi); color: var(--ink); --focus: var(--lantern-ink); font-size: var(--fs-md); line-height: 1.5; }
+.w-welcome > button:last-child:not(.w-welcome__act):not(.w-welcome__go) { position: absolute; right: 0; top: 0; display: grid; place-items: center; width: var(--tap); height: 100%; min-height: var(--tap); color: var(--lantern-ink); }
 .w-welcome > button:last-child:not(.w-welcome__act):not(.w-welcome__go) svg { width: 0.875rem; height: 0.875rem; }
-.w-welcome > button:last-child:not(.w-welcome__act):not(.w-welcome__go):focus-visible { color: var(--paper); }
-@media (hover: hover) { .w-welcome > button:last-child:not(.w-welcome__act):not(.w-welcome__go):hover { color: var(--paper); } }
-.w-welcome__act { font: inherit; color: var(--lantern); text-decoration: underline; text-underline-offset: 0.2em; }
+@media (hover: hover) { .w-welcome > button:last-child:not(.w-welcome__act):not(.w-welcome__go):hover { color: var(--ink); } }
+.w-welcome .w-welcome__act { font: inherit; color: var(--lantern-ink); text-decoration: underline; text-underline-offset: 0.2em; }
 /* the slip a sign-in link opens: its words and the one press side by side, the press under them on a phone */
 .w-welcome--link { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-5); padding-right: var(--sp-4); }
 .w-welcome--link > span { flex: 1 1 18rem; }
-@media (hover: hover) { .w-welcome__act:hover { color: var(--paper); } }
+@media (hover: hover) { .w-welcome .w-welcome__act:hover { color: var(--ink); } }
 
 /* ─── the poster ────────────────────────────────────────────── */
+.w-poster.b-paper { background: var(--skinn); color: #35240f; --ink-soft: #35240f; --ink-faint: #664718; --tc-red: #7a1f10; box-shadow: inset 0 0 26px rgb(120 78 26 / 0.42), inset 0 1px 0 rgb(255 255 255 / 0.4), var(--skuggi); }
 .w-poster { max-width: 52rem; width: 100%; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); padding: clamp(1.75rem, 4vw, 2.75rem) clamp(1.25rem, 4vw, 2.5rem); }
 @media (min-width: 720px) { .w-poster { grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--sp-6); align-items: start; } }
 /* in the wall's left column: a portrait poster, the roll call's own anatomy
@@ -55,7 +55,7 @@
 @media (max-width: 719.98px) {
   .w-poster { grid-template-columns: 5.5rem minmax(0, 1fr); gap: var(--sp-4); }
   .w-poster > * { grid-column: 1 / -1; }
-  .w-poster > .w-poster__skin { grid-column: 1; width: 5.5rem; }
+  .w-poster > .w-poster__skin { grid-column: 1; align-self: start; width: 5.5rem; }
   .w-poster > .w-poster__body { display: contents; }
   /* lifted over the faded print and the paper's weathering, as every child
      of the paper is (.b-paper > *): with the body's box gone, its children
@@ -78,8 +78,8 @@
     linear-gradient(180deg, rgb(from var(--paper) r g b / 0.35), rgb(from var(--paper) r g b / 0.7) 60%, rgb(from var(--paper) r g b / 0.85)),
     radial-gradient(60% 40% at 90% 10%, rgb(from var(--tc-brown) r g b / 0.12), transparent 70%),
     repeating-linear-gradient(90deg, rgb(from var(--tc-brown) r g b / 0.025) 0 1px, transparent 1px 3px); }
-.w-poster__skin { width: 8.5rem; padding: calc(var(--px) * 2); background: var(--wood); box-shadow: inset 0 0 0 var(--px) var(--wood-light); }
-.w-poster__skin img { width: 100%; aspect-ratio: 1 / 2; image-rendering: pixelated; object-fit: contain; object-position: center bottom; background: var(--paper-2); }
+.w-poster__skin { width: 8.5rem; }
+.w-poster__skin img { width: 100%; aspect-ratio: 1 / 2; image-rendering: pixelated; object-fit: contain; object-position: center bottom; background: none; }
 .w-poster__body { min-width: 0; }
 .w-poster__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--sp-3) var(--sp-5); }
 /* The name is the poster's loudest line and is never broken: it is set as
@@ -140,7 +140,7 @@
 /* the lantern's foot on the place, the tag beside it at the lantern's middle */
 .w-corner__pin { position: absolute; display: flex; align-items: center; gap: 2px; translate: -6px -100%; color: inherit; text-decoration: none; }
 .w-corner__pin .b-lantern { width: 12px; height: 18px; color: var(--paper); transition: translate var(--dur-1) var(--ease-step); }
-.w-corner__tag { padding: 0 4px; background: var(--paper); color: var(--ink); font-family: var(--font-data); font-weight: 400; font-size: var(--fs-data); line-height: 20px; letter-spacing: 0.04em; white-space: nowrap; clip-path: var(--notch); }
+.w-corner__tag { padding: 0 4px; background: var(--paper); color: var(--ink); font-family: var(--font-data); font-weight: 400; font-size: var(--fs-data); line-height: 20px; white-space: nowrap; clip-path: var(--notch); }
 .w-corner__tag--name { display: none; }
 .w-corner__pin.is-named .w-corner__tag--name { display: block; }
 /* in hand: the lantern lifts a pixel, the tag takes the light and says the name over every other mark */
@@ -162,7 +162,7 @@
 .w-corner__place { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); column-gap: var(--sp-2); align-items: baseline; color: inherit; text-decoration: none; }
 .w-corner__place .b-link { justify-self: start; }
 .w-corner__key.is-plain .w-corner__place { grid-template-columns: minmax(0, 1fr); }   /* one place, named on the picture: no numerals to line up */
-.w-corner__no { justify-self: end; color: var(--ink); font-family: var(--font-data); font-weight: 400; font-size: var(--fs-data); line-height: 1.25; letter-spacing: 0.04em; }
+.w-corner__no { justify-self: end; color: var(--ink); font-family: var(--font-data); font-weight: 400; font-size: var(--fs-data); line-height: 1.25; }
 /* in hand, from the key or the picture: its numeral takes the lantern's light, as its tag does on the
    picture; the light is a hard edge round it, so the names beside do not move */
 .w-corner__place.is-lit .w-corner__no:not(:empty) { background: var(--lantern); box-shadow: 0 0 0 3px var(--lantern); }
@@ -191,10 +191,9 @@
 .w-adv__more { margin-top: var(--sp-2); font-size: var(--fs-sm); }
 
 /* ─── the pin slot ──────────────────────────────────────────── */
-/* A blank board on the owner's bench, the same oak the signs are cut from, so
-   what is written on it is what goes up. Its rim is dashed until something
-   lands on it; it has no chains yet. When a picture is dragged over the page
-   the whole board lights up. */
+/* A blank board, the same oak the signs are cut from, so what is written on it
+   is what goes up; it has no chains yet. When a picture is dragged over the
+   page the whole board is ringed. */
 .w-pin {
   position: relative;
   max-width: 52rem;
@@ -203,13 +202,9 @@
   display: grid;
   gap: var(--sp-3);
   padding: var(--sp-4);
-  background: var(--sign-grain), var(--sign);
   color: var(--ink);
-  border: var(--px) dashed var(--sign-rim);
-  transition: border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
 }
-.w-pin.has-prints { border-style: solid; border-color: var(--wood-dark); box-shadow: var(--bevel); }
-.w-pin.is-over { border-color: var(--lantern); border-style: solid; box-shadow: 0 0 0 calc(var(--px) * 2) var(--lantern-glow); }
+.w-pin.is-over { outline: 4px solid #ffff55; }
 .w-pin__text { width: 100%; min-height: 3.5rem; padding: var(--sp-2) var(--sp-1); background: transparent; border: 0; border-bottom: var(--px) solid rgb(from var(--tc-brown) r g b / 0.35); color: var(--ink); font-family: var(--font-text); font-size: var(--fs-md); line-height: 1.5; resize: vertical; outline: none; }
 .w-pin__text::placeholder, .w-draft__cap::placeholder { color: var(--sign-soft); }
 .w-pin__text:focus { border-bottom-color: var(--sign-lantern); }
@@ -256,46 +251,27 @@
    post was written by hand and hung. The bar and the chains stand above the
    board, in the room its top margin keeps for them, so a sign is whole on its
    own: on the wall, on the board on /crew and on the room's strip alike. */
-.w-sign, .w-pin {
-  /* the grain: a tile of short streaks, darker and paler, drawn on the pixel
-     grid the way a plank's texture is in the game, faint enough that the
-     words never lose to it */
-  --sign-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 24' shape-rendering='crispEdges'%3E%3Cpath fill='%234D3323' fill-opacity='.09' d='M0 2h9v1H0zM14 2h6v1H14zM22 7h10v1H22zM3 11h7v1H3zM17 14h12v1H17zM6 19h8v1H6zM25 21h7v1H25zM30 16h2v1H30z'/%3E%3Cpath fill='%23FFF0D2' fill-opacity='.16' d='M10 5h8v1H10zM0 8h4v1H0zM27 11h5v1H27zM11 17h5v1H11zM1 23h6v1H1zM19 23h4v1H19z'/%3E%3C/svg%3E") 0 0 / calc(var(--px) * 32) calc(var(--px) * 24);
-}
 .w-sign {
-  --hang: 2.75rem;                          /* the bar and the chains over the board */
-  --bar-h: calc(var(--px) * 5);
-  --bar-out: calc(var(--px) * 4);           /* how far the bar reaches past the inside of the rim */
+  --hang: 2.75rem;                          /* the beam and the chains over the board */
+  --bar-h: 12px;
+  --bar-out: 8px;                           /* how far the beam reaches past the board */
   --chain-x: clamp(1.25rem, 12%, 5rem);     /* where the chains meet the board, from each side */
-  /* one link face on and the next edge on, 4 by 10 pixels, in --iron and --iron-light */
-  --chain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 10' shape-rendering='crispEdges'%3E%3Cpath fill='%235E544C' d='M1 6h2v4H1z'/%3E%3Cpath fill='%23AFA191' d='M1 6h1v4H1z'/%3E%3Cpath fill='%235E544C' fill-rule='evenodd' d='M0 0h4v6H0zM1 1v4h2V1z'/%3E%3Cpath fill='%23AFA191' d='M0 1h1v4H0zM1 0h2v1H1z'/%3E%3C/svg%3E");
   position: relative;
   margin-top: var(--hang);
   color: var(--sign-ink);
-  background: var(--sign-grain), var(--sign);
-  /* the board's edge: dark wood outside, a lighter bead inside it, lit from
-     above like every block on the site, and a hard shadow on the night behind */
-  border: var(--px) solid var(--wood-dark);
-  box-shadow: inset 0 0 0 var(--px) var(--sign-rim), inset 0 calc(var(--px) * 2) 0 rgb(from var(--glint) r g b / 0.22), inset 0 calc(var(--px) * -2) 0 rgb(from var(--tc-brown) r g b / 0.25), 0 calc(var(--px) * 2) 0 rgb(from var(--night) r g b / 0.5);
 }
+/* the board: planks of its wood, its upper edge in the light and its lower one in shade, hung a little off the rock */
+.w-sign, .w-pin { background: var(--fjol); box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.3), inset 0 -3px 0 rgb(0 0 0 / 0.28), inset 2px 0 0 rgb(255 255 255 / 0.1), inset -2px 0 0 rgb(0 0 0 / 0.14), var(--skuggi); }
 .w-sign::before, .w-sign::after { content: ''; position: absolute; pointer-events: none; }
-/* the bar: the plank the bar at the top of the page is cut from, a shade
-   lighter so it reads on the night */
-.w-sign::before {
-  left: calc(var(--bar-out) * -1);
-  right: calc(var(--bar-out) * -1);
-  top: calc(var(--hang) * -1 - var(--px));
-  height: var(--bar-h);
-  background: linear-gradient(180deg, rgb(from var(--glint) r g b / 0.3) 0 var(--px), transparent var(--px)), linear-gradient(180deg, var(--wood-light) calc(100% - var(--px)), var(--wood-dark) calc(100% - var(--px)));
-  box-shadow: var(--lift-1);
-}
+.w-sign::before { left: calc(var(--bar-out) * -1); right: calc(var(--bar-out) * -1); top: calc(var(--hang) * -1); height: var(--bar-h); background: url('/sneid/efni/biti.webp') 0 0 / 256px 12px; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 1px rgb(0 0 0 / 0.4), 0 5px 7px rgb(0 0 0 / 0.45); }
 /* the chains, counted up from the board so a link always meets the wood whole */
 .w-sign::after {
   left: var(--chain-x);
   right: var(--chain-x);
-  top: calc(var(--hang) * -1 - var(--px) + var(--bar-h));
-  height: calc(var(--hang) + var(--px) - var(--bar-h));
-  background: var(--chain) left bottom / calc(var(--px) * 4) calc(var(--px) * 10) repeat-y, var(--chain) right bottom / calc(var(--px) * 4) calc(var(--px) * 10) repeat-y;
+  top: calc(var(--hang) * -1 + var(--bar-h));
+  height: calc(var(--hang) - var(--bar-h));
+  background: url('/sneid/efni/kedja.webp') left bottom / 22px 32px repeat-y, url('/sneid/efni/kedja.webp') right bottom / 22px 32px repeat-y;
+  filter: drop-shadow(0 3px 2px rgb(0 0 0 / 0.5));
 }
 /* A sign just put up swings on its chains and settles: the one thing on the
    wall that moves, because something on it has changed. The board turns about
@@ -325,11 +301,6 @@
    the world's rail wears them too, on the home page's first paint. */
 
 /* everything written on a board takes the board's own inks */
-.w-sign .b-btn, .w-pin .b-btn { color: var(--sign-lantern); border-color: var(--sign-lantern); }
-.w-sign .b-btn:focus-visible, .w-pin .b-btn:focus-visible { background: var(--sign-lantern); color: var(--sign); }
-@media (hover: hover) { .w-sign .b-btn:hover, .w-pin .b-btn:hover { background: var(--sign-lantern); color: var(--sign); } }
-.w-sign .b-btn--solid, .w-pin .b-btn--solid { background: var(--lantern); border-color: var(--sign-lantern); color: var(--ink); }
-@media (hover: hover) { .w-sign .b-btn--solid:hover, .w-pin .b-btn--solid:hover { background: var(--sign-ink); border-color: var(--sign-ink); color: var(--sign); } }
 .w-sign .b-err, .w-pin .b-err { color: var(--sign-err); }
 .w-sign .b-textarea { border-color: var(--sign-rim); }
 .w-sign .b-textarea:focus { border-color: var(--sign-lantern); }
@@ -346,13 +317,12 @@
   line-height: var(--lh-night);
   /* two even lines on a phone, not a sentence with "enn" left alone under it */
   text-wrap: balance;
-  color: var(--text-faint);
+  color: var(--text-soft);
   background: none;
-  border-color: transparent;
   box-shadow: none;
 }
 /* the chains end in the open, a link short of where a board would take them */
-.w-sign.w-wall__empty::after { height: calc(var(--hang) + var(--px) - var(--bar-h) - var(--px) * 6); }
+.w-sign.w-wall__empty::after { height: calc(var(--hang) - var(--bar-h) - 12px); }
 .w-print { padding: var(--sp-4); display: grid; gap: var(--sp-3); scroll-margin-top: calc(var(--bar-safe) + var(--sp-4) + var(--hang)); }
 /* a few words and nothing else are lettered the way a sign is: larger, on the
    middle of the board */
@@ -389,7 +359,7 @@
 .w-print__place:active { color: var(--sign-ink); }
 .w-reply__who:active { color: var(--sign-lantern); }
 .w-print__actions { display: flex; gap: var(--sp-3); margin-left: auto; }
-.w-print__actions button { font-family: var(--font-data); font-size: var(--fs-data); letter-spacing: 0.04em; text-transform: uppercase; color: var(--sign-lantern); min-height: 2rem; }
+.w-print__actions button { font-family: var(--font-data); font-size: var(--fs-data); color: var(--sign-lantern); min-height: 2rem; }
 @media (hover: hover) { .w-print__actions button:hover { color: var(--sign-ink); } }
 /* the lantern under a sign: dark until someone lights it, lit with a count */
 .w-lantern { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: 2rem; padding-inline: var(--sp-1); color: var(--sign-soft); font-family: var(--font-data); font-size: var(--fs-data); }
@@ -427,7 +397,7 @@
 .w-print__editrow { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--sp-2) var(--sp-3); }
 .w-print__edit-pic { display: grid; gap: var(--sp-1); }
 .w-print__pic-tools { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); }
-.w-tool { min-height: 2rem; padding-inline: var(--sp-1); font-family: var(--font-data); font-size: var(--fs-data); letter-spacing: 0.04em; text-transform: uppercase; color: var(--sign-lantern); }
+.w-tool { min-height: 2rem; padding-inline: var(--sp-1); font-family: var(--font-data); font-size: var(--fs-data); color: var(--sign-lantern); }
 @media (hover: hover) { .w-tool:hover { color: var(--sign-ink); } }
 .w-tool.is-on { color: var(--sign-ink); }
 /* the print on the poster carries a pixel star, in red ink */
@@ -445,7 +415,7 @@
 @media (hover: hover) { .w-reply__who:hover { color: var(--sign-lantern); } }
 .w-reply__text { font-size: var(--fs-sm); line-height: 1.5; color: var(--sign-ink); white-space: pre-wrap; overflow-wrap: anywhere; }
 .w-reply__when { display: flex; align-items: center; gap: var(--sp-3); font-size: var(--fs-sm); color: var(--sign-soft); }   /* centred: on a phone Eyða is a tap tall, and hung half a line below the time beside it */
-.w-reply__when button { position: relative; font-family: var(--font-data); font-size: var(--fs-data); letter-spacing: 0.04em; text-transform: uppercase; color: var(--sign-lantern); }
+.w-reply__when button { position: relative; font-family: var(--font-data); font-size: var(--fs-data); color: var(--sign-lantern); }
 /* a word-sized control on a phone: its reach is a thumb's, not the word's */
 .w-reply__when button::before { content: ''; position: absolute; inset: -0.6rem -0.4rem; }
 @media (hover: hover) { .w-reply__when button:hover { color: var(--sign-ink); } }
@@ -532,11 +502,6 @@
 .w-call__who img { align-self: center; width: 1rem; height: 1rem; image-rendering: pixelated; }
 @media (hover: hover) { .w-call__who:hover { text-decoration: underline var(--px); text-underline-offset: 0.3em; } }
 .w-call__acts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); margin-top: var(--sp-1); }
-/* on a dark wood the sign's own inks are pale; on the notice's paper they are the paper's */
-.w-print .w-call .b-btn { color: var(--lantern-ink); border-color: var(--lantern-ink); }
-.w-print .w-call .b-btn:focus-visible { background: var(--lantern-ink); color: var(--paper); }
-@media (hover: hover) { .w-print .w-call .b-btn:hover { background: var(--lantern-ink); color: var(--paper); } }
-.w-print .w-call .b-btn--solid { background: var(--lantern); color: var(--ink); }
 .w-print .w-call .b-err { color: var(--tc-red); }
 /* paid: the stamp goes on askew, as a stamp does, over a notice gone pale.
    Pale in the paper's faint ink rather than see-through, so its words still
@@ -554,8 +519,6 @@
   font-family: var(--font-display);
   font-size: var(--fs-lg);
   line-height: 1.1;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   transform: rotate(-12deg);
   mix-blend-mode: multiply;
   pointer-events: none;
@@ -583,7 +546,7 @@
 .w-poll__fill { position: absolute; inset: 0; background: var(--sign-line); transform: scaleX(var(--share, 0)); transform-origin: left; transition: transform var(--dur-3) var(--ease-out); pointer-events: none; }
 .w-poll__choice > :not(.w-poll__fill) { position: relative; }
 .w-poll__text { min-width: 0; overflow-wrap: anywhere; }
-.w-poll__won { margin-left: var(--sp-2); font-size: var(--fs-sm); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--sign-lantern); }
+.w-poll__won { margin-left: var(--sp-2); font-size: var(--fs-sm); font-weight: 600; color: var(--sign-lantern); }
 .w-poll__heads { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--px); max-width: 7rem; }
 .w-poll__heads img { width: 1rem; height: 1rem; image-rendering: pixelated; box-shadow: 0 0 0 var(--px) var(--wood-dark); }
 .w-poll__count { min-width: 1.5ch; font-family: var(--font-data); font-size: var(--fs-data); text-align: right; font-variant-numeric: tabular-nums; }
@@ -605,10 +568,10 @@
 .w-pin--compact.is-quiet:not(:focus-within) :is(.w-pin__place, .w-pin__note, .w-pin__go) { display: none; }
 
 /* the pin slot's three kinds: what goes up is chosen along its top edge */
-.w-pin__kinds { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
-.w-pin__kind { min-height: 2.25rem; padding: var(--sp-1) var(--sp-3); font-family: var(--font-data); font-size: var(--fs-data); letter-spacing: 0.04em; text-transform: uppercase; color: var(--sign-lantern); border: var(--px) solid transparent; }
-@media (hover: hover) { .w-pin__kind:not(.is-on):hover { border-color: var(--sign-lantern); } }
-.w-pin__kind.is-on { background: var(--sign-lantern); color: var(--sign); box-shadow: var(--bevel-in); }
+.w-pin__kinds { display: flex; flex-wrap: wrap; gap: 6px; padding: 2px; }
+.w-pin__kind { min-height: 2.25rem; padding: 0.125rem var(--sp-3) 0; font: 400 1rem/1.25 var(--font-jod); background: #6e6e6e; color: #fff; text-shadow: 2px 2px 0 #373737; box-shadow: 0 0 0 2px #000, inset 2px 2px 0 #a9a9a9, inset -2px -4px 0 #4c4c4c; }
+@media (hover: hover) { .w-pin__kind:not(.is-on):hover { color: #ffffa0; box-shadow: 0 0 0 2px #fff, inset 2px 2px 0 #a9a9a9, inset -2px -4px 0 #4c4c4c; } }
+.w-pin__kind.is-on { background: #4a4a4a; color: #ffff55; box-shadow: 0 0 0 2px #000, inset 2px 4px 0 #333, inset -2px -2px 0 #7f7f7f; }
 .w-pin__kind:focus-visible { outline: var(--px) solid var(--ink); outline-offset: var(--px); }
 .w-pin__names { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-2); margin-top: calc(var(--sp-2) * -1); }
 .w-pin__name { display: inline-flex; align-items: center; gap: var(--sp-1); min-height: 2rem; padding-inline: var(--sp-2); color: var(--sign-lantern); font-weight: 600; border: var(--px) solid var(--sign-rim); background: var(--sign); }   /* on the board's own oak, 4.9:1; the grain's darker shade put the ink at 4.0 */
@@ -644,9 +607,9 @@
   width: var(--w-slot);
   height: var(--w-slot);
   padding: 0;
-  color: var(--tc-white);
-  background: var(--dusk-2);
-  box-shadow: var(--bevel-in), 0 0 0 var(--px) var(--wood-dark);
+  color: #373737;
+  background: #8b8b8b;
+  box-shadow: inset 2px 2px 0 #373737, inset -2px -2px 0 #fff;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
@@ -660,8 +623,8 @@
   font-family: var(--font-data);
   font-size: var(--fs-data);
   line-height: 1;
-  color: var(--paper);
-  text-shadow: var(--px) var(--px) 0 var(--night);
+  color: #fff;
+  text-shadow: 2px 2px 0 #3f3f3f;
   pointer-events: none;
 }
 /* the light over a slot pointed at, laid over the item as the game lays it */
@@ -673,8 +636,8 @@
 .w-slot:is(:hover, :focus-visible) { z-index: 3; }
 .w-slot[disabled] { cursor: default; }
 .w-slot[aria-busy='true'] { cursor: progress; }
-/* in hand: a pixel of night round the slot and a frame of light round that */
-.w-slot.is-mine { z-index: 1; box-shadow: var(--bevel-in), 0 0 0 var(--px) var(--night), 0 0 0 calc(var(--px) * 2) var(--paper); }
+/* in hand: the hotbar's own frame round the slot */
+.w-slot.is-mine { z-index: 1; box-shadow: inset 2px 2px 0 #373737, inset -2px -2px 0 #fff, 0 0 0 2px #000, 0 0 0 4px #fff; }
 /* An item given pops into its slot the way the game's do when one is picked
    up: drawn half as wide and half as tall again, coming back to itself over
    five of the game's ticks, from its foot, at the game's even pace. */
@@ -683,8 +646,7 @@
 /* the empty slot after them: a plus in the slot, lit while the inventory is open */
 .w-slot__plus { width: calc(var(--px) * 8); height: calc(var(--px) * 8); background: currentColor; -webkit-mask: var(--w-plus) center / contain no-repeat; mask: var(--w-plus) center / contain no-repeat; }
 .w-slot--add { --w-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h2v3h3v2H5v3H3V5H0V3h3z'/%3E%3C/svg%3E"); }
-@media (hover: hover) { .w-slot--add:hover { color: var(--paper); } }
-.w-slot--add.is-open { color: var(--lantern); }
+.w-slot--add.is-open { color: #fff; }
 /* the slot's tag stands above it, wrapping at a width (Reactions.tsx keeps it on the screen);
    on a phone, where nothing points at it, it would only widen the page unseen */
 .w-slot.b-tip::after { width: max-content; max-width: 15rem; white-space: normal; text-align: center; }
@@ -708,7 +670,7 @@
 @keyframes w-inv-in { from { opacity: 0; transform: translateY(calc(var(--px) * -3)); } }
 @media (prefers-reduced-motion: reduce) { .w-inv { animation: none; } }
 .w-inv__head { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); padding-inline: var(--sp-1); }
-.w-inv__title { font-family: var(--font-data); font-size: var(--fs-data); letter-spacing: 0.04em; text-transform: uppercase; color: var(--sign-soft); }
+.w-inv__title { font-family: var(--font-data); font-size: var(--fs-data); color: var(--sign-soft); }
 .w-inv__body { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--sp-3) var(--sp-4); padding: var(--px) var(--px) 0; }
 .w-inv__slots { display: grid; grid-template-columns: repeat(4, var(--w-slot)); gap: var(--px); }
 @container (min-width: 20rem) { .w-inv__slots { grid-template-columns: repeat(8, var(--w-slot)); } }
@@ -750,7 +712,7 @@
    beside the signs and is never folded. */
 .w-poster__crease { display: none; }
 @media (max-width: 1023.98px) {
-  .w-poster__crease { display: block; width: 100%; margin-top: var(--sp-2); padding: var(--sp-2) 0; border: 0; border-top: var(--px) dashed var(--ink-faint); border-bottom: var(--px) dashed var(--ink-faint); background: none; color: var(--lantern-ink); font-family: var(--font-data); font-size: var(--fs-data); letter-spacing: 0.04em; text-transform: uppercase; text-align: center; cursor: pointer; }
+  .w-poster__crease { display: block; width: 100%; margin-top: var(--sp-2); padding: var(--sp-2) 0; border: 0; border-top: var(--px) dashed var(--ink-faint); border-bottom: var(--px) dashed var(--ink-faint); background: none; color: var(--lantern-ink); font-family: var(--font-data); font-size: var(--fs-data); text-align: center; cursor: pointer; }
   .w-poster__crease:focus-visible { outline: var(--px) solid var(--lantern-ink); outline-offset: var(--px); }
   .w-poster__fold:not(.is-open) { display: none; }
 }
@@ -761,7 +723,7 @@
 .w-adv__item.is-unearned :is(.w-adv__title, .w-adv__when) { color: var(--ink-faint); }
 .w-adv__head--left, .w-adv__list--left { margin-top: var(--sp-4); }
 /* a sign's own link, beside the lantern and the hotbar */
-.w-print__share { padding: 0 var(--sp-1); border: 0; background: none; font-family: var(--font-data); font-size: var(--fs-data); letter-spacing: 0.04em; text-transform: uppercase; color: var(--sign-lantern); min-height: 2rem; cursor: pointer; }
+.w-print__share { padding: 0 var(--sp-1); border: 0; background: none; font-family: var(--font-data); font-size: var(--fs-data); color: var(--sign-lantern); min-height: 2rem; cursor: pointer; }
 @media (hover: hover) { .w-print__share:hover { color: var(--sign-ink); } }
 .w-print__share:focus-visible { outline: var(--px) solid var(--sign-lantern); outline-offset: var(--px); }
 

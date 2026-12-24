@@ -139,7 +139,7 @@ export default function RollCall({ initialPlayers, initialCrew = null, initialNi
         {link && (
           <p className="w-welcome w-welcome--link" role="status">
             <span>Innskráningartengill fyrir <b>{link.name}</b>. Þetta tæki man eftir þér í eitt ár.</span>
-            <button type="button" className="b-btn b-btn--solid b-btn--small w-welcome__go" onClick={signIn} disabled={signing}>{signing ? 'Skrái inn…' : 'Skrá mig inn'}</button>
+            <button type="button" className="b-btn b-btn--small w-welcome__go" onClick={signIn} disabled={signing}>{signing ? 'Skrái inn…' : 'Skrá mig inn'}</button>
           </p>
         )}
         <div className="b-page__head">
@@ -203,10 +203,10 @@ export default function RollCall({ initialPlayers, initialCrew = null, initialNi
               </div>
               );
             })}
-            {/* The newest thing pinned on any wall, nailed up in the space the
-                board has left beside the posters: a press from the board itself. */}
+            {/* the newest thing pinned on any wall, under the posters: a press from the board itself */}
             {Array.isArray(feed) && feed[0] && (
-              <div className="b-rollcall__news">
+              <section className="b-rollcall__news" aria-labelledby="nyjast">
+                <h2 id="nyjast">Nýjast á veggjunum</h2>
                 <Link href={`/crew/${feed[0].username}#${feed[0].id}`} className={`w-sign${woodClass(feed[0].wood)} w-note-card`}>
                   {feed[0].photos[0] && (
                     <span className="w-note-card__pic">
@@ -218,7 +218,7 @@ export default function RollCall({ initialPlayers, initialCrew = null, initialNi
                   <span className="w-note-card__who"><PlayerHead name={feed[0].username} size={16} alt="" /><b>{feed[0].username}</b><span>{formatAge(feed[0].createdAt)}</span></span>
                 </Link>
                 <Link href="/taflan" className="b-btn b-btn--small b-rollcall__more">Öll taflan</Link>
-              </div>
+              </section>
             )}
           </div>}
       </main>

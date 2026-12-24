@@ -6,8 +6,8 @@ from svid import *
 from berg import vn, hsh
 from myndavel import CAM, eye
 C=12.
-def build(cut):
-    c=CAM[cut]; e=np.array(eye(cut)); N=960; NY=56; s=Svid(N,NY,N); ox,oz=e[0]/C-N*.30,e[2]/C-N*.70; oy=-(NY-14)   # the camera is up in one corner of it, looking over the rest
+def build(cut,at=(.30,.70)):
+    c=CAM[cut]; e=np.array(eye(cut)); N=960; NY=56; s=Svid(N,NY,N); ox,oz=e[0]/C-N*at[0],e[2]/C-N*at[1]; oy=-(NY-14)   # the camera is up in one corner of it, looking over the rest
     X,Z=np.meshgrid(np.arange(N),np.arange(N),indexing='ij'); wx,wz=X+np.floor(ox),Z+np.floor(oz); f=lambda k,q,seed:vn(wx/k,.5,wz/(k*q),seed)
     n=.40*f(17,.8,71)+.30*f(7.5,.8,72)+.19*f(3.4,1,73)+.11*f(1.5,1,74); big=f(52,.9,75); n=n+.26*(big-.5); th=1/3; top=6
     H=np.where(n>.53,1+np.floor(((n-.53).clip(0)/.36)**1.15*13),0).astype(int).clip(0,9)

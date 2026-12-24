@@ -244,7 +244,7 @@ function Chat({ active, covered, server, onOpen }: Props) {
           <Words line={s.line} />
         </Link>
       ))}
-      {open && <button type="button" className="b-btn b-btn--small b-btn--ghost b-chat__close" onClick={shut}>Loka spjallinu</button>}
+      {open && <button type="button" className="b-btn b-btn--small b-chat__close" onClick={shut}>Loka spjallinu</button>}
     </div>
   );
 }

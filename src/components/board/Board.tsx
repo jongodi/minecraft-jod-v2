@@ -324,7 +324,7 @@ function Board({ room = false, open = true, initial = null, initialFilter = 'all
           <div className="t-filters" role="group" aria-label="Sýna">
             {FILTERS.map(f => (
               <button key={f.id} type="button" className={`t-filter${filter === f.id ? ' is-on' : ''}`} aria-pressed={filter === f.id} onClick={() => choose(f.id)}>
-                {f.label}{data && f.id !== 'allt' && <span className="t-filter__n">{counts[f.id]}</span>}
+                {f.label}{data && f.id !== 'allt' && counts[f.id] > 0 && <span className="t-filter__n">{counts[f.id]}</span>}
               </button>
             ))}
             {/* kept while it is the filter in hand, so a board that stops calling you never leaves it stranded */}

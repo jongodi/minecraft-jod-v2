@@ -22,6 +22,7 @@ describe('no sideways scroll', () => {
   it('the front page stands still in the screen and hides what leaves it, and the ground behind the others ends where they do', () => {
     expect(rule(css('sneid.css'), '.sn')).toMatch(/position:\s*fixed[\s\S]*overflow:\s*hidden/);
     expect(rule(css('umgjord.css'), '.u')).toMatch(/position:\s*relative/);
-    expect(rule(css('umgjord.css'), '.u-jord')).toMatch(/position:\s*absolute;\s*inset:\s*0/);
+    expect(rule(css('umgjord.css'), '.u-jord')).toMatch(/position:\s*absolute;[\s\S]*inset:\s*var\(--y\) 0 0;/);
+    expect(rule(css('umgjord.css'), '.u-utsyni')).toMatch(/position:\s*absolute;[\s\S]*inset:\s*0 0 auto;/);
   });
 });

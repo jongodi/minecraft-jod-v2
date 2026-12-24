@@ -31,8 +31,9 @@ static int trace(const float*o,const float*d,float tmin,float tmax,Hit*H,float*t
   float t=t0,best=t1;int bi=-1;float bs=0,bu=0;
   for(int g=0;g<6000;g++){
     if(!co[((size_t)(p[2]>>3)*CX+(p[0]>>3))*CY+(p[1]>>3)]){ // eight blocks each way with nothing in them
-      float e=1e9f;for(int k=0;k<3;k++){float v=((d[k]>0?((p[k]>>3)+1)<<3:(p[k]>>3)<<3)-o[k])*id[k];if(v<e)e=v;}
-      t=e;if(t>=t1)break;te=t+2e-4f;PUT(te) for(int k=0;k<3;k++){float v=o[k]+d[k]*te;if(v<0||v>=hi[k])return 0;}continue;}
+      float e=1e9f;int m=0;for(int k=0;k<3;k++){float v=((d[k]>0?((p[k]>>3)+1)<<3:(p[k]>>3)<<3)-o[k])*id[k];if(v<e){e=v;m=k;}}
+      int to=d[m]>0?((p[m]>>3)+1)<<3:((p[m]>>3)<<3)-1; // stepped over by hand: a ray almost along the others hardly moves across this one, and would be found on the same side again
+      t=e;if(t>=t1||to<0||to>=(int)hi[m])break;te=t+2e-4f;PUT(te) p[m]=to;tm[m]=((to+(d[m]>0))-o[m])*id[m];for(int k=0;k<3;k++){float v=o[k]+d[k]*te;if(k!=m&&(v<0||v>=hi[k]))goto ut;}continue;}
     size_t c=CELL(p[0],p[1],p[2]);int ax=tm[0]<tm[1]?(tm[0]<tm[2]?0:2):(tm[1]<tm[2]?1:2);float ex=tm[ax]+2e-4f;
     for(uint32_t r=cs[c];r<cs[c+1];r++){const Q*k=q+ref[r];float dd=dot(k->n,d);if(fabsf(dd)<1e-8f)continue;float h=(k->dn-dot(k->n,o))/dd;if(h<=tmin||h>=best||h>ex)continue;
       float x=o[0]+d[0]*h,y=o[1]+d[1]*h,z=o[2]+d[2]*h,s=k->a[0]*x+k->a[1]*y+k->a[2]*z+k->da;if(s<-1e-5f||s>1.00001f)continue;float u=k->b[0]*x+k->b[1]*y+k->b[2]*z+k->db;if(u<-1e-5f||u>1.00001f||(k->tri&&s+u>1.00001f))continue;
@@ -42,7 +43,7 @@ static int trace(const float*o,const float*d,float tmin,float tmax,Hit*H,float*t
       if(thr)return 1;best=h;bi=ref[r];bs=s;bu=u;}
     if(bi>=0&&best<=tm[ax]+2e-4f)break;
     t=tm[ax];if(t>=best)break;p[ax]+=st[ax];if(p[ax]<0||p[ax]>=(int)hi[ax])break;tm[ax]+=td[ax];}
-  if(bi<0)return 0;H->i=bi;H->t=best;H->s=bs;H->u=bu;return 1;}
+  ut:if(bi<0)return 0;H->i=bi;H->t=best;H->s=bs;H->u=bu;return 1;}
 static uint32_t hsh(int x,int y,int z){uint32_t h=x*374761393u+y*668265263u+z*2147483647u;h=(h^(h>>13))*1274126177u;return h^(h>>16);}
 static float vn(float x,float z,int s){int a=floorf(x),c=floorf(z);float u=x-a,w=z-c;u=u*u*(3-2*u);w=w*w*(3-2*w);
   #define R_(i,j) ((hsh(a+i,s,c+j)&0xffff)/65535.f)

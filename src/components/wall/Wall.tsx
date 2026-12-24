@@ -94,7 +94,7 @@ function LoginModal({ username, onSuccess, onClose }: { username: string; onSucc
           ? <p className="b-modal__ok" role="status">Sé netfang skráð á {username} kemur tengill í pósti eftir smástund. Opnaðu hann í tækinu sem þú vilt nota.</p>
           : <p className="b-modal__alt"><button type="button" className="b-link" onClick={askForLink} disabled={mail === 'sending'}>{mail === 'sending' ? 'Sendi…' : 'Senda mér innskráningartengil í pósti'}</button></p>}
         <div className="b-modal__actions">
-          <button type="submit" className="b-btn b-btn--solid" disabled={loading || !token}>{loading ? 'Athuga…' : 'Skrá inn'}</button>
+          <button type="submit" className="b-btn" disabled={loading || !token}>{loading ? 'Athuga…' : 'Skrá inn'}</button>
           <button type="button" className="b-btn" onClick={onClose}>Hætta við</button>
         </div>
       </form>
@@ -158,7 +158,7 @@ function PasswordModal({ username, change, onDone, onClose }: { username: string
         <input id="w-pw-again" type="password" className={`b-input${error ? ' is-error' : ''}`} value={again} onChange={e => setAgain(e.target.value)} placeholder="Aftur, til öryggis" autoComplete="new-password" style={{ marginTop: '0.5rem' }} />
         {error && <p className="b-err" role="alert">{error}</p>}
         <div className="b-modal__actions">
-          <button type="submit" className="b-btn b-btn--solid" disabled={loading || pw.length < PASSWORD_MIN || !again}>{loading ? 'Vista…' : 'Vista'}</button>
+          <button type="submit" className="b-btn" disabled={loading || pw.length < PASSWORD_MIN || !again}>{loading ? 'Vista…' : 'Vista'}</button>
           <button type="button" className="b-btn" onClick={onClose}>Hætta við</button>
         </div>
       </form>
@@ -245,7 +245,7 @@ function ContactModal({ username, onClose }: { username: string; onClose: () => 
         )}
         {error && <p className="b-err" role="alert">{error}</p>}
         <div className="b-modal__actions">
-          <button type="submit" className="b-btn b-btn--solid" disabled={loading || !ready}>{loading ? 'Vista…' : 'Vista'}</button>
+          <button type="submit" className="b-btn" disabled={loading || !ready}>{loading ? 'Vista…' : 'Vista'}</button>
           <button type="button" className="b-btn" onClick={onClose}>Hætta við</button>
         </div>
       </form>
@@ -521,7 +521,7 @@ export default function Wall({ initial, places, initialStats = null, initialLed 
               <div className="w-poster__biorow">
                 <textarea className={`b-textarea${bioError ? ' is-error' : ''}`} value={bioText} onChange={e => setBioText(e.target.value)} maxLength={LIMITS.bio} rows={3} placeholder="Ein eða tvær línur um þig" aria-label="Kynning" autoFocus />
                 <div className="b-inline">
-                  <button className="b-btn b-btn--solid b-btn--small" onClick={saveBio} disabled={bioSaving}>{bioSaving ? 'Vista…' : 'Vista'}</button>
+                  <button className="b-btn b-btn--small" onClick={saveBio} disabled={bioSaving}>{bioSaving ? 'Vista…' : 'Vista'}</button>
                   <button className="b-btn b-btn--small" onClick={() => { closeBio(); setBioError(''); setBioText(profile.bio); }}>Hætta við</button>
                 </div>
                 {bioError && <p className="b-err" role="alert">{bioError}</p>}
