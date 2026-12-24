@@ -69,7 +69,7 @@ export default function Eftirlyst({ server, onClose }: { server: ServerState; on
           ))}
         </ol>
       )}
-      {stats.source && rows.length > 0 && <p className="sn-smatt">{stats.source === 'live' ? 'Beint frá þjóninum' : 'Úr síðasta afriti'}{stats.cachedAt ? `, sótt ${sinceAt(stats.cachedAt)}` : ''}.{stats.week && ` Vikan er ${formatDaySpan(stats.week.from, stats.week.to)}.`}</p>}
+      {stats.source && rows.length > 0 && <p className="sn-smatt">{stats.source === 'live' ? 'Beint frá þjóninum' : 'Úr síðasta afriti'}{stats.cachedAt ? `, sótt ${sinceAt(stats.cachedAt)}` : ''}.{stats.week && ` Vikan er ${formatDaySpan(stats.week.from, stats.week.to).replace(/\.$/, '')}.`}</p>}
     </Herbergi>
   );
 }
