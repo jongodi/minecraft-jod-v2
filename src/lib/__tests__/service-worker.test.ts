@@ -12,6 +12,7 @@ const SOURCE = readFileSync(path.resolve(__dirname, '../../../public/sw.js'), 'u
 const ORIGIN = 'https://jod.test';
 const CSS = ['/_next/static/chunks/03i89ugntyy83.css', '/_next/static/chunks/39ojyaf-q0-yi.css'];
 const FONT = '/_next/static/media/silkscreen_latin_400_normal-s.p.1wairkmd91ip2.woff2';
+const PICTURE = '/sneid/breid-nott-1200.webp';
 /* as the page names them: link tags, a preload, and the flight data's escaped copies */
 const PAGE = `<html><head><link rel="stylesheet" href="${CSS[0]}"/><link rel="stylesheet" href="${CSS[1]}?dpl=dpl_abc"/>
   <link rel="preload" as="font" href="${FONT}"/><script src="/_next/static/chunks/0hd9zomiu73oj.js"></script></head>
@@ -28,6 +29,7 @@ function worker(version: string, start: Map<string, Map<string, Response>> = new
     const m = store.get(name)!;
     return {
       put: async (u: string | Request, r: Response) => { m.set(abs(u), r); },
+      add: async (u: string) => { m.set(abs(u), await net(new Request(abs(u)))); },
       addAll: async (us: string[]) => {
         for (const u of us) {
           const r = await net(new Request(abs(u)));
@@ -89,8 +91,21 @@ describe('the lost-connection worker', () => {
     const w = worker('abc123');
     await w.until('install');
     const kept = [...w.store.get('jod-offline-abc123')!.keys()].map(k => new URL(k).pathname + new URL(k).search).sort();
-    expect(kept).toEqual([CSS[0], `${CSS[1]}?dpl=dpl_abc`, FONT, '/offline'].sort());
+    expect(kept).toEqual([CSS[0], `${CSS[1]}?dpl=dpl_abc`, FONT, PICTURE, '/offline'].sort());
     expect(w.state.skipped).toBe(true);
+  });
+
+  it('keeps the screen even when its picture is lost', async () => {
+    const w = worker('abc123');
+    w.fail(PICTURE);
+    await w.until('install');
+    expect(w.state.skipped).toBe(true);
+    expect([...w.store.get('jod-offline-abc123')!.keys()].some(k => k.endsWith('/offline'))).toBe(true);
+  });
+
+  it('names the picture the screen\'s stylesheet does', () => {
+    const css = readFileSync(path.resolve(__dirname, '../../app/sneid.css'), 'utf8');
+    expect(/\.sn-dauda \{[^}]*url\('([^']+)'\)/.exec(css)?.[1]).toBe(PICTURE);
   });
 
   it('drops the copy before it, turns navigation preload on and takes over', async () => {
