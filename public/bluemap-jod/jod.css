@@ -147,8 +147,7 @@ h1::after, h2::after { display: none; }
 
 /* ─── on the map: players, notes, and the places ───────────────── */
 #app .map-state-message { padding: 0 1rem; color: #fff; text-align: center; text-shadow: 2px 2px 0 #17120f; }
-#bm-app-err { background: #17120f; color: #fff; }
-#bm-app-err > div img { display: none; }
+#bm-app-err { position: fixed; inset: 0; padding: 2rem max(2rem, 50% - 18rem); display: grid; place-content: center; background: #17120f; color: #fff; line-height: 1.5rem; text-align: center; }
 
 /* a player: the name the game floats over a head */
 #map-container .bm-marker-player { filter: none; }
@@ -184,7 +183,7 @@ body:has(.side-menu) #jod-plank { visibility: hidden; }
 .jod-plank__back { flex-shrink: 0; display: inline-flex; align-items: center; gap: 0.5rem; height: 2.5rem; padding: 0.125rem 1rem 0; box-sizing: border-box; pointer-events: auto; background: #6e6e6e; color: #fff; line-height: 1; text-decoration: none; text-shadow: var(--skuggi); box-shadow: var(--steinn); }
 .jod-plank__back:active { background: #575757; box-shadow: var(--steinn-inn); }
 .jod-plank__title { font-size: 2rem; line-height: 2.5rem; white-space: nowrap; }
-.jod-plank__note { min-width: 0; overflow: hidden; padding: 0.375rem 2px 0; text-overflow: ellipsis; white-space: nowrap; }
+.jod-plank__note { min-width: 0; overflow: hidden; padding: 0.375rem 2px 0.25rem; line-height: 1.5rem; text-overflow: ellipsis; white-space: nowrap; }
 html:not(.jod-embed) .control-bar { top: calc(1.25rem + env(safe-area-inset-top, 0px)); left: auto; right: 1.25rem; width: auto; margin: 0; background: none; }
 html:not(.jod-embed) .control-bar .pos-input { width: 14rem; }
 @media (max-width: 1199px) { html:not(.jod-embed) .control-bar .pos-input { display: none; } }

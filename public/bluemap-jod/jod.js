@@ -187,11 +187,17 @@
 
   /* A map that will not come (its settings or textures could not be
      fetched) leaves BlueMap errored, or still waiting after a minute: the
-     page is told, so it keeps its still rather than an empty viewer. */
+     page is told, so it keeps its still rather than an empty viewer. A
+     browser that cannot draw it at all (no WebGL2) has BlueMap put a page of
+     its own up, in English; it is said here in Icelandic, and at once. */
   function whenLoaded(cb, failed) {
     const started = Date.now();
     const check = () => {
-      const app = window.bluemap;
+      const app = window.bluemap, dead = document.getElementById('bm-app-err');
+      if (dead) {
+        dead.textContent = 'Þessi vafri getur ekki teiknað heiminn í þrívídd. Hann þarf WebGL2: prófaðu nýrri vafra, eða kveiktu á skjákortshröðun í stillingum hans.';
+        return failed();
+      }
       if (app?.mapViewer?.map && app.mapViewer.data.mapState === 'loaded') return cb(app);
       if (app?.mapViewer?.data.mapState === 'errored' || Date.now() - started >= 60000) return failed();
       setTimeout(check, 100);
