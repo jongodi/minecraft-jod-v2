@@ -5,9 +5,9 @@ import '@/app/herbergi.css';
 import { useEffect, useMemo, useState } from 'react';
 import { DATAPACKS } from '@/data/datapacks';
 import type { PublicPack } from '@/lib/datapacks-store';
-import PixelGlyph from '@/components/badlands/PixelGlyph';
 import { glyphFor } from '@/components/badlands/packGlyphs';
 import Herbergi from './Herbergi';
+import Mynd from './Mynd';
 
 /* shown until /api/datapacks answers, and if it never does */
 const SEED: PublicPack[] = DATAPACKS.map((p, i) => ({ id: p.id, name: p.name, description: p.description, category: p.category, currentVersion: p.currentVersion, gameVersion: p.gameVersion, hidden: false, glyph: null, order: i + 1, isCustom: false }));
@@ -46,7 +46,7 @@ export default function Hillan({ version, onClose }: { version: string | null; o
               <button type="button" aria-pressed={picked === p.id} aria-label={`${p.name}: ${p.description}`}
                 onPointerEnter={e => { if (e.pointerType === 'mouse') setNear(p.id); }} onPointerLeave={() => setNear(null)}
                 onFocus={() => setNear(p.id)} onBlur={() => setNear(null)} onClick={() => setPicked(v => (v === p.id ? null : p.id))}>
-                <PixelGlyph rows={glyphFor(p)} />
+                <Mynd n={glyphFor(p)} />
               </button>
             </li>
           ))}

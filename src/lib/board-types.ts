@@ -37,8 +37,8 @@ export type BoardItem =
   /** packs put on the shelf or updated there, a day to a slip; `was` is null for a pack new to it */
   | { kind: 'shelf'; id: string; at: string; who: null; packs: ShelfPack[] };
 
-/** A pack on a shelf slip, with its glyph's rows drawn on the server, so the board never carries the whole glyph table. */
-export interface ShelfPack { id: number; name: string; version: string | null; was: string | null; added: boolean; glyph: readonly string[] }
+/** A pack on a shelf slip, with its item (packGlyphs.ts) picked on the server, so the board never carries the table. */
+export interface ShelfPack { id: number; name: string; version: string | null; was: string | null; added: boolean; glyph: number }
 
 export type BoardKind = BoardItem['kind'];
 

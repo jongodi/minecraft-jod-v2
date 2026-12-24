@@ -125,7 +125,7 @@ describe('on the board', () => {
     expect(items.map(i => i.kind)).toEqual(['version', 'shelf', 'shelf']);
     const today = items[1];
     expect(today.kind === 'shelf' && today.packs.map(x => `${x.name}:${x.added ? `new ${x.version}` : `${x.was}>${x.version}`}`)).toEqual(['Nýr:new 0.2', 'MVP:1.0>1.2']);
-    expect(today.kind === 'shelf' && today.packs[0].glyph).toHaveLength(12);
+    expect(today.kind === 'shelf' && today.packs[0].glyph).toBe(39);
     expect(items.every(i => inFilter(i, 'vidburdir') && !inFilter(i, 'kortid'))).toBe(true);
   });
 
