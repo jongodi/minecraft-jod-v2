@@ -32,7 +32,7 @@ describe('what a wanted poster posts against a member', () => {
     expect(wallPosted(standingOf(players, 'fafnir1994')!.best, 94)).toEqual({ alias: 'Svikarinn', place: null, charge: 'Sagðist mæta en kom ekki', bounty: '2\u00A0kvöld' });
     /* a bounty with no unit of its own stands under the charge it counts:
        4 raids driven off, never a bare 'Verðlaun 4' */
-    expect(wallPosted(byName.get('eikibleiki')!.best, 20)).toEqual({ alias: 'Ræningja\u00ADbaninn', place: null, charge: 'Árásir hraktar', bounty: '4' });
+    expect(wallPosted(byName.get('eikibleiki')!.best, 20)).toEqual({ alias: 'Járn\u00ADþjarkinn', place: null, charge: 'Árásir hraktar', bounty: '4' });
     /* one who leads nothing is posted for their second place on deaths from
        the first paint, the server's standing, not for their 89 hours */
     const lonely = standingOf(players, 'IMlonely')!;

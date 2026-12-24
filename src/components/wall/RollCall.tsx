@@ -23,19 +23,19 @@ import { woodClass } from '@/lib/sign-wood';
 import { posted, tabOf } from './bounty';
 import PosterCharge from './PosterCharge';
 
-/* a member's poster before the list has come: the name, nothing about the wall yet */
+/* a member's head before the list has come: the name, nothing about the wall yet */
 const blankPoster = (username: string): CrewSummary => ({ username, bio: '', entryCount: 0, photoCount: 0, lastEntry: null, cover: null, bestDrawMs: null, lastSeen: null });
 
-/* an alias as it is set on a poster wide enough to hold it whole */
+/* an alias as it is set on a sign wide enough to hold it whole */
 const whole = (nick: string) => nick.replace(/\u00AD/g, '');
 
-/* What a member's poster says they are wanted for: the alias of a charge
-   they are the outlaw of, in red, or their place on the charge they stand
-   highest on; the charge; and their number on it, as the bounty. Read off
-   the same numbers as the board in the crew's room (outlaws.ts), in the
-   same lines the member's own poster on their wall prints (PosterCharge.tsx).
-   Always three lines, held open while the numbers are on their way, so a
-   poster never grows under the visitor when they come. */
+/* What the sign under a member's head says of them: what they are called for
+   a record they hold, or their place on the one they stand highest on; what
+   it is counted in; and the number. Read off the same numbers as the heads
+   in the room (outlaws.ts), in the same lines the paper on their own wall
+   prints (PosterCharge.tsx). Always three lines, held open while the
+   numbers are on their way, so a sign never grows under the visitor when
+   they come. */
 function Charge({ outlaw, waiting }: { outlaw: Outlaw | undefined; waiting: boolean }) {
   const best = outlaw?.best;
   if (!best) {
@@ -43,19 +43,18 @@ function Charge({ outlaw, waiting }: { outlaw: Outlaw | undefined; waiting: bool
       <span className="b-poster__held" aria-hidden="true">
         <span className="b-poster__alias">„ “</span>
         <span className="b-poster__charge">sæki</span>
-        <span className="b-poster__bounty"><span className="b-poster__reward">Verðlaun</span></span>
+        <span className="b-poster__bounty"><span className="b-poster__val">0</span></span>
       </span>
     ) : null;
   }
   return <PosterCharge p={posted(best)} />;
 }
 
-/** The roll call: one poster per member on the stone, with the
-    newest thing pinned on any wall nailed up beside them (the rest is on
-    the board, /taflan). Each poster says what its
-    member is wanted for; the outlaw of the most charges hangs first at
-    twice the size, *Mest eftirlýst*, and the newest thing pinned on any wall
-    is nailed up in the space the board has left. `initialPlayers` is the
+/** The roll call: every member's head on a plaque on the stone, with a sign
+    under it that says what they are best known for. Whoever holds the most
+    records hangs first at twice the size, *Harðasti hausinn á JOÐ*, and the
+    newest thing pinned on any wall is nailed up in the space that is left
+    (the rest is on the board, /taflan). `initialPlayers` is the
     last snapshot of the game's numbers, read on the server (page.tsx), so
     the board is whole at first paint. */
 export default function RollCall({ initialPlayers, initialCrew = null, initialNights }: { initialPlayers: StatRow[] | null; initialCrew?: CrewSummary[] | null; initialNights?: PlayNightResponse }) {
@@ -116,16 +115,16 @@ export default function RollCall({ initialPlayers, initialCrew = null, initialNi
   const [players, setPlayers] = useState<StatRow[] | null>(initialPlayers);
   useEffect(() => {
     if (initialPlayers) return;
-    /* capped, and a lost answer ends the wait: every poster kept its "sæki" for good */
+    /* capped, and a lost answer ends the wait: every sign kept its "sæki" for good */
     fetch('/api/stats', { signal: AbortSignal.timeout(25_000) })
       .then(r => (r.ok ? r.json() : null))
       .then((d: { players?: StatRow[] } | null) => { setPlayers(d?.players?.length ? d.players : []); })
       .catch(() => setPlayers(p => p ?? []));
   }, [initialPlayers]);
   const { byName, mostWanted } = useMemo(() => outlaws(players ?? []), [players]);
-  /* The most wanted hangs large only on a board drawn with the numbers: one
-     drawn without them (the store did not answer) fills in each poster's
-     charge when they come, but never rearranges itself under the visitor. */
+  /* The hardest head hangs large only on a page drawn with the numbers: one
+     drawn without them (the store did not answer) fills in each sign's
+     record when they come, but never rearranges itself under the visitor. */
   const most = initialPlayers ? mostWanted?.toLowerCase() ?? null : null;
   const mostRow = most ? (players ?? []).find(p => p.username.toLowerCase() === most) : undefined;
 
@@ -145,7 +144,7 @@ export default function RollCall({ initialPlayers, initialCrew = null, initialNi
         <div className="b-page__head">
           <div>
             {/* named as the door that leads here, so the door pressed and the page landed on agree */}
-            <h1 className="b-title">Eftirlýst</h1>
+            <h1 className="b-title">Harðhausar</h1>
             <p className="b-lede">Hópurinn, öll sem hafa aðgang. Hvert og eitt á sinn vegg: kynningu, tölur úr leiknum, miða og myndir.</p>
             {/* the next fire: the room on the home page holds it, one tap away */}
             <div className="b-page__night"><NightLine initial={initialNights} href="/kvold#hopur" /></div>
@@ -155,10 +154,10 @@ export default function RollCall({ initialPlayers, initialCrew = null, initialNi
         </div>
 
         {crew === 'error' ? <p className="b-empty" role="alert">Náði ekki í félagalistann. Reyndu aftur eftir smástund.</p> :
-          /* the eight are known before the list comes, so their posters stand at
+          /* the eight are known before the list comes, so their heads hang at
              once and only the lines about each wall fill in */
           <div className="b-rollcall" aria-busy={crew === null}>
-            {/* the most wanted first, so they take the board's first two columns on a wide screen and its top on a phone */}
+            {/* the hardest head first, so they take the board's first two columns on a wide screen and its top on a phone */}
             {[...(crew ?? CREW.map(blankPoster))]
               .sort((a, b) => Number(b.username.toLowerCase() === most) - Number(a.username.toLowerCase() === most))
               .map(m => {
@@ -167,43 +166,40 @@ export default function RollCall({ initialPlayers, initialCrew = null, initialNi
               return (
               <div key={m.username} className={`b-hang${isIn(m.username) ? ' is-in' : ''}${isMost ? ' b-rollcall__most' : ''}`}>
                 <Link href={`/crew/${m.username}`} className={`b-poster b-poster--crew${isMost ? ' b-poster--most' : ''}`}>
-                  {isMost && outlaw ? (<>
-                    {/* the board's own outlaw: the whole figure, as on their wall, and the aliases their charges earn them */}
-                    <span className="b-poster__kicker">Mest eftirlýst á JOÐ</span>
-                    <div className="b-poster__img b-poster__img--full"><PlayerHead name={m.username} size={96} full alt="" /></div>
+                  <div className="b-poster__img"><PlayerHead name={m.username} size={85} platti alt="" /></div>
+                  <div className="b-poster__skilti">
+                    {isMost && <span className="b-poster__kicker">Harðasti hausinn á JOÐ</span>}
                     <div className="b-poster__name">{m.username}{isIn(m.username) && <em><span className="b-visually-hidden">, </span>inni</em>}</div>
-                    <span className="b-poster__aliases">{outlaw.led.slice(0, 3).map(id => <span key={id}>„{whole(tabOf(id).nick)}“</span>)}</span>
-                    <span className="b-poster__charge">eftirlýst fyrir {outlaw.led.length} {plural(outlaw.led.length, 'sök', 'sakir')}</span>
-                    {/* the rewards, set as a printed poster sets them: each charge, a run of dots, the bounty in red */}
-                    <ul className="b-poster__ledger" aria-label="Verðlaun">
-                      {outlaw.led.slice(0, 5).map(id => {
-                        const t = tabOf(id);
-                        return <li key={id}><span className="b-poster__ledgerwhat">{t.label}</span><span className="b-poster__val">{t.unit(mostRow?.[id] ?? 0)}</span></li>;
-                      })}
-                      {outlaw.led.length > 5 && <li className="b-poster__ledgermore">og {outlaw.led.length - 5} í viðbót á veggnum</li>}
-                    </ul>
-                  </>) : (<>
-                    <div className="b-poster__img"><PlayerHead name={m.username} size={128} alt="" /></div>
-                    <div className="b-poster__name">{m.username}{isIn(m.username) && <em><span className="b-visually-hidden">, </span>inni</em>}</div>
-                    <Charge outlaw={outlaw} waiting={players === null} />
-                  </>)}
-                  {crew === null ? (<>
-                    <div className="b-poster__note">sæki vegginn…</div>
-                    {/* held open at the height its line will take, so nothing moves when it comes */}
-                    <div className="b-poster__meta" aria-hidden="true" style={{ visibility: 'hidden' }}><span className="b-nowrap">0 færslur</span> · <span className="b-nowrap">0 myndir</span></div>
-                  </>) : (<>
-                    {/* someone with a charge against them has a poster already; "nothing heard yet" is for one with neither */}
-                    {(m.bio || m.lastEntry || (!outlaw?.best && players !== null)) && <div key={mounted ? 'own' : 'drawn'} className="b-poster__note" suppressHydrationWarning>{m.bio || (m.lastEntry ? `festi eitthvað upp ${formatAge(m.lastEntry)}` : 'ekkert heyrst enn')}</div>}
-                    {/* when they were last in the game, under the charges, for one who is not in now: the lantern says the rest */}
-                    {m.lastSeen && !isIn(m.username) && <div key={mounted ? 'own' : 'drawn'} className="b-poster__seen" suppressHydrationWarning>{`síðast inni ${sinceAt(m.lastSeen)}`}</div>}
-                    {/* a bare wall says so once, in the line above; its two zeros keep their height so the board's rows stay level */}
-                    <div className="b-poster__meta" aria-hidden={m.entryCount + m.photoCount === 0 || undefined} style={m.entryCount + m.photoCount === 0 ? { visibility: 'hidden' } : undefined}><span className="b-nowrap">{m.entryCount} {plural(m.entryCount, 'færsla', 'færslur')}</span> · <span className="b-nowrap">{m.photoCount} {plural(m.photoCount, 'mynd', 'myndir')}</span></div>
-                  </>)}
+                    {/* the hardest head of them all: everything they are called, and every record they hold, a line to each */}
+                    {isMost && outlaw ? (<>
+                      <span className="b-poster__aliases">{outlaw.led.slice(0, 3).map(id => <span key={id}>„{whole(tabOf(id).nick)}“</span>)}</span>
+                      <span className="b-poster__charge">harðhaus með {outlaw.led.length} met</span>
+                      <ul className="b-poster__ledger" aria-label="Metin">
+                        {outlaw.led.slice(0, 5).map(id => {
+                          const t = tabOf(id);
+                          return <li key={id}><span className="b-poster__ledgerwhat">{t.label}</span><span className="b-poster__val">{t.unit(mostRow?.[id] ?? 0)}</span></li>;
+                        })}
+                        {outlaw.led.length > 5 && <li className="b-poster__ledgermore">og {outlaw.led.length - 5} í viðbót á veggnum</li>}
+                      </ul>
+                    </>) : <Charge outlaw={outlaw} waiting={players === null} />}
+                    {crew === null ? (<>
+                      <div className="b-poster__note">sæki vegginn…</div>
+                      {/* held open at the height its line will take, so nothing moves when it comes */}
+                      <div className="b-poster__meta" aria-hidden="true" style={{ visibility: 'hidden' }}><span className="b-nowrap">0 færslur</span> · <span className="b-nowrap">0 myndir</span></div>
+                    </>) : (<>
+                      {/* someone with a record is known for something already; "nothing heard yet" is for one with neither */}
+                      {(m.bio || m.lastEntry || (!outlaw?.best && players !== null)) && <div key={mounted ? 'own' : 'drawn'} className="b-poster__note" suppressHydrationWarning>{m.bio || (m.lastEntry ? `festi eitthvað upp ${formatAge(m.lastEntry)}` : 'ekkert heyrst enn')}</div>}
+                      {/* when they were last in the game, under the record, for one who is not in now: the lantern says the rest */}
+                      {m.lastSeen && !isIn(m.username) && <div key={mounted ? 'own' : 'drawn'} className="b-poster__seen" suppressHydrationWarning>{`síðast inni ${sinceAt(m.lastSeen)}`}</div>}
+                      {/* a bare wall says so once, in the line above; its two zeros keep their height so the board's rows stay level */}
+                      <div className="b-poster__meta" aria-hidden={m.entryCount + m.photoCount === 0 || undefined} style={m.entryCount + m.photoCount === 0 ? { visibility: 'hidden' } : undefined}><span className="b-nowrap">{m.entryCount} {plural(m.entryCount, 'færsla', 'færslur')}</span> · <span className="b-nowrap">{m.photoCount} {plural(m.photoCount, 'mynd', 'myndir')}</span></div>
+                    </>)}
+                  </div>
                 </Link>
               </div>
               );
             })}
-            {/* the newest thing pinned on any wall, under the posters: a press from the board itself */}
+            {/* the newest thing pinned on any wall, under the heads: a press from the board itself */}
             {Array.isArray(feed) && feed[0] && (
               <section className="b-rollcall__news" aria-labelledby="nyjast">
                 <h2 id="nyjast">Nýjast á veggjunum</h2>

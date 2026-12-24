@@ -19,6 +19,8 @@ export interface Pose {
   wave?: boolean;
   /** the head, turned from the body */
   look?: number;
+  /** only the head, on nothing, with its chin at the foot of the picture */
+  head?: boolean;
 }
 export interface Light {
   /** where it stands, from the figure's feet, and how wide it is, which softens its shadow */
@@ -44,6 +46,7 @@ function boxes(skin: Skin, pose: Pose): Box[] {
     out.push(base);
     if (cover) out.push({ ...base, lo: [lo[0] - fat, lo[1] - fat, lo[2] - fat], hi: [hi[0] + fat, hi[1] + fat, hi[2] + fat], u: cover[0], v: cover[1], over: true });
   };
+  if (pose.head) { add([-4, 0, -4], 0, 0, 8, 8, 8, { cover: [32, 0], fat: 0.5 }); return out; }
   add([-4, up + 12, -4], 0, 0, 8, 8, 8, { cover: [32, 0], fat: 0.5, yaw: pose.look ?? 0, pivot: [0, up + 12, 0] });
   add([-4, up, -2], 16, 16, 8, 12, 4, { cover: old ? undefined : [16, 32] });
   /* the arm on the picture's left is their right one */
@@ -82,8 +85,8 @@ function texel(b: Box, face: number, p: V3): [number, number] {
 const linear = Float32Array.from({ length: 256 }, (_, i) => ((i / 255 + 0.055) / 1.055) ** 2.4);
 const shown = (v: number) => { const s = v / (1 + v * 0.18); return Math.max(0, Math.min(255, Math.round((s <= 0.0031308 ? s * 12.92 : 1.055 * s ** (1 / 2.4) - 0.055) * 255))); };
 
-/** The figure on nothing, `unit` of the picture's pixels to one of the skin's, seen from a little above (`down`, in degrees). */
-export function figura(skin: Skin, pose: Pose, light: Light, unit: number, down = 13): Figura {
+/** The figure on nothing, `unit` of the picture's pixels to one of the skin's, seen from a little above (`down`, in degrees), each of its pixels looked at `N` times across and down. */
+export function figura(skin: Skin, pose: Pose, light: Light, unit: number, down = 13, N = 3): Figura {
   const view = rx(rad(down)), back = flip(view), parts = boxes(skin, pose).map(b => {
     const bent = mul(ry(rad(b.yaw)), mul(rz(rad(b.swing)), rx(rad(-b.bend))));
     return { b, m: mul(ry(rad(pose.turn)), bent), inv: flip(mul(ry(rad(pose.turn)), bent)), pivot: b.pivot, at: to(ry(rad(pose.turn)), b.pivot) };
@@ -103,8 +106,8 @@ export function figura(skin: Skin, pose: Pose, light: Light, unit: number, down 
     return face < 0 ? null : { t: a, face, p: [o[0] + r[0] * a, o[1] + r[1] * a, o[2] + r[2] * a] };
   };
   const solid = parts.filter(q => !q.b.over);
-  const reach = pose.sit ? 15 : 17, tall = (pose.sit ? 20 : 32) + (pose.wave ? 8 : 2), floor = pose.sit ? 0 : 0, W = Math.ceil(reach * 2 * unit) + 2, H = Math.ceil((tall + (pose.sit ? 12 : 8)) * unit) + 2;
-  const fx = W / 2, fy = H - Math.round((pose.sit ? 11 : 6) * unit), out = new Uint8Array(W * H * 4), N = 3, dir = to(back, [0, 0, -1]);
+  const reach = pose.head ? 7 : pose.sit ? 15 : 17, tall = pose.head ? 8 : (pose.sit ? 20 : 32) + (pose.wave ? 8 : 2), floor = pose.sit ? 0 : 0, W = Math.ceil(reach * 2 * unit) + 2, H = Math.ceil((tall + (pose.head ? 6 : pose.sit ? 12 : 8)) * unit) + 2;
+  const fx = W / 2, fy = H - Math.round((pose.head ? 3 : pose.sit ? 11 : 6) * unit), out = new Uint8Array(W * H * 4), dir = to(back, [0, 0, -1]);
   /* where the light is from a point, moved about a little so the shadow's edge is soft */
   let seed = 7; const rnd = () => { seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff; return seed / 0x7fffffff - 0.5; };
   const toLight = (p: V3): { n: V3; far: number } => { const v: V3 = [light.at[0] - p[0] + rnd() * light.size, light.at[1] - p[1] + rnd() * light.size, light.at[2] - p[2] + rnd() * light.size], far = Math.hypot(...v); return { n: [v[0] / far, v[1] / far, v[2] / far], far }; };

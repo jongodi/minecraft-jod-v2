@@ -92,6 +92,10 @@
 .sn .sn-op:focus-visible { outline: none; box-shadow: none; } .sn-op:focus-visible polygon { stroke: #fff; }
 @media (hover: hover) { .sn-op:hover polygon { stroke: #fff; fill: rgb(255 236 190 / 0.14); } }
 .er-nar .sn-op polygon { stroke-width: 2.5px; }   /* the line grows with the view */
+/* the portal's opening flares up as it is pressed, before the page closes in on it (Gatt.tsx) */
+.sn-gattglod { --u: var(--bu); --v: var(--bv); position: absolute; left: calc(var(--u) * var(--e)); top: calc(var(--v) * var(--e)); width: calc(26 * var(--e)); height: calc(26 * var(--e)); translate: -50% -50%; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity 0.3s linear;
+  background: radial-gradient(closest-side, rgb(255 226 255 / 0.95), rgb(226 132 255 / 0.7) 16%, rgb(168 62 236 / 0.34) 42%, transparent); }
+.er-i-ferd .sn-gattglod { opacity: 1; transition-duration: 0.12s; }
 /* what is unread, on a note stuck to the board's sign */
 .sn-nytt { position: absolute; left: calc(var(--u) * var(--e)); top: calc(var(--v) * var(--e)); translate: -60% -30%; min-width: 1.25rem; padding: 0.25rem 0.25rem 0.125rem; background: var(--blad); color: var(--blad-blek); text-align: center; line-height: 1rem; pointer-events: none; }
 
@@ -172,6 +176,8 @@
 /* ── underground (herbergi.css has the rooms) ──────────────────────────── */
 .er-nidri { background: #1c1613; }
 .er-hulid :is(.sn-svid, .sn-hud, .sn-vedur) { visibility: hidden; transition: visibility 0s 0.3s; }
+/* on the way through the portal, there or back, there is only the block */
+.sn-hud, .sn-nofn, .sn-vedur { transition: opacity 0.3s linear; } .er-i-ferd :is(.sn-hud, .sn-nofn, .sn-vedur, .sn-abending) { opacity: 0; transition-duration: 0.16s; }
 .sn-undir { position: absolute; inset: 0; z-index: 5; }
 .kemur-inn { animation: sn-opnast 0.28s steps(7); } @keyframes sn-opnast { from { clip-path: inset(38% 30%); } to { clip-path: inset(0); } }
 .kemur-h { animation: sn-fra-h 0.32s cubic-bezier(0.2, 0.7, 0.3, 1); } @keyframes sn-fra-h { from { transform: translateX(100%); } }
@@ -257,6 +263,7 @@
     --vx: calc((100vw - var(--bb) * var(--e)) / 2);
     --vy: calc(var(--ofan) + (100svh - var(--ofan) - var(--nedan) - var(--bh) * var(--e)) / 2);
   }
+  .sn-gattglod { --u: var(--mu); --v: var(--mv); }
   .sn-svid :is(.sn-op, .sn-nafn, .sn-inni) { --u: var(--mu); --v: var(--mv); --l: var(--ml, 0); --o: var(--mo, 0); } .sn-svid .sn-op { --w: var(--mw); --h: var(--mh); --p: var(--mp); } .sn-op .a-breid, .sn-nytt { display: none; } .sn-op .a-mjo { display: block; }
   .sn .sn-nafn { padding-top: 0.75rem; }
   .er-bara-breid { display: none !important; } .er-bara-mjo { display: block !important; }

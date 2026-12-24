@@ -25,6 +25,6 @@ if __name__=='__main__':
     for n in ('oak','spruce'): Image.open(S+f'efni/fjol-{n}.webp').convert('RGB').resize((1024,768),Image.BICUBIC).save(E+f'fjol-{n}.jpg',quality=62,optimize=True)
     # the pin the paper hangs on
     p=np.zeros((12,12,4),np.uint8); p[1:9,2:10]=(184,48,28,255); p[1:3,2:10]=p[1:9,2:4]=(239,122,90,255); p[7:9,2:10]=p[1:9,8:10]=(122,26,14,255); p[9:11,4:12]=(60,40,16,90); Image.fromarray(p).resize((24,24),Image.NEAREST).save(E+'naglinn.png')
-    for n,k in dict(taflan=5,eftirlyst=35,kvold=31,veggur=24,heimur=22).items(): hlutur(k).save(E+n+'.png',optimize=True)
+    for n,k in dict(taflan=5,eftirlyst=51,kvold=31,veggur=24,heimur=22).items(): hlutur(k).save(E+n+'.png',optimize=True)
     for d in (B,E):
         for f in sorted(os.listdir(d)): print(os.path.basename(d[:-1]),f,os.path.getsize(d+f),Image.open(d+f).size)

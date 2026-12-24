@@ -8,7 +8,7 @@ import { lostEffect } from '@/components/badlands/lost';
 import { useLivePlayers } from '@/components/badlands/livePlayers';
 import { svif, type Syn, type Svif } from '@/effects/svif';
 import Himinn from './Himinn';
-import { LJOS, RUM, TEIKNING, TILE, hittir, innan, kassi, mal, nofn, op, varpa, type Flotur, type Ljos, type RumId, type Snid, type Stadur } from './rum';
+import { LJOS, RUM, TEIKNING, TILE, gattin, hittir, innan, kassi, mal, nofn, op, varpa, type Flotur, type Ljos, type RumId, type Snid, type Stadur } from './rum';
 
 const Hraun = dynamic(() => import('@/effects/Hraun').catch(lostEffect), { ssr: false });
 
@@ -77,6 +77,8 @@ export interface KubburProps {
   onRoom: (id: RumId) => void;
   onPortal: () => void;
   onNear: (id: string) => void;
+  /** the pointer has left the portal again */
+  onFar: () => void;
   onAway: (away: boolean) => void;
   /** unread notes, said on the board's own door */
   news: number;
@@ -103,6 +105,8 @@ const doorAt = (id: RumId | 'gatt') => { const { b, m } = DYR[id]; return vars({
 const Lina = ({ id }: { id: RumId | 'gatt' }) => (
   <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon className="a-breid" points={DYR[id].b.points} /><polygon className="a-mjo" points={DYR[id].m.points} /></svg>
 );
+/* where the light of the portal's opening is, for when it is pressed */
+const GLOD = (() => { const at = (s: Snid) => { const { pw, ph } = mal(s), o = gattin(s).op; return { u: px((o[0].u + o[2].u) * pw / 2), v: px((o[0].v + o[2].v) * ph / 2) }; }; return { b: at('breid'), m: at('mjo') }; })();
 /* what is unread is said by the upper right corner of the board's own sign */
 const HORN = op('breid', 'taflan').door[2];
 
@@ -110,7 +114,7 @@ const HORN = op('breid', 'taflan').door[2];
     built into it, the doors to the rooms, the names over its roofs and
     whoever is in the game, where they stand. A building can be pressed
     itself; its name need not be. */
-function Kubbur({ places, chosen, lights, weight, onLight, online, onPlace, onRoom, onPortal, onNear, onAway, onReady, news, lines, covered, alive, children }: KubburProps) {
+function Kubbur({ places, chosen, lights, weight, onLight, online, onPlace, onRoom, onPortal, onNear, onFar, onAway, onReady, news, lines, covered, alive, children }: KubburProps) {
   const stage = useRef<HTMLDivElement>(null);
   const [snid, setSnid] = useState<Snid>('breid');
   const [near, setNear] = useState(false);
@@ -201,7 +205,8 @@ function Kubbur({ places, chosen, lights, weight, onLight, online, onPlace, onRo
           <button key={r.id} type="button" className="sn-op" style={doorAt(r.id)} aria-label={r.id === 'taflan' && news > 0 ? `${r.name}, ${news} ólesið` : r.name} onClick={() => { go(); onRoom(r.id); }} onPointerEnter={over(r.id)} onPointerLeave={go} onFocus={() => onNear(r.id)}><Lina id={r.id} /></button>
         ))}
         {news > 0 && <em className="sn-nytt" aria-hidden="true" style={vars({ '--bu': HORN.u, '--bv': HORN.v })}>{news > 99 ? '99' : news}</em>}
-        <button type="button" className="sn-op sn-op--gatt" style={doorAt('gatt')} aria-label="Gáttin: heimurinn í þrívídd" onClick={() => { go(); onPortal(); }} onPointerEnter={over('gatt')} onPointerLeave={go} onFocus={() => onNear('flug')}><Lina id="gatt" /></button>
+        <i className="sn-gattglod" aria-hidden="true" style={vars({ '--bu': GLOD.b.u, '--bv': GLOD.b.v, '--mu': GLOD.m.u, '--mv': GLOD.m.v })} />
+        <button type="button" className="sn-op sn-op--gatt" style={doorAt('gatt')} aria-label="Gáttin: heimurinn í þrívídd" onClick={() => { go(); onPortal(); }} onPointerEnter={over('gatt')} onPointerLeave={() => { go(); onFar(); }} onFocus={() => onNear('flug')}><Lina id="gatt" /></button>
       </div>
       <div className="sn-nofn" data-svif="nofn">
         {names.map(({ p, i, w, t }) => (

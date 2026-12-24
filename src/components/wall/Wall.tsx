@@ -37,12 +37,12 @@ const WallLightbox = dynamic(() => import('./WallLightbox').catch(lostLayer), { 
 /** A place on the map, as the wall needs it: to pin things at and to list what the member built. */
 export interface WallPlace { id: number; label: string; sublabel: string; builders: string[]; wood: SignWood }
 
-/** What the member built, seen in the world: the still of the flight down
-    (src/lib/map-flight.ts) that shows their places best, and where each of
+/** What the member built, seen in the world: the still from the air
+    (src/lib/map-air.ts) that shows their places best, and where each of
     them stands in it, as fractions of its width and height, numbered and
     parted so no two marks touch (src/lib/corner-layout.ts). Worked out on
     the server, so the wall carries the picture and the spots, not the
-    flight's cameras. */
+    stills' cameras. */
 export interface WallCorner { src: string; pins: CornerMark[] }
 
 // ─── Login: the password, or a link by post ───────────────────────────────────
@@ -441,7 +441,7 @@ export default function Wall({ initial, places, initialStats = null, initialLed 
     covering.current = true;
     setWallError('');
     patchProfile({ coverPhotoId: photoId })
-      .catch(e => setWallError(failure(e, 'Ekki tókst að skipta um mynd á plakatinu.')))
+      .catch(e => setWallError(failure(e, 'Ekki tókst að skipta um mynd á plattanum.')))
       .finally(() => { covering.current = false; });
   }, [patchProfile]);
   /* The prints are read through a ref, so the callback every sign holds stays
@@ -483,20 +483,17 @@ export default function Wall({ initial, places, initialStats = null, initialLed 
           </p>
         )}
 
-        <section ref={posterRef} className={`b-paper w-poster${cover ? ' has-cover' : ''}`} aria-label={`Eftirlýsingaspjald: ${username}`}>
+        <section ref={posterRef} className={`b-paper w-poster${cover ? ' has-cover' : ''}`} aria-label={`Harðhaus: ${username}`}>
           {cover && (
             // eslint-disable-next-line @next/next/no-img-element
             <img className="w-poster__cover" {...photoProps(cover.filename, PHOTO_SIZES.cover)} alt="" aria-hidden="true" decoding="async" />
           )}
-          <span className="b-paper__nail" aria-hidden="true" />
-          {/* the word every wanted poster leads with, across the top: the room's posters and the roll call carry the same */}
-          <span className="b-poster__mast w-poster__mast" aria-hidden="true">Eftirlýst</span>
-          {/* the largest thing on the wall's first screen: fetched first, not when it scrolls near */}
-          <div className="w-poster__skin"><PlayerHead name={username} size={96} full priority /></div>
+          {/* their head on its plaque, nailed over the top of the paper, as it hangs in the room and in the roll call. The largest thing on the wall's first screen: fetched first, not when it scrolls near */}
+          <div className="w-poster__haus"><PlayerHead name={username} size={85} platti priority /></div>
+          <span className="b-poster__mast w-poster__mast" aria-hidden="true">Harðhaus</span>
           <div className="w-poster__body">
             <div className="w-poster__top">
               <div>
-                {/* the masthead says Eftirlýst; the kicker says what of */}
                 <div className="b-paper__kicker">JOÐ-félagi</div>
                 <h1 className="w-poster__name" style={{ '--name-em': nameEm(username) } as CSSProperties}>{username}</h1>
                 {wanted && <div className="w-poster__wanted"><PosterCharge p={wanted} /></div>}
@@ -536,8 +533,8 @@ export default function Wall({ initial, places, initialStats = null, initialLed 
               <p className={`w-poster__bio${profile.bio ? '' : ' is-empty'}`}>{profile.bio || 'engin kynning enn'}</p>
             )}
 
-            {/* What they built, as a line of the poster's print, when none of
-                it stands where the flight's stills can show it */}
+            {/* What they built, as a line on the paper, when none of
+                it stands where the stills from the air can show it */}
             {built.length > 0 && !(corner && corner.pins.length > 0) && (
               <p className="w-poster__built">
                 <span className="b-paper__kicker">Byggði</span>{' '}
@@ -545,18 +542,17 @@ export default function Wall({ initial, places, initialStats = null, initialLed 
               </p>
             )}
             {/* Their corner of the world: what they built, where it stands,
-                on the still of the flight that shows it best, the night
-                behind the land as on the home page, each place a lantern
+                on the still from the air that shows it best, the night
+                behind the land, each place a lantern
                 that opens its postcard in the world. Two or more carry a
-                numeral, as a photograph pinned to a poster carries its
-                numbered marks, and the key under the picture says which is
+                numeral, as a photograph with numbered marks does, and the key under the picture says which is
                 which; the name comes up on the lantern in hand, and one
                 place alone is named where it stands. */}
             {corner && corner.pins.length > 0 && (
               <figure className="w-corner">
                 <figcaption className="w-corner__head"><span className="b-paper__kicker">Byggði</span> í heiminum, séð úr lofti</figcaption>
                 <div className="w-corner__photo">
-                  {/* eslint-disable-next-line @next/next/no-img-element -- a still of the flight, drawn at the size it was taken */}
+                  {/* eslint-disable-next-line @next/next/no-img-element -- a still from the air, drawn at the size it was taken */}
                   <img src={corner.src} alt={`${andList(corner.pins.map(p => p.label))} í heiminum, séð úr lofti`} width={1280} height={720} loading="lazy" decoding="async" />
                   {corner.pins.map(p => (
                     <Link key={p.id} href={`/?stadur=${p.id}#heimur`} aria-label={p.label} {...hand(p.id)}

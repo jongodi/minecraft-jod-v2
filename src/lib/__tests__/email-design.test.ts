@@ -13,7 +13,7 @@ const SITE = 'https://jod.test';
 const NOW = Date.parse('2026-11-19T16:05:00Z');
 const letter = (over: Partial<Letter> = {}): Letter => ({
   kind: 'lit', subject: 'Bál <b>í kvöld</b>', preheader: 'Kemur þú?', heading: 'Bál <b>í kvöld</b>',
-  quote: 'Byggjum & berjumst', when: ['Laugardag 10. okt. kl. 20:00'], lines: ['Hnakkurinn bíður.'],
+  quote: 'Byggjum & berjumst', when: ['Laugardag 10. okt. kl. 20:00'], lines: ['Hakinn bíður.'],
   button: { label: 'Svara', url: 'https://jod.test/kvold/a1?x=1&y="2"' },
   links: [{ label: 'Í dagatalið', url: 'https://jod.test/kvold/a1/dagatal.ics' }],
   foot: ['smátt letur'], footLink: { label: 'Veggurinn þinn', url: 'https://jod.test/crew/joenana' },
@@ -179,7 +179,7 @@ describe('the welcome', () => {
     /* the letter, and the list on a ground of its own */
     expect(html.match(/class="jod-blad"/g)).toHaveLength(2);
     expect(renderLetter(letter(), 'sunset', SITE).html.match(/class="jod-blad"/g)).toHaveLength(1);
-    expect(text).toContain('* Eftirlýst: Sá sem lofar að mæta en kemur ekki fær nafnbótina Svikarinn. Bara svo þú vitir það.');
+    expect(text).toContain('* Harðhausar: Sá sem lofar að mæta en kemur ekki fær nafnbótina Svikarinn. Bara svo þú vitir það.');
   });
 });
 
@@ -195,13 +195,13 @@ describe('the heading in the picture', () => {
 
   it('is drawn in the picture, signed, when the site has a key', () => {
     vi.stubEnv('CRON_SECRET', 'a-long-secret-for-the-cron-job');
-    const { html } = renderLetter(letter({ heading: 'Söðlaðu hestinn, Jóna' }), 'campfire', SITE);
+    const { html } = renderLetter(letter({ heading: 'Gríptu hakann, Jóna' }), 'campfire', SITE);
     const src = html.match(/<img src="([^"]+)"/)![1].replace(/&amp;/g, '&');
     const q = parts(src);
-    expect(artHeading('campfire', 'lit', q.get('h'), q.get('s'))).toBe('Söðlaðu hestinn, Jóna');
+    expect(artHeading('campfire', 'lit', q.get('h'), q.get('s'))).toBe('Gríptu hakann, Jóna');
     /* the picture says it, so the paper does not say it again; the picture's alt text does */
     expect(html).not.toContain('<h1');
-    expect(html).toContain('alt="Söðlaðu hestinn, Jóna"');
+    expect(html).toContain('alt="Gríptu hakann, Jóna"');
   });
 
   it('is never drawn from words the site did not sign', () => {

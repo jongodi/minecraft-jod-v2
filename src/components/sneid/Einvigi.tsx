@@ -24,8 +24,8 @@ type Shot = number | Tap;
 const SAID: Record<Tap, [string, string]> = { foul: ['Of snemma', 'skotið er farið'], miss: ['Framhjá', 'miðaðu á skotmarkið'], late: ['Of seint', 'skotmarkið datt'] };
 const isHit = (s: Shot | undefined): s is number => typeof s === 'number';
 
-/** Einvígi, on the range deep in the block: wait for the target, then hit it.
-    A signed in member's best goes to the wanted board as Fógetinn's charge. */
+/** Taka mið, the range deep in the block: wait for the target, then hit it.
+    A signed in member's best goes up among the hard heads as Beinagrindin's record. */
 export default function Einvigi({ onClose }: { onClose: () => void }) {
   const [phase, setPhase] = useState<Phase>('idle');
   const [shots, setShots] = useState<Shot[]>([]);
@@ -111,7 +111,7 @@ export default function Einvigi({ onClose }: { onClose: () => void }) {
   return (
     <Herbergi id="einvigi" onClose={onClose}>
       <div className={`sn-einvigi is-${phase}${phase === 'result' ? (isHit(last) ? ' is-hitt' : ` is-ogilt is-${last}`) : ''}`}>
-        <button ref={range} type="button" className="sn-einvigi__vollur" aria-label={phase === 'idle' || phase === 'done' ? 'Byrja einvígi' : 'Skotbrautin. Örvalykill í átt að skotmarkinu hittir það.'} onPointerDown={press} onKeyDown={key}>
+        <button ref={range} type="button" className="sn-einvigi__vollur" aria-label={phase === 'idle' || phase === 'done' ? 'Byrja að miða' : 'Skotbrautin. Örvalykill í átt að skotmarkinu hittir það.'} onPointerDown={press} onKeyDown={key}>
           <span className="sn-einvigi__kall" aria-hidden="true"><b>{call[0]}</b><span>{call[1]}</span></span>
           {hung && <span ref={target} className="sn-skotmark" style={{ left: `${phase === 'idle' ? 50 : spot.x}%`, top: `${phase === 'idle' ? 64 : spot.y}%` }} aria-hidden="true" />}
           {phase === 'result' && arrow && <span className="sn-or" style={{ left: `${arrow.x}%`, top: `${arrow.y}%` }} aria-hidden="true" />}

@@ -267,8 +267,7 @@ function Board({ room = false, open = true, initial = null, initialFilter = 'all
       if (!el) return;
       const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
       /* Over the world only the room scrolls, as it does to a fire:
-         scrollIntoView moved the page as well, and without the flight's
-         hold the room's plank and its ✕ went up under the bar. */
+         scrollIntoView moved the page as well. */
       const body = room ? el.closest<HTMLElement>('.b-room__body') : null;
       if (body) body.scrollTo({ top: el.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - parseFloat(getComputedStyle(el).scrollMarginTop || '0'), behavior });
       else el.scrollIntoView({ block: 'start', behavior });
@@ -455,7 +454,7 @@ function Board({ room = false, open = true, initial = null, initialFilter = 'all
                   <button type="button" className="t-side__item" onClick={() => show(c.entry.id)}>
                     <PlayerHead name={c.who} size={16} alt="" />
                     <span className="t-side__what">{c.entry.text.split('\n')[0]}</span>
-                    <span className="t-side__pay">{c.entry.bounty!.reward}{c.entry.bounty!.takenBy && <> · {me && sameUser(c.entry.bounty!.takenBy, me) ? 'þú ert' : `${c.entry.bounty!.takenBy} er`} á slóðinni</>}</span>
+                    <span className="t-side__pay">{c.entry.bounty!.reward}{c.entry.bounty!.takenBy && <> · {me && sameUser(c.entry.bounty!.takenBy, me) ? 'þú ert' : `${c.entry.bounty!.takenBy} er`} í málinu</>}</span>
                   </button>
                 </li>
               ))}

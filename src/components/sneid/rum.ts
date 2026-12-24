@@ -5,6 +5,7 @@
 import type { MapConfig } from '@/lib/map-types';
 import type { PlacePrints } from '@/lib/crew-places';
 import { handCase, sentenceCase, titleCase, type Plate } from '@/components/badlands/data';
+import type { Gatt } from '@/effects/gegnum';
 import geo from './sneid.json';
 
 /* ── the rooms ─────────────────────────────────────────────────────────── */
@@ -22,18 +23,18 @@ export interface Rum {
 }
 export const RUM: readonly Rum[] = [
   { id: 'taflan',    name: 'Taflan',     icon: 5,  at: [0, 0] },
-  { id: 'eftirlyst', name: 'Eftirlýst',  icon: 35, at: [1, 0] },
+  { id: 'eftirlyst', name: 'Harðhausar', icon: 51, at: [1, 0] },
   { id: 'kvold',     name: 'Spilakvöld', icon: 31, at: [2, 0] },
   { id: 'hillan',    name: 'Á hillunni', icon: 30, at: [0, 1] },
   { id: 'myndir',    name: 'Myndir',     icon: 7,  at: [1, 1] },
-  { id: 'einvigi',   name: 'Einvígi',    icon: 34, at: [2, 1] },
+  { id: 'einvigi',   name: 'Taka mið',   icon: 34, at: [2, 1] },
 ];
 export const isRumId = (s: string): s is RumId => RUM.some(r => r.id === s);
 export const rum = (id: RumId): Rum => RUM.find(r => r.id === id)!;
 
 /** What a hash opens. `#hopur` is from before the rooms: it was the crew's
-    room, which held both the nights and the wanted board, so on a night's own
-    address it is the night and everywhere else the wanted board. `#heimur`
+    room, which held both the nights and the crew's records, so on a night's own
+    address it is the night and everywhere else the hard heads. `#heimur`
     is the world itself, which nothing has to be opened for. */
 export function opensAt(hash: string, pathname: string): OpnId | null {
   const h = hash.replace(/^#/, '');
@@ -109,6 +110,8 @@ interface Mal {
   x: number; z: number; w: number; d: number; ex: number; pw: number; ph: number; widths: number[]; fall: number; rooms: Record<string, number[]>; tiles: number[];
   /** where the camera stands in the world, the way it looks, its right and its up, and how long its lens is (scripts/sneid/myndavel.py) */
   cam: { e: Thrir; f: Thrir; r: Thrir; u: Thrir; k: number };
+  /** the portal's own opening, its corners as a room's, and the piece of the picture round it that is drawn sharper (scripts/sneid/gatt.py) */
+  gatt: { op: number[]; naer: number[] };
   hraun: HraunGogn;
 }
 export const mal = (s: Snid): Mal => geo[s];
@@ -135,6 +138,11 @@ const flotur = (n: readonly number[]): Flotur => [0, 2, 4, 6].map(i => ({ u: n[i
 export function op(s: Snid, id: RumId | 'gatt'): { mouth: Flotur; door: Flotur } {
   const n = mal(s).rooms[id];
   return { mouth: flotur(n), door: flotur(n.length > 8 ? n.slice(8) : n) };
+}
+/** The portal, as the way through it is reckoned (src/effects/gegnum.ts): in parts of the picture. */
+export function gattin(s: Snid): Gatt {
+  const { pw, ph, gatt } = mal(s), [u, v, w, h] = gatt.naer;
+  return { op: flotur(gatt.op).map(c => ({ u: c.u / pw, v: c.v / ph })), naer: { u: u / pw, v: v / ph, w: w / pw, h: h / ph } };
 }
 /** The square of the picture four corners stand in. */
 export function kassi(f: Flotur): { u: number; v: number; w: number; h: number } {

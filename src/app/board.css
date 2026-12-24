@@ -126,19 +126,15 @@
 .b-poster--crew .b-poster__bounty { margin-top: var(--sp-1); }
 .b-poster--crew .b-poster__charge + .b-poster__bounty + .b-poster__note { margin-top: var(--sp-2); }
 
-/* Mest eftirlýst (RollCall.tsx): the outlaw of the most charges hangs first,
+/* Harðasti hausinn (RollCall.tsx): whoever holds the most records hangs first,
    twice the size of the rest, two columns and two rows of the board on a
    wide screen and its whole width on a phone; the board's one hierarchy,
-   and it is earned in the game. The whole figure in its frame as on their
-   wall, the name at a title's size, the word for it in the bitmap face in
-   red, and the aliases their charges earn them; the seal at the foot. */
+   and it is earned in the game. The name is at a title's size, and under it
+   what their records have them called. */
 .b-rollcall > .b-rollcall__most { grid-column: 1 / -1; }
 @media (min-width: 640px) { .b-rollcall > .b-rollcall__most { grid-column: span 2; grid-row: span 2; } }
 .b-poster--most { display: flex; flex-direction: column; align-items: center; padding: var(--sp-6) var(--sp-5) var(--sp-4); }
 .b-poster__kicker { margin-top: var(--sp-4); font-family: var(--font-data); font-size: var(--fs-data); line-height: 1.3; color: var(--tc-red); }
-.b-poster--most .b-poster__img--full { width: min(38%, 9.5rem); margin-top: var(--sp-3); }
-@media (max-width: 639.98px) { .b-poster--most .b-poster__img--full { width: 6.5rem; } }
-.b-poster__img--full img { aspect-ratio: 1 / 2; object-fit: contain; object-position: center bottom; background: var(--paper-2); }
 .b-poster--most .b-poster__name { margin-top: var(--sp-3); font-size: clamp(var(--fs-lg), 12cqi, var(--fs-2xl)); }
 .b-poster__aliases { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--sp-3); margin-top: var(--sp-2); font-weight: 600; font-size: var(--fs-lg); line-height: 1.3; color: var(--tc-red); }
 .b-poster--most .b-poster__charge { margin-top: var(--sp-1); font-size: var(--fs-md); }

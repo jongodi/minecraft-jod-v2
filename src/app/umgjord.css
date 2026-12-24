@@ -53,16 +53,22 @@
 .u .b-page__head > div { display: grid; gap: 0.75rem; }
 .u .t-side__title { font-size: 1.5rem; line-height: 2rem; color: #fff; }
 
-/* ── the roll call (RollCall.tsx): the same posters as in the room in the
-      rock, on the stone itself: the face in one ink, then what is said ── */
-.u .b-rollcall { padding: 0; background: none; box-shadow: none; gap: 2rem; align-items: start; }
+/* ── the roll call (RollCall.tsx): every head on its plaque on the stone, as in
+      the room in the rock, and under it, half behind it, the board that says
+      whose it is ── */
+.u .b-rollcall { padding: 0; background: none; box-shadow: none; gap: 2.5rem 2rem; align-items: start; }
 .u .b-rollcall::before, .u .b-rollcall::after, .u .b-rollcall > .b-hang.is-in::before { content: none; }
 .u .b-rollcall > .b-hang:nth-child(even) { margin-top: 1.25rem; }
-.u .b-rollcall .b-poster { display: block; justify-items: normal; padding: 1rem 1rem 1.25rem; text-align: left; background: #e0c792 url('/sneid/rum/skinn.webp') 0 0 / 512px; color: #35240f; box-shadow: inset 0 0 22px rgb(120 78 26 / 0.42), inset 0 1px 0 rgb(255 255 255 / 0.4), 0 1px 1px rgb(0 0 0 / 0.35), 0 4px 6px rgb(0 0 0 / 0.32), 0 14px 22px -6px rgb(0 0 0 / 0.5); --ink-soft: #35240f; --ink-faint: #664718; --tc-red: #7a1f10; }
-.u .b-rollcall .b-poster__img { width: 100%; margin: 0 0 1rem; padding: 0; background: none; box-shadow: none; mix-blend-mode: multiply; } .u .b-rollcall .b-poster__img img { filter: sepia(0.85) contrast(1.1) brightness(0.96); background: none; }
-.u .b-rollcall .b-poster__name { margin: 0; font-size: 1.5rem; line-height: 2rem; white-space: normal; overflow-wrap: anywhere; } .u .b-rollcall .b-poster__name em { float: right; font-style: normal; font-size: 1rem; color: #2f6b22; }
-.u .b-rollcall :is(.b-poster__alias, .b-poster__place, .b-poster__charge, .b-poster__note, .b-poster__seen, .b-poster__meta, .b-poster__reward) { font-size: 1rem; line-height: 1.375rem; font-weight: 400; letter-spacing: 0; text-transform: none; text-wrap: wrap; }
+.u .b-rollcall .b-poster { --haus: 11rem; --undir-haus: 3rem; display: grid; justify-items: center; padding: 0; text-align: left; background: none; box-shadow: none; }
+.u .b-rollcall .b-poster__img { position: relative; z-index: 1; width: var(--haus); margin: 0 0 calc(var(--undir-haus) * -1); padding: 0; background: none; box-shadow: none; }
+.u .b-rollcall .b-poster__img img { display: block; width: 100%; height: auto; aspect-ratio: 34 / 39; object-fit: contain; background: url('/sneid/rum/platti.webp') 0 0 / 100% 100% no-repeat; image-rendering: auto; filter: drop-shadow(0 3px 2px rgb(0 0 0 / 0.4)) drop-shadow(0 12px 12px rgb(0 0 0 / 0.42)); }
+.u .b-poster__skilti { box-sizing: border-box; width: 100%; container-type: inline-size; padding: calc(var(--undir-haus) + 0.75rem) 1rem 0.875rem; background: #5c422a url('/sneid/efni/fjol-spruce.webp') 0 0 / 512px 384px; color: #f6ead2; text-shadow: 2px 2px 0 rgb(24 12 4 / 0.7);
+  box-shadow: inset 0 2px 0 rgb(255 226 178 / 0.24), inset 0 -3px 0 rgb(0 0 0 / 0.34), inset 2px 0 0 rgb(255 226 178 / 0.08), inset -2px 0 0 rgb(0 0 0 / 0.2), 0 1px 1px rgb(0 0 0 / 0.35), 0 4px 6px rgb(0 0 0 / 0.32), 0 14px 22px -6px rgb(0 0 0 / 0.5); --ink: #fff; --ink-soft: #f6ead2; --ink-faint: #d9c4a0; --tc-red: #ffd76a; --lantern-ink: #ffd76a; }
+.u .b-rollcall .b-poster__name { margin: 0; color: #fff; font-size: 1.5rem; line-height: 2rem; white-space: normal; overflow-wrap: anywhere; } .u .b-rollcall .b-poster__name em { float: right; font-style: normal; font-size: 1rem; color: #a6ff8a; }
+.u .b-rollcall :is(.b-poster__alias, .b-poster__place, .b-poster__charge, .b-poster__note, .b-poster__seen, .b-poster__meta, .b-poster__val) { font-size: 1rem; line-height: 1.375rem; font-weight: 400; letter-spacing: 0; text-transform: none; text-wrap: wrap; }
 .u .b-rollcall :is(.b-poster__alias, .b-poster__place, .b-poster__charge) { display: block; margin: 0; } .u .b-rollcall .b-poster__held { justify-items: start; } .u .b-rollcall :is(.b-poster__bounty, .b-poster__aliases) { display: flex; justify-content: flex-start; margin: 0; } .u .b-rollcall :is(.b-poster__note, .b-poster__seen) { margin-top: 0.75rem; } .u .b-rollcall .b-poster__meta { margin-top: 0; }
-.u .b-rollcall .b-poster--most { padding: 1.25rem 1.5rem 1.75rem; } .u .b-rollcall .b-poster--most .b-poster__img--full { width: 45%; float: left; margin: 0 1.5rem 0.5rem 0; } .u .b-rollcall .b-poster--most .b-poster__name { font-size: 2rem; line-height: 2.5rem; } .u .b-rollcall .b-poster__kicker { margin: 0; letter-spacing: 0; text-transform: none; font-size: 1rem; display: block; } .u .b-rollcall .b-poster__ledger { width: auto; clear: both; border-top: 0; }
-@media (max-width: 639.98px) { .u .b-rollcall { gap: 1.25rem 1rem; } .u .b-rollcall > .b-hang:nth-child(even) { margin-top: 0; } .u .b-rollcall .b-poster--crew:not(.b-poster--most) { padding: 0.75rem 0.75rem 1.125rem; } .u .b-rollcall .b-poster--crew:not(.b-poster--most) .b-poster__name { font-size: 1rem; line-height: 1.375rem; } }
-@media (hover: hover) { .u .b-rollcall .b-poster:hover .b-poster__name { color: #7a1f10; } }
+.u .b-rollcall .b-poster__val { color: #fff; } .u .b-rollcall .b-poster__kicker { margin: 0; letter-spacing: 0; text-transform: none; font-size: 1rem; line-height: 1.375rem; display: block; }
+/* the hardest head of them all: the plaque stands beside its board where there is room, and over it on a phone */
+.u .b-rollcall .b-poster--most { --haus: 17rem; --undir-haus: 4.5rem; } .u .b-rollcall .b-poster--most .b-poster__skilti { padding-inline: 1.5rem; padding-bottom: 1.25rem; } .u .b-rollcall .b-poster--most .b-poster__name { font-size: 2rem; line-height: 2.5rem; } .u .b-rollcall .b-poster__ledger { width: auto; margin-top: 0.75rem; padding-top: 0.5rem; }
+@media (max-width: 639.98px) { .u .b-rollcall { gap: 1.75rem 1rem; } .u .b-rollcall > .b-hang:nth-child(even) { margin-top: 0; } .u .b-rollcall .b-poster--crew:not(.b-poster--most) { --haus: min(100%, 9rem); --undir-haus: 2.25rem; } .u .b-rollcall .b-poster--crew:not(.b-poster--most) .b-poster__skilti { padding-inline: 0.75rem; } .u .b-rollcall .b-poster--crew:not(.b-poster--most) .b-poster__name { font-size: 1rem; line-height: 1.375rem; } .u .b-rollcall .b-poster--most { --haus: 13rem; --undir-haus: 3.25rem; } }
+@media (hover: hover) { .u .b-rollcall .b-poster:hover .b-poster__name { color: #ffd76a; } }

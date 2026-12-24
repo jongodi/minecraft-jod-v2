@@ -207,7 +207,7 @@ export async function crewUuids(): Promise<Record<string, string>> {
   return map;
 }
 
-/** The charges not in the stats files: the quickest hit in Einvígi, posted
+/** The charges not in the stats files: the quickest hit at the range (Taka mið), posted
     from each member's wall; the play nights someone said they would come to
     and didn't (src/lib/play-night.ts); and the advancements each was first
     of the crew to, from the daily copy (src/lib/advancements.ts). */

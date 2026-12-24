@@ -20,7 +20,7 @@ export default function Meira({ inside, planned, facts, onPortal, onClose }: { i
         <h2><span>{SITE_NAME.slice(0, 3)}</span>{SITE_NAME.slice(3)}</h2>
         <Upphropun inside={inside} planned={planned} facts={facts} />
         <button ref={close} type="button" className="sn-hnappur" onClick={onClose}>Aftur í heiminn</button>
-        <button type="button" className="sn-hnappur" onClick={onPortal}>Fljúga um heiminn í 3D</button>
+        <button type="button" className="sn-hnappur" onClick={onPortal}>Ganga inn í heiminn</button>
         {me ? <Link href={`/crew/${me}`} className="sn-hnappur">Veggurinn minn</Link> : <Link href="/crew" className="sn-hnappur">{me === null ? 'Skrá mig inn' : 'Veggirnir'}</Link>}
         <button type="button" className="sn-hnappur" onClick={() => { onClose(); window.dispatchEvent(new Event('jod:chat')); }}>Spjallið</button>
         <AmbienceToggle className="sn-hnappur" />

@@ -47,7 +47,7 @@ export default function Call({ username, entryId, bounty, me, isOwner, onChange 
       <p className="b-poster__mast w-call__mast">Óskast</p>
       <p className="w-call__reward"><span className="b-poster__reward">Verðlaun</span> <span className="w-call__pay">{bounty.reward}</span></p>
       <p className="w-call__state" aria-live="polite">
-        {state === 'open' && 'Enginn kominn á slóðina enn.'}
+        {state === 'open' && 'Enginn kominn í málið enn.'}
         {state === 'taken' && <><Link href={`/crew/${bounty.takenBy}`} className="w-call__who"><PlayerHead name={bounty.takenBy!} size={16} alt="" />{bounty.takenBy}</Link> tók þetta að sér.</>}
         {state === 'done' && (bounty.takenBy
           ? <><Link href={`/crew/${bounty.takenBy}`} className="w-call__who"><PlayerHead name={bounty.takenBy} size={16} alt="" />{bounty.takenBy}</Link> sótti verðlaunin.</>

@@ -69,38 +69,52 @@
 .sn-midi--einn { width: fit-content; } .sn-midi--einn button { text-decoration: underline; text-underline-offset: 0.25em; padding: 0.5rem; margin: -0.5rem; }
 .sn-tafla__eldra { margin-top: 0.5rem !important; }
 
-/* ── Eftirlýst: the crew, and the posters on the stone ─────────────────── */
-.sn-hausar { display: flex; flex-wrap: wrap; gap: 1.25rem clamp(0.75rem, 1.7vw, 2rem); margin-bottom: 2rem !important; }
+/* ── Harðhausar: the crew, and the heads on their plaques ─────────────────── */
+.sn-hausar { display: flex; flex-wrap: wrap; gap: 1.25rem clamp(0.75rem, 1.7vw, 2rem); margin-bottom: 1.25rem !important; }
 .sn-hausar a { display: grid; justify-items: center; gap: 0.625rem; text-shadow: 2px 2px 0 #18181b, 0 0 6px #18181b, 0 0 12px rgb(24 24 27 / 0.8); line-height: 1.25rem; } .sn-hausar img { width: 64px; height: 64px; box-shadow: var(--skuggi); }
 .sn-hausar em { color: #7dff6a; margin-top: -0.5rem; } .sn-hausar .is-inni span { color: #7dff6a; }
 @media (hover: hover) { .sn-hausar a:hover span { color: var(--gult); } }
-.sn-spjold { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.75rem), 1fr)); gap: 2rem; align-items: start; }
-/* a poster is as tall as what is written on it: the face on one side, the number and the charge on the other, and the
-   runners-up under them. Nothing on it is placed over anything else, so it holds the longest name and number there is. */
-.sn-eftirlystur { --andlit: 6rem; position: relative; background: var(--skinn); color: #35240f; box-shadow: inset 0 0 22px rgb(120 78 26 / 0.42), inset 0 1px 0 rgb(255 255 255 / 0.4), var(--skuggi); }
-.sn-eftirlystur a { display: grid; grid-template-columns: var(--andlit) minmax(0, 1fr); gap: 0.875rem; padding: 1rem 1rem 0.5rem; }
-.sn-eftirlystur img { width: var(--andlit); height: var(--andlit); filter: sepia(0.85) contrast(1.1) brightness(0.96); mix-blend-mode: multiply; }
-.sn-eftirlystur div { display: grid; align-content: start; line-height: 1.375rem; }
-.sn-eftirlystur strong { font-size: 2rem; line-height: 2.25rem; margin-bottom: 0.125rem; } .sn-eftirlystur strong small { font-size: 1rem; line-height: 1; } .sn-eftirlystur :is(strong, .sn-eftirlystur__nafn) > span { display: inline-block; max-width: 100%; }
-.sn-eftirlystur strong > span:not(:last-child) { margin-right: 0.5rem; }
-.sn-eftirlystur__nafn { color: #7a1f10; overflow-wrap: anywhere; }
-.sn-eftirlystur > p { display: grid; padding: 0 1rem 0.875rem; color: #664718; line-height: 1.375rem; }
-.sn-eftirlystur > p > span { display: flex; flex-wrap: wrap; column-gap: 0.75rem; } .sn-eftirlystur > p i { margin-left: auto; color: #35240f; white-space: nowrap; }
-@media (hover: hover) { .sn-eftirlystur a:hover strong { color: #7a1f10; } }
-/* where two fit side by side, the first of them hangs large, with everything on it beside the face */
+/* a lower wall: the crew stands closer, so two plaques hang beside the big one and not one over bare stone */
+@media (min-width: 64rem) and (max-height: 60rem) { .sn-hausar { margin-bottom: 0.875rem !important; } .sn-hausar a { gap: 0.5rem; } .sn-hausar img { width: 56px; height: 56px; } }
+.sn-spjold { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1rem 1.75rem; align-items: start; }
+/* a head on its plaque (/api/felagi/<name>/haus), and beside it, half behind it, the board that says whose it is and for
+   what. The board is as tall as what is written on it and never less than most of the plaque, and nothing on it is placed
+   over anything else, so it holds the longest name and number there is. */
+.sn-hardhaus { --haus: 7.5rem; --undir-haus: calc(var(--haus) * 0.26); position: relative; box-sizing: border-box; min-height: calc(var(--haus) * 1.147); margin-left: calc(var(--haus) - var(--undir-haus)); padding: 0.875rem 1rem 0.75rem calc(var(--undir-haus) + 0.875rem); align-content: center;
+  background: #5c422a url('/sneid/efni/fjol-spruce.webp') 0 0 / 512px 384px; color: #f6ead2; box-shadow: inset 0 2px 0 rgb(255 226 178 / 0.24), inset 0 -3px 0 rgb(0 0 0 / 0.34), inset -2px 0 0 rgb(0 0 0 / 0.2), var(--skuggi); text-shadow: 2px 2px 0 rgb(24 12 4 / 0.7); }
+.sn-hardhaus a { display: grid; justify-items: start; line-height: 1.375rem; }
+.sn-hardhaus img { position: absolute; left: calc(var(--undir-haus) - var(--haus)); top: 50%; width: var(--haus); height: auto; aspect-ratio: 34 / 39; object-fit: contain; translate: 0 -50%; image-rendering: auto; background: url('/sneid/rum/platti.webp') 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 3px 2px rgb(0 0 0 / 0.4)) drop-shadow(0 12px 12px rgb(0 0 0 / 0.42)); }
+.sn-hardhaus strong { color: #fff; font-size: 2rem; line-height: 2.25rem; margin-bottom: 0.125rem; } .sn-hardhaus strong small { font-size: 1rem; line-height: 1; } .sn-hardhaus :is(strong, .sn-hardhaus__nafn) > span { display: inline-block; max-width: 100%; }
+.sn-hardhaus strong > span:not(:last-child) { margin-right: 0.5rem; }
+.sn-hardhaus__nafn { color: #ffd76a; overflow-wrap: anywhere; }
+.sn-hardhaus > p { display: grid; margin-top: 0.5rem; color: #d9c4a0; line-height: 1.375rem; }
+.sn-hardhaus > p > span { display: flex; flex-wrap: wrap; column-gap: 0.75rem; } .sn-hardhaus > p i { margin-left: auto; color: #f6ead2; white-space: nowrap; }
+@media (hover: hover) { .sn-hardhaus a:hover strong { color: var(--gult); } }
+/* where two fit side by side, the first of them hangs large */
 .sn-rum--eftirlyst .sn-rum__innihald { container-type: inline-size; }
-@container (min-width: 37.5rem) {
-  .sn-eftirlystur:first-child { --andlit: 11rem; grid-column: span 2; box-sizing: border-box; min-height: calc(var(--andlit) + 2.5rem); padding: 1.25rem 1.25rem 0.875rem calc(var(--andlit) + 2.75rem); }
-  .sn-eftirlystur:first-child a { display: block; padding: 0 0 0.75rem; } .sn-eftirlystur:first-child img { position: absolute; left: 1.25rem; top: 1.25rem; } .sn-eftirlystur:first-child > p { padding: 0; max-width: 22rem; }
-  .sn-eftirlystur:first-child strong { font-size: 3rem; line-height: 3.25rem; } .sn-eftirlystur:first-child strong small { font-size: 1.5rem; } .sn-eftirlystur:first-child :is(.sn-eftirlystur__nafn, b) { font-size: 1.5rem; line-height: 1.75rem; }
-  .sn-eftirlystur:nth-child(even) { margin-top: 0.75rem; }
+/* on a phone the plaque is a little smaller, so that a name and its number stay on one line */
+@container (max-width: 26rem) { .sn-hardhaus { --haus: 6rem; padding: 0.75rem 0.75rem 0.625rem calc(var(--undir-haus) + 0.625rem); } }
+@container (min-width: 41rem) {
+  .sn-hardhaus:first-child { --haus: 15rem; grid-column: span 2; padding-block: 1.25rem; }
+  .sn-hardhaus:first-child > p { max-width: 22rem; margin-top: 0.75rem; }
+  .sn-hardhaus:first-child strong { font-size: 3rem; line-height: 3.25rem; } .sn-hardhaus:first-child strong small { font-size: 1.5rem; } .sn-hardhaus:first-child :is(.sn-hardhaus__nafn, b) { font-size: 1.5rem; line-height: 1.75rem; }
 }
-/* room for one row and not for two: they hang on end, and the faces take what height the wall has left */
-@media (min-width: 1200px) and (min-height: 840px) and (max-height: 1120px) {
-  .sn-spjold { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .sn-eftirlystur { --andlit: clamp(8rem, 6.88 * var(--k) - 25.5rem, 16rem); }
-  .sn-eftirlystur a { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; } .sn-eftirlystur > p { padding-top: 0.25rem; }
-  .sn-eftirlystur:first-child { --andlit: calc(3.4 * var(--k)); display: flex; flex-direction: column; } .sn-eftirlystur:first-child a { text-align: left; } .sn-eftirlystur:first-child > p { width: 100%; margin-top: auto; }
+/* and where there are three, two of the others hang beside it, one over the other */
+@container (min-width: 63.5rem) { .sn-hardhaus:first-child { --haus: 18.5rem; grid-row: span 2; } }
+/* on a narrower wall the big one gives those two some of its wood, so that a name and its number stay on one line on them too */
+@media (min-height: 56.01rem) { @container (min-width: 63.5rem) and (max-width: 75rem) {
+  .sn-spjold:has(> .sn-hardhaus) { grid-template-columns: repeat(12, 1fr); column-gap: 1.25rem; } .sn-hardhaus { grid-column: span 4; --haus: 6.5rem; }
+  .sn-hardhaus:first-child { --haus: 16rem; grid-column: span 7; } .sn-hardhaus:is(:nth-child(2), :nth-child(3)) { grid-column: span 5; --haus: 7.5rem; }
+} }
+/* and where the wall is too low for two, one hangs beside it and the rest go in pairs */
+@media (max-height: 56rem) { @container (min-width: 63.5rem) {
+  .sn-spjold:has(> .sn-hardhaus) { grid-template-columns: repeat(12, 1fr); column-gap: 1.25rem; } .sn-hardhaus { grid-column: span 6; }
+  .sn-hardhaus:first-child { --haus: 16rem; grid-column: span 7; grid-row: auto; } .sn-hardhaus:nth-child(2) { grid-column: span 5; }
+} }
+/* a laptop's window: the whole crew in one row, and the first plaque under it */
+@media (min-width: 64rem) and (max-height: 46rem) {
+  .sn-hausar { flex-wrap: nowrap; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.625rem !important; } .sn-hausar a { gap: 0.25rem; } .sn-hausar img { width: 40px; height: 40px; } .sn-hausar em { margin-top: -0.25rem; }
+  @container (min-width: 41rem) { .sn-hardhaus:first-child { --haus: 12rem; padding-block: 0.75rem; } .sn-hardhaus:first-child > p { margin-top: 0.375rem; } }
 }
 
 /* ── Spilakvöld: the cave, lit by the fire on its floor ────────────────── */
@@ -165,7 +179,7 @@
 .sn-staerri > img { width: 100%; height: 100%; object-fit: contain; animation: sn-lina 0.2s linear; }
 .sn-staerri__fotur { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 2rem; padding: 1rem 1.5rem calc(1rem + var(--safe-bottom)); } .sn-staerri__fotur p :is(b, span) { display: block; } .sn-staerri__fotur p b { font-size: 1.5rem; line-height: 2rem; } .sn-staerri__fotur p span { color: #c8c8d4; }
 
-/* ── Einvígi: the range ────────────────────────────────────────────────── */
+/* ── Taka mið: the range ────────────────────────────────────────────────── */
 .sn-rum.sn-rum--einvigi .sn-rum__innihald { position: absolute; inset: 0; width: 100%; padding: var(--undir) 0 var(--golf); display: flex; }
 .sn-einvigi { position: relative; flex: 1; display: flex; flex-direction: column; }
 .sn .sn-einvigi__vollur { position: relative; flex: 1; overflow: hidden; touch-action: none; cursor: crosshair; user-select: none; outline-offset: -8px !important; }

@@ -28,8 +28,8 @@ export function visar(key: string, s: Stadsetning): boolean {
 }
 
 export function rankOf(ms: number): string {
-  if (ms < 450) return 'Sýslumaður';
-  if (ms < 600) return 'Aðstoðarsýslumaður';
-  if (ms < 850) return 'Kúreki';
-  return 'Nýliði';
+  if (ms < 450) return 'Dreki';
+  if (ms < 600) return 'Úlfur';
+  if (ms < 850) return 'Kind';
+  return 'Kjúklingur';
 }

@@ -43,7 +43,7 @@ Two cuts: `breid`, 366 by 286 blocks, and `mjo`, 172 by 156, for a screen on its
 
 **Shape.** No radius. The world is lit as a thing is lit, so what hangs in it throws a soft shadow. What belongs to the screen (the buttons, the strips of words, the tooltip, the chest window) is the game's own and stays hard, a drawn pixel at a time.
 
-**Motion.** Into a room 560 ms, the room open at 400; to a place 900 ms; home 700. Between rooms the next slides in from where it lies in the block. The fire burns in four of the game's own frames, drawn in the light of the room. The lava takes a step twelve times a second, slowly, as that much of it would, and stands still when it is not seen. Under `prefers-reduced-motion` every journey is a cut.
+**Motion.** Into a room 560 ms, the room open at 400; to a place 900 ms; home 700. Between rooms the next slides in from where it lies in the block. The fire burns in four of the game's own frames, drawn in the light of the room. The lava takes a step twelve times a second, slowly, as that much of it would, and stands still when it is not seen. Through the portal 1.05 s to the swirl, a third of a second in it at the least, 0.8 s out of it on to the grass; back 0.4 and 0.95. Under `prefers-reduced-motion` every journey is a cut, and the portal one short fade.
 
 ## Parts
 
@@ -52,7 +52,7 @@ The parts are the game's own, each used for what the game uses it for. A thing t
 | Part | In the game | Here |
 |---|---|---|
 | Stone button | Every menu | The only button there is |
-| Portal | A portal | The way to the 3D map; it swirls until there is somewhere to fly |
+| Portal | A portal | The way to the 3D map, and back; it swirls until the other side is there |
 | Tooltip, dark purple | Over an item | By the pointer over a door, with what is new inside; beside the chest |
 | Lines on dark strips | F3 | A place: its name, who built it, XYZ |
 | Darkened world and a column of buttons | The pause menu | Meira, with the yellow splash under the name |
@@ -63,9 +63,9 @@ The parts are the game's own, each used for what the game uses it for. A thing t
 
 **The names of places.** With a mouse the town is left in peace: a name comes up over the building the pointer is on. Close up, and on a touch screen, they are all there. A building can be pressed itself.
 
-**The rooms.** Stood in, not looked at. The six in the rock are built of real blocks (`herbergi.py`), and going into one is going into a real room (`opin.py`): one looks in under a beam that bears its name, at a wall, over a floor with what belongs there. The picture is laid down twice, behind what hangs on the wall and, cut to what stands before the wall, in front of it. So the visitor goes down along the wall while the room stands still, a poster goes in behind the barrel and comes out from under the beam. As a room is come into, nothing on its wall is cut in the middle of a word: what would be is hung lower (`hengja.ts`), so either all of a paper is read or only its top is seen. No two are laid out alike. Taflan: notes on oak, the newest large. Eftirlýst: posters that are mostly a face, in one ink, and a number, the unit small beside it. A poster is as tall as its words, nothing on it is placed over anything else, and it hangs on end where the wall has room for one row, lying down where it has room for more. Spilakvöld: the cave and its fire, and round it whoever is coming to the next night, or is in the game now, in their own skins with their names over them. Á hillunni: a storeroom full of chests, and one of them open, with an item in it for every datapack, drawn like the game's. Myndir: a gallery, its pictures in frames of dark oak with a gilt edge, one of them large. Einvígi: the range. The target hangs somewhere new each time and has to be hit; the arrow stays in the wall where it struck, so a miss is seen for what it was.
+**The rooms.** Stood in, not looked at. The six in the rock are built of real blocks (`herbergi.py`), and going into one is going into a real room (`opin.py`): one looks in under a beam that bears its name, at a wall, over a floor with what belongs there. The picture is laid down twice, behind what hangs on the wall and, cut to what stands before the wall, in front of it. So the visitor goes down along the wall while the room stands still, a poster goes in behind the barrel and comes out from under the beam. As a room is come into, nothing on its wall is cut in the middle of a word: what would be is hung lower (`hengja.ts`), so either all of a paper is read or only its top is seen. No two are laid out alike. Taflan: notes on oak, the newest large. Harðhausar: the crew's own heads on plaques, as the game hangs a head on a wall, one for every record, built out of their skins and lit from the side. Beside each, half behind the plaque, a board of spruce with the number large, the name and what they are called for it. A board is as tall as its words and nothing on it is placed over anything else. The room has a smithy at its end, where the next plaque is made. Spilakvöld: the cave and its fire, and round it whoever is coming to the next night, or is in the game now, in their own skins with their names over them. Á hillunni: a storeroom full of chests, and one of them open, with an item in it for every datapack, drawn like the game's. Myndir: a gallery, its pictures in frames of dark oak with a gilt edge, one of them large. Taka mið: the range. The target hangs somewhere new each time and has to be hit; the arrow stays in the wall where it struck, so a miss is seen for what it was.
 
-**The flight.** A film, sixty frames a second, from high over the land to the very view the 3D map opens on. It is under way as the portal lets go and slows down to a stand. The film's last picture, the still under it and the map's first view are the same view, so the hand-over is a change of nothing. Nothing that loads may be seen loading, and nothing that moves may be drawn by the page's own thread. What it lands in is the same site: the viewer's tools are stone, its names are written as on the front page, and nothing frames or darkens the view (`public/bluemap-jod/jod.css`).
+**Through the portal.** The visitor hangs over the town already, so there is nowhere to fly: the 3D map is what is on the other side of a door. The page walks up to the portal in the block's west face as it walks up to a room, the swirl in the frame is all there is, and it opens on a courtyard, with the visitor a step in front of the portal that stands there in the real world. It is the same hour on both sides: the map's own tiles are lit by the block's sun, sky, lamps and tone (`public/bluemap-jod/ljos.js`), under the game's square clouds, so nothing changes but the place. What loads, loads behind the swirl, and the swirl never stands still. The whole journey is reckoned beforehand and handed to the browser as one run (`src/effects/gegnum.ts`), and the swirl is drawn in a thread of its own (`src/effects/ida.ts`): nothing that moves here may wait for the page. The way out is the same way back. The viewer's tools are stone, its names are written as on the front page, and nothing frames or darkens the view (`public/bluemap-jod/jod.css`).
 
 **The Yule Lad.** Built of wool, eleven blocks tall, with a lantern (`jolasveinn.py`), and lit as the hour is. By the lighthouse, by the fire or on the front corner, by the day.
 
@@ -78,7 +78,7 @@ The parts are the game's own, each used for what the game uses it for. A thing t
 - **Front page, desktop.** Four things in the corners and nothing more: chat, who is in and Meira, the address, the hour.
 - **Front page, phone.** Who is in and Meira, the narrow block, the address, the six rooms, the hour. Chat is opened from Meira.
 - **Close up.** The same words, each on its strip, and a way back out.
-- **Taflan, the walls, a wall.** One has gone down over the edge: the town stands on the horizon in the light of the hour, grass on the edge before it, and the page scrolls down through the soil into the rock. The words over the town are white with a black edge, so they read on a roof as on the sky. The roll call hangs the same posters as the room.
+- **Taflan, the walls, a wall.** One has gone down over the edge: the town stands on the horizon in the light of the hour, grass on the edge before it, and the page scrolls down through the soil into the rock. The words over the town are white with a black edge, so they read on a roof as on the sky. The roll call hangs the same heads as the room, each with its board under it. On a member's own wall the plaque is nailed over the top of a sheet of hide, which carries what they wrote and their numbers.
 - **Back** always leads up to the world, however many rooms were looked in. Every room has a hash, every place an address (`/stadur/<id>`), and a night's address opens the night. One entry in the history for a visit underground and one for a look at the places (`skref` in `rum.ts`).
 
 ## What things are made of
@@ -88,20 +88,22 @@ Beside the block and the rooms, everything that hangs is drawn by the same rende
 | Material | For |
 |---|---|
 | Planks on a beam and chains, in the wood of the place it is about | What the crew pinned: a sign |
+| A shield of dark oak in a rim of stripped spruce | A member's head |
+| A board of spruce, half behind the shield | Whose head it is and what for |
 | Paper (`--bladid`), a red pin | Notices, what is wanted, what the site says to the one who is in, dialogs |
-| Hide (`--skinn`) | Wanted posters, in the room, in the roll call and on a wall |
+| Hide (`--skinn`) | The sheet under a member's own head, on their wall |
 | Stone | Buttons. The one that is chosen is pressed in, its words yellow |
 | The grey slot | What can be given: items under a sign, heads to press |
 
 Labels are written as words are: no capitals, no letters set apart.
 
-**Link cards.** A link in a chat shows the place it leads to, drawn from the site's own pictures with a slip, a poster or a sign laid on them (`src/lib/card.tsx`). The words are measured in the font's own widths, and every size is a multiple of eight.
+**Link cards.** A link in a chat shows the place it leads to, drawn from the site's own pictures with a slip, a head or a sign laid on them (`src/lib/card.tsx`). The words are measured in the font's own widths, and every size is a multiple of eight.
 
 **Letters.** A letter is written in the place it is about, and its picture is that place: the citizen's letter before the town by day, a key at sunset, the half hour before a night in the dark under tonight's moon, a fire and a night agreed on in the cave with the crew sat round it, a call from the board in the board's room, and a night called off in the same cave with nobody in it and the fire burnt out (`src/lib/mail-scene.tsx`). The crew are built in three dimensions out of their own skins and lit by what is there (`src/lib/figura.ts`), never a flat front view laid on. Under the picture is the rock, and on it hang what one of the crew said on a board of oak, the letter on paper or on spruce boards, the verse on a sign in chains, and the small print on a dark strip. What a mail app cannot do, it does without: no picture lies behind words where the app would turn the words' colour and leave the picture.
 
 ## Speed
 
-A phone's first load is 375 to 425 kB in all, by how sharp its screen is: one picture of the block (47 to 168 kB by the screen and the hour) and one of the sky (30 to 79 kB), 191 kB of script, 13 kB of styles and the font. The light that is most of the hour comes first and by itself; between two lights the other is fetched when the browser rests, and fades in. On a phone with two or three pixels to a point the sky is packed harder, as nobody can see it there. A plain computer screen gets 470 kB, a sharp one 790. The other two lights are fetched when the hour is touched, tiles when the view is near, a room when its door is approached (its picture is 50 to 140 kB), the moving lava when the browser rests (a mask of 9 to 13 kB, and about two hundredths of one core), the film of the flight (3.4 MB, 2.5 on a phone) when the portal is. Nothing heavy is imported by `Sneid.tsx`. On the board and the walls the ground, the rock and the town are named in the page's head, and a phone gets the 440 pixels of the ground it sees: the largest paint on a slow phone came from 2.4 s down to 1.0 s. `src/app/badlands.css` belongs to the board and the walls and must not reach the front page.
+A phone's first load is 375 to 425 kB in all, by how sharp its screen is: one picture of the block (47 to 168 kB by the screen and the hour) and one of the sky (30 to 79 kB), 193 kB of script, 13 kB of styles and the font. The light that is most of the hour comes first and by itself; between two lights the other is fetched when the browser rests, and fades in. On a phone with two or three pixels to a point the sky is packed harder, as nobody can see it there. A plain computer screen gets 470 kB, a sharp one 790. The other two lights are fetched when the hour is touched, tiles when the view is near, a room when its door is approached (its picture is 50 to 140 kB), the moving lava when the browser rests (a mask of 9 to 13 kB, and about two hundredths of one core), the 3D map (1.9 MB of viewer and the nine tiles nearest, 3 MB) and the sharper picture of the portal's cave when a pointer rests on the portal or a finger touches it. Nothing heavy is imported by `Sneid.tsx`. On the board and the walls the ground, the rock and the town are named in the page's head, and a phone gets the 440 pixels of the ground it sees: the largest paint on a slow phone came from 2.4 s down to 1.0 s. `src/app/badlands.css` belongs to the board and the walls and must not reach the front page.
 
 ## Never
 
@@ -111,7 +113,7 @@ A phone's first load is 375 to 425 kB in all, by how sharp its screen is: one pi
 - A second kind of button.
 - A sky that is a gradient or a flat colour with white patches on it, a cloud without a lit and a shaded side, or a picture of the sky that is drawn larger than it is. Rounded corners or glass. A glow round anything but lava, fire, lanterns and what else gives light in the game.
 - A drawing board's view of the block, with no near and far, or a block with sawn faces and sharp edges. It reads as made by a machine.
-- A flat figure, on the block, in a room, in a letter or on a poster. Whoever stands there is built and lit like it.
+- A flat figure or a flat face, on the block, in a room, in a letter or on a plaque. Whoever stands there is built and lit like it.
 - A pictogram in one or two inks where the game would show an item.
 - A place that is left in an earlier look because few see it: the map's tools, the letters and the admin panel are the site too.
 - A frame inside a frame. A room is a room, and only pictures have frames.
@@ -122,7 +124,10 @@ A phone's first load is 375 to 425 kB in all, by how sharp its screen is: one pi
 - A picture tiled over a wall, or a block drawn by hand beside the map's. It is seen at once which is which.
 - The map's tiles or its textures in the repo. They are read into `scripts/sneid/.vinna` when the block is drawn; what is kept is the pictures.
 - A block of one flat colour, or a tree, a flower or a post that is a cube.
-- A flight made of stills on a canvas. It waits for the page, and shows it.
+- A flight down to the town, or any film of it. The visitor is there already.
+- Anything that moves on the way through the portal and is drawn by the page's own thread. It waits for the map, and shows it.
+- A map in another light than the page it is come to from.
+- Words from another world than this one: sheriffs, outlaws, horses, posters of the wanted. A word comes from the game, the rock or the way friends talk.
 - How many friends there are. Write "vinahópurinn".
 
 ## Dómar
@@ -147,3 +152,5 @@ A phone's first load is 375 to 425 kB in all, by how sharp its screen is: one pi
 - 2026-12-24 | JOÐcraft | rejected | words that do not fit what they are on: the large poster's text over itself, the small ones cut at the ledge | "The descriptions and such must fit in each card/component"; holds for every tab and screen, with the crew's real numbers and names
 - 2026-12-24 | JOÐcraft | rejected | the clouds under the block: rendered small, blurred, stretched to twice their size, flat white on one flat blue | "the sky looks cheap"; they must be rendered as well as the town, and judged on a plain screen, where softness shows
 - 2026-12-24 | JOÐcraft | rejected | the fly-in from high over the town, and the words from the old western site | "were made for the old western site"; the visitor already hangs over the town in the front page's light, so a flight down to it goes nowhere
+- 2026-12-24 | JOÐcraft | approved | "Gegnum gáttina": up to the portal, through the game's swirl, out into the courtyard on Höfðasetur in the page's own hour | picked from four storyboards; it takes the place of the fly-in
+- 2026-12-24 | JOÐcraft | approved | the words "Harðhausar": Harðhausar, Taka mið, heads on plaques, Kjúklingur, Kind, Úlfur, Dreki, Beinagrindin, Hjálparinn, Járnþjarkinn | picked from three sets; they take the place of the western ones

@@ -451,13 +451,10 @@ export function useBackCloses(open: boolean, close: () => void): void {
     and the number keys are its own then: one press closes one layer. */
 export const modalOpen = () => document.querySelector('[aria-modal="true"]') !== null;
 
-/** Brings the world into view: landed, where the camera's flight down runs
-    (the world's scroll-margin-top in badlands.css). Smooth unless the visitor
+/** Brings the world into view. Smooth unless the visitor
     asked for less motion, asked of the browser at the moment of scrolling. */
 export function showWorld(smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches): void {
-  /* 'instant', not 'auto': auto takes the stylesheet's smooth scroll, so an
-     arrival meant to land at once (a room's link, a shared place) glided
-     down from the sunset and was cut short by the runway being laid */
+  /* 'instant', not 'auto': auto takes the stylesheet's smooth scroll */
   document.getElementById('heimur')?.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'instant' });
 }
 

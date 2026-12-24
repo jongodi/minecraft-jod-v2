@@ -4,7 +4,7 @@
 import os
 from PIL import Image
 P=os.path.dirname(os.path.abspath(__file__))+'/../../public/sneid/hlutir.png'
-C=dict(k='#2a1a10',o='#17171c',w='#c39a5e',W='#94693a',V='#5e3f22',s='#cfcfcf',S='#959595',T='#5f5f5f',U='#3c3c3e',g='#ffe06a',G='#d9a026',H='#8f5f12',r='#e2412f',R='#a3241a',Q='#64130e',e='#8dffb0',E='#22cf5c',F='#0c8038',y='#fff6dc',Y='#e2d3a4',a='#e79a2c',A='#a9661a',b='#5b8cf0',B='#2c55b4',N='#1a3170',l='#6cc24a',L='#3f8a2e',M='#255a1c',c='#f1f6f9',C='#aebbc6',D='#66737e',p='#f2ead2',q='#cdbf95',v='#ff7a1c',u='#ffb347',x='#b01d10')
+C=dict(k='#2a1a10',o='#17171c',w='#c39a5e',W='#94693a',V='#5e3f22',s='#cfcfcf',S='#959595',T='#5f5f5f',U='#3c3c3e',g='#ffe06a',G='#d9a026',H='#8f5f12',r='#e2412f',R='#a3241a',Q='#64130e',e='#8dffb0',E='#22cf5c',F='#0c8038',y='#fff6dc',Y='#e2d3a4',a='#e79a2c',A='#a9661a',b='#5b8cf0',B='#2c55b4',N='#1a3170',l='#6cc24a',L='#3f8a2e',M='#255a1c',c='#f1f6f9',C='#aebbc6',D='#66737e',p='#f2ead2',q='#cdbf95',v='#ff7a1c',u='#ffb347',x='#b01d10',i='#e2ab86',I='#b57a58',j='#4a2c18')
 ART={
 'krus':'''
 ................
@@ -261,6 +261,23 @@ kVvVVuVkSSSTSSUk
 ...kkVVkSSUkk...
 .....kkkUkk.....
 .......kk.......''',
+'hardhaus':'''
+.kkkkkkkkkkkkkk.
+.kwwwwwwwwwwwWk.
+.kwVVVVVVVVVVWk.
+.kwVjjjjjjjjVWk.
+.kwVjjjjjjjjVWk.
+.kwVjiiiiiijVWk.
+.kwViiiiiiiiVWk.
+.kwViyBiiyBiVWk.
+.kwViiiIIiiiVWk.
+.kWVIiiiiiiIVWk.
+.kkWVIIIIIIVWkk.
+..kkWVoooVVWkk..
+...kkWVVVVWkk...
+....kkWWWWkk....
+.....kkkkkk.....
+................''',
 }
 N=36
 if __name__=='__main__':

@@ -1,5 +1,5 @@
-# 8. The three small things on the site that are not blocks of the map: the portal's swirl in the flight, the
-# arrow that has struck, and the ladder in the strip at the foot.
+# 8. The two small things on the site that are not blocks of the map: the arrow that has struck, and the ladder in
+# the strip at the foot.
 import numpy as np
 import os, shutil
 HERE=os.path.dirname(os.path.abspath(__file__)); R=os.path.join(HERE,'../../')
@@ -10,13 +10,6 @@ def save(n,a,alpha=None):
     a=np.clip(a,0,255).astype(np.uint8)
     im=Image.fromarray(np.dstack([a,alpha]) if alpha is not None else a,'RGBA' if alpha is not None else 'RGB')
     im.save(OUT+n+'.webp',lossless=True,method=6,exact=False)
-# the portal, eight frames of a slow swirl
-fr=[]
-yy,xx=np.mgrid[0:32,0:32]
-for t in range(8):
-    p=t/8*2*np.pi; v=np.sin(xx/32*4*np.pi+2*np.sin(yy/32*2*np.pi+p))+np.sin((xx+yy)/32*2*np.pi-p)+.6*np.sin(yy/32*6*np.pi+p); v=(v+2.6)/5.2; q=np.floor(v*6)/5
-    fr.append(np.stack([70+120*q,16+80*q**2,150+90*q],-1))
-save('gatt',np.concatenate(fr,1))
 def sprite(n,rows,pal,w=16):
     a=np.zeros((len(rows),len(rows[0]),3)); al=np.zeros(a.shape[:2],np.uint8)
     for y,r in enumerate(rows):

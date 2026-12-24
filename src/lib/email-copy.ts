@@ -84,8 +84,8 @@ export const VERSES: Record<MailKind, string[]> = {
     'sést hans auða sæti.',
   ],
   soon: [
-    'Hneggja klárar, hefst nú kvöld,',
-    'hnakkinn skaltu taka.',
+    'Hamrar glymja, hefst nú kvöld,',
+    'hakann skaltu taka.',
     'Brýnum sverð og berum skjöld,',
     'bannað er að slaka.',
   ],
@@ -210,7 +210,7 @@ export function welcomeLetter({ name, username, url, expiresAt, uses, site, crew
         { icon: 'wall',   title: 'Veggurinn þinn',      text: 'Þinn eigin staður á vefnum. Hengdu upp skjáskot og montaðu þig af því sem þú byggðir.' },
         { icon: 'board',  title: 'Taflan',              text: 'Þar hangir allt sem gerist í JOÐ. Skrifaðu @nafn á miða og viðkomandi fær bréf.' },
         { icon: 'fire',   title: 'Bálin',               text: 'Svona ákveðum við spilakvöld: einhver kveikir bál og stingur upp á tímum, hin merkja við hvenær þau komast. Þjónninn sefur þess á milli, en hálftíma fyrir bál má vekja hann.' },
-        { icon: 'wanted', title: 'Eftirlýst',           text: 'Sá sem lofar að mæta en kemur ekki fær nafnbótina Svikarinn. Bara svo þú vitir það.' },
+        { icon: 'wanted', title: 'Harðhausar',          text: 'Sá sem lofar að mæta en kemur ekki fær nafnbótina Svikarinn. Bara svo þú vitir það.' },
       ],
     },
     verseIntro: 'Borgaravísan',
@@ -335,7 +335,7 @@ export function nightLetter(kind: NightNotice, night: Night, votes: Votes, reade
       ...base,
       subject: `Hálftími í bál: kl. ${clock(chosen.at)}`,
       preheader: 'Þú sagðist mæta. Þjónninn bíður.',
-      heading: `Söðlaðu hestinn, ${who(reader.username)}`,
+      heading: `Gríptu hakann, ${who(reader.username)}`,
       figures: figures([reader.username, ...others]),
       when: [dayTime(chosen.at)],
       lines: [
@@ -356,8 +356,8 @@ export function nightLetter(kind: NightNotice, night: Night, votes: Votes, reade
     when: chosen ? [dayTime(chosen.at)] : night.options.map(o => dayTime(o.at)),
     struck: true,
     lines: [chosen
-      ? `Ekkert verður af kvöldinu á ${lower(dayTime(chosen.at))}. Hvílum hestana, það kemur annað kvöld.`
-      : 'Ekkert verður af kvöldinu. Hvílum hestana, það kemur annað kvöld.'],
+      ? `Ekkert verður af kvöldinu á ${lower(dayTime(chosen.at))}. Leggjum frá okkur hakana, það kemur annað kvöld.`
+      : 'Ekkert verður af kvöldinu. Leggjum frá okkur hakana, það kemur annað kvöld.'],
     button: { label: 'Kveikja nýtt bál', url: `${site}/#hopur` },
   };
 }

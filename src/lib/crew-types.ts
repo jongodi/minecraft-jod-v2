@@ -47,7 +47,7 @@ export interface CrewReply {
 /** Óskast: something the poster wants, gathered or built, with a reward for
     whoever brings it. One of the crew takes it on; the poster says when it is
     done, and the one who took it is credited on the wanted board as
-    Hausaveiðarinn. Done with nobody on it, it is simply closed. */
+    Hjálparinn. Done with nobody on it, it is simply closed. */
 export interface CrewBounty {
   /** what the poster pays, as they wrote it ("10 smaragðar") */
   reward:  string;
@@ -117,7 +117,7 @@ export interface CrewProfile {
   coverPhotoId: string | null;
   /** the fastest draw of the older duel, where a press anywhere was a hit, in milliseconds; kept, but no longer shown */
   bestDrawMs:   number | null;
-  /** the quickest hit in Einvígi, in milliseconds; null or absent until posted */
+  /** the quickest hit at the range (Taka mið), in milliseconds; null or absent until posted */
   bestAimMs?:   number | null;
 }
 
@@ -318,7 +318,7 @@ export type BountyState = 'open' | 'taken' | 'done';
 export const bountyState = (b: CrewBounty): BountyState => (b.doneAt ? 'done' : b.takenBy ? 'taken' : 'open');
 
 /** How many calls each member has brought home: done, with them on it.
-    The charge the wanted board names Hausaveiðarinn. Keyed by username in lower case. */
+    The record whose holder is Hjálparinn. Keyed by username in lower case. */
 export function bountyCounts(walls: CrewProfile[]): Record<string, number> {
   const out: Record<string, number> = {};
   for (const w of walls) for (const e of w.entries) {

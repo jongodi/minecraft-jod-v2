@@ -306,9 +306,6 @@
 .b-chat__item { color: var(--chat-grey); }
 .b-chat__empty { cursor: default; color: var(--chat-grey); }
 .b-chat__close { margin-top: var(--sp-2); }
-/* Coming down (Flight.tsx), the post is pulled up out of the camera's way,
-   and set down in the town when it lands: the way into the live map stands
-   where the flight ends, and the pins under it can be reached while flying. */
 @media (max-width: 899.98px) {
   .b-chat { margin-bottom: var(--sp-1); }
 }

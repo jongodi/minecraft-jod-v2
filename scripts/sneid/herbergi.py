@@ -16,16 +16,45 @@ def papers():
             for y in range(6,h-2,3): d.line((3,y,3+int((w-7)*r.uniform(.5,1)),y),fill=(96,76,54))
         else: d.rectangle((3,5,w-4,h-6),fill=(120,168,210)); d.rectangle((3,h-10,w-4,h-6),fill=(86,130,66)); d.rectangle((w//2-3,h-14,w//2+3,h-9),fill=(130,92,54)); d.polygon([(w//2-5,h-14),(w//2,h-18),(w//2+5,h-14)],fill=(128,50,40))
         pic(f'mid{k}',im)
-    FC=[[0xFF,0xFF,0xC3,0x81,0xA5,0x81,0x99,0xC3],[0xFF,0xBD,0x81,0x81,0xA5,0x99,0xBD,0xFF],[0x7E,0xFF,0xFF,0xDB,0x81,0x99,0x81,0xC3],[0xFF,0xE7,0xC3,0x81,0xA5,0x81,0xA5,0x99]]
-    for k in range(4):
-        im=Image.new('RGB',(24,32),(226,200,146)); a=np.asarray(im).astype(int)+r.integers(-8,8,(32,24,1)); im=Image.fromarray(np.clip(a,0,255).astype(np.uint8)); d=ImageDraw.Draw(im); d.rectangle((3,2,20,4),fill=(116,40,26))
-        for y in range(8):
-            for x in range(8): d.rectangle((4+x*2,7+y*2,5+x*2,8+y*2),fill=(92,62,38) if FC[k][y]>>(7-x)&1 else (196,148,98))
-        for y,w in ((25,14),(28,9)): d.line((5,y,5+w,y),fill=(96,70,44))
-        d.rectangle((0,0,23,31),outline=(196,166,112)); pic(f'vegg{k}',im)
+    andlit()
     for k,n in enumerate(('waterfront','spawn-hill','mushroom-isle','the-castle')):
         im=Image.open(R+f'public/screenshots/{n}.webp').convert('RGB'); w,h=im.size; m=min(w/16,h/9); im=im.crop((int((w-16*m)/2),int((h-9*m)/2),int((w+16*m)/2),int((h+9*m)/2))).resize((160,90),Image.LANCZOS); pic(f'mynd{k}',im,204)
+    g=np.array([[(60,18,8),(150,48,10),(210,86,16),(236,120,24),(210,86,16),(236,132,30),(196,70,14),(150,48,10),(120,34,8),(50,16,8)],[(170,60,12),(240,130,30),(255,190,70),(255,214,110),(255,180,60),(255,210,100),(250,170,56),(255,196,80),(226,104,22),(140,44,10)],[(236,130,30),(255,206,96),(255,240,170),(255,226,130),(255,244,190),(255,222,120),(255,240,170),(255,230,140),(255,190,76),(230,110,26)]],np.uint8); own('glod',np.repeat(g,2,0)[1:],0,206)
     a=np.asarray(svid.Texels[svid.Tx[tid('nether_portal')]['off']:][:256]).reshape(16,16,4)[...,:3].astype(int); own('gatt',np.clip(a*[1.25,1.1,1.25]+[20,0,30],0,255),0,205)
+def andlit():
+    """eight heads of no one in particular, as a skin has them: front, both sides and top, eight pixels each way"""
+    hud=[(222,172,140),(198,140,106),(236,190,158),(146,98,70),(232,180,142),(176,122,90),(214,160,126),(240,198,168)]; har=[(74,48,28),(28,22,24),(196,150,72),(40,28,22),(150,70,36),(92,64,40),(122,122,126),(214,180,112)]; augu=[(62,92,170),(78,52,34),(56,120,96),(44,34,30),(70,130,110),(86,60,38),(60,84,150),(52,96,160)]
+    sid=[2,3,2,2,5,3,2,4]; skegg=[0,1,0,1,0,2,1,0]   # how far down the hair comes at the sides, and the beard
+    for n in range(8):
+        r=np.random.default_rng(40+n); H_,h_,e=np.array(hud[n]),np.array(har[n]),augu[n]; f=np.tile(H_,(8,8,1)).astype(float); f[:2]=h_; f[2,[0,7]]=h_; f[2:2+sid[n]-1,0]=h_; f[2:2+sid[n]-1,7]=h_
+        if n%3==1: f[2,1:4]=h_
+        for x,w in ((1,0),(2,1),(5,1),(6,0)): f[4,x]=e if w else (244,244,244)
+        f[5,3:5]=H_*.86; f[6,3:5]=H_*.66
+        if skegg[n]: f[7]=h_; f[6,[0,1,6,7]]=h_; f[5,[0,7]]=h_
+        if skegg[n]==2: f[6,2]=h_; f[6,5]=h_
+        l=np.tile(H_*.97,(8,8,1)).astype(float); l[:2]=h_; l[:,4:]=np.where(np.arange(8)[:,None,None]<2+sid[n],h_,H_*.94); l[2,2:4]=h_; l[4,3]=H_*.82   # the back of the head is on its right
+        if skegg[n]: l[6:,0:3]=h_
+        t=np.tile(h_,(8,8,1)).astype(float)
+        for q,a in dict(f=f,l=l,r=l[:,::-1],u=t).items(): own(f'haus{n}{q}',np.clip(a*(1+r.normal(0,.035,(8,8,1))),0,255).astype(np.uint8))
+def platti(b,i,j,k,s):
+    """the shield a head hangs on, 1.5 s wide and 1.75 s high, its lower left corner at i, j and its back at k"""
+    w,h=1.5,1.75
+    for t,g,z0,z1 in (('stripped_spruce_log',0.,.16,.0),('dark_oak_planks',.085,.24,.14)):
+        rows=[(.62,h-g,g),(.40,.62,g),(.24,.40,g+.12),(.11,.24,g+.28),(g*.9,.11,g+.47)]
+        for y0,y1,e in rows:
+            y0+=g*.55 if y0<.6 else 0; y1+=g*.55 if y1<.65 else 0
+            b.box((i+e*s,j+y0*s,k-z0*s),(i+(w-e)*s,j+y1*s,k-z1*s),t,'fudlr',col=(255,250,242) if t[0]=='s' else (255,246,236))
+def haus(b,i,j,k,s,n):
+    """a head on its shield, as the game hangs one on a wall"""
+    platti(b,i,j,k,s); x=i+.75*s-.5*s; y=j+.62*s; d=k-.24*s; T={q:f'haus{n%8}{q}' for q in 'flru'}|{'d':f'haus{n%8}l'}; b.box((x,y,d-s),(x+s,y+s,d),T,'fudlr',uv={q:(0,0,16,16) for q in 'fudlr'})
+def stedji(b,i,j,k):
+    """the game's anvil, its long side to the room"""
+    for (x0,z0,x1,z1,y0,y1) in ((2,2,14,14,0,4),(3,4,13,12,4,5),(4,6,12,10,5,10),(0,3,16,13,10,16)): b.box((i+x0/16,j+y0/16,k+z0/16),(i+x1/16,j+y1/16,k+z1/16),{'u':'anvil_top' if y1==16 else 'anvil','f':'anvil','s':'anvil'},'fulr',rot=0)
+def ofn(b,i,j,k,n=3,power=7):
+    """a furnace that is lit, and a chimney of stone up from it"""
+    b.box((i,j,k),(i+1,j+1,k+1),{'f':'furnace_front','u':'furnace_top','s':'furnace_side'},'fulr'); b.box((i+3/16,j+1/16,k-.006),(i+13/16,j+6/16,k-.002),'glod','f',uv={'f':(0,0,16,16)}); b.lamp(i+.5,j+.3,k-.62,power,(1,.45,.12),.16)
+    for q in range(1,n): b.box((i,j+q,k),(i+1,j+q+1,k+1),'cobblestone','flr')
+def hlutur(b,t,i,j,k,s=1.): b.box((i,j,k-.05),(i+s,j+s,k),t,'f',uv={'f':(0,0,16,16)})
 class Smidur:
     """builds in a frame; full: with what hangs on the walls, which the page itself hangs when the room is opened"""
     def __init__(b,s,f,full,seed=1): b.s=s; b.f=f; b.full=full; b.r=np.random.default_rng(seed); b.reg=None
@@ -113,18 +142,17 @@ def eftirlyst(b,w,h,d):
     b.shell(w,h,d,BRICK,[('deepslate_tiles',6),('cracked_deepslate_tiles',1)],[('dark_oak_planks',1)])
     b.box((0,0,d-.15),(w,.8,d),'polished_deepslate','fu')
     for i in np.linspace(0,w-.8,max(3,round(w/6)+1)): b.beam((i,h-.7,0),(i+.8,h,d)); b.beam((i,.0,d-.45),(i+.8,h,d),'stripped_dark_oak_log','stripped_dark_oak_log_top')
-    c=min(5.,w*.2) # the lock-up at the far end
-    for q in np.arange(w-c+.12,w-.1,.36): b.box((q-.05,0,d*.42),(q+.05,h-.7,d*.42+.1),'iron_block','flr',col=(120,122,130))
-    for y in (.5,h*.5,h-1.1): b.box((w-c,y,d*.42-.02),(w,y+.12,d*.42+.12),'iron_block','fud',col=(105,107,115))
-    b.box((w-c+.5,0,d-1.4),(w-.4,.55,d-.3),{'f':'spruce_planks','u':'white_wool','l':'spruce_planks'},'ful'); b.box((w-1.4,.55,d-1.35),(w-.45,.7,d-.35),'white_wool','ful'); b.model('cobweb',w-1.0,h-1,d-1.02)
-    # the sheriff's desk
-    b.box((.9,0,d-1.6),(1.2,.85,d-.4),'dark_oak_planks','flr'); b.box((3.3,0,d-1.6),(3.6,.85,d-.4),'dark_oak_planks','flr'); b.box((.7,.85,d-1.75),(3.8,1.02,d-.3),'spruce_planks','fulr'); b.stand(1.35,1.02,d-1.1,8); b.model('candle',2.9,1.02,d-1.4); hung_flat(b,'vegg0',2.0,1.03,d-1.45,.7,.9)
-    n=max(2,round(w/7)); 
-    for q in range(n): b.lantern((q+.5)*(w-c)/n,h-2.0 if h<6.5 else h-2.5,d*.40,0 if h<6.5 else 1,25)
-    b.lantern(w-c*.5,h-1.9,d*.75,0,9)
-    if b.full:
-        n=int((w-c-1.2)//3.1); s=(w-c-.8)/n; hh=min(3.4,h-2.7); ww=hh*.75
-        for q in range(n): hung(b,f'vegg{q%4}',.6+q*s+(s-ww)/2,1.45+(q%2)*.18,ww,hh,d-.02)
+    P=np.linspace(0,w-.8,max(3,round(w/6)+1)); x0=P[-2]+.8; c=w-x0 # the smithy, between the last two posts: „Harðhaus“ is what the game calls smelting iron
+    ofn(b,w-1.95,0,d-1.35,int(h)+1); b.box((w-2.95,0,d-1.35),(w-1.95,1,d-.35),{'f':'smithing_table_front','u':'smithing_table_top','s':'smithing_table_side'},'fulr'); stedji(b,x0+.35,0,d*.30)
+    hlutur(b,'item/iron_pickaxe_02',x0+.55,1.35,d-.03,1.3); hlutur(b,'item/iron_sword_1',x0+.55,2.85,d-.03,1.3)
+    # a bench where the next shield is made
+    b.box((.9,0,d-1.6),(1.2,.85,d-.4),'dark_oak_planks','flr'); b.box((3.3,0,d-1.6),(3.6,.85,d-.4),'dark_oak_planks','flr'); b.box((.7,.85,d-1.75),(3.8,1.02,d-.3),'spruce_planks','fulr'); b.stand(1.35,1.02,d-1.1,8); b.model('candle',2.9,1.02,d-1.4); b.box((1.9,1.02,d-1.5),(2.8,1.12,d-.7),'dark_oak_planks','fulr')
+    for q in range(len(P)-2): b.lantern((P[q]+P[q+1])/2+.4,h-2.0 if h<6.5 else h-2.5,d*.32,0 if h<6.5 else 1,25)
+    b.lantern(x0+c/2-.6,h-1.9,d*.32,0,12)
+    if b.full: # two heads to a bay, the middle of each a quarter of the way in from its posts
+        for q in range(len(P)-2):
+            u0,u1=P[q]+.8,P[q+1]; z=min((u1-u0-.45)/3.,(h-2.6)/1.75)
+            for i in (0,1): haus(b,u0+(u1-u0)*(.255+.49*i)-.75*z,1.5+.14*((q+i)%2),d,z,q*2+i)
 def hung_flat(b,t,i,j,k,w,h): b.box((i,j-.01,k),(i+w,j,k+h),t,'u',uv={'u':(0,0,16,16)})
 def hillan(b,w,h,d):
     b.shell(w,h,d,[('spruce_planks',1)],[('spruce_planks',1)],[('dark_oak_planks',1)]); n=max(1,round((w-1)/8)); seg=(w-.8)/n; rows=max(2,int((h-.9)//1.55)); gap=(h-.75)/rows; depth=1.0

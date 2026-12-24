@@ -207,7 +207,7 @@ export default memo(function Print({ username, entry, places, me, isOwner, cover
                         one lets the poster go back to the newest, pressing any other (that one included) chooses it */}
                     {onCover && (
                       <button type="button" className={`w-tool${shownCoverId === photo.id ? ' is-on' : ''}`} aria-pressed={shownCoverId === photo.id} onClick={() => onCover(coverPhotoId === photo.id ? null : photo.id)}>
-                        {shownCoverId === photo.id ? 'á plakatinu' : 'setja á plakatið'}
+                        {shownCoverId === photo.id ? 'á plattanum' : 'setja á plattann'}
                       </button>
                     )}
                     <button type="button" className="w-tool" onClick={() => setEdit(s => s && ({ ...s, photos: s.photos.filter(p => p.id !== photo.id) }))}>taka niður</button>

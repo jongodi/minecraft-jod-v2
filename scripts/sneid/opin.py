@@ -7,7 +7,7 @@ from berg import box, Fr, vn, hsh
 import herbergi as H
 H.WARM=np.array([1,.77,.52])
 from ljomi import ljomi, yfir
-from herbergi import Smidur, chest, shelfful, cave, HANG, STAND, hung, hung_flat
+from herbergi import Smidur, chest, shelfful, cave, HANG, STAND, hung, hung_flat, ofn, stedji, hlutur
 WARM=H.WARM; GLUGG=np.array([1,.86,.70])
 from PIL import Image
 # V blocks of the wall from top to bottom of the picture, of which `low` lie under the floor's edge and `high` over the beam's
@@ -63,16 +63,13 @@ def eftirlyst(b,c,wide):
     room(b,c,H.BRICK,[('deepslate_tiles',6),('cracked_deepslate_tiles',1)],[('dark_oak_planks',1)],skirt=('polished_deepslate','stripped_dark_oak_log')); fill(b,11,wide)
     if wide:
         for s in (-1,1): b.beam((s*9.0-.4,0,D-.62),(s*9.0+.4,c['V'],D),'stripped_dark_oak_log','stripped_dark_oak_log_top'); hang(b,s*8.6,2.6,6.3,20)
-        # the lock-up, far to the right
-        for q in np.arange(9.7,15,.36): b.box((q-.05,0,D-2.4),(q+.05,9,D-2.3),'iron_block','flr',col=(120,122,130))
-        for y in (.5,3.3,6.1): b.box((9.5,y,D-2.44),(15,y+.12,D-2.26),'iron_block','fud',col=(105,107,115))
-        b.box((10.4,0,D-1.4),(13.2,.55,D-.3),{'f':'spruce_planks','u':'white_wool','l':'spruce_planks'},'ful')
-        table(b,-8.1,D-2.5,3.0,1.4); b.stand(-7.7,1.02,D-1.8,9); hung_flat(b,'vegg0',-6.9,1.03,D-2.3,.6,.8); hung_flat(b,'vegg2',-6.1,1.03,D-2.15,.6,.8)
-        barrel(b,6.6,0,D-1.9); barrel(b,7.65,0,D-1.7); barrel(b,7.65,1,D-1.7); b.model('candle',6.6,1,D-1.9); b.lamp(7.1,1.6,D-1.4,4)
-        for i,k in ((-10.6,D-1.7),(-11.7,D-1.6),(-11.1,D-2.7)): b.box((i,0,k),(i+1,1,k+1),{'f':'hay_block_side','u':'hay_block_top','l':'hay_block_side','r':'hay_block_side'},'fulr')
+        # the smithy, and the bench where the next shield is made
+        b.box((7.0,0,D-1.9),(8.0,1,D-.9),{'f':'smithing_table_front','u':'smithing_table_top','s':'smithing_table_side'},'fulr'); ofn(b,8.05,0,D-1.75,1,7); stedji(b,5.55,0,D-2.5); crate(b,9.3,0,D-1.8); crate(b,9.45,1,D-1.7)
+        hlutur(b,'item/iron_pickaxe_02',10.2,3.4,D-.03,1.5); hlutur(b,'item/iron_sword_1',10.2,5.2,D-.03,1.5)
+        table(b,-8.1,D-2.5,3.0,1.4); b.stand(-7.7,1.02,D-1.8,9); b.box((-6.9,1.02,D-2.35),(-6.0,1.12,D-1.6),'dark_oak_planks','fulr'); b.model('candle',-6.05,1.02,D-1.95)
+        barrel(b,-10.9,0,D-1.7); barrel(b,-12.0,0,D-1.6); barrel(b,-11.4,1,D-1.6)
     else:
-        barrel(b,-3.0,0,D-1.7); b.model('candle',-3.0,1,D-1.7); b.lamp(-2.5,1.6,D-1.4,4)
-        for i,k in ((1.95,D-1.8),): b.box((i,0,k),(i+1,1,k+1),{'f':'hay_block_side','u':'hay_block_top','l':'hay_block_side','r':'hay_block_side'},'fulr')
+        barrel(b,-3.0,0,D-1.7); b.model('candle',-3.0,1,D-1.7); b.lamp(-2.5,1.6,D-1.4,4); ofn(b,1.95,0,D-1.8,1,7)
 def hillan(b,c,wide):
     room(b,c,[('spruce_planks',1)],[('spruce_planks',1)],[('dark_oak_planks',1)],skirt=None); fill(b,14,wide); w=c['W']; n=5 if wide else 3; seg=5.6 if wide else 4.6; x0=-n*seg/2
     for q in range(n+1): b.beam((x0+q*seg-.35,0,D-1.4),(x0+q*seg+.35,c['V'],D),'stripped_dark_oak_log','stripped_dark_oak_log_top')

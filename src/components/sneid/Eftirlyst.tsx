@@ -18,15 +18,16 @@ const WEEK_OF: Partial<Record<StatKey, keyof WeekPlayer>> = {
   damageRatio: 'damageRatio', raidWins: 'raidWins', recordsPlayed: 'recordsPlayed',
 };
 
-/** The number on a poster: the figures large and what they count small, and a
+/** The number on a sign: the figures large and what they count small, and a
     figure never parted from its unit, so „5 d. 19 klst.“ breaks between the two or not at all. */
 function Tala({ children }: { children: string }) {
   return [...children.matchAll(/([\d.,×]+)\s*([^\d]*)/g)].map(([, n, u], i) => <span key={i}>{i > 0 && ' '}{n}{u && <small> {u.trim()}</small>}</span>);
 }
 
-/** Eftirlýst: the crew's heads along the wall, each the way to their own
-    wall, and under them a poster for everything one of them is wanted
-    for: the face, and the number, as large as they come. */
+/** Harðhausar: the crew's heads along the wall, each the way to their own
+    wall, and under them a head on a plaque for every record of the game's:
+    whoever holds it, and on the sign beside it the number, as large as it
+    comes, what they are called for it, and the two who come after. */
 export default function Eftirlyst({ server, onClose }: { server: ServerState; onClose: () => void }) {
   const stats = useStats();
   const lower = server.online ? server.list.map(n => n.toLowerCase()) : [];
@@ -50,14 +51,12 @@ export default function Eftirlyst({ server, onClose }: { server: ServerState; on
       ) : (
         <ol className="sn-spjold" data-hengt>
           {rows.map(({ tab, first, rest, week }) => (
-            <li key={tab.id} className="sn-eftirlystur">
+            <li key={tab.id} className="sn-hardhaus">
               <Link href={`/crew/${first.name}`}>
-                <PlayerHead name={first.name} size={96} alt="" />
-                <div>
-                  <strong><Tala>{tab.unit(first.val)}</Tala></strong>
-                  <span className="sn-eftirlystur__nafn">{first.name}, <span>„{tab.nick}“</span></span>
-                  <b>{tab.label}</b>
-                </div>
+                <PlayerHead name={first.name} size={85} platti alt="" />
+                <strong><Tala>{tab.unit(first.val)}</Tala></strong>
+                <span className="sn-hardhaus__nafn">{first.name}, <span>„{tab.nick}“</span></span>
+                <b>{tab.label}</b>
               </Link>
               {(rest.length > 0 || week) && (
                 <p>

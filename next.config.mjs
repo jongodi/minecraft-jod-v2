@@ -28,8 +28,6 @@ const nextConfig = {
      is hundreds of MB. */
   outputFileTracingExcludes: {
     '*': ['**/public/bluemap/**', '**/public/bluemap-data/**'],
-    /* the card seen from the air reads the flight's wide stills only; the tracer takes the whole folder */
-    '/stadur/[id]/opengraph-image': ['./public/map-flight/tall-*.webp'],
   },
 
   /* The link cards (src/lib/card.tsx) and the pictures atop the letters read
@@ -41,13 +39,15 @@ const nextConfig = {
       './src/app/fonts/jodletur.ttf',
       './public/sneid/deiling.jpg',
       './public/sneid/rum/{taflan,eftirlyst,kvold}-b2.avif',
-      './public/sneid/rum/{bladid,skinn,rammi}.webp',
-      './public/sneid/efni/fjol-oak.webp',
+      './public/sneid/rum/{bladid,rammi,platti}.webp',
+      './public/sneid/efni/fjol-{oak,spruce}.webp',
       './public/sneid/utsyni/dagur-b2.avif',
       './public/screenshots/*.webp',
-      /* a place without a photo is seen from the air, on the flight's wide stills (about 4 MB) */
-      ...(r.startsWith('/stadur') ? ['./public/map-poster.webp', './public/map-flight/wide-*.webp'] : []),
+      /* a place without a photo is seen from the air (about 1.5 MB) */
+      ...(r.startsWith('/stadur') ? ['./public/map-poster.webp', './public/map-air/*.webp'] : []),
     ]])),
+    /* a head's plaque (src/lib/felagi.ts) */
+    '/api/felagi/[name]/[stada]': ['./public/sneid/rum/platti.webp'],
     '/api/mail-art': [
       './src/app/fonts/jodletur.ttf',
       './public/email/*.png',
@@ -128,8 +128,6 @@ const nextConfig = {
       `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' blob: data: https:",
-      // the film of the flight into the 3D map is fetched whole, then played (filma.ts)
-      "media-src 'self' blob:",
       // The admin panel uploads photos straight to Vercel Blob from the browser
       "connect-src 'self' https://vercel.com https://blob.vercel-storage.com https://*.blob.vercel-storage.com",
       // Joðletur is self-hosted (next/font/local)
@@ -180,14 +178,14 @@ const nextConfig = {
         source: `/kort/:id(${BASE_ID})/assets/:path*`,
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },
-      /* The flight's stills, the town's lights, the map's still and the front
-         page's block are asked for with the sync or the drawing that made them
-         in ?v= (map-flight.ts, data.ts, components/sneid/rum.ts), so
-         an address with a version never changes, and a return visit had sent
-         forty requests back to the server for pictures it already held. Only
+      /* The stills from the air, the map's own still and the front page's
+         block are asked for with the sync or the drawing that made them in ?v=
+         (map-air.ts, data.ts, components/sneid/rum.ts), so an address with a
+         version never changes, and a return visit had sent forty requests back
+         to the server for pictures it already held. Only
          an address that carries its version is kept for good; a bare one keeps
          the default, so a new sync is never answered with an old picture. */
-      ...['/map-flight/:file', '/map-lights-:n(\\d+).webp', '/map-poster.webp', '/sneid/:path*', '/flug/:file'].map(source => ({
+      ...['/map-air/:file', '/map-poster.webp', '/sneid/:path*'].map(source => ({
         source,
         has: [{ type: 'query', key: 'v' }],
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],

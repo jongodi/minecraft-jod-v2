@@ -40,7 +40,16 @@ export const plainClick = (e: { button: number; metaKey: boolean; ctrlKey: boole
    address bar. Passing it in the link beats webapp.conf's start-location, which
    has to survive the server, the sync and whatever the viewer remembered. */
 export const MAP_START_VIEW = 'world:-6890:57:-8919:65:2.03:1.08:0:0:perspective';
-export const MAP_URL = `/bluemap/index.html#${MAP_START_VIEW}`;
+/* Where the visitor comes out of the portal: on the grass of Höfðasetur's
+   courtyard, a step in front of the portal that stands there, at the height of
+   the eye, by the cut of the block the screen has (rum.ts). The height is three
+   blocks over the ground, less the further the camera is from what it looks at
+   (public/bluemap-jod/jod.js reads it back). */
+export const GATT_URL = {
+  breid: '/bluemap/index.html#world:-6799.91:64.35:-9036.19:5:-1.67:1.5697:0:0:perspective',
+  /* a screen on its end sees a third as much across, so it looks along the path and up the tower */
+  mjo: '/bluemap/index.html#world:-6800.87:64.22:-9033.63:6:-2.25:1.5357:0:0:perspective',
+} as const;
 /** The map looking at one block from close by, at the start view's angle: where a
     Myndavél photo was taken. /heimskort keeps the part after # through its redirect. */
 export const mapAt = (x: number, y: number, z: number) => `/heimskort#world:${x}:${y}:${z}:40:2.03:1.08:0:0:perspective`;
@@ -98,13 +107,13 @@ const span = (ticks: number) => {
 
 const ms = (v: number) => `${num(v)}${NB}ms`;
 
-/* The wanted board. Every category is a crime, and the poster names the
-   outlaw the way a real one would: by the nickname first, the charge under it.
-   `low` marks the one charge where less is more: the fastest draw at the campfire.
+/* The hard heads. Every category is a record of the game's, and whoever
+   holds it hangs on the wall as a head on a plaque, under a nickname.
+   `low` marks the one where less is more: the quickest shot at the range.
    Every nickname longer than ten letters carries a soft hyphen at the join
-   of its compound, so a roll-call poster on a 320 px phone and a phone's
+   of its compound, so a member's sign on a 320 px phone and a phone's
    two-column stat list break it there instead of overflowing: ten letters
-   are as many as such a poster holds on one line. */
+   are as many as such a sign holds on one line. */
 export const STAT_TABS = [
   { id: 'playTimeHours',  nick: 'Innipúkinn',     label: 'Spilatími',                  unit: (v: number) => `${num(v)}${NB}klst.` },
   { id: 'mobKills',       nick: 'Slátrarinn',     label: 'Verur felldar',              unit: num },
@@ -113,11 +122,11 @@ export const STAT_TABS = [
   { id: 'timeSinceRest',  nick: 'Vöku\u00ADstaurinn',   label: 'Vakað samfleytt', unit: span },
   { id: 'travelCm',       nick: 'Flakkarinn',     label: 'Vegalengd á eigin fótum', unit: km },
   { id: 'damageRatio',    nick: 'Boxpúðinn',      label: 'Skaði tekinn á móti veittum', unit: (v: number) => `${formatNumber(v, { max: 1, min: 1 })}×` },
-  { id: 'raidWins',       nick: 'Ræningja\u00ADbaninn', label: 'Árásir hraktar',             unit: num },
+  { id: 'raidWins',       nick: 'Járn\u00ADþjarkinn', label: 'Árásir hraktar',             unit: num },
   { id: 'recordsPlayed',  nick: 'Plötu\u00ADsnúðurinn', label: 'Plötur spilaðar',            unit: num },
   { id: 'firsts',         nick: 'Braut\u00ADryðjandinn', label: 'Afrek unnin fyrst allra',    unit: (v: number) => `${num(v)}${NB}afrek` },
-  { id: 'bounties',       nick: 'Hausa\u00ADveiðarinn', label: 'Óskir uppfylltar fyrir verðlaun', unit: (v: number) => `${num(v)}${NB}${plural(v, 'ósk', 'óskir')}` },
-  { id: 'drawMs',         nick: 'Fógetinn',       label: 'Hraðasta skotið í einvígi', unit: ms, low: true },
+  { id: 'bounties',       nick: 'Hjálparinn', label: 'Óskir uppfylltar fyrir verðlaun', unit: (v: number) => `${num(v)}${NB}${plural(v, 'ósk', 'óskir')}` },
+  { id: 'drawMs',         nick: 'Beina\u00ADgrindin', label: 'Hraðasta skotið í mark', unit: ms, low: true },
   { id: 'noShows',        nick: 'Svikarinn',      label: 'Sagðist mæta en kom ekki',  unit: (v: number) => `${num(v)}${NB}kvöld` },
   { id: 'attended',       nick: 'Fasta­gesturinn', label: 'Mætti á flest spilakvöld',  unit: (v: number) => `${num(v)}${NB}kvöld` },
 ] as const;

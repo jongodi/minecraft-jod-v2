@@ -256,6 +256,7 @@ describe('the pictures', () => {
       for (const w of mal(s).widths) want(`${s}-${l}-${w}.avif`);
       want(`${s}-${l}-${mal(s).fall}.webp`);
       want(`${s}-hraun.webp`);
+      want(`gatt-${s}-${l}.avif`);
       for (const n of mal(s).tiles) want(`${s}/${l}/${Math.floor(n / 100)}-${n % 100}.avif`);
     }
     for (const l of LJOS) for (const k of ['b1', 'b2', 'b3', 'b4', 'h', 'h2']) want(`utsyni/${l}-${k}.avif`);

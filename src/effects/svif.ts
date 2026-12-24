@@ -7,9 +7,9 @@
 /** Where the view is: how far the picture is moved, in the screen's pixels, and how much nearer it is than at home. */
 export interface Syn { x: number; y: number; k: number }
 /** The picture as it lies at home, and the screen it lies on. */
-interface Rammi { x: number; y: number; w: number; h: number; sw: number; sh: number }
+export interface Rammi { x: number; y: number; w: number; h: number; sw: number; sh: number }
 /** The sky's picture as it lies at home: its edges, on the screen. */
-interface Himinn { l: number; t: number; r: number; b: number }
+export interface Himinn { l: number; t: number; r: number; b: number }
 
 export interface Svif {
   /** to a point of the picture (in parts of its width and height), `k` times nearer than home, put at `at` on the screen */
@@ -19,6 +19,10 @@ export interface Svif {
   nalgast: (by: number) => void;
   /** a step to the side, in parts of the screen */
   stiga: (dx: number, dy: number) => void;
+  /** where the view is, or where it would be at a point, or whole */
+  hvar: (to?: { u: number; v: number; k: number } | 'heim', at?: { x: number; y: number }) => { syn: Syn; r: Rammi; himinn: Himinn };
+  /** through a run of pictures reckoned beforehand (gegnum.ts), drawn off the page's own thread, and then to rest at `end` */
+  leika: (block: Keyframe[], sky: Keyframe[], ms: number, end: Syn) => { done: Promise<boolean>; snua: () => void };
   stop: () => void;
 }
 
@@ -200,6 +204,27 @@ export function svif(stage: HTMLElement, { onView, blocks }: { onView: (s: Syn, 
     fara: (to, at, ms = 900) => { measure(); travel(synAf({ ...to, k: clamp(to.k, 1, most() * 1.4) }, at ?? { x: r.sw / 2, y: r.sh / 2 }, r), ms); },
     heim: (ms = 700) => travel({ x: 0, y: 0, k: 1 }, ms),
     nalgast: by => { measure(); travel(hold(about(goal, by, { x: r.sw / 2, y: r.sh / 2 }), r), 260); },
+    hvar: (to, at) => {
+      measure();
+      return { syn: to === undefined ? now : to === 'heim' ? { x: 0, y: 0, k: 1 } : synAf({ ...to, k: clamp(to.k, 1, most() * 1.4) }, at ?? { x: r.sw / 2, y: r.sh / 2 }, r), r, himinn: h };
+    },
+    leika: (block, skies, ms, end) => {
+      cancelAnimationFrame(raf); raf = 0; journey = null;
+      const was = now, how: KeyframeAnimationOptions = { duration: ms, easing: 'linear', fill: 'both' }, both = [plane.animate(block, how), sky.animate(skies, how)];
+      stage.classList.add('er-a-ferd');
+      let back = false;
+      return {
+        /* false when it was turned round and ended where it began, or was broken off */
+        done: both[0].finished.then(() => true, () => false).then(whole => {
+          now = goal = back ? was : end; draw();
+          for (const a of both) a.cancel();
+          stage.classList.remove('er-a-ferd');
+          tell(performance.now());
+          return whole && !back;
+        }),
+        snua: () => { back = !back; for (const a of both) a.reverse(); },
+      };
+    },
     stiga: (dx, dy) => { measure(); journey = null; goal = hold({ k: goal.k, x: goal.x - dx * r.sw, y: goal.y - dy * r.sh }, r); go(); },
     stop: () => {
       cancelAnimationFrame(raf); ro.disconnect();

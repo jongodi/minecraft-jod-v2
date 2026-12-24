@@ -42,5 +42,3 @@ public/bluemap-data/
 scripts/**/__pycache__/
 scripts/sneid/.vinna/
 
-# the workings of scripts/flug/teikna.sh
-scripts/flug/.vinna/

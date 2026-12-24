@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 const MIN_MS = 150;
 const MAX_MS = 5000;
 
-/** Post a hit from Einvígi to the board. Only a better time replaces the old one. */
+/** Post a hit from the range (Taka mið) to the board. Only a better time replaces the old one. */
 export async function POST(req: NextRequest) {
   const session = await getCrewSession();
   if (!session) return NextResponse.json({ error: 'Skráðu þig inn á veggnum þínum til að komast á spjaldið.' }, { status: 401 });

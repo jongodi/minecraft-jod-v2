@@ -3,7 +3,7 @@ import { printBytes } from '@/lib/crew-og';
 import { CARD, Letters, behind, card, crop, sheet, wide } from '@/lib/card';
 import { SITE_NAME } from '@/components/badlands/data';
 import { onMap, type MapBounds } from '@/lib/base-links';
-import { FLIGHT, cardShot, flightFrame, type CardShot } from '@/lib/map-flight';
+import { AIR, airStill, cardShot, type CardShot } from '@/lib/map-air';
 import type { MapLocation } from '@/lib/map-types';
 import viewerFiles from '@/lib/bluemap-viewer.json';
 import { andList } from '@/lib/format';
@@ -26,26 +26,26 @@ const BOUNDS = (viewerFiles as { bounds?: MapBounds | null }).bounds ?? null;
 const clear = (x: number, y: number) =>
   (y >= 120 && y <= 290 && x >= 70 && x <= CARD.width - 70) || (x >= 900 && x <= CARD.width - 60 && y >= 130 && y <= CARD.height - 70);
 
-/** A place with no photo of its own, seen from the air: the still of the
-    flight down that shows it nearest with its lantern clear of the postcard,
-    for a place standing on the main map's ground; null for one elsewhere, or
-    before a flight has been taken. */
+/** A place with no photo of its own, seen from the air: the still that
+    shows it nearest with its lantern clear of the postcard, for a place
+    standing on the main map's ground; null for one elsewhere, or before the
+    stills have been taken. */
 function fromTheAir(place: MapLocation): CardShot | null {
-  if (!FLIGHT || !place.world || (BOUNDS && !onMap(BOUNDS, place.world))) return null;
+  if (!AIR || !place.world || (BOUNDS && !onMap(BOUNDS, place.world))) return null;
   /* its lantern stands in the middle of its block, a block up */
-  return cardShot(FLIGHT.wide, [place.world.x + 0.5, place.world.y + 1, place.world.z + 0.5], CARD, clear);
+  return cardShot(AIR, [place.world.x + 0.5, place.world.y + 1, place.world.z + 0.5], CARD, clear);
 }
 
 /* A place's link card: its photo full bleed, and a postcard's slip of paper
    on it with the name, what it is and who built it. A place without a photo
-   is seen from the air, on the still of the flight down that shows it best,
-   its lantern lit where it stands, so the link says where in the world it is;
-   one the flight never sees lies over the map's still. */
+   is seen from the air, on the still that shows it best, its lantern lit
+   where it stands, so the link says where in the world it is; one none of
+   them shows lies over the map's own still. */
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
   const shared = await sharedPlace((await params).id);
-  const air = shared && !shared.photo && FLIGHT ? fromTheAir(shared.place) : null;
+  const air = shared && !shared.photo && AIR ? fromTheAir(shared.place) : null;
   const read = (f: string) => printBytes(f).then(b => (b ? new Uint8Array(b.bytes) : null), () => null);
-  const still = air && FLIGHT ? await read(flightFrame(FLIGHT, 'wide', air.k)) : null;
+  const still = air && AIR ? await read(airStill(AIR, air.k)) : null;
   const flat = still ? null : (shared?.photo ? await read(shared.photo.filename) : null) ?? await read('/map-poster.webp');
   const picture = still && air ? await crop(still, CARD.width, CARD.height, -air.left / Math.max(1, air.width - CARD.width), -air.top / Math.max(1, air.height - CARD.height), air) : flat ? await crop(flat, CARD.width, CARD.height) : await behind('utsyni/dagur-b2.avif');
   const name = shared?.title ?? 'Staður fannst ekki';

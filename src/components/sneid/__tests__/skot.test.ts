@@ -28,6 +28,6 @@ describe('the duel', () => {
     }
   });
   it('calls a quick hit a sheriff\'s', () => {
-    expect([300, 500, 700, 1200].map(rankOf)).toEqual(['Sýslumaður', 'Aðstoðarsýslumaður', 'Kúreki', 'Nýliði']);
+    expect([300, 500, 700, 1200].map(rankOf)).toEqual(['Dreki', 'Úlfur', 'Kind', 'Kjúklingur']);
   });
 });

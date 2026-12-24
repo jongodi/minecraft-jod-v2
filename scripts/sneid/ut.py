@@ -70,6 +70,15 @@ def rum(n,c):
         if p[0] not in NR and p[0]!='gatt': continue
         f,u,w,y,h=map(int,p[1:6]); q=lambda t:P(f,u,y)+P(f,u+w,y)+P(f,u+w,t)+P(f,u,t); out[p[0]]=q(y+h)+(q(bord[NR[p[0]]]+4) if p[0] in NR and NR[p[0]] in bord else [])
     return out
+NAER={'breid':(44,28,36),'mjo':(24,46,40)}   # the picture of the portal close to (gatt.py): how many units wide and tall, and pixels to a unit
+def gattin(n,c):
+    """where the portal's own opening falls in the picture (herbergi.py stands it in its cave), its corners as a room's; and the piece of the picture that is drawn again for going through it"""
+    for l in open(os.path.join(HERE,c['plan'])):
+        p=l.split()
+        if p[0]=='gatt': u,rw,ry,rh=map(int,p[2:6])
+    S=3. if c['w']>300 else 2.6; w,h=rw/S,rh/S; z=4.4*.62+.38; hi=min(5,int(h-.6))-1
+    q=[M.mynd(n,(GO+c['ex']+z*S,ry+Y0+y*S,u+x*S)) for x,y in ((w/2-1,1),(w/2+1,1),(w/2+1,hi),(w/2-1,hi))]; m=np.mean(q,0); W,H,_=NAER[n]
+    return dict(op=[round(float(v),3) for p in q for v in p],naer=[round(float(m[0])-W/2,2),round(float(m[1])-H/2,2),W,H])
 if __name__=='__main__':
     os.makedirs(OUT,exist_ok=True)
     for f in os.listdir(OUT):
@@ -88,7 +97,7 @@ if __name__=='__main__':
             for t in tiles: r,q=divmod(t,100); jobs.append(pool.apply_async(vista,((m.crop((q*s,r*s,(q+1)*s,(r+1)*s)),f'{OUT}{n}/{l}/{r}-{q}.avif',52),)))
         e,F,Rt,U=M.axes(n); e=e-[GO-c['x'],Y0,-c['z']]
         geo[n]={k:c[k] for k in('x','z','w','d','ex')}|dict(pw=pw,ph=ph,cam=dict(e=[round(float(v),3) for v in e],f=[round(float(v),6) for v in F],r=[round(float(v),6) for v in Rt],u=[round(float(v),6) for v in U],k=round(ph/2/math.tan(math.radians(cam['fov']/2)),3)),
-            widths=list(c['widths']),fall=c['fall'],rooms=rum(n,c),tiles=sorted(tiles),hraun=hraun(n,c,H,W,glows))
+            widths=list(c['widths']),fall=c['fall'],rooms=rum(n,c),gatt=gattin(n,c),tiles=sorted(tiles),hraun=hraun(n,c,H,W,glows))
     geo['tile']=TILE
     for j in jobs: j.get()
     # which drawing this is: in every address, so the browser may keep a picture for good (next.config.mjs)

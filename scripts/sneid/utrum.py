@@ -23,6 +23,7 @@ for s,(n,H) in S.items():
     if os.path.exists(f'opin/bal-{s}.png'): logar(Image.open(f'opin/bal-{s}.png')).save(f'{OUT}bal-{n}.avif',quality=60,speed=4)
 Image.open('opin/skotmark.png').save(OUT+'skotmark.webp',quality=88,method=6)
 r=Image.open('opin/rammi.png'); r.save(OUT+'rammi.webp',quality=86,method=6)
+Image.open('opin/platti.png').save(OUT+'platti.webp',quality=90,method=6)
 for n in ('bladid','skinn'): Image.open(f'opin/{n}.png').save(OUT+n+'.webp',quality=96,method=6)
 # the ground under the board and the walls, 1280 of the page across, and the 440 in the middle of it for a phone, which sees no more
 j=Image.open('opin/jord.png').convert('RGB'); q=j.width//32

@@ -263,7 +263,7 @@ ${inner}
     + (letter.footLink ? `<p class="jod-smatt" style="${small}"><a href="${esc(letter.footLink.url)}" style="color:#ffd76a">${esc(letter.footLink.label)}</a></p>` : '');
 
   /* back to the site, with the rooms' own items */
-  const doors = ([['Heimurinn', 'map', '/'], ['Taflan', 'board', '/taflan'], ['Eftirlýst', 'wanted', '/crew']] as [string, MailIcon, string][])
+  const doors = ([['Heimurinn', 'map', '/'], ['Taflan', 'board', '/taflan'], ['Harðhausar', 'wanted', '/crew']] as [string, MailIcon, string][])
     .map(([label, icon, path]) => `<td align="center" style="padding:0 12px"><a href="${esc(`${assets}${path}`)}" style="display:block;${FONT};font-size:13px;line-height:24px;color:#ffffff;text-decoration:none" class="jod-ord"><img src="${esc(iconUrl(assets, icon))}" width="32" height="32" alt="" style="display:block;margin:0 auto 4px;width:32px;height:32px;border:0">${esc(label)}</a></td>`).join('');
 
   const html = `<!doctype html>

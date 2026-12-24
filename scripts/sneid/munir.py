@@ -1,4 +1,4 @@
-# 5. The few things that move or are cut out: the target, a picture's frame, the ground the other pages stand in
+# 5. The few things that move or are cut out: the target, a picture's frame, a head's shield, the ground the other pages stand in
 import numpy as np, subprocess, os, sys
 import svid, berg
 from svid import *
@@ -35,9 +35,12 @@ def jord(b,n=32,top=6):
                 b.box((i,y,0),(i+1,y+1,1),{'f':'dirt','u':'grass_block_top'},'fu'); b.box((i,y,-.004),(i+1,y+1,0),'grass_block_side_overlay','f',col=GR)
             else: e=.16*float(hsh(q,j,0,4)>.72)+.10*float(hsh(q,j,0,5)>.6); b.box((i,y,e),(i+1,y+1,1),t,'fudlr')
 GR=(121,192,90)
+def platti(b):
+    """the shield a hard head hangs on (herbergi.py), by itself: the site puts the crew's own heads on it (src/lib/felagi.ts)"""
+    H.platti(b,.1,.1,.3,1.)
 if __name__=='__main__':
     os.makedirs('opin',exist_ok=True)
-    skot('m',target,2,2,144).save('opin/skotmark.png'); skot('r',rammi,8,6,64,light=120,ly=5,lz=-7).save('opin/rammi.png'); skot('j',jord,32,32,48,ss=4,far=300,light=450000,lx=-25,ly=330,lz=-420).convert('RGB').save('opin/jord.png')
+    skot('m',target,2,2,144).save('opin/skotmark.png'); skot('r',rammi,8,6,64,light=120,ly=5,lz=-7).save('opin/rammi.png'); skot('p',platti,1.7,1.95,240,light=85,lx=-1.2,ly=2.6,lz=-3.4).save('opin/platti.png'); skot('j',jord,32,32,48,ss=4,far=300,light=450000,lx=-25,ly=330,lz=-420).convert('RGB').save('opin/jord.png')
     r=np.random.default_rng(8)
     for n,c,a,k in (('bladid',(238,226,198),5,9),('skinn',(224,199,146),7,14)):   # paper, and the hide the posters are on
         z=np.zeros((128,128)); 

@@ -33,11 +33,11 @@ for k in breid mjo; do
   python3 "$H/kubbur.py" $k; python3 "$H/fullt.py" $k
   # the same town from the south, over the board and the walls
   if [ "$P$k" = 16breid ]; then python3 "$H/utsyni.py"; fi
-  rm $k.bin
+
 done
 [ "$P" = 16 ] || { python3 "$H/ut.py"; exit 0; }
 python3 "$H/himinn.py"
 python3 "$H/opin.py" allt 1 4
 python3 "$H/opin.py" slokkt 1 4 breitt
-for s in munir utrum jolasveinn ut flisar taekn efnid bref; do python3 "$H/$s.py"; done
-rm -f sn/*.raw opin/*.raw
+for s in munir utrum jolasveinn ut gatt flisar taekn efnid bref; do python3 "$H/$s.py"; done
+rm -f sn/*.raw opin/*.raw breid.bin mjo.bin

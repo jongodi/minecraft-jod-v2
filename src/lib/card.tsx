@@ -43,7 +43,7 @@ export async function crop(bytes: Uint8Array, width: number, height: number, x =
 }
 
 /* the materials, as wide as one tile of them is drawn on the site */
-const TILE = { bladid: ['rum/bladid.webp', 512], skinn: ['rum/skinn.webp', 512], fjol: ['efni/fjol-oak.webp', 768] } as const;
+const TILE = { bladid: ['rum/bladid.webp', 512], fjol: ['efni/fjol-oak.webp', 768], greni: ['efni/fjol-spruce.webp', 768] } as const;
 const SHADOW = '0 2px 3px rgba(0,0,0,0.4), 0 10px 18px rgba(0,0,0,0.45)';
 async function tiled(kind: keyof typeof TILE, width: number, height: number): Promise<string> {
   const sharp = await lib(), [file, across] = TILE[kind];
@@ -53,16 +53,16 @@ async function tiled(kind: keyof typeof TILE, width: number, height: number): Pr
     .then(b => sharp(b).extract({ left: 0, top: 0, width, height }).jpeg({ quality: 88 }).toBuffer()));
 }
 
-/** A sheet of paper, a hide or a board of oak, as tall as what is written on it unless `height` says otherwise. */
+/** A sheet of paper or a board of oak or spruce, as tall as what is written on it unless `height` says otherwise. */
 export async function sheet(kind: keyof typeof TILE, at: { left: number; top?: number; bottom?: number; width: number; height?: number }, children: ReactNode, o: { pin?: boolean; style?: CSSProperties } = {}): Promise<ReactElement> {
   const tall = at.height ?? 440, src = await tiled(kind, at.width, tall);
   /* the renderer lays a fragment out as a box of its own, in a row */
   const words = isValidElement<{ children: ReactNode }>(children) && children.type === Fragment ? children.props.children : children;
   return (
     <div key={`${at.left}-${at.top}`} style={{ position: 'absolute', ...at, display: 'flex', boxShadow: SHADOW }}>
-      <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', width: at.width, ...(at.height ? { height: at.height } : {}), overflow: 'hidden', overflowWrap: 'break-word', wordBreak: 'break-word', color: '#35240f', ...o.style }}>
+      <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', width: at.width, ...(at.height ? { height: at.height } : {}), overflow: 'hidden', overflowWrap: 'break-word', wordBreak: 'break-word', color: kind === 'greni' ? '#f6ead2' : '#35240f', ...o.style }}>
         <img src={src} alt="" width={at.width} height={tall} style={{ position: 'absolute', left: 0, top: 0 }} />
-        <div style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, display: 'flex', boxShadow: kind === 'fjol' ? 'inset 0 2px 0 rgba(255,255,255,0.35), inset 0 -3px 0 rgba(60,36,12,0.45)' : 'inset 0 0 34px rgba(120,78,26,0.4)' }} />
+        <div style={{ position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, display: 'flex', boxShadow: kind === 'fjol' ? 'inset 0 2px 0 rgba(255,255,255,0.35), inset 0 -3px 0 rgba(60,36,12,0.45)' : kind === 'greni' ? 'inset 0 2px 0 rgba(255,226,178,0.28), inset 0 -3px 0 rgba(0,0,0,0.4)' : 'inset 0 0 34px rgba(120,78,26,0.4)' }} />
         {o.pin && <div style={{ position: 'absolute', left: at.width / 2 - 6, top: 8, width: 12, height: 12, background: '#b8301c', boxShadow: '3px 6px 5px rgba(0,0,0,0.5)', display: 'flex' }} />}
         {words}
       </div>
@@ -79,12 +79,11 @@ export async function framed(bytes: Uint8Array, at: { left: number; top: number;
   return <div style={{ position: 'absolute', left: at.left, top: at.top, width: at.width, height, display: 'flex', boxShadow: SHADOW }}><img src={src} alt="" width={at.width} height={height} /></div>;
 }
 
-/** Someone's head or whole figure at a whole number of card pixels to one of the skin's. `brown` prints it on a hide, as the wanted posters are. */
-export async function figure(bytes: Uint8Array | null, width: number, brown = false): Promise<string | null> {
+/** Someone's head or whole figure at a whole number of card pixels to one of the skin's. */
+export async function figure(bytes: Uint8Array | null, width: number): Promise<string | null> {
   if (!bytes) return null;
   try {
     const pic = (await lib())(bytes).resize({ width, kernel: 'nearest' });
-    if (brown) pic.recomb([[0.42, 0.42, 0.12], [0.3, 0.36, 0.1], [0.17, 0.2, 0.07]]);
     return `data:image/png;base64,${(await pic.png().toBuffer()).toString('base64')}`;
   } catch { return null; }
 }

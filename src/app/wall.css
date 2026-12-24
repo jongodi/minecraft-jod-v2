@@ -35,14 +35,20 @@
 @media (hover: hover) { .w-welcome .w-welcome__act:hover { color: var(--ink); } }
 
 /* ─── the poster ────────────────────────────────────────────── */
-.w-poster.b-paper { background: var(--skinn); color: #35240f; --ink-soft: #35240f; --ink-faint: #664718; --tc-red: #7a1f10; box-shadow: inset 0 0 26px rgb(120 78 26 / 0.42), inset 0 1px 0 rgb(255 255 255 / 0.4), var(--skuggi); }
+/* The head on its plaque is nailed to the stone over the top of the paper,
+   which hangs a little lower: that strip over it is the poster's own top
+   border, clear, so the paper and what is faded into it end where the
+   paper does. The shadow is the paper's too, so it is drawn round that. */
+.w-poster.b-paper { --yfir: 1.75rem; isolation: isolate; border-top: var(--yfir) solid transparent; background: var(--skinn); background-clip: padding-box; color: #35240f; --ink-soft: #35240f; --ink-faint: #664718; --tc-red: #7a1f10; box-shadow: none; }
+.w-poster.b-paper::after { content: ''; position: absolute; inset: 0; z-index: -1; margin: 0; background: none; box-shadow: var(--skuggi); }
 .w-poster { max-width: 52rem; width: 100%; margin-inline: auto; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); padding: clamp(1.75rem, 4vw, 2.75rem) clamp(1.25rem, 4vw, 2.5rem); }
-@media (min-width: 720px) { .w-poster { grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--sp-6); align-items: start; } }
-/* in the wall's left column: a portrait poster, the roll call's own anatomy
-   (masthead, the face in its frame, the name, then the rest under it) */
+@media (min-width: 720px) { .w-poster { grid-template-columns: 11rem minmax(0, 1fr); gap: 0.75rem var(--sp-6); align-items: start; } .w-poster > .w-poster__haus { grid-row: 1 / span 2; } .w-poster > .w-poster__mast { grid-column: 2; justify-self: start; } .w-poster > .w-poster__body { grid-column: 2; } }
+/* in the wall's left column the plaque hangs over the middle of the paper, and the rest is under it */
 @media (min-width: 1024px) {
-  .w-poster { grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); justify-items: center; padding-inline: 1.375rem; }
-  .w-poster .w-poster__skin { width: 9.5rem; }
+  .w-poster.b-paper { --yfir: 8.5rem; padding-top: 0; }
+  .w-poster { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); justify-items: center; padding-inline: 1.375rem; }
+  .w-poster > :is(.w-poster__haus, .w-poster__mast, .w-poster__body) { grid-column: 1; grid-row: auto; justify-self: center; }
+  .w-poster .w-poster__haus { width: 13rem; }
   .w-poster__body { width: 100%; }
   .w-poster .w-poster__top { flex-direction: column; align-items: center; text-align: center; }
   .w-poster__top > div:first-child { display: grid; justify-items: center; }
@@ -51,13 +57,14 @@
 }
 /* the charges: a nickname is on a line of its own and never broken, and the dots give way to the words */
 .w-poster .b-stat { gap: 0.375rem; } .w-poster .b-stat::after { flex-basis: 0.5rem; min-width: 0.5rem; } .w-poster .b-stat__k b { white-space: nowrap; }
-/* On a phone the skin and the name share a row and the rest runs the paper's
+/* On a phone the plaque and the name share a row and the rest runs the paper's
    full width under them, so the first pinned sheet starts on the first
-   screen instead of under a skin two thirds of the screen tall. */
+   screen instead of under a head as wide as the screen. */
 @media (max-width: 719.98px) {
-  .w-poster { grid-template-columns: 5.5rem minmax(0, 1fr); gap: var(--sp-4); }
+  .w-poster { grid-template-columns: 7.5rem minmax(0, 1fr); gap: var(--sp-4); }
   .w-poster > * { grid-column: 1 / -1; }
-  .w-poster > .w-poster__skin { grid-column: 1; align-self: start; width: 5.5rem; }
+  .w-poster > .w-poster__mast { display: none; }
+  .w-poster > .w-poster__haus { grid-column: 1; align-self: start; width: 7.5rem; margin-bottom: 0; }
   .w-poster > .w-poster__body { display: contents; }
   /* lifted over the faded print and the paper's weathering, as every child
      of the paper is (.b-paper > *): with the body's box gone, its children
@@ -68,9 +75,8 @@
   .w-poster .w-poster__body > :not(.w-poster__top) { grid-column: 1 / -1; }
   .w-poster .w-poster__bio, .w-poster .w-poster__biorow { margin-top: 0; }
 }
-/* the wall's masthead runs across both columns, over the skin and the name alike */
 .w-poster { container-type: inline-size; }
-.w-poster__mast { grid-column: 1 / -1; position: relative; text-align: center; }
+.w-poster__mast { position: relative; text-align: center; }
 /* the seal in the poster's lower right corner, under everything on it */
 .w-poster > .w-poster__seal { grid-column: 1 / -1; justify-self: end; margin-top: calc(var(--sp-3) * -1); }
 /* the print the member chose stands faded behind the paper, the paper's own
@@ -80,8 +86,9 @@
     linear-gradient(180deg, rgb(from var(--paper) r g b / 0.35), rgb(from var(--paper) r g b / 0.7) 60%, rgb(from var(--paper) r g b / 0.85)),
     radial-gradient(60% 40% at 90% 10%, rgb(from var(--tc-brown) r g b / 0.12), transparent 70%),
     repeating-linear-gradient(90deg, rgb(from var(--tc-brown) r g b / 0.025) 0 1px, transparent 1px 3px); }
-.w-poster__skin { width: 8.5rem; }
-.w-poster__skin img { width: 100%; aspect-ratio: 1 / 2; image-rendering: auto; object-fit: contain; object-position: center bottom; background: none; }
+/* up over the paper's edge by the clear strip, less a hand's breadth */
+.w-poster__haus { position: relative; z-index: 1; width: 11rem; margin-top: calc(var(--yfir) * -1 - clamp(1.75rem, 4vw, 2.75rem) + 0.5rem); margin-left: -0.5rem; } @media (min-width: 1024px) { .w-poster__haus { margin-top: calc(var(--yfir) * -1); margin-left: 0; } }
+.w-poster__haus img { display: block; width: 100%; height: auto; aspect-ratio: 34 / 39; image-rendering: auto; object-fit: contain; background: url('/sneid/rum/platti.webp') 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 3px 2px rgb(0 0 0 / 0.4)) drop-shadow(0 12px 12px rgb(0 0 0 / 0.42)); }
 .w-poster__body { min-width: 0; }
 .w-poster__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--sp-3) var(--sp-5); }
 /* The name is the poster's loudest line and is never broken: it is set as
@@ -90,8 +97,8 @@
    column it stands in, measured on the poster (a size container). A name
    nobody could play under would still not break: at the floor it ends in an
    ellipsis instead. */
-.w-poster { --name-room: calc(100cqi - 6.5rem); }              /* beside a phone's skin: 5.5rem and the gap */
-@media (min-width: 720px) { .w-poster { --name-room: calc(100cqi - 10.5rem); } }   /* beside the skin's column: 8.5rem and the gap */
+.w-poster { --name-room: calc(100cqi - 8.5rem); }              /* beside a phone's plaque: 7.5rem and the gap */
+@media (min-width: 720px) { .w-poster { --name-room: calc(100cqi - 13rem); } }     /* beside the plaque's column: 11rem and the gap */
 @media (min-width: 1024px) { .w-poster { --name-room: 100cqi; } }                   /* the portrait poster: the whole width */
 .w-poster__name {
   max-width: 100%;
@@ -123,10 +130,10 @@
 @media (hover: hover) { .w-poster__bio--edit:hover { border-color: var(--lantern-ink); color: var(--ink); } }
 .w-poster__built { margin-top: var(--sp-3); font-size: var(--fs-sm); color: var(--ink-soft); line-height: 1.6; }
 .w-poster__built .b-paper__kicker { margin-right: var(--sp-1); }
-/* Their corner of the world: the flight's still pinned to the poster, a
+/* Their corner of the world: a still from the air on the paper, a
    lantern on each place they built. Two or more carry a numeral on a paper
    tag, the numeral of their line in the list above it, the way a photograph
-   pinned to a wanted poster carries its numbered marks; the place in hand
+   carries numbered marks; the place in hand
    says its name in the numeral's place, and one place alone is named where
    it stands. The marks are laid out on the server (src/lib/corner-layout.ts)
    for the narrowest picture, with the sizes below: the lantern at one pixel
