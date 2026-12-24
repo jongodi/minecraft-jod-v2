@@ -11,11 +11,14 @@ def logar(im):
     a=np.asarray(im.convert('RGB')); w=a.shape[1]//4; F=np.stack([a[:,i*w:(i+1)*w] for i in range(4)]).astype(int); near=np.ones((9,9)); moved=((F.max(0)-F.min(0)).max(-1)>26).astype(np.uint8)
     hot=((F[...,0]-F[...,2]>120)&(F[...,0]>200)).any(0).astype(np.uint8)&cv2.dilate(moved,near); u=cv2.morphologyEx(cv2.morphologyEx(hot|moved,cv2.MORPH_OPEN,np.ones((3,3))),cv2.MORPH_CLOSE,np.ones((5,5)))
     _,l,s,_=cv2.connectedComponentsWithStats(u); u=(l==1+np.argmax(s[1:,4])).astype(np.uint8)*255; return Image.fromarray(np.dstack([a,np.tile(cv2.GaussianBlur(cv2.dilate(u,np.ones((3,3))),(3,3),0),(1,4))]),'RGBA')
+def heil(m):
+    """a mask without the small holes in it: what is seen through a lantern's glass is the room behind it, and never what hangs there"""
+    a=np.asarray(m).copy(); n,l,s,_=cv2.connectedComponentsWithStats((a<=100).astype(np.uint8)); g=np.isin(l,[i for i in range(1,n) if s[i,4]<a.size*.004]); a[cv2.dilate(g.astype(np.uint8),np.ones((3,3)))>0]=255; return Image.fromarray(a)
 for k in ('taflan','eftirlyst','hillan','myndir','einvigi','kvold'):
     for s,(n,H) in S.items():
         a=Image.open(f'opin/{k}-{s}.png').convert('RGB'); m=Image.open(f'opin/{k}-{s}-m.png').convert('L')
         for i,h in enumerate(H): small(a,h).save(f'{OUT}{k}-{n}{i+1}.avif',quality=[58,50][i],speed=4)
-        h=900; w=round(m.width*h/m.height); m=m.resize((w,h),Image.LANCZOS); z=Image.new('L',m.size,0); Image.merge('RGBA',(z,z,z,m)).save(f'{OUT}{k}-{n}m.webp',quality=1,alpha_quality=100,method=6)
+        h=900; w=round(m.width*h/m.height); m=heil(m.resize((w,h),Image.LANCZOS)); z=Image.new('L',m.size,0); Image.merge('RGBA',(z,z,z,m)).save(f'{OUT}{k}-{n}m.webp',quality=1,alpha_quality=100,method=6)
 for s,(n,H) in S.items():
     if os.path.exists(f'opin/bal-{s}.png'): logar(Image.open(f'opin/bal-{s}.png')).save(f'{OUT}bal-{n}.avif',quality=60,speed=4)
 Image.open('opin/skotmark.png').save(OUT+'skotmark.webp',quality=88,method=6)

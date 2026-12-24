@@ -3,6 +3,7 @@
 import '@/app/herbergi.css';
 import '@/app/kvold.css';
 
+import { useEffect, useState } from 'react';
 import { NightBoard } from '@/components/badlands/PlayNight';
 import Annall from '@/components/badlands/Annall';
 import { CREW } from '@/components/badlands/data';
@@ -10,6 +11,7 @@ import type { ServerState } from '@/components/badlands/hooks';
 import { usePlayNight } from '@/components/badlands/night';
 import type { PublicNight } from '@/lib/play-night-view';
 import Herbergi from './Herbergi';
+import { rumMynd } from './rum';
 
 /** Who sits by the fire: those who can come to the next night, the one who lit
     it first; with no night ahead, those who are in the game now. */
@@ -26,19 +28,29 @@ export function vidEldinn(nights: readonly PublicNight[], online: readonly strin
     them as in the game. */
 export default function Kvold({ server, onClose }: { server: ServerState; onClose: () => void }) {
   const { state } = usePlayNight();
-  const folk = state ? vidEldinn(state.nights, server.online ? server.list : []) : [];
-  return (
-    <Herbergi id="kvold" onClose={onClose} front={<>
-      <b className="sn-bjarmi" />
+  /* the cave first: figures not drawn before are slow to come, and four of them could hold the room itself back */
+  const [hellir, setHellir] = useState(false);
+  useEffect(() => {
+    const img = new Image();
+    img.onload = img.onerror = () => setHellir(true);
+    img.src = rumMynd('kvold');
+    return () => { img.onload = img.onerror = null; };
+  }, []);
+  const folk = hellir && state ? vidEldinn(state.nights, server.online ? server.list : []) : [];
+  const hopur = (
+    <div className="sn-folk">
       {folk.map((n, i) => (
         <span key={n} className={`sn-felagi sn-felagi--${i + 1}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={`/api/felagi/${n}/eldur-${i + 1}`} alt="" decoding="async" onLoad={e => e.currentTarget.parentElement?.classList.add('er-kominn')} />
+          <img src={`/api/felagi/${n}/eldur-${i + 1}`} alt="" decoding="async" fetchPriority="low" onLoad={e => e.currentTarget.parentElement?.classList.add('er-kominn')} />
           <i>{n}</i>
         </span>
       )).reverse()}
-      <b className="sn-bal" />
-    </>}>
+    </div>
+  );
+  /* there is no wall beside them on a phone: there they stand behind the paper, with only their feet drawn before it (herbergi.css) */
+  return (
+    <Herbergi id="kvold" onClose={onClose} back={hopur} front={<><b className="sn-bjarmi" />{hopur}<b className="sn-bal" /></>}>
       <div className="sn-kvold">
         <NightBoard server={server} />
         <Annall />

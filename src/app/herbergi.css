@@ -10,7 +10,7 @@
 
 .sn-rum {
   --rh: calc(100svh - 3.5rem - var(--safe-bottom)); --mh: max(var(--rh), 100vw / 2.5); --k: calc(var(--mh) / 10.5);
-  --bjalki: calc(1.32 * var(--k)); --undir: calc(1.72 * var(--k)); --golf: calc(2.05 * var(--k));   /* the beam's edge, its underside, and up to the skirting */
+  --bjalki: calc(1.32 * var(--k)); --undir: calc(1.72 * var(--k)); --listi: calc(1.9 * var(--k)); --golf: calc(2.05 * var(--k));   /* the beam's edge, its underside, the top of the skirting, and a little above it */
   --mynd: image-set(var(--b1) 1x, var(--b2) 1.5x); --bgrima: var(--bm);
   position: absolute; inset: 0 0 calc(3.5rem + var(--safe-bottom)); overflow: hidden auto; overscroll-behavior: contain;
   scroll-padding: calc(var(--undir) + 1rem) 0 calc(var(--golf) + 1rem);
@@ -23,6 +23,11 @@
 .sn-rum__veggur { z-index: -1; }
 .sn-rum__framan { z-index: 1; }
 .sn-rum__framan > i { position: absolute; inset: 0; -webkit-mask: var(--bgrima) 50% 100% / auto var(--mh) no-repeat; mask: var(--bgrima) 50% 100% / auto var(--mh) no-repeat; }
+/* the wall that is seen between the beam and the ledge, for hengja.ts to measure, and what stands before it on the
+   left and on the right: how far in from the middle it comes, and how high it is, in the wall's blocks */
+.sn-rum__milli { position: absolute; top: calc(var(--undir) - var(--mh) + var(--rh)); height: calc(var(--mh) - var(--undir) - var(--listi)); width: 0; visibility: hidden; }
+/* measured as soon as it is moved: under reduced motion every change is a transition of an instant, and would be a frame late */
+.sn-rum :is([data-hengt] > *, [data-hengir]) { transition-property: none !important; }
 /* the name, on the beam */
 .sn-rum__haus { position: sticky; top: 0; z-index: 2; box-sizing: border-box; height: calc(var(--bjalki) - var(--mh) + var(--rh)); min-height: 3rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 2rem; pointer-events: none; } .sn-rum__haus > * { pointer-events: auto; }
 .sn-rum :is(.sn-rum__haus, .sn-rum__innihald) { width: min(96rem, 15.4 * var(--k), 100% - 5rem); margin-inline: auto; }
@@ -33,42 +38,69 @@
 @media (min-height: 1100px) { .sn-rum { --mynd: var(--b2); } }
 /* a phone held upright, or a page as narrow: the tall picture */
 @media (max-aspect-ratio: 13 / 20) {
-  .sn-rum { --mh: var(--rh); --k: calc(var(--mh) / 13); --bjalki: calc(1.75 * var(--k)); --undir: calc(2.12 * var(--k)); --golf: calc(2.3 * var(--k)); --mynd: image-set(var(--h1) 1x, var(--h2) 2.5x); --bgrima: var(--hm); }
+  .sn-rum { --mh: var(--rh); --k: calc(var(--mh) / 13); --bjalki: calc(1.75 * var(--k)); --undir: calc(2.12 * var(--k)); --listi: calc(2.12 * var(--k)); --golf: calc(2.3 * var(--k)); --mynd: image-set(var(--h1) 1x, var(--h2) 2.5x); --bgrima: var(--hm); }
 }
+/* and what stands there */
+.sn-rum { --inn-v: 0; --upp-v: 0; --inn-h: 0; --upp-h: 0; }
+.sn-rum__fyrir { position: absolute; bottom: 0; visibility: hidden; left: 0; right: calc(50% + var(--inn-v) * var(--k)); height: calc(var(--upp-v) * var(--k)); } .sn-rum__fyrir + .sn-rum__fyrir { left: calc(50% + var(--inn-h) * var(--k)); right: 0; height: calc(var(--upp-h) * var(--k)); }
+.sn-rum--taflan { --inn-v: 6.4; --upp-v: 2.6; --inn-h: 6.1; --upp-h: 3.2; } .sn-rum--eftirlyst { --inn-v: 5.6; --upp-v: 2.2; --inn-h: 7.1; --upp-h: 2.2; }
+@media (max-aspect-ratio: 13 / 20) { .sn-rum--taflan { --inn-v: 2.2; --upp-v: 2.8; --inn-h: 2.1; --upp-h: 3.5; } .sn-rum--eftirlyst { --inn-v: 2.2; --upp-v: 2.8; --inn-h: 2.1; --upp-h: 2.5; } }
+/* the gallery's skirting is the highest */
+.sn-rum--myndir { --listi: calc(2.11 * var(--k)); } @media (max-aspect-ratio: 13 / 20) { .sn-rum--myndir { --listi: calc(2.33 * var(--k)); } }
 /* what hangs there: paper, and the hide the posters are on, each with the shadow the lanterns give it */
 .sn-rum { --skuggi: 0 1px 1px rgb(0 0 0 / 0.35), 0 4px 6px rgb(0 0 0 / 0.32), 0 14px 22px -6px rgb(0 0 0 / 0.5); --bladid: #ecdfc0 url('/sneid/rum/bladid.webp') 0 0 / 512px; --skinn: #e0c792 url('/sneid/rum/skinn.webp') 0 0 / 512px; }
 .sn-tomt, .sn-smatt { background: rgb(18 12 8 / 0.78); padding: 0.375rem 0.75rem 0.125rem !important; width: fit-content; } .sn-smatt { margin-top: 2.5rem !important; }
 
 /* ── Taflan: notes and pictures, pinned to the oak ─────────────────────── */
-.sn-midar { columns: 17rem; column-gap: 1.5rem; } .sn-midar > li { break-inside: avoid; padding-bottom: 1.5rem; } .sn-midar > .er-nyjast { column-span: all; padding-bottom: 2rem; }
+.er-nyjast { margin-bottom: 2rem; } .sn-dalkar { display: grid; grid-template-columns: repeat(var(--dalkar), minmax(0, 1fr)); gap: 1.5rem; align-items: start; } .sn-dalkar li + li { padding-top: 1.5rem; }
 .sn .sn-midi { position: relative; display: block; padding: 1.25rem 1rem 0.75rem; background: var(--bladid); color: var(--blad-blek); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -3px 5px -2px rgb(110 80 40 / 0.4), var(--skuggi); overflow-wrap: anywhere; }
 /* the pin */
 .sn-midi::before { content: ''; position: absolute; left: 50%; top: 4px; width: 8px; height: 8px; margin-left: -4px; background: #b8301c; box-shadow: inset 2px 2px 0 #ef7a5a, inset -2px -2px 0 #7a1a0e, 2px 5px 4px rgb(0 0 0 / 0.5); }
 .sn-midi time { display: block; color: #7a5526; } .sn-midi b { color: var(--rautt); }
-.sn-midi p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; line-clamp: 6; overflow: hidden; }
+.sn-midi p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; } .er-nyjast .sn-midi p { -webkit-line-clamp: 6; line-clamp: 6; }
 .sn-midi--mynd img { width: 100%; height: 11rem; object-fit: cover; background: var(--blad-skuggi); margin-bottom: 0.75rem; }
-.er-nyjast .sn-midi { width: fit-content; max-width: 46rem; padding: 1.75rem 1.75rem 1.25rem; } .er-nyjast p { font-size: 1.5rem; line-height: 2.125rem; } .er-nyjast .sn-midi--mynd img { width: 34rem; max-width: 100%; height: auto; aspect-ratio: 16 / 9; }
+.er-nyjast .sn-midi { width: fit-content; max-width: 46rem; padding: 1.75rem 1.75rem 1.25rem; } .er-nyjast p { font-size: 1.5rem; line-height: 2.125rem; } .er-nyjast .sn-midi--mynd img { width: 100%; height: auto; aspect-ratio: 16 / 9; }
+/* its picture and its words are side by side, so that both are seen over the ledge */
+@media (min-width: 701px) and (min-height: 541px) {
+  .er-nyjast .sn-midi--mynd { display: grid; grid-template-columns: minmax(0, min(34rem, 6.4 * var(--k))) minmax(10rem, 20rem); grid-template-rows: auto 1fr; column-gap: 1.75rem; max-width: 100%; box-sizing: border-box; }
+  .er-nyjast .sn-midi--mynd img { grid-row: 1 / 3; } .er-nyjast .sn-midi--mynd p { align-self: start; -webkit-line-clamp: 7; line-clamp: 7; }
+}
 @media (hover: hover) { .sn a.sn-midi:hover { filter: brightness(1.07); } }
 .sn-midi--einn { width: fit-content; } .sn-midi--einn button { text-decoration: underline; text-underline-offset: 0.25em; padding: 0.5rem; margin: -0.5rem; }
 .sn-tafla__eldra { margin-top: 0.5rem !important; }
 
 /* ── Eftirlýst: the crew, and the posters on the stone ─────────────────── */
-.sn-hausar { display: flex; flex-wrap: wrap; gap: 1.5rem 2rem; margin-bottom: 3.5rem !important; }
+.sn-hausar { display: flex; flex-wrap: wrap; gap: 1.25rem clamp(0.75rem, 1.7vw, 2rem); margin-bottom: 2rem !important; }
 .sn-hausar a { display: grid; justify-items: center; gap: 0.625rem; text-shadow: 2px 2px 0 #18181b, 0 0 6px #18181b, 0 0 12px rgb(24 24 27 / 0.8); line-height: 1.25rem; } .sn-hausar img { width: 64px; height: 64px; box-shadow: var(--skuggi); }
 .sn-hausar em { color: #7dff6a; margin-top: -0.5rem; } .sn-hausar .is-inni span { color: #7dff6a; }
 @media (hover: hover) { .sn-hausar a:hover span { color: var(--gult); } }
-.sn-spjold { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 2.5rem 2rem; align-items: start; }
-.sn-eftirlystur { background: var(--skinn); color: #35240f; box-shadow: inset 0 0 22px rgb(120 78 26 / 0.42), inset 0 1px 0 rgb(255 255 255 / 0.4), var(--skuggi); }
-.sn-eftirlystur:nth-child(even) { margin-top: 1.25rem; }
-.sn-eftirlystur a { display: grid; padding: 1rem 1rem 0.5rem; } .sn-eftirlystur img { width: 100%; height: auto; aspect-ratio: 1; margin-bottom: 1rem; filter: sepia(0.85) contrast(1.1) brightness(0.96); mix-blend-mode: multiply; }
-.sn-eftirlystur strong { font-size: 2rem; line-height: 2.25rem; } .sn-eftirlystur__nafn { color: #7a1f10; line-height: 1.375rem; overflow-wrap: anywhere; } .sn-eftirlystur a > b { line-height: 1.375rem; }
-.sn-eftirlystur > p { padding: 0.25rem 1rem 1.25rem; display: grid; color: #664718; line-height: 1.375rem; } .sn-eftirlystur > p i { color: #35240f; }
+.sn-spjold { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17.75rem), 1fr)); gap: 2rem; align-items: start; }
+/* a poster is as tall as what is written on it: the face on one side, the number and the charge on the other, and the
+   runners-up under them. Nothing on it is placed over anything else, so it holds the longest name and number there is. */
+.sn-eftirlystur { --andlit: 6rem; position: relative; background: var(--skinn); color: #35240f; box-shadow: inset 0 0 22px rgb(120 78 26 / 0.42), inset 0 1px 0 rgb(255 255 255 / 0.4), var(--skuggi); }
+.sn-eftirlystur a { display: grid; grid-template-columns: var(--andlit) minmax(0, 1fr); gap: 0.875rem; padding: 1rem 1rem 0.5rem; }
+.sn-eftirlystur img { width: var(--andlit); height: var(--andlit); filter: sepia(0.85) contrast(1.1) brightness(0.96); mix-blend-mode: multiply; }
+.sn-eftirlystur div { display: grid; align-content: start; line-height: 1.375rem; }
+.sn-eftirlystur strong { font-size: 2rem; line-height: 2.25rem; margin-bottom: 0.125rem; } .sn-eftirlystur strong small { font-size: 1rem; line-height: 1; } .sn-eftirlystur :is(strong, .sn-eftirlystur__nafn) > span { display: inline-block; max-width: 100%; }
+.sn-eftirlystur strong > span:not(:last-child) { margin-right: 0.5rem; }
+.sn-eftirlystur__nafn { color: #7a1f10; overflow-wrap: anywhere; }
+.sn-eftirlystur > p { display: grid; padding: 0 1rem 0.875rem; color: #664718; line-height: 1.375rem; }
+.sn-eftirlystur > p > span { display: flex; flex-wrap: wrap; column-gap: 0.75rem; } .sn-eftirlystur > p i { margin-left: auto; color: #35240f; white-space: nowrap; }
 @media (hover: hover) { .sn-eftirlystur a:hover strong { color: #7a1f10; } }
-/* the first of them hangs large, the face on one side and the number on the other */
-@media (min-width: 761px) {
-  .sn-eftirlystur:first-child { position: relative; grid-column: span 2; } .sn-eftirlystur:first-child a { grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, auto) 1fr; column-gap: 1.5rem; padding: 1.25rem 1.25rem 1.75rem; }
-  .sn-eftirlystur:first-child img { grid-row: 1 / -1; margin: 0; } .sn-eftirlystur:first-child strong { font-size: 3rem; line-height: 3.25rem; } .sn-eftirlystur:first-child :is(.sn-eftirlystur__nafn, a > b) { font-size: 1.5rem; line-height: 1.875rem; }
-  .sn-eftirlystur:first-child > p { position: absolute; left: 50%; right: 1.25rem; bottom: 0.5rem; padding: 0 0 1.25rem 0.75rem; }
+/* where two fit side by side, the first of them hangs large, with everything on it beside the face */
+.sn-rum--eftirlyst .sn-rum__innihald { container-type: inline-size; }
+@container (min-width: 37.5rem) {
+  .sn-eftirlystur:first-child { --andlit: 11rem; grid-column: span 2; box-sizing: border-box; min-height: calc(var(--andlit) + 2.5rem); padding: 1.25rem 1.25rem 0.875rem calc(var(--andlit) + 2.75rem); }
+  .sn-eftirlystur:first-child a { display: block; padding: 0 0 0.75rem; } .sn-eftirlystur:first-child img { position: absolute; left: 1.25rem; top: 1.25rem; } .sn-eftirlystur:first-child > p { padding: 0; max-width: 22rem; }
+  .sn-eftirlystur:first-child strong { font-size: 3rem; line-height: 3.25rem; } .sn-eftirlystur:first-child strong small { font-size: 1.5rem; } .sn-eftirlystur:first-child :is(.sn-eftirlystur__nafn, b) { font-size: 1.5rem; line-height: 1.75rem; }
+  .sn-eftirlystur:nth-child(even) { margin-top: 0.75rem; }
+}
+/* room for one row and not for two: they hang on end, and the faces take what height the wall has left */
+@media (min-width: 1200px) and (min-height: 840px) and (max-height: 1120px) {
+  .sn-spjold { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .sn-eftirlystur { --andlit: clamp(8rem, 6.88 * var(--k) - 25.5rem, 16rem); }
+  .sn-eftirlystur a { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; } .sn-eftirlystur > p { padding-top: 0.25rem; }
+  .sn-eftirlystur:first-child { --andlit: calc(3.4 * var(--k)); display: flex; flex-direction: column; } .sn-eftirlystur:first-child a { text-align: left; } .sn-eftirlystur:first-child > p { width: 100%; margin-top: auto; }
 }
 
 /* ── Spilakvöld: the cave, lit by the fire on its floor ────────────────── */
@@ -82,6 +114,7 @@
 .sn-bjarmi { transform: scale(5.4, 3.6); background: radial-gradient(closest-side, rgb(255 150 50 / 0.34), rgb(255 120 30 / 0.12) 55%, transparent); mix-blend-mode: screen; animation: sn-flokt 0.9s steps(3) infinite alternate; } @keyframes sn-flokt { from { opacity: 0.45; } }
 /* the crew round it. Where their feet or their seat are is given in the wall's blocks as the fire is, and --s is a pixel of
    their skin; the picture is as much larger than they are as src/lib/figura.ts makes it. Nothing of them can be pressed */
+.sn-folk { position: absolute; inset: 0; } .sn-rum__veggur > .sn-folk { display: none; }
 .sn-felagi { --s: calc(0.104 * var(--k)); position: absolute; left: calc(50% + (var(--fx) * var(--k)) - (var(--fw) / 2 * var(--s))); bottom: calc(1.12 * var(--k) - var(--fn) * var(--s)); width: calc(var(--fw) * var(--s)); opacity: 0; }
 .sn-felagi.er-kominn { opacity: 1; transition: opacity 0.3s linear; }
 .sn-felagi img { display: block; width: 100%; height: auto; }
@@ -89,6 +122,7 @@
 .sn-felagi:is(.sn-felagi--1, .sn-felagi--2) { --fw: 30; --fn: 11; --fh: 32; } .sn-felagi:is(.sn-felagi--3, .sn-felagi--4) { --s: calc(0.097 * var(--k)); --fw: 34; --fn: 6; --fh: 39; }
 .sn-felagi--1 { --fx: 1.47; } .sn-felagi--2 { --fx: 7.75; } .sn-felagi--3 { --fx: 3.05; } .sn-felagi--4 { --fx: 6.64; }
 @media (max-aspect-ratio: 13 / 20) {
+  .sn-rum__veggur > .sn-folk { display: block; } .sn-rum__framan > .sn-folk { top: auto; height: calc(1.99 * var(--k)); overflow: hidden; }
   .sn-rum--kvold { --bx: -1.15; --bal: url('/sneid/rum/bal-h.avif'); } .sn-kvold { max-width: none; }
   .sn-felagi--1 { --fx: -2.5; } .sn-felagi--2 { --fx: 2.5; } .sn-felagi--1 i { transform: translateX(-34%); } .sn-felagi--2 i { transform: translateX(-66%); } .sn-felagi--3 { --fx: -1.2; } .sn-felagi--4 { --fx: 1.2; }
   .sn-felagi:is(.sn-felagi--3, .sn-felagi--4) { bottom: calc(1.6 * var(--k) - var(--fn) * var(--s)); }
@@ -96,9 +130,13 @@
   .sn-rum--kvold:has(.sn-felagi) .sn-rum__innihald { padding-bottom: calc(5.4 * var(--k)); }
 }
 
+/* a window too narrow for those on the far side of the fire */
+@media (min-aspect-ratio: 13 / 20) and (max-aspect-ratio: 3 / 2) { .sn-felagi--2 { display: none; } }
+@media (min-aspect-ratio: 13 / 20) and (max-aspect-ratio: 13 / 10) { .sn-felagi--4 { display: none; } }
+
 /* ── Á hillunni: a chest stood open, and the game's tooltip ────────────── */
 .sn-rum--hillan .sn-rum__innihald { display: grid; grid-template-columns: auto minmax(16rem, 22rem); justify-content: start; gap: 2rem; align-items: start; }
-.sn-kista { --holf: 72px; padding: 0.75rem 1rem 1rem; background: #c6c6c6; box-shadow: 0 0 0 4px #000, inset 4px 4px 0 #fff, inset -4px -4px 0 #555, 0 6px 12px 4px rgb(0 0 0 / 0.45), 0 26px 44px rgb(0 0 0 / 0.6); }
+.sn-kista { --holf: 72px; width: fit-content; box-sizing: border-box; padding: 0.75rem 1rem 1rem; background: #c6c6c6; box-shadow: 0 0 0 4px #000, inset 4px 4px 0 #fff, inset -4px -4px 0 #555, 0 6px 12px 4px rgb(0 0 0 / 0.45), 0 26px 44px rgb(0 0 0 / 0.6); }
 .sn-kista h3 { color: #3f3f3f; line-height: 2rem; padding-top: 0.25rem; }
 .sn-kista ul { display: grid; grid-template-columns: repeat(9, var(--holf)); }
 .sn-kista li { height: var(--holf); background: #8b8b8b; box-shadow: inset 4px 4px 0 #373737, inset -4px -4px 0 #fff; }
@@ -106,7 +144,9 @@
 .sn-kista .sn-ic { --i: 4px; }
 .sn .sn-kista button[aria-pressed='true'] { background: rgb(255 255 255 / 0.45) content-box; padding: 4px; }
 @media (hover: hover) { .sn .sn-kista button:hover { background: rgb(255 255 255 / 0.45) content-box; padding: 4px; } }
-.sn .sn-midill { position: sticky; top: 2rem; padding: 0.875rem 1rem 0.625rem; text-shadow: 2px 2px 0 #1c1c1c; }
+/* the tooltip lies over everything in the room, as in the game: no barrel hides what it says */
+.sn-rum--hillan .sn-rum__haus { z-index: 3; }
+.sn .sn-midill { position: sticky; z-index: 2; top: calc(var(--undir) + 1rem); padding: 0.875rem 1rem 0.625rem; text-shadow: 2px 2px 0 #1c1c1c; }
 .sn-midill b { display: block; } .sn-midill i { display: block; color: #7a7aff; } .sn-midill p { color: #b4b4b4; }
 
 /* ── Myndir: the gallery ───────────────────────────────────────────────── */
@@ -120,6 +160,8 @@
 .sn-stadir li { break-inside: avoid; } .sn .sn-stadir button { display: block; min-height: 3.5rem; padding: 0.375rem 0; text-shadow: 2px 2px 0 #06231f, 0 0 8px rgb(4 26 24 / 0.9); line-height: 1.375rem; } .sn-stadir :is(b, span) { display: block; } .sn-stadir span { color: #cfe3dc; }
 @media (hover: hover) { .sn-stadir button:hover b { color: var(--gult); } }
 .sn-staerri { position: fixed; inset: 0; z-index: 9; background: rgb(8 8 14 / 0.96); display: grid; grid-template-rows: minmax(0, 1fr) auto; image-rendering: auto; }
+/* it has the whole window: the bar with the rooms' names would lie over its own name and buttons */
+.sn:has(.sn-staerri) .sn-jardlag { visibility: hidden; }
 .sn-staerri > img { width: 100%; height: 100%; object-fit: contain; animation: sn-lina 0.2s linear; }
 .sn-staerri__fotur { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 2rem; padding: 1rem 1.5rem calc(1rem + var(--safe-bottom)); } .sn-staerri__fotur p :is(b, span) { display: block; } .sn-staerri__fotur p b { font-size: 1.5rem; line-height: 2rem; } .sn-staerri__fotur p span { color: #c8c8d4; }
 
@@ -143,17 +185,19 @@
 
 /* narrower than two columns: the tooltip lies under the chest */
 /* the chest is as wide as the room leaves it, on a phone lying down too, where the room is narrower than the screen */
-@media (max-width: 1100px), (max-height: 540px) { .sn-kista { --holf: min(72px, (100cqw - 2rem) / 9); } .sn-kista .sn-ic { --i: 3px; } .sn-rum--hillan .sn-rum__innihald { display: block; container-type: inline-size; } .sn .sn-midill { position: static; margin-top: 1.5rem; max-width: 34rem; } }
+@media (max-width: 1100px), (max-height: 540px) { .sn-kista { --holf: min(72px, (100cqw - 2rem) / 9); } .sn-kista .sn-ic { --i: 3px; } .sn-rum--hillan .sn-rum__innihald { display: block; container-type: inline-size; } .sn .sn-midill { position: relative; top: auto; margin-top: 1.5rem; max-width: 44rem; } .sn .sn-midill.is-valinn { position: sticky; bottom: 0.5rem; } }
 
 @media (max-width: 760px), (max-height: 540px) {
   .sn-rum :is(.sn-rum__haus, .sn-rum__innihald) { width: min(15.4 * var(--k), 100% - 2rem); }
   .sn-breitt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .sn-rum__haus { gap: 0.75rem; } .sn-rum__haus h2 { font-size: 2rem; text-shadow: 0 3px 0 #1a0d06, 0 6px 8px rgb(0 0 0 / 0.55); } .sn-rum__haus > .sn-rod { flex-wrap: nowrap; gap: 0.5rem; } .sn-rum__haus .sn-hnappur { padding-inline: 0.625rem; }
-  .sn-midar > li { padding-bottom: 1rem; } .er-nyjast .sn-midi { padding: 1.5rem 1rem 1rem; }
-  .sn-hausar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem 0.25rem; margin-bottom: 2.5rem !important; } .sn-hausar img { width: 48px; height: 48px; box-shadow: var(--skuggi); } 
-  .sn-spjold { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem 1rem; } .sn-eftirlystur a { padding: 0.75rem 0.75rem 0.375rem; } .sn-eftirlystur strong { font-size: 1.5rem; line-height: 1.75rem; } .sn-eftirlystur > p { padding: 0.25rem 0.75rem 1rem; } .sn-eftirlystur > p span { overflow-wrap: anywhere; }
-  .sn-eftirlystur:first-child { grid-column: 1 / -1; } .sn-eftirlystur:first-child a { grid-template-columns: 2fr 3fr; grid-template-rows: repeat(3, auto) 1fr; column-gap: 1rem; } .sn-eftirlystur:first-child img { grid-row: 1 / -1; margin: 0; } .sn-eftirlystur:first-child strong { font-size: 2rem; line-height: 2.25rem; } .sn-eftirlystur:nth-child(even) { margin-top: 0; }
+  .er-nyjast { margin-bottom: 1.25rem; } .sn-dalkar li + li { padding-top: 1rem; } .er-nyjast .sn-midi { padding: 1.5rem 1rem 1rem; } .er-nyjast .sn-midi--mynd p { -webkit-line-clamp: 4; line-clamp: 4; }
+  .sn-hausar { display: grid; grid-template-columns: repeat(2, auto); justify-content: space-between; gap: 0.375rem 0.5rem; margin-bottom: 1.5rem !important; }
+  .sn-hausar a { grid-template-columns: 40px auto; justify-items: start; align-items: center; align-content: center; column-gap: 0.625rem; row-gap: 0; min-height: 40px; } .sn-hausar img { width: 40px; height: 40px; grid-row: 1 / span 2; } .sn-hausar span:last-child { grid-row: 1 / span 2; } .sn-hausar em { margin-top: 0; }
+  .sn-spjold { gap: 1.25rem 1rem; }
   .sn-kista { --holf: calc((100cqw - 1.25rem) / 9); padding: 0.375rem 0.625rem 0.625rem; box-shadow: 0 0 0 3px #000, inset 3px 3px 0 #fff, inset -3px -3px 0 #555; } .sn-kista li { box-shadow: inset 2px 2px 0 #373737, inset -2px -2px 0 #fff; } .sn-kista .sn-ic { --i: 2px; }
   .sn-rammar { gap: 1.5rem; } .sn-rammar img { border-width: 0.875rem; border-image-width: 0.875rem; } .sn-stadir { columns: 2; column-gap: 1rem; }
   .sn-einvigi__kall b { font-size: 2rem; text-shadow: 4px 4px 0 #1e0e0a; } .sn-holf { width: 3.75rem; }
 }
+/* a phone lying down: the whole crew in two rows, over the ledge */
+@media (max-height: 540px) { .sn-hausar { grid-template-columns: repeat(3, auto); } .sn-felagi i { display: none; } }

@@ -15,7 +15,7 @@ describe('what a wanted poster posts against a member', () => {
   const { byName } = outlaws(players);
 
   it('prints the alias of a charge its outlaw leads, and the place of one who does not', () => {
-    expect(posted({ id: 'noShows', rank: 1, value: 2 })).toEqual({ alias: 'Svikarinn', place: null, charge: 'Sagðist mæta en kom ekki', bounty: '2 kvöld' });
+    expect(posted({ id: 'noShows', rank: 1, value: 2 })).toEqual({ alias: 'Svikarinn', place: null, charge: 'Sagðist mæta en kom ekki', bounty: '2\u00A0kvöld' });
     expect(posted({ id: 'deaths', rank: 2, value: 25 })).toEqual({ alias: null, place: 2, charge: 'Dauðsföll', bounty: '25' });
   });
 
@@ -29,7 +29,7 @@ describe('what a wanted poster posts against a member', () => {
     const fafnir = byName.get('fafnir1994')!;
     /* the roll call's lines for him are the charge he leads, not his 94 hours */
     expect(wallPosted(fafnir.best, 94)).toEqual(posted(fafnir.best!));
-    expect(wallPosted(standingOf(players, 'fafnir1994')!.best, 94)).toEqual({ alias: 'Svikarinn', place: null, charge: 'Sagðist mæta en kom ekki', bounty: '2 kvöld' });
+    expect(wallPosted(standingOf(players, 'fafnir1994')!.best, 94)).toEqual({ alias: 'Svikarinn', place: null, charge: 'Sagðist mæta en kom ekki', bounty: '2\u00A0kvöld' });
     /* a bounty with no unit of its own stands under the charge it counts:
        4 raids driven off, never a bare 'Verðlaun 4' */
     expect(wallPosted(byName.get('eikibleiki')!.best, 20)).toEqual({ alias: 'Ræningja\u00ADbaninn', place: null, charge: 'Árásir hraktar', bounty: '4' });
@@ -40,7 +40,7 @@ describe('what a wanted poster posts against a member', () => {
     expect(lonely.best).toEqual({ id: 'deaths', rank: 2, value: 30 });
     expect(wallPosted(lonely.best, 89)).toEqual({ alias: null, place: 2, charge: 'Dauðsföll', bounty: '30' });
     /* no standing in hand: their play time, under its own charge and in its unit */
-    expect(wallPosted(null, 20)).toEqual({ alias: null, place: null, charge: 'Spilatími', bounty: '20 klst.' });
+    expect(wallPosted(null, 20)).toEqual({ alias: null, place: null, charge: 'Spilatími', bounty: '20\u00A0klst.' });
     expect(wallPosted(null, 0)).toBeNull();
     expect(wallPosted(null, undefined)).toBeNull();
   });

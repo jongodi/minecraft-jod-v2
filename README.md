@@ -252,6 +252,7 @@ npx tsc --noEmit
 npm run build
 node scripts/perf.mjs fyrir /               # skrunhraði, stíll og myndir, á tölvu og hægum síma
 node scripts/shots.mjs shots / /crew        # skjámyndir og yfirflæðisathugun á 1440 og 390 px
+node scripts/passar.mjs                     # rúmast allur texti? öll herbergi og síður í níu gluggastærðum
 SECTIONS=1 WIDTHS=390,1440 node scripts/shots.mjs shots /   # ein mynd á hvern hluta
 REDUCE=1 node scripts/shots.mjs shots-reduce /             # með prefers-reduced-motion
 ```

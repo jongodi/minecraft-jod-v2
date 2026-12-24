@@ -46,3 +46,15 @@ export function lina(i: BoardItem): Lina {
     : i.kind === 'post' ? `/crew/${i.who}` : '/taflan';
   return { id: i.id, who: NAMED.has(i.kind) ? i.who : null, text: ordin(i), when: formatDate(i.at), href, photo };
 }
+
+/** How tall a note is, near enough to lay them out by: a picture, a line of
+    the date, and the words at some 26 letters to a line, four lines at most. */
+const haed = (l: Lina) => (l.photo ? 8.5 : 0) + 3.5 + Math.min(4, Math.ceil(((l.who?.length ?? 0) + l.text.length + 1) / 26));
+
+/** The notes in `n` columns, newest first: each goes up where there is most
+    room, so the newest are along the top of the wall whatever they hold. */
+export function dalkar(lines: readonly Lina[], n: number): Lina[][] {
+  const cols: Lina[][] = Array.from({ length: n }, () => []), down = cols.map(() => 0);
+  for (const l of lines) { const i = down.indexOf(Math.min(...down)); cols[i].push(l); down[i] += haed(l); }
+  return cols;
+}

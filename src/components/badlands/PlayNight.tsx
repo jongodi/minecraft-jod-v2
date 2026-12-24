@@ -11,7 +11,7 @@ import { isChanging } from '@/lib/server-state';
 import { DAYS_PLURAL, DECIDE_MS, LAST_DAY_AHEAD, SOON_MS, TIME_CHOICES, WhenAt, dayLabel, dayLong, dayNum, dayOf, dayValue, isLate, letterAnswer, usePlayNight, whenAt, type LetterAnswer } from './night';
 import type { NightHabit } from '@/lib/play-night-view';
 import { Fire, Heads, chosenOf, lower } from './NightLine';
-import { plural } from '@/lib/format';
+import { NB, plural } from '@/lib/format';
 import { toast } from './Toast';
 import { SITE_NAME } from './data';
 import NightNumbers from './NightNumbers';
@@ -110,7 +110,7 @@ export function NightBoard({ server }: { server: ServerState }) {
   if (nights.length === 0) {
     if (lighting && me) return lightFire;
     return (
-      <section className="b-night b-night--none" aria-label="Næsta spilakvöld">
+      <section className="b-night b-night--none" data-blad aria-label="Næsta spilakvöld">
         <div className="b-night__camp"><Fire count={0} embers /></div>
         <div className="b-night__body">
           <h3 className="b-night__title">Næsta spilakvöld</h3>
@@ -146,7 +146,7 @@ export function NightBoard({ server }: { server: ServerState }) {
         />
       ))}
       {me && (lighting ? lightFire : planned < max ? (
-        <button type="button" className="b-btn b-btn--small b-nights__more" onClick={() => { setErr(null); setLighting(true); }}>
+        <button type="button" className="b-btn b-btn--small b-nights__more" data-hengir onClick={() => { setErr(null); setLighting(true); }}>
           {planned === 0 ? 'Kveikja nýtt bál' : '+ Kveikja annað bál'}
         </button>
       ) : (
@@ -170,7 +170,7 @@ function Subscribe() {
     catch { window.prompt('Afritaðu slóðina:', url); }
   };
   return (
-    <p className="b-note b-nights__feed">
+    <p className="b-note b-nights__feed" data-hengir>
       <CalendarIcon className="b-nights__feedicon" />
       <span>
         <a className="b-link" href={`webcal://${window.location.host}${path}`}>Fáðu öll kvöldin í dagatalið þitt</a>
@@ -232,12 +232,12 @@ function NightFire({ night, kicker, me, lost, server, busy, err, picked, letter,
     WhenAt(chosen!.at);
 
   return (
-    <section className={`b-night b-night--${night.phase}${picked ? ' is-picked' : ''}`} data-night={night.id} aria-label={`${kicker}: ${title}`}>
+    <section className={`b-night b-night--${night.phase}${picked ? ' is-picked' : ''}`} data-night={night.id} data-blad aria-label={`${kicker}: ${title}`}>
       <header className="b-night__top">
         <span className="b-night__kicker">{kicker}</span>
         <h3 className="b-night__title">{title}</h3>
         <p className="b-note">
-          {night.note && <><q>{night.note}</q> · </>}{night.by} kveikti bálið
+          {night.note && <><q>{night.note}</q>{NB}· </>}{night.by} kveikti bálið
           {night.phase === 'open' && `. Tíminn sem flest komast á verður valinn sjálfkrafa ${whenAt(night.decidesAt)}.`}
         </p>
       </header>
@@ -245,7 +245,7 @@ function NightFire({ night, kicker, me, lost, server, busy, err, picked, letter,
       {letter && <LetterSlip night={night} letter={letter} busy={busy} onSend={onLetter} onDrop={onDropLetter} />}
 
       {night.phase === 'open' ? (
-        <ul className="b-night__options">
+        <ul className="b-night__options" data-hengt>
           {night.options.map(o => {
             const on = mine.includes(o.id);
             return (
@@ -288,7 +288,7 @@ function NightFire({ night, kicker, me, lost, server, busy, err, picked, letter,
       {night.phase === 'over' && night.numbers && <NightNumbers numbers={night.numbers} />}
 
       {me && night.phase !== 'over' && (
-        <div className="b-inline b-night__mine">
+        <div className="b-inline b-night__mine" data-hengir>
           {night.phase !== 'open' && night.phase !== 'live' && (
             <>
               <button type="button" className="b-btn b-btn--small" aria-pressed={mine.length > 0} disabled={busy} onClick={() => onRun({ action: 'vote', yes: [chosen!.id] })}>Mæti</button>
@@ -318,7 +318,7 @@ function NightFire({ night, kicker, me, lost, server, busy, err, picked, letter,
           )}
         </div>
       )}
-      {!me && !lost && !letter && night.phase !== 'over' && night.phase !== 'live' && <p className="b-note"><Link href="/crew" className="b-link">Skráðu þig inn</Link> til að svara.</p>}
+      {!me && !lost && !letter && night.phase !== 'over' && night.phase !== 'live' && <p className="b-note" data-hengir><Link href="/crew" className="b-link">Skráðu þig inn</Link> til að svara.</p>}
       {err && <p className="b-err" role="alert">{err}</p>}
     </section>
   );

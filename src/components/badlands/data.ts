@@ -1,5 +1,5 @@
 import posterFile from '@/lib/map-poster.json';
-import { formatNumber, plural } from '@/lib/format';
+import { NB, formatNumber, plural } from '@/lib/format';
 export const SERVER_IP = 'play.jodcraft.world';
 /* The name as it is written: every page's title ends in it, the manifest,
    the footer's credit and the link previews carry it. The mark and the hero
@@ -87,16 +87,16 @@ export function handCase(s: string): string {
 
 /* every figure the board posts is written out in Icelandic (src/lib/format.ts), never left to the browser's locale data */
 const num = (v: number) => formatNumber(v);
-const km  = (cm: number) => `${formatNumber(cm / 100000, { max: 1, min: 1 })} km`;
+const km  = (cm: number) => `${formatNumber(cm / 100000, { max: 1, min: 1 })}${NB}km`;
 /* a stretch of game time, from ticks: days and hours, whole hours under a day, minutes under an hour */
 const span = (ticks: number) => {
   const h = Math.floor(ticks / 72000);
-  if (h >= 24) return `${Math.floor(h / 24)} d. ${h % 24} klst.`;
-  if (h > 0) return `${h} klst.`;
-  return `${Math.floor(ticks / 1200)} mín.`;
+  if (h >= 24) return `${Math.floor(h / 24)}${NB}d. ${h % 24}${NB}klst.`;
+  if (h > 0) return `${h}${NB}klst.`;
+  return `${Math.floor(ticks / 1200)}${NB}mín.`;
 };
 
-const ms = (v: number) => `${num(v)} ms`;
+const ms = (v: number) => `${num(v)}${NB}ms`;
 
 /* The wanted board. Every category is a crime, and the poster names the
    outlaw the way a real one would: by the nickname first, the charge under it.
@@ -106,7 +106,7 @@ const ms = (v: number) => `${num(v)} ms`;
    two-column stat list break it there instead of overflowing: ten letters
    are as many as such a poster holds on one line. */
 export const STAT_TABS = [
-  { id: 'playTimeHours',  nick: 'Innipúkinn',     label: 'Spilatími',                  unit: (v: number) => `${num(v)} klst.` },
+  { id: 'playTimeHours',  nick: 'Innipúkinn',     label: 'Spilatími',                  unit: (v: number) => `${num(v)}${NB}klst.` },
   { id: 'mobKills',       nick: 'Slátrarinn',     label: 'Verur felldar',              unit: num },
   { id: 'deaths',         nick: 'Draugurinn',     label: 'Dauðsföll',                  unit: num },
   { id: 'timeSinceDeath', nick: 'Ódauðlegi',      label: 'Lifað samfleytt', unit: span },
@@ -115,11 +115,11 @@ export const STAT_TABS = [
   { id: 'damageRatio',    nick: 'Boxpúðinn',      label: 'Skaði tekinn á móti veittum', unit: (v: number) => `${formatNumber(v, { max: 1, min: 1 })}×` },
   { id: 'raidWins',       nick: 'Ræningja\u00ADbaninn', label: 'Árásir hraktar',             unit: num },
   { id: 'recordsPlayed',  nick: 'Plötu\u00ADsnúðurinn', label: 'Plötur spilaðar',            unit: num },
-  { id: 'firsts',         nick: 'Braut\u00ADryðjandinn', label: 'Afrek unnin fyrst allra',    unit: (v: number) => `${num(v)} afrek` },
-  { id: 'bounties',       nick: 'Hausa\u00ADveiðarinn', label: 'Óskir uppfylltar fyrir verðlaun', unit: (v: number) => `${num(v)} ${plural(v, 'ósk', 'óskir')}` },
+  { id: 'firsts',         nick: 'Braut\u00ADryðjandinn', label: 'Afrek unnin fyrst allra',    unit: (v: number) => `${num(v)}${NB}afrek` },
+  { id: 'bounties',       nick: 'Hausa\u00ADveiðarinn', label: 'Óskir uppfylltar fyrir verðlaun', unit: (v: number) => `${num(v)}${NB}${plural(v, 'ósk', 'óskir')}` },
   { id: 'drawMs',         nick: 'Fógetinn',       label: 'Hraðasta skotið í einvígi', unit: ms, low: true },
-  { id: 'noShows',        nick: 'Svikarinn',      label: 'Sagðist mæta en kom ekki',  unit: (v: number) => `${num(v)} kvöld` },
-  { id: 'attended',       nick: 'Fasta­gesturinn', label: 'Mætti á flest spilakvöld',  unit: (v: number) => `${num(v)} kvöld` },
+  { id: 'noShows',        nick: 'Svikarinn',      label: 'Sagðist mæta en kom ekki',  unit: (v: number) => `${num(v)}${NB}kvöld` },
+  { id: 'attended',       nick: 'Fasta­gesturinn', label: 'Mætti á flest spilakvöld',  unit: (v: number) => `${num(v)}${NB}kvöld` },
 ] as const;
 export const isLowerBetter = (id: StatKey) => STAT_TABS.some(t => t.id === id && 'low' in t && t.low);
 export type StatKey = typeof STAT_TABS[number]['id'];

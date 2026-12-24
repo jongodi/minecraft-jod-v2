@@ -46,7 +46,7 @@ export default function Myndir({ plates, places, onPlace, onClose }: { plates: r
   const shut = useCallback(() => setBig(null), []);
   return (
     <Herbergi id="myndir" onClose={onClose}>
-      <ul className="sn-rammar">
+      <ul className="sn-rammar" data-hengt>
         {plates.map((p, i) => (
           <li key={p.id}>
             <button type="button" onClick={() => setBig(i)}>
@@ -58,7 +58,7 @@ export default function Myndir({ plates, places, onPlace, onClose }: { plates: r
         ))}
       </ul>
       <h3 className="sn-stadir__heiti">Staðirnir í heiminum</h3>
-      <ul className="sn-stadir">
+      <ul className="sn-stadir" data-hengt>
         {places.map((s, i) => <li key={s.id}><button type="button" onClick={() => onPlace(i)}><b>{s.name}</b>{s.sub && <span>{s.sub}</span>}</button></li>)}
       </ul>
       {big !== null && plates[big] && <Staerri plate={plates[big]} at={big} of={plates.length} onStep={step} onClose={shut} />}

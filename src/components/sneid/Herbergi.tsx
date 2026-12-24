@@ -1,7 +1,8 @@
 'use client';
 
-import { useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { useDialogFocus } from '@/components/badlands/hooks';
+import { hengja } from './hengja';
 import { TEIKNING, rum, type RumId } from './rum';
 
 interface Props {
@@ -11,6 +12,8 @@ interface Props {
   aside?: ReactNode;
   /** what moves in front of the wall: the cave's fire */
   front?: ReactNode;
+  /** what stands before the wall and behind what hangs on it */
+  back?: ReactNode;
   children: ReactNode;
 }
 
@@ -26,21 +29,29 @@ const myndir = (id: RumId) => ({
     blocks as the one seen in the rock (scripts/sneid/opin.py), and it is
     there twice: once behind what hangs on the wall, and once in front of it,
     cut down to what stands before the wall. So the visitor goes down along
-    the wall, and a note goes in behind the barrel. Escape leads up. */
-export default function Herbergi({ id, onClose, aside, front, children }: Props) {
+    the wall, and a note goes in behind the barrel. A list marked `data-hengt`
+    is hung so that the ledge cuts nothing written in it. Escape leads up. */
+export default function Herbergi({ id, onClose, aside, front, back, children }: Props) {
   const close = useRef<HTMLButtonElement>(null);
   useDialogFocus(close);
   const { name } = rum(id);
+  const room = useRef<HTMLElement>(null), wall = useRef<HTMLElement>(null), inni = useRef<HTMLDivElement>(null);
+  useEffect(() => hengja(room.current!, inni.current!, () => {
+    const el = room.current!, w = wall.current!, top = el.getBoundingClientRect().top;
+    const before = [...el.querySelectorAll('.sn-rum__fyrir')].map(f => f.getBoundingClientRect()).filter(r => r.height).map(r => ({ top: r.top - top, foot: r.bottom - top, left: r.left, right: r.right }));
+    return { under: w.offsetTop, ledge: w.offsetTop + w.offsetHeight, before };
+  }), []);
   return (
-    <section className={`sn-rum sn-rum--${id}`} role="dialog" aria-label={name} style={myndir(id)}>
+    <section className={`sn-rum sn-rum--${id}`} role="dialog" aria-label={name} style={myndir(id)} ref={room}>
+      <i ref={wall} className="sn-rum__milli" aria-hidden="true" />
       <div className="sn-rum__salur">
-        <div className="sn-rum__veggur" aria-hidden="true" />
-        <div className="sn-rum__framan" aria-hidden="true"><i />{front}</div>
+        <div className="sn-rum__veggur" aria-hidden="true">{back}</div>
+        <div className="sn-rum__framan" aria-hidden="true"><i /><span className="sn-rum__fyrir" /><span className="sn-rum__fyrir" />{front}</div>
         <header className="sn-rum__haus">
           <h2>{name}</h2>
           <div className="sn-rod">{aside}<button ref={close} type="button" className="sn-hnappur" onClick={onClose}>Upp</button></div>
         </header>
-        <div className="sn-rum__innihald">{children}</div>
+        <div className="sn-rum__innihald" ref={inni}>{children}</div>
       </div>
     </section>
   );

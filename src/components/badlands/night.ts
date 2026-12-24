@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import type { PlayNightResponse } from '@/app/api/playnight/route';
+import { NB } from '@/lib/format';
 
 /* The play nights as the page holds them: one answer shared by the hero's line
    and the crew's room, asked for when the page opens and every minute while
@@ -143,10 +144,10 @@ const yearOf = (d: Date, days: number, now: Date) => (d.getUTCFullYear() !== now
 export function whenAt(iso: string, now = new Date()): string {
   const d = new Date(iso);
   const days = dayNumber(d) - dayNumber(now);
-  const time = `kl. ${clock(d)}`;
+  const time = `kl.${NB}${clock(d)}`;
   if (days === 0) return `${d.getUTCHours() >= 17 ? 'í kvöld' : 'í dag'} ${time}`;
   if (days === 1) return `á morgun ${time}`;
-  return `${DAYS[d.getUTCDay()]} ${d.getUTCDate()}. ${MONTHS[d.getUTCMonth()]}${yearOf(d, days, now)} ${time}`;
+  return `${DAYS[d.getUTCDay()]} ${d.getUTCDate()}.${NB}${MONTHS[d.getUTCMonth()]}${yearOf(d, days, now)} ${time}`;
 }
 export const WhenAt = (iso: string, now?: Date) => cap(whenAt(iso, now));
 
@@ -154,10 +155,10 @@ export const WhenAt = (iso: string, now?: Date) => cap(whenAt(iso, now));
 export function sinceAt(iso: string, now = new Date()): string {
   const d = new Date(iso);
   const days = dayNumber(now) - dayNumber(d);
-  const time = `kl. ${clock(d)}`;
+  const time = `kl.${NB}${clock(d)}`;
   if (days <= 0) return `í dag ${time}`;
   if (days === 1) return `í gær ${time}`;
-  return `${DAYS[d.getUTCDay()]} ${d.getUTCDate()}. ${MONTHS[d.getUTCMonth()]}${yearOf(d, days, now)} ${time}`;
+  return `${DAYS[d.getUTCDay()]} ${d.getUTCDate()}.${NB}${MONTHS[d.getUTCMonth()]}${yearOf(d, days, now)} ${time}`;
 }
 
 /** How long until a moment under a day off: "eftir 40 mín.", "eftir 2 klst. 14 mín.", "eftir 5 klst."; nothing further off or gone by. */
@@ -193,7 +194,7 @@ export function dayLabel(value: string, now = new Date()): string {
   const days = dayNumber(d) - dayNumber(now);
   if (days === 0) return 'Í dag';
   if (days === 1) return 'Á morgun';
-  return `${cap(DAYS[d.getUTCDay()])} ${d.getUTCDate()}. ${MONTHS[d.getUTCMonth()]}${yearOf(d, days, now)}`;
+  return `${cap(DAYS[d.getUTCDay()])} ${d.getUTCDate()}.${NB}${MONTHS[d.getUTCMonth()]}${yearOf(d, days, now)}`;
 }
 
 /** "föstudagur 18. desember 2026", for a screen reader */

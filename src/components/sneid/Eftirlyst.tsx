@@ -18,6 +18,12 @@ const WEEK_OF: Partial<Record<StatKey, keyof WeekPlayer>> = {
   damageRatio: 'damageRatio', raidWins: 'raidWins', recordsPlayed: 'recordsPlayed',
 };
 
+/** The number on a poster: the figures large and what they count small, and a
+    figure never parted from its unit, so „5 d. 19 klst.“ breaks between the two or not at all. */
+function Tala({ children }: { children: string }) {
+  return [...children.matchAll(/([\d.,×]+)\s*([^\d]*)/g)].map(([, n, u], i) => <span key={i}>{i > 0 && ' '}{n}{u && <small> {u.trim()}</small>}</span>);
+}
+
 /** Eftirlýst: the crew's heads along the wall, each the way to their own
     wall, and under them a poster for everything one of them is wanted
     for: the face, and the number, as large as they come. */
@@ -42,19 +48,21 @@ export default function Eftirlyst({ server, onClose }: { server: ServerState; on
       {rows.length === 0 ? (
         <p className="sn-tomt" role="status">{stats.source === null && !stats.failed ? 'Sæki tölurnar…' : 'Engar tölur úr leiknum í augnablikinu.'}</p>
       ) : (
-        <ol className="sn-spjold">
+        <ol className="sn-spjold" data-hengt>
           {rows.map(({ tab, first, rest, week }) => (
             <li key={tab.id} className="sn-eftirlystur">
               <Link href={`/crew/${first.name}`}>
                 <PlayerHead name={first.name} size={96} alt="" />
-                <strong>{tab.unit(first.val)}</strong>
-                <span className="sn-eftirlystur__nafn">{first.name}, „{tab.nick}“</span>
-                <b>{tab.label}</b>
+                <div>
+                  <strong><Tala>{tab.unit(first.val)}</Tala></strong>
+                  <span className="sn-eftirlystur__nafn">{first.name}, <span>„{tab.nick}“</span></span>
+                  <b>{tab.label}</b>
+                </div>
               </Link>
               {(rest.length > 0 || week) && (
                 <p>
-                  {rest.map((r, i) => <span key={r.name}>{i + 2}. {r.name} <i>{tab.unit(r.val)}</i></span>)}
-                  {week && <span className="sn-eftirlystur__vika">Í vikunni: {week.name} <i>{tab.unit(week.val)}</i></span>}
+                  {rest.map((r, i) => <span key={r.name}><span>{i + 2}. {r.name}</span> <i>{tab.unit(r.val)}</i></span>)}
+                  {week && <span><span>Í vikunni: {week.name}</span> <i>{tab.unit(week.val)}</i></span>}
                 </p>
               )}
             </li>

@@ -94,20 +94,20 @@ export default function CrewPanel() {
                   <a href={`/crew/${r.username}`} target="_blank" rel="noreferrer">{r.username}</a>
                   <div className="a-muted">{r.lastEntry ? <>síðast {when(r.lastEntry)}</> : 'engin færsla enn'}</div>
                 </td>
-                <td>
+                <td data-th="Nafn og netfang">
                   {r.name ? <div className="a-crew__name">{r.name}</div> : <div className="a-muted">ekkert nafn, bréfin segja {r.username}</div>}
                   {r.email
                     ? <><span className="a-data">{r.email.address}</span>{!r.email.nights && <div className="a-muted">enginn póstur um spilakvöld</div>}</>
                     : <span className="a-muted">ekkert netfang</span>}
                   <div><Button tone="ghost" small onClick={() => setEditing(r)}>{r.email || r.name ? 'Breyta' : 'Setja inn'}</Button></div>
                 </td>
-                <td>
+                <td data-th="Lykilorð">
                   {r.hasPassword
                     ? <><span className="a-update--ok">valið</span> <Button tone="ghost" small onClick={() => clearPassword(r.username)}>Hreinsa</Button></>
                     : <span className="a-muted">ekkert enn{r.hasToken ? ', aðgangslykill í umhverfi' : ''}</span>}
                 </td>
-                <td className="a-muted">{r.entryCount} {plural(r.entryCount, 'færsla', 'færslur')} · {r.photoCount} {plural(r.photoCount, 'mynd', 'myndir')}</td>
-                <td>
+                <td data-th="Á veggnum" className="a-muted">{r.entryCount} {plural(r.entryCount, 'færsla', 'færslur')} · {r.photoCount} {plural(r.photoCount, 'mynd', 'myndir')}</td>
+                <td data-th="Opnir tenglar">
                   {r.invites.length === 0 ? <span className="a-muted">engir</span> : (
                     <ul className="a-invites">
                       {r.invites.map(inv => (

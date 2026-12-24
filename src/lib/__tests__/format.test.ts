@@ -1,19 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { andList, formatDate, formatDaySpan, formatNumber, plural } from '@/lib/format';
+import { STAT_TABS } from '@/components/badlands/data';
+import { andList, formatDate, formatDaySpan, formatMoment, formatNumber, plural } from '@/lib/format';
+
+const plain = (s: string) => s.replace(/\u00A0/g, ' ');
 
 describe('dates written as in Iceland', () => {
   it('writes the day, the short month and the year, whatever the browser carries', () => {
-    expect(formatDate('2026-10-10T14:34:00Z')).toBe('10. okt. 2026');
-    expect(formatDate('2026-03-19')).toBe('19. mar. 2026');
-    expect(formatDate('2026-05-01T00:00:00Z')).toBe('1. maí 2026');
-    expect(formatDate('2025-08-31T23:59:59Z')).toBe('31. ágú. 2025');
+    expect(plain(formatDate('2026-10-10T14:34:00Z'))).toBe('10. okt. 2026');
+    expect(plain(formatDate('2026-03-19'))).toBe('19. mar. 2026');
+    expect(plain(formatDate('2026-05-01T00:00:00Z'))).toBe('1. maí 2026');
+    expect(plain(formatDate('2025-08-31T23:59:59Z'))).toBe('31. ágú. 2025');
   });
   it('keeps the day Iceland has, which is the UTC day', () => {
-    expect(formatDate('2026-12-31T23:30:00Z')).toBe('31. des. 2026');
-    expect(formatDate('2026-01-01T00:10:00+01:00')).toBe('31. des. 2025');
+    expect(plain(formatDate('2026-12-31T23:30:00Z'))).toBe('31. des. 2026');
+    expect(plain(formatDate('2026-01-01T00:10:00+01:00'))).toBe('31. des. 2025');
   });
   it('says nothing for a date it cannot read', () => {
-    expect(formatDate('ekki dagsetning')).toBe('');
+    expect(plain(formatDate('ekki dagsetning'))).toBe('');
   });
 });
 
@@ -50,11 +53,19 @@ describe('Icelandic number agreement', () => {
   });
 });
 
+describe('what is said in one breath', () => {
+  it('is never parted by the end of a line', () => {
+    expect(formatMoment('2026-12-24T16:05:00Z')).toBe('24.\u00A0des. kl.\u00A016:05');
+    expect(formatDate('2026-05-01')).toBe('1.\u00A0maí 2026');
+    expect(STAT_TABS.find(t => t.id === 'timeSinceDeath')!.unit((5 * 24 + 19) * 72000)).toBe('5\u00A0d. 19\u00A0klst.');
+  });
+});
+
 describe('formatDaySpan', () => {
   it('writes a week as Icelandic does, the month once when it is one', () => {
-    expect(formatDaySpan('2026-10-04', '2026-10-11')).toBe('4. til 11. okt.');
-    expect(formatDaySpan('2026-09-28', '2026-10-05')).toBe('28. sep. til 5. okt.');
-    expect(formatDaySpan('2026-12-28', '2027-01-04')).toBe('28. des. til 4. jan.');
+    expect(plain(formatDaySpan('2026-10-04', '2026-10-11'))).toBe('4. til 11. okt.');
+    expect(plain(formatDaySpan('2026-09-28', '2026-10-05'))).toBe('28. sep. til 5. okt.');
+    expect(plain(formatDaySpan('2026-12-28', '2027-01-04'))).toBe('28. des. til 4. jan.');
   });
 });
 

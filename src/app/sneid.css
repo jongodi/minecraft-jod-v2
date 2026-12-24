@@ -112,7 +112,7 @@
 .sn :is(.sn-horn, .sn-fotur) { color: var(--blek); }
 .sn-horn { right: var(--haegri); top: calc(1.75rem + var(--safe-top)); display: flex; align-items: flex-start; gap: 1.5rem; }
 .sn-stada { display: grid; justify-items: end; text-align: right; line-height: 1.5rem; padding-top: 0.625rem; }
-.sn-stada a { display: block; }
+.sn-stada a { display: block; } .sn-mjott { display: none; }
 .sn-stada__rod { display: flex; align-items: center; gap: 0.5rem; } .sn-stada img { width: 24px; height: 24px; image-rendering: pixelated; margin-top: -0.25rem; }
 @media (hover: hover) { .sn-stada a:hover { text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 2px; } }
 
@@ -150,6 +150,8 @@
 @keyframes sn-inn { from { opacity: 0; translate: 0 1rem; } }
 
 /* ── the menu: the world waits behind it, darkened, as when the game is paused ── */
+/* where there is no room beside the menu, what is behind it does not show through */
+@media (max-aspect-ratio: 4/5), (max-height: 540px) { .sn:has(.sn-meira) :is(.sn-dyr, .sn-stada, .sn-vistfang, .sn-timi, .b-chat) { visibility: hidden; } }
 .sn-meira { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; overflow: auto; padding: 2rem 1rem; background: rgb(10 10 16 / 0.72); animation: sn-lina 0.12s linear; }
 .sn-meira__dalkur { width: min(25rem, 100%); display: grid; gap: 0.5rem; } .sn-meira h2 { font-size: 3rem; line-height: 3.5rem; text-align: center; color: #fff; text-shadow: 6px 6px 0 #3f3f3f; }
 /* JOÐ is lava here too, the same as in the block (scripts/sneid/efnid.py), a point of it to a pixel of the letters */
@@ -251,9 +253,11 @@
   .er-bara-breid { display: none !important; } .er-bara-mjo { display: block !important; }
   .er-seint-breid { display: block; } .er-seint-mjo { display: none !important; } .er-nar .er-seint-mjo { display: block !important; }
   .sn-horn { left: 1rem; top: calc(0.75rem + var(--safe-top)); display: block; } .sn .sn-horn > .sn-hnappur { position: absolute; right: 0; top: 0; margin-right: 0; } .sn-stada, .sn-stada a { justify-items: start; text-align: left; }
-  .sn-stada a { white-space: nowrap; } .sn-stada__kvold i { display: none; }
+  /* what is said is short enough to stand beside the button, and the night is on one line under both */
+  .sn-stada a:first-child { max-width: calc(100% - 6.5rem); } .sn-stada__rod { flex-wrap: wrap; row-gap: 0; } .sn-vitt { display: none; } .sn-mjott { display: inline; }
+  .sn-stada__kvold { white-space: nowrap; } .sn-stada__kvold i { display: none; } .sn-stada:has(.sn-stada__kvold) a:first-child { min-height: 3rem; }
   /* a night planned is a line more, and the block makes room for it */
-  .er-kvold { --ofan: calc(5.5rem + var(--safe-top)); } .sn-stada__kvold { margin-top: 0.75rem; } .er-naer .sn-stada__kvold { display: none; }
+  .er-kvold { --ofan: calc(7rem + var(--safe-top)); } .sn-stada__kvold { margin-top: 0.75rem; } .er-naer .sn-stada__kvold, .sn:has(.sn-spjald) .sn-stada { display: none; }
   .sn-fotur { bottom: calc(0.75rem + var(--safe-bottom)); flex-direction: column; align-items: stretch; gap: 0; }
   .sn-vistfang { flex-direction: row; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 3.5rem; } .sn-vistfang > button:first-child { min-height: 3rem; font-size: 1.5rem; line-height: 2rem; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; } .sn-vistfang > .sn-hnappur { display: none; }
   .sn-dyr { display: grid; grid-template-columns: 1fr 1fr; margin-block: 0.25rem 0.5rem; }
@@ -278,7 +282,7 @@
 @media (max-height: 540px) and (min-aspect-ratio: 4/5) {
   .sn-nofn .sn-nafn { display: none; } .er-nar .sn-nofn .sn-nafn { display: block; }
   .sn-dyr { display: grid; position: absolute; right: 0; bottom: 4.5rem; justify-items: end; } .sn .sn-dyr a { display: flex; align-items: center; gap: 0.5rem; min-height: 2.25rem; } .sn-naerni, .sn .b-chat:not(.is-open) { display: none; } .sn-fotur__timi { width: 14rem; }
-  .er-naer .sn-dyr { display: none; }
+  .er-naer .sn-dyr, .sn:has(.sn-spjald) :is(.sn-dyr, .sn-stada) { display: none; }
   .sn-spjald { top: 0.75rem; bottom: 0.75rem; transform: none; width: 19rem; overflow: auto; } .sn-spjald > img { height: 7rem; }
   .sn-meira { place-items: start center; } .sn-meira h2 { font-size: 2rem; line-height: 2.5rem; text-shadow: 4px 4px 0 #3f3f3f; } .sn-meira h2 span { background-size: 160px 512px; filter: brightness(1.35) drop-shadow(4px 4px 0 #4a1206); animation: none; }
 }

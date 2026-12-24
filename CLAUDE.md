@@ -3,7 +3,7 @@
 The site of the private JOÐcraft Minecraft server: the front page is a real piece of the world cut out down to bedrock, with the site's rooms dug into its side. The rooms: the notice board (Taflan), Eftirlýst, play nights, the datapack shelf, photos and a duel; a portal leads to the 3D world, and beside them are the crew's walls. README.md is the full spec, in Icelandic; DESIGN.md records the design.
 
 ## Status
-- Last: 2026-12-24, on `feat/sneidin` (idea 1, "Sneiðin"): the letters are written in the places they are about (`mail-scene.tsx`, `mail-sign.tsx`), the live 3D map, the admin panel and the chest of datapacks are in the site's look, and the crew sit by the fire in their own skins (`felagi.ts`, `figura.ts`). `feat/i-hendi` builds idea 2, "Í hendi"; only one of them is to be merged.
+- Last: 2026-12-24, on `feat/sneidin` (idea 1, "Sneiðin"): all text fits its paper in every room, page and admin tab at every window size, checked by `scripts/passar.mjs`; what a room's ledge would cut is hung lower (`hengja.ts`). Before that: the letters are written in the places they are about (`mail-scene.tsx`, `mail-sign.tsx`), the live 3D map, the admin panel and the chest of datapacks are in the site's look, and the crew sit by the fire in their own skins (`felagi.ts`, `figura.ts`). `feat/i-hendi` builds idea 2, "Í hendi"; only one of them is to be merged.
 - Next: let `map-sync` redraw the block after a new copy of the world (`scripts/sneid/teikna.sh` reads the town off the site's own 3D map); the town on it is that of the last copy, 2026-10-04. A new copy needs a new flight film too (`scripts/flug/teikna.sh`). Then refactor the places the React Compiler lint rules warn about, then make those rules errors again.
 - Decisions (newest first, ten at most):
   - JOÐ on the block is lava, never gold, and it moves (`src/effects/hraun.ts`). The block is broken out of the world and seen by a real camera (`scripts/sneid/myndavel.py`) over rendered clouds, never as a clean isometric box on a flat sky.
@@ -16,7 +16,7 @@ The site of the private JOÐcraft Minecraft server: the front page is a real pie
 ## Commands
 - `npm run dev`, then http://localhost:3000
 - Before a commit: `npm run lint`, `npm test`, `npx tsc --noEmit`, `npm run build`. CI runs them, plus the dash check.
-- Screenshots and overflow check at 1440 and 390 px: `node scripts/shots.mjs shots / /crew` (`REDUCE=1` for reduced motion). Performance: `node scripts/perf.mjs fyrir /`.
+- Screenshots and overflow check at 1440 and 390 px: `node scripts/shots.mjs shots / /crew` (`REDUCE=1` for reduced motion). After any change to what holds text: `node scripts/passar.mjs`, which finds text that is cut, covered or overlapping in every room and page at nine window sizes. Performance: `node scripts/perf.mjs fyrir /`.
 - Signed-in local data: start Redis, set `REDIS_URL` and the local `CREW_TOKEN_*` values from the README, then `npm run seed` (writes only to localhost).
 - New Minecraft version: `npm run advancements -- <version>` refreshes `src/lib/advancements.json` with the Icelandic names.
 - The block: `scripts/sneid/teikna.sh` draws it again, and the rooms (an hour and a half; needs gcc, node and python with numpy, scipy, opencv, cairosvg, pillow). `P=4 S=2` in front of it for a quick look.

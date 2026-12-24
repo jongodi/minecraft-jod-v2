@@ -25,8 +25,24 @@
 .sn-kvold .b-night__heads { display: flex; flex-wrap: wrap; gap: 0.375rem; }
 .sn-kvold .b-night__head img { width: 24px; height: 24px; image-rendering: pixelated; }
 .sn-kvold .b-night__head.is-in img { box-shadow: 0 0 0 2px #3f7d2c; }
-.sn-kvold .b-night__options { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: calc(3 * var(--u)); }
-.sn-kvold .b-night__option { display: grid; gap: 0.5rem; align-content: end; padding: 0.75rem; background: #f7eed6; box-shadow: inset 0 0 0 1px rgb(110 80 40 / 0.22); }
+/* the times to choose between, one under another as on a list: the fire, the hour, and who can come */
+.sn-kvold .b-night__options { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; container-type: inline-size; }
+.sn-kvold .b-night__option { display: grid; grid-template-columns: 2.5rem auto minmax(0, 1fr); gap: 0 0.625rem; align-items: center; padding: 0.375rem 0.75rem; background: #f7eed6; box-shadow: inset 0 0 0 1px rgb(110 80 40 / 0.22); }
+.sn-kvold .b-night__option .b-night__camp { display: contents; }
+.sn-kvold .b-night__option .b-night__fire { grid-area: 1 / 1 / 3 / 2; width: calc(0.7 * var(--fire)); height: auto; margin: 0; justify-self: center; align-self: end; }
+.sn-kvold .b-night__option .b-night__heads { grid-area: 2 / 3; padding: 0; gap: 0.25rem; } .sn-kvold .b-night__option .b-night__when { grid-area: 1 / 2 / 2 / 4; } .sn-kvold .b-night__option > .b-note { grid-area: 2 / 2; }
+.sn-kvold .b-night__option > .b-inline { grid-area: 3 / 2 / 4 / 4; margin-top: 0.375rem; }
+@container (max-width: 20rem) { .sn-kvold .b-night__option { grid-template-columns: 2rem auto minmax(0, 1fr); padding: 0.375rem 0.5rem; column-gap: 0.5rem; } }
+/* room for the answer beside it, and then for everything on one line */
+@container (min-width: 28rem) {
+  .sn-kvold .b-night__option:has(> .b-inline) { grid-template-columns: 2.5rem auto minmax(0, 1fr) auto; }
+  .sn-kvold .b-night__option > .b-inline { grid-area: 1 / 4 / 3 / 5; flex-direction: column; align-items: stretch; margin: 0; }
+}
+@container (min-width: 38rem) {
+  .sn-kvold .b-night__option:not(:has(> .b-inline)) { grid-template-columns: 2.5rem auto auto minmax(0, 1fr); }
+  .sn-kvold .b-night__option:not(:has(> .b-inline)) :is(.b-night__fire, .b-night__when) { grid-row: 1; } .sn-kvold .b-night__option:not(:has(> .b-inline)) .b-night__when { grid-column: 2; }
+  .sn-kvold .b-night__option:not(:has(> .b-inline)) > .b-note { grid-area: 1 / 3; } .sn-kvold .b-night__option:not(:has(> .b-inline)) .b-night__heads { grid-area: 1 / 4; justify-content: flex-end; }
+}
 .sn-kvold .b-night__option.is-on { background: #dfe8c4; }
 .sn-kvold .b-night__when, .sn-kvold .b-night__count { color: #000; }
 .sn-kvold .b-night__one { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem 1.5rem; }

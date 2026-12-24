@@ -24,6 +24,10 @@ export function formatNumber(v: number, { max = 3, min = 0 }: { max?: number; mi
   return `${negative ? '-' : ''}${grouped}${kept ? `,${kept}` : ''}`;
 }
 
+/** What is said in one breath and never parted by the end of a line: a
+    figure from its unit, a day from its month, "kl." from the hour. */
+export const NB = '\u00A0';
+
 /* The months as Icelandic writes them short, the full name where it is
    already short (maí). */
 const MONTHS = ['jan.', 'feb.', 'mar.', 'apr.', 'maí', 'jún.', 'júl.', 'ágú.', 'sep.', 'okt.', 'nóv.', 'des.'];
@@ -36,14 +40,14 @@ const MONTHS = ['jan.', 'feb.', 'mar.', 'apr.', 'maí', 'jún.', 'júl.', 'ágú
 export function formatDate(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return `${d.getUTCDate()}. ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  return `${d.getUTCDate()}.${NB}${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
 /** A moment to the minute: "24. des. kl. 16:05". */
 export function formatMoment(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return `${d.getUTCDate()}. ${MONTHS[d.getUTCMonth()]} kl. ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+  return `${d.getUTCDate()}.${NB}${MONTHS[d.getUTCMonth()]} kl.${NB}${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
 }
 
 /** Two days (YYYY-MM-DD) as a stretch of time: "4. til 11. okt.", or
@@ -52,7 +56,7 @@ export function formatDaySpan(from: string, to: string): string {
   const a = new Date(`${from}T12:00:00Z`), b = new Date(`${to}T12:00:00Z`);
   if (Number.isNaN(a.getTime()) || Number.isNaN(b.getTime())) return '';
   const sameMonth = a.getUTCMonth() === b.getUTCMonth() && a.getUTCFullYear() === b.getUTCFullYear();
-  return `${a.getUTCDate()}.${sameMonth ? '' : ` ${MONTHS[a.getUTCMonth()]}`} til ${b.getUTCDate()}. ${MONTHS[b.getUTCMonth()]}`;
+  return `${a.getUTCDate()}.${sameMonth ? '' : `${NB}${MONTHS[a.getUTCMonth()]}`} til ${b.getUTCDate()}.${NB}${MONTHS[b.getUTCMonth()]}`;
 }
 
 /** How long ago an ISO moment was: "fyrir 3 dögum", "fyrir 2 klst.", "rétt í þessu". */
