@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import type { MyndavelView } from '@/app/api/admin/myndavel/route';
+import { formatNumber } from '@/lib/format';
 import { Button, Notice, Panel, api, errText } from './ui';
 
 const REFRESH_MS = 60_000;
@@ -76,7 +77,7 @@ export default function FramkollunPanel() {
             <div className="a-fact"><span className="a-fact__k">Bíða á þjóninum</span><span className="a-fact__v">{view.waiting ?? 'óvíst'}</span></div>
             {s && <div className="a-fact"><span className="a-fact__k">Á leið á vefinn</span><span className="a-fact__v">{s.outbox}</span></div>}
             {s && <div className="a-fact"><span className="a-fact__k">Lagðar til hliðar</span><span className="a-fact__v">{s.failed + s.skipped}</span></div>}
-            {s?.lastDevelopMs != null && <div className="a-fact"><span className="a-fact__k">Síðasta framköllun</span><span className="a-fact__v">{(s.lastDevelopMs / 1000).toLocaleString('is-IS', { maximumFractionDigits: 1 })} sek.</span></div>}
+            {s?.lastDevelopMs != null && <div className="a-fact"><span className="a-fact__k">Síðasta framköllun</span><span className="a-fact__v">{formatNumber(s.lastDevelopMs / 1000, { max: 1 })} sek.</span></div>}
             {s && fresh && <div className="a-fact"><span className="a-fact__k">Stjórnborð þjónsins</span><span className="a-fact__v">{s.console ? 'heyrist' : 'heyrist ekki'}</span></div>}
           </div>
           {!view.connected && <Notice tone="warn" text="MYNDAVEL_INGEST_SECRET er ekki stilltur, svo vefurinn tekur ekki við myndum úr leiknum." />}

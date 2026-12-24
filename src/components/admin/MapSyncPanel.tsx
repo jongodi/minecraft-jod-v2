@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { MapSyncRun, MapSyncState } from '@/app/api/admin/map-sync/route';
 import { MAP_POSTER } from '@/components/badlands/data';
+import { formatMoment } from '@/lib/format';
 import { Button, Notice, Panel, api, errText } from './ui';
 
 /* Starts the map copy (the "Map sync" GitHub Action) and follows its runs.
@@ -10,8 +11,7 @@ import { Button, Notice, Panel, api, errText } from './ui';
 
 const WATCH_MS = 10_000;
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString('is-IS', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const when = formatMoment;
 
 function runState(run: MapSyncRun): { label: string; tone: 'online' | 'offline' | 'busy' } {
   if (run.status === 'queued' || run.status === 'waiting' || run.status === 'pending' || run.status === 'requested') return { label: 'Í biðröð', tone: 'busy' };

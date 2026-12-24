@@ -39,6 +39,13 @@ export function formatDate(iso: string): string {
   return `${d.getUTCDate()}. ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
+/** A moment to the minute: "24. des. kl. 16:05". */
+export function formatMoment(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  return `${d.getUTCDate()}. ${MONTHS[d.getUTCMonth()]} kl. ${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
+}
+
 /** Two days (YYYY-MM-DD) as a stretch of time: "4. til 11. okt.", or
     "28. sep. til 5. okt." across a month. */
 export function formatDaySpan(from: string, to: string): string {

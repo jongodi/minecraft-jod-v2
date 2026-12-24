@@ -6,7 +6,7 @@ import type { DatapackUpdateResult } from '@/app/api/datapacks/check-updates/rou
 import type { RefreshResult } from '@/app/api/admin/datapacks/refresh/route';
 import type { PackView } from '@/lib/datapacks-store';
 import { categoryLabel } from '@/lib/icelandic';
-import PixelGlyph from '@/components/badlands/PixelGlyph';
+import Mynd from '@/components/sneid/Mynd';
 import { GENERIC_GLYPHS, PACK_GLYPHS, glyphFor } from '@/components/badlands/packGlyphs';
 import { Button, Field, Kbd, Modal, Notice, Panel, Toggle, api, errText } from './ui';
 import { setUnsaved } from './unsaved';
@@ -168,7 +168,7 @@ export default function DatapacksPanel() {
                 const dirty = (versions[p.id] ?? '') !== (p.currentVersion ?? '');
                 return (
                   <div key={p.id} className={`a-row${p.hidden ? ' is-hidden' : ''}`}>
-                    <span className="a-row__glyph" aria-hidden="true"><PixelGlyph rows={glyphFor(p)} /></span>
+                    <span className="a-row__glyph" aria-hidden="true"><Mynd n={glyphFor(p)} /></span>
                     <div>
                       <div className="a-row__name">{p.name} {p.isCustom && <span className="a-tag">eigin</span>}</div>
                       <div className="a-row__meta">{categoryLabel(p.category)}, {SOURCES.find(s => s.id === p.source)?.label}{p.serverFile ? `, skrá: ${p.serverFile}` : ''}. {p.description}</div>
@@ -293,7 +293,7 @@ function PackModal({ pack, filename, onClose, onSaved }: { pack: PackView | null
         )}
         <Field label="Mynd á kassanum" help="Pakkar með eigin teikningu nota hana sjálfkrafa. Aðrir fá kistuna nema annað sé valið.">
           <div className="a-inline">
-            <span className="a-row__glyph" aria-hidden="true"><PixelGlyph rows={glyphFor({ name: form.name, glyph: form.glyph })} /></span>
+            <span className="a-row__glyph" aria-hidden="true"><Mynd n={glyphFor({ name: form.name, glyph: form.glyph })} /></span>
             <select className="a-select" style={{ width: 'auto', flex: 1 }} value={form.glyph} onChange={e => set('glyph', e.target.value)}>
               <option value="">Sjálfgefið</option>
               {glyphChoices.map(g => <option key={g} value={g}>{g}</option>)}

@@ -5,17 +5,13 @@ import type { MapConfig } from '@/lib/map-types';
 import type { MapVersionInfo } from '@/lib/map-history';
 import MapEditor from './MapEditor';
 import { Button, Modal, Notice, Panel, api, errText } from './ui';
+import { formatMoment } from '@/lib/format';
 import { hasUnsaved } from './unsaved';
 
 const when = (iso: string) => {
-  const d = new Date(iso);
-  const day = new Date(d); day.setHours(0, 0, 0, 0);
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const days = Math.round((today.getTime() - day.getTime()) / 86400000);
-  const time = d.toLocaleTimeString('is-IS', { hour: '2-digit', minute: '2-digit' });
-  if (days === 0) return `í dag kl. ${time}`;
-  if (days === 1) return `í gær kl. ${time}`;
-  return `${d.toLocaleDateString('is-IS', { day: 'numeric', month: 'short' })} kl. ${time}`;
+  const day = (t: number) => Math.floor(t / 86400000), days = day(Date.now()) - day(new Date(iso).getTime()), moment = formatMoment(iso);
+  if (days > 1) return moment;
+  return moment.replace(/^.*(?= kl\.)/, days === 1 ? 'í gær' : 'í dag');
 };
 
 export default function MapPanel() {

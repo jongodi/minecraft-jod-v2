@@ -6,15 +6,12 @@
 // for a week and a handful of devices, and can be closed early. A member who
 // forgets their password gets it cleared here and a fresh link.
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { plural } from '@/lib/format';
+import { formatDate, plural } from '@/lib/format';
 import { NAME_MAX } from '@/lib/crew-types';
 import type { AdminCrewRow, InviteResponse } from '@/app/api/admin/crew/route';
 import { Button, Field, Modal, Notice, Panel, Toggle, api, errText } from './ui';
 
-function when(iso: string | null): string {
-  if (!iso) return 'ekkert enn';
-  return new Date(iso).toLocaleDateString('is-IS', { day: 'numeric', month: 'short', year: 'numeric' });
-}
+const when = (iso: string | null) => (iso ? formatDate(iso) : 'ekkert enn');
 
 export default function CrewPanel() {
   const [rows, setRows]     = useState<AdminCrewRow[] | null>(null);

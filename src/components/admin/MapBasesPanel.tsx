@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import type { MapBasesRun, MapBasesState } from '@/app/api/admin/map-bases/route';
+import { formatMoment, formatNumber } from '@/lib/format';
 import { Button, Notice, Panel, Toggle, api, errText } from './ui';
 
 /* Sends the base maps to the site (the "Map bases" GitHub Action), one or
@@ -12,10 +13,9 @@ import { Button, Notice, Panel, Toggle, api, errText } from './ui';
 
 const WATCH_MS = 10_000;
 
-const when = (iso: string) =>
-  new Date(iso).toLocaleString('is-IS', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const when = formatMoment;
 
-const mb = (bytes: number) => `${(bytes / 1024 / 1024).toLocaleString('is-IS', { maximumFractionDigits: bytes < 10 * 1024 * 1024 ? 1 : 0 })} MB`;
+const mb = (bytes: number) => `${formatNumber(bytes / 1024 / 1024, { max: bytes < 10 * 1024 * 1024 ? 1 : 0 })} MB`;
 
 function runState(run: MapBasesRun): { label: string; tone: 'online' | 'offline' | 'busy' } {
   if (run.status === 'queued' || run.status === 'waiting' || run.status === 'pending' || run.status === 'requested') return { label: 'Í biðröð', tone: 'busy' };
@@ -100,7 +100,7 @@ export default function MapBasesPanel() {
               <div key={b.id} className="a-row a-row--base">
                 <span className="a-row__name">{b.name}</span>
                 <span className="a-row__meta">
-                  {b.syncedAt ? `á vefnum síðan ${when(b.syncedAt)} · ${b.files.toLocaleString('is-IS')} skrár · ${mb(b.bytes)}` : 'ekki á vefnum enn'}
+                  {b.syncedAt ? `á vefnum síðan ${when(b.syncedAt)} · ${formatNumber(b.files)} skrár · ${mb(b.bytes)}` : 'ekki á vefnum enn'}
                 </span>
                 <span className="a-row__actions">
                   {b.syncedAt && <a className="a-btn a-btn--ghost a-btn--small" href={`/kort/${b.id}`} target="_blank" rel="noreferrer">Skoða</a>}

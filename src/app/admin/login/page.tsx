@@ -5,7 +5,7 @@ import { Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Mark } from '@/components/badlands/Bits';
 import { Button, Field, Notice } from '@/components/admin/ui';
-import { SERVER_IP, SITE_NAME } from '@/components/badlands/data';
+import { SERVER_IP } from '@/components/badlands/data';
 import { safeNext } from '@/lib/safe-next';
 
 function LoginForm() {
@@ -41,7 +41,7 @@ function LoginForm() {
           <Mark />
           <div>
             <h1 className="a-panel__title">Stjórnborð</h1>
-            <p className="a-muted">{SITE_NAME} · {SERVER_IP}</p>
+            <p className="a-muted">{SERVER_IP}</p>
           </div>
         </div>
         <div className="a-stack">
