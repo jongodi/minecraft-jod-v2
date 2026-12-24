@@ -15,11 +15,12 @@ export async function GET(req: NextRequest) {
   const id = req.nextUrl.searchParams.get('n') ?? undefined;
   /* from far enough to the right that the fire has its half of the card */
   const [night, cave] = await Promise.all([sharedNight(id).then(n => n ?? sharedNight()), behind('rum/kvold-b2.avif', 0.92)]);
+  const lines = night.lines.slice(0, 5), size = lines.every(l => wide(l, 32) <= 536) ? 32 : 24;
   return card(cave, [
     await sheet('bladid', { left: 72, top: 128, width: 616 }, (<>
       <div style={{ display: 'flex', fontSize: wide(night.title, 56) > 530 ? 48 : 56, lineHeight: 1.1 }}>{night.title}</div>
       <div style={{ display: 'flex', flexDirection: 'column', marginTop: 16 }}>
-        {night.lines.slice(0, 5).map(l => <div key={l} style={{ display: 'flex', fontSize: wide(l, 32) > 530 ? 24 : 32, lineHeight: '40px', color: '#9a3417' }}>{l}</div>)}
+        {lines.map(l => <div key={l} style={{ display: 'flex', fontSize: size, lineHeight: '40px', color: '#9a3417' }}>{l}</div>)}
       </div>
       {night.note && <div style={{ display: 'flex', fontSize: 24, lineHeight: '32px', marginTop: 16, color: '#5a4022' }}>{fit(`„${night.note}“`, 24, 530, 3)}</div>}
     </>), { pin: true, style: { padding: '44px 40px 36px' } }),

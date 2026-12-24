@@ -12,7 +12,7 @@ import Herbergi from './Herbergi';
     answered here, and further in are the ones that have been. */
 export default function Kvold({ server, onClose }: { server: ServerState; onClose: () => void }) {
   return (
-    <Herbergi id="kvold" onClose={onClose} front={<><b className="sn-bjarmi" /><b className="sn-bal" /></>}>
+    <Herbergi id="kvold" onClose={onClose} front={<><b className="sn-bal" /><b className="sn-bjarmi" /></>}>
       <div className="sn-kvold">
         <NightBoard server={server} />
         <Annall />

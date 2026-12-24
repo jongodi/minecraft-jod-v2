@@ -34,7 +34,8 @@
 .b-note { font-size: var(--fs-sm); color: var(--text-faint); line-height: 1.5; }
 .b-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--sp-3) var(--sp-6); margin-bottom: var(--sp-6); }
 .b-head > * { min-width: 0; }
-.b-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* over .b-paper > *, which sets what lies on paper relative and so showed a dialog's hidden labels */
+.b-visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ─── links and actions: lantern light ────────────────────────── */
 /* Hover lights only where there is a pointer that hovers. On a touch screen

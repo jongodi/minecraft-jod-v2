@@ -188,6 +188,14 @@ const nextConfig = {
         has: [{ type: 'query', key: 'v' }],
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       })),
+      /* The pictures a stylesheet names (the ground, the town, the wood and
+         the paper) carry no version: shown at once from the browser's own
+         copy for a week, which is looked after behind the page once an hour. */
+      {
+        source: '/sneid/:path*',
+        missing: [{ type: 'query', key: 'v' }],
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=604800' }],
+      },
       {
         source: '/(.*)',
         headers: [

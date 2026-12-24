@@ -78,8 +78,10 @@
 .sn-kvold .b-stat { display: grid; background: #f7eed6; box-shadow: inset 0 0 0 1px rgb(110 80 40 / 0.22); padding: 0.625rem; } .sn-kvold .b-stat__v { font-size: 1.5rem; line-height: 1.25; color: #000; } .sn-kvold .b-stat__met { color: #7a2413; }
 .sn-kvold .w-adv__list { display: grid; gap: 0.25rem; }
 
+/* the line about the calendar: a slip of its own under the fires, since the rock is lit too bright for words, and plain on the slip that says no fire is lit */
+.sn-kvold .b-nights__feed { width: fit-content; max-width: 44rem; padding: 0.75rem 1rem; background: var(--bladid); box-shadow: var(--inn); color: #6b4a22; } .sn-kvold .b-nights__feed .b-link { color: #8a2a16; }
+.sn-kvold .b-night--none .b-nights__feed { padding: 0; background: none; box-shadow: none; }
 /* what stands on the rock itself, not on paper */
-.sn-kvold .b-nights__feed { color: #ffd76a; } .sn-kvold .b-nights__feed .b-note { color: #e4ddcd; } .sn-kvold .b-nights__feed .b-link { color: #fff; }
 .sn-kvold .b-annall { color: #fff; } .sn-kvold .b-annall__fire, .sn-kvold .b-annall :is(.b-stats, .w-note-card, .w-adv__list) { color: #35281a; }
 .sn-kvold .w-strip__title { text-shadow: 2px 2px 0 #1a1a1e; }
 .sn-kvold .b-annall .w-strip__head .b-note { color: #d8d2c4; }
