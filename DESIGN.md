@@ -75,12 +75,28 @@ The parts are the game's own, each used for what the game uses it for. A thing t
 - **Front page, desktop.** Four things in the corners and nothing more: chat, who is in and Meira, the address, the hour.
 - **Front page, phone.** Who is in and Meira, the narrow block, the address, the six rooms, the hour. Chat is opened from Meira.
 - **Close up.** The same words, each on its strip, and a way back out.
-- **Taflan, the walls, a wall.** They scroll down through the rock. The roll call hangs the same posters as the room.
-- **Back** always leads up to the world, however many rooms were looked in. Every room has a hash, every place an address.
+- **Taflan, the walls, a wall.** One has gone down over the edge: the town stands on the horizon in the light of the hour, grass on the edge before it, and the page scrolls down through the soil into the rock. The words over the town are white with a black edge, so they read on a roof as on the sky. The roll call hangs the same posters as the room.
+- **Back** always leads up to the world, however many rooms were looked in. Every room has a hash, every place an address (`/stadur/<id>`), and a night's address opens the night. One entry in the history for a visit underground and one for a look at the places (`skref` in `rum.ts`).
+
+## What things are made of
+
+Beside the block and the rooms, everything that hangs is drawn by the same renderer (`efnid.py`, `munir.py`) and used for one thing only. Anything else on these pages is plain words on the rock.
+
+| Material | For |
+|---|---|
+| Planks on a beam and chains, in the wood of the place it is about | What the crew pinned: a sign |
+| Paper (`--bladid`), a red pin | Notices, what is wanted, what the site says to the one who is in, dialogs |
+| Hide (`--skinn`) | Wanted posters, in the room, in the roll call and on a wall |
+| Stone | Buttons. The one that is chosen is pressed in, its words yellow |
+| The grey slot | What can be given: items under a sign, heads to press |
+
+Labels are written as words are: no capitals, no letters set apart.
+
+**Link cards.** A link in a chat shows the place it leads to, drawn from the site's own pictures with a slip, a poster or a sign laid on them (`src/lib/card.tsx`). The words are measured in the font's own widths, and every size is a multiple of eight.
 
 ## Speed
 
-A phone's first load is about 320 kB in all: one picture of the block (47 to 242 kB by its screen and the hour) and one of the clouds (6 to 14 kB), 186 kB of script, 12 kB of styles and the font. The other two lights are fetched when the hour is touched, tiles when the view is near, a room when its door is approached (its picture is 50 to 140 kB), the moving lava when the browser rests (a mask of 9 to 13 kB, and about two hundredths of one core), the film of the flight (3.4 MB, 2.5 on a phone) when the portal is. Nothing heavy is imported by `Sneid.tsx`. `src/app/badlands.css` belongs to the board and the walls and must not reach the front page.
+A phone's first load is about 320 kB in all: one picture of the block (47 to 242 kB by its screen and the hour) and one of the clouds (6 to 14 kB), 186 kB of script, 12 kB of styles and the font. The other two lights are fetched when the hour is touched, tiles when the view is near, a room when its door is approached (its picture is 50 to 140 kB), the moving lava when the browser rests (a mask of 9 to 13 kB, and about two hundredths of one core), the film of the flight (3.4 MB, 2.5 on a phone) when the portal is. Nothing heavy is imported by `Sneid.tsx`. On the board and the walls the ground, the rock and the town are named in the page's head, and a phone gets the 440 pixels of the ground it sees: the largest paint on a slow phone came from 2.4 s down to 1.0 s. `src/app/badlands.css` belongs to the board and the walls and must not reach the front page.
 
 ## Never
 
@@ -94,6 +110,7 @@ A phone's first load is about 320 kB in all: one picture of the block (47 to 242
 - A frame inside a frame. A room is a room, and only pictures have frames.
 - Moving a room or a word in the plan files without drawing the block again: the doors are placed by `sneid.json`, which comes out of the same run.
 - A type size off the 8 px grid, bold, or a second typeface. It stops being pixels.
+- Words straight on a lit picture. They go on paper, or get the black edge.
 - A page scroll on the front page. The wheel is the camera's.
 - A picture tiled over a wall, or a block drawn by hand beside the map's. It is seen at once which is which.
 - The map's tiles or its textures in the repo. They are read into `scripts/sneid/.vinna` when the block is drawn; what is kept is the pictures.
@@ -118,3 +135,4 @@ A phone's first load is about 320 kB in all: one picture of the block (47 to 242
 - 2026-12-23 | JOÐcraft | asked for | the map's own look in better graphics, on the block and in every room | "doesnt need to look like we are in game, can be some render of it in similar style"
 - 2026-12-23 | JOÐcraft | rejected | JOÐ in gold blocks | "The JOÐ should be lava, not gold"
 - 2026-12-23 | JOÐcraft | rejected | the block as a clean box seen without perspective: bare grey sides, a flat sky, clouds and words laid on | "kinda looks like ai generated"; it must look more real, impressive and authentic
+- 2026-12-24 | JOÐcraft | asked for | a pass over the whole site: logic, design, speed, bugs | no verdict yet on the town over the board and the walls, the real materials and the link cards
