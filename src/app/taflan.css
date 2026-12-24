@@ -1,11 +1,4 @@
-/* ═══════════════════════════════════════════════════════════════
-   Taflan: the notice board, over the world (#taflan) and on its own
-   page (/taflan). The crew's posts hang as their signs (wall.css), the
-   town's own news is printed on slips nailed beside them, and the days
-   are divided by the strata, as the hours of the evening are. What
-   still asks something of the crew is pinned beside the board.
-   ═══════════════════════════════════════════════════════════════ */
-
+/* Taflan at /taflan: the filters, the days, and everything that can hang under one. */
 /* one column of its own width: a grid left to size itself grows to its widest picture's natural size */
 .t-board { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-5) var(--sp-6); align-items: start; }
 .t-board--room { padding-inline: var(--gutter); max-width: calc(var(--wrap) + var(--gutter) * 2); margin-inline: auto; }
@@ -236,12 +229,6 @@
 
 /* the foot of what is drawn: the rest comes as it nears, or at a press */
 .t-board__more { display: grid; justify-items: center; padding-block: var(--sp-4); }
-
-/* Days further down are laid out only as they come near: the signs' grain,
-   chains and pictures cost nothing off screen. Each keeps the height it was
-   last drawn at, so the scrollbar does not jump; until then the board's
-   days hold what they carry (dayHeld in Board.tsx), and 60rem is the
-   picture wall's. */
 /* the height only: a size given for both stood in for the width too, and widened the board's column to 60rem */
 .t-day + .t-day + .t-day { content-visibility: auto; contain-intrinsic-block-size: auto 60rem; }
 

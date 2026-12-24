@@ -29,8 +29,13 @@ python3 "$H/jord.py" 476 430 396 286 town.bin
 python3 "$H/stafir.py"
 python3 "$H/bua.py"
 python3 "$H/likon.py"
-for k in breid mjo; do python3 "$H/kubbur.py" $k; python3 "$H/fullt.py" $k haf-$k; rm $k.bin; done
+for k in breid mjo; do
+  python3 "$H/kubbur.py" $k; python3 "$H/fullt.py" $k haf-$k
+  # the same town from the south, over the board and the walls
+  if [ "$P$k" = 16breid ]; then python3 "$H/utsyni.py"; fi
+  rm $k.bin
+done
 [ "$P" = 16 ] || { python3 "$H/ut.py"; exit 0; }
 python3 "$H/opin.py" allt 1 4
-for s in munir utrum jolasveinn ut flisar taekn; do python3 "$H/$s.py"; done
+for s in munir utrum jolasveinn ut flisar taekn efnid; do python3 "$H/$s.py"; done
 rm -f sn/*.raw opin/*.raw

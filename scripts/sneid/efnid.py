@@ -39,8 +39,13 @@ def toppar(b,n=32):
     for i in range(n):
         v=r.random(); t='short_grass' if v<.40 else 'fern' if v<.47 else r.choice(['poppy','dandelion','oxeye_daisy','azure_bluet','cornflower']) if v<.62 else None
         if t: b.box((i,0,.5),(i+1,1,.501),t,'f',col=GR if t in('short_grass','fern') else (255,255,255))
+def hraun():
+    """lava to pour into letters on the page: eight looks at the same field, one above the other, a point to a pixel"""
+    from idur import hraun as h
+    return Image.fromarray(np.concatenate(h(40,16,90,seed=4,frames=8,step=2)))
 if __name__=='__main__':
     os.makedirs(OUT,exist_ok=True)
+    hraun().save(OUT+'hraun.webp',lossless=True,method=6)
     for k,w in enumerate(WOODS):
         a=np.asarray(skot('w',bord(w,k+3),W_,H_,PX,ss=3,far=400,light=120000,lx=-3,ly=150,lz=-150).convert('RGB')).astype(np.float32); m=a.reshape(-1,3).mean(0); a=np.array(MID[w])+(a-m)*.62; Image.fromarray(a.clip(0,255).astype(np.uint8)).save(f'opin/fjol-{w}.png'); print(w,m.round(),a.std().round(1))
         Image.open(f'opin/fjol-{w}.png').save(OUT+f'fjol-{w}.webp',quality=72,method=6)

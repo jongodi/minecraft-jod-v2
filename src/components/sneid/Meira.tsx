@@ -17,7 +17,7 @@ export default function Meira({ inside, planned, facts, onPortal, onClose }: { i
   return (
     <section className="sn-meira" role="dialog" aria-label="Meira" onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="sn-meira__dalkur">
-        <h2>{SITE_NAME}</h2>
+        <h2><span>{SITE_NAME.slice(0, 3)}</span>{SITE_NAME.slice(3)}</h2>
         <Upphropun inside={inside} planned={planned} facts={facts} />
         <button ref={close} type="button" className="sn-hnappur" onClick={onClose}>Aftur í heiminn</button>
         <button type="button" className="sn-hnappur" onClick={onPortal}>Fljúga um heiminn í 3D</button>

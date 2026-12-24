@@ -151,7 +151,9 @@
 
 /* ── the menu: the world waits behind it, darkened, as when the game is paused ── */
 .sn-meira { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; overflow: auto; padding: 2rem 1rem; background: rgb(10 10 16 / 0.72); animation: sn-lina 0.12s linear; }
-.sn-meira__dalkur { width: min(25rem, 100%); display: grid; gap: 0.5rem; } .sn-meira h2 { font-size: 3rem; line-height: 3.5rem; text-align: center; color: var(--gull); text-shadow: 6px 6px 0 #4a3310; }
+.sn-meira__dalkur { width: min(25rem, 100%); display: grid; gap: 0.5rem; } .sn-meira h2 { font-size: 3rem; line-height: 3.5rem; text-align: center; color: #fff; text-shadow: 6px 6px 0 #3f3f3f; }
+/* JOÐ is lava here too, the same as in the block (scripts/sneid/efnid.py), a point of it to a pixel of the letters */
+.sn-meira h2 span { background: url('/sneid/efni/hraun.webp') 0 0 / 240px 768px; -webkit-background-clip: text; background-clip: text; image-rendering: pixelated; color: transparent; text-shadow: none; filter: brightness(1.35) drop-shadow(6px 6px 0 #4a1206); animation: sn-hraunid 2.4s steps(7, jump-none) infinite alternate; } @keyframes sn-hraunid { to { background-position: 0 -672px; } }
 .sn .sn-upphropun { min-height: 3rem; margin-bottom: 1rem; text-align: center; color: var(--gult); text-shadow: 2px 2px 0 #3f3f15; }
 .sn-upphropun span { display: block; text-wrap: balance; animation: sn-poppa 0.18s steps(3); } @keyframes sn-poppa { from { opacity: 0; } }
 .sn-meira .b-sound svg { width: 1.5rem; height: 1.5rem; }
@@ -278,7 +280,7 @@
   .sn-dyr { display: grid; position: absolute; right: 0; bottom: 4.5rem; justify-items: end; } .sn .sn-dyr a { display: flex; align-items: center; gap: 0.5rem; min-height: 2.25rem; } .sn-naerni, .sn .b-chat:not(.is-open) { display: none; } .sn-fotur__timi { width: 14rem; }
   .er-naer .sn-dyr { display: none; }
   .sn-spjald { top: 0.75rem; bottom: 0.75rem; transform: none; width: 19rem; overflow: auto; } .sn-spjald > img { height: 7rem; }
-  .sn-meira { place-items: start center; } .sn-meira h2 { font-size: 2rem; line-height: 2.5rem; text-shadow: 4px 4px 0 #4a3310; }
+  .sn-meira { place-items: start center; } .sn-meira h2 { font-size: 2rem; line-height: 2.5rem; text-shadow: 4px 4px 0 #3f3f3f; } .sn-meira h2 span { background-size: 160px 512px; filter: brightness(1.35) drop-shadow(4px 4px 0 #4a1206); animation: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

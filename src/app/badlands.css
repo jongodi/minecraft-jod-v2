@@ -1,12 +1,6 @@
-/* ═══════════════════════════════════════════════════════════════
-   JOÐ: Last Light in the Badlands
-   One evening on the server. The sky is a fixed backdrop that
-   scrolls from sunset to night; the world fills the viewport under
-   the mesas and is the page; the crew and the shelf are rooms that
-   open over it; the campfire closes the page. Amber is only for what
-   you can act on, pixel type only for what the server says.
-   ═══════════════════════════════════════════════════════════════ */
-
+/* What the board and the walls are made of beside the ground they stand in
+   (umgjord.css): type, the button, paper, the chat, the lightbox and the play
+   night. Nothing the front page or the 404 imports may pull this in. */
 /* ─── the evening: one number, driven by scroll ─────────────────
    Every reader of the hour derives its look from --evening below: the
    night layer's opacity, the stars, the sun's fall, the mesas' colour and
@@ -26,30 +20,6 @@
    wide screen's page runs out of scroll at about nine tenths of it, which left
    the night not quite fallen and a ghost of the sun over the campfire. */
 @keyframes b-night-in  { 0% { opacity: 0; } 85%, 100% { opacity: 1; } }
-/* the night falls on each ridge as a layer of dark over its rock: the far
-   ridge goes furthest into the night sky's own colour, the near one keeps
-   the most of its clay. One opacity each, on the compositor. */
-/* the parallax: each layer sinks by its depth, in whole pixels, so the pixel art never lands between two */
-/* the afterglow holds while the top of the sky goes dark, then goes last */
-/* the clouds drift a sixth of a screen east over the evening, in steps of one cell of their own drawing */
-/* On a phone the name spans the screen above the mesas, so there is no room
-   for the sun on the horizon. It hangs instead in the hero's own open row,
-   between the words and the name (.b-hero__sun below), sized to the room that
-   row has: the words above grow with a planned night or a dark lantern's
-   last-seen line, and a sun pinned to the sky at one height ran under them. */
-
-/* The clouds: the game's flat slabs, far off, in the band of sky between the
-   words and the name and under the sun. They are in the fixed sky, so the
-   land rises over them as the page goes down into the valley. Lit from below
-   at sunset (the underside takes the horizon's gold), dark against the stars
-   at night: two copies of the same clouds, one fading out as the other comes,
-   so a scroll frame is two opacities and one transform. Never behind a line
-   of words: the places are chosen clear of the sentence, the address and the
-   lantern's plate at every width. */
-/* The band of sky they hang in, a third of the screen deep: each set of
-   clouds is a layer of its own the size of the band, not of the screen, since
-   the sky is behind the whole page and is composited on every scroll frame. */
-/* a phone: two, left of the sun in the hero's open row, smaller (57 % and 63 % of the screen) */
 
 /* ─── page frame ──────────────────────────────────────────────── */
 /* Nothing on the page may push it sideways: a poster swinging on its nail,
@@ -262,70 +232,6 @@
 }
 /* the paper tag is notched, which cuts off a ring drawn outside it */
 @media (prefers-reduced-motion: reduce) { .b-bar::before { transition: none; } }
-/* on the narrowest phones the mark is the strata J alone, a full tap wide, its icon kept on the gutter's line */
-/* The address: on a phone on the home page it is the hero's own button, a
-   thumb's reach below; on every other page the plank keeps it. Under 1100 px
-   the doors or the server's lantern take the room its letters need, so the
-   tag is the glyph and the verb (the address is still its name, and the toast
-   shows it), and it does not give way to a signed-in member's head: from
-   760 px the doors close up instead (below). */
-/* The doors want the room the address had: until 1100 px the tag is the
-   glyph alone (the address is still its name, and the toast shows it), the
-   doors set close and their letters unspaced, so the plank holds everything
-   without a scroll; from 1100 px, with three doors, the whole address. */
-/* the narrowest of them, with a member's head on the plank too */
-/* A phone on its side has height to spare for nothing: the slots lay the
-   lantern beside the name, a tap tall, and the strip gives back a third. */
-/* at 320 px HEIMURINN ran into the next slot: the letters close up and come down a size */
-/* a phone on its side has no height to give it */
-/* On a phone the hotbar is fixed over the foot of the screen: the sunset
-   ends where it begins, so the mesas stand on the bar instead of one plateau
-   peeking out over it like a stray grey rule. */
-/* The phone's sun sets too: pulled down a quarter faster than the page lifts
-   it, so on the screen it sinks while the land rises past it, and goes down
-   behind the name and the ridges (each painted over it in the hero's stacking
-   order), fading at the last. */
-/* A phone on its side has no height for a title card: the name at the foot
-   fell below the bar, so the first screen had no name on it. There the name
-   comes first, standing in the ridges, and the words and the address follow
-   on a band of the ridges' own dark ground under them: on the sky below the
-   name they sat on its brightest band, at 2:1. The stage and the lead stand
-   aside (display: contents) so the hero's own grid places each of them, the
-   mesas take the name's row as their containing block, and the ground is the
-   hero's ::after, laid across the rows below. Held upright, a phone keeps
-   the title card: the sunset and the name fill the screen. */
-.b-hero__mark {
-  grid-row: 3;
-  position: relative;
-  z-index: 1;
-  font-family: var(--font-display);
-  font-weight: 400;
-  font-size: var(--fs-hero);
-  line-height: 0.8;
-  color: var(--paper);
-  overflow-wrap: normal;
-  /* Cut from the strata: under every edge that faces down, the five clays of
-     the badlands in order, the way a block of the mesa shows them where it is
-     cut, then a hard shadow on the sky. Each band is a whole pixel count (a
-     seventy-seventh of the size: four pixels on a desktop, two on a phone). */
-  --cut: max(1px, round(nearest, 0.013em, 1px));
-  text-shadow:
-    0 var(--cut) 0 var(--tc-white),
-    0 calc(var(--cut) * 2) 0 var(--tc-yellow),
-    0 calc(var(--cut) * 3) 0 var(--tc-orange),
-    0 calc(var(--cut) * 4) 0 var(--tc-red),
-    0 calc(var(--cut) * 5) 0 var(--tc-brown),
-    0 calc(var(--cut) * 5 + var(--px) * 2) 0 rgb(from var(--night) r g b / 0.35);
-}
-/* On a wide screen the one line that says what this is takes the middle step
-   between the name and everything else: the bold cut at the title size, on the
-   dark of the upper sky. It was 20 px under a 350 px name, and read as a caption. */
-/* Held upright, a phone stacks them: the address and the lantern are one
-   column, one width, the button over the plate. */
-/* on a phone the plateau stands in front of the name's feet; there the crew climb the name (below) */
-/* pointed at, it holds the game's swell at its height; pressed, it sinks as everything does */
-
-/* a phone on its side stands the name in the ridges with no sky over it to climb into */
 /* the whole screen has no sunset over it */
 .b-frame {
   position: relative;
@@ -345,25 +251,11 @@
   background: var(--night);
   overflow: clip;
 }
-/* The town's lights coming on (World.tsx, scripts/map-lights.mjs): the still
-   arrives in the dusk, a layer of night over it, and when the world is most
-   of the way into view the night lifts and three layers of lamplight taken
-   off the still come on one after another, so the lanterns in the streets
-   light by groups; climbing back up to the sunset puts them out. A state,
-   like the name's windows: a short transition, so the layers are the
-   compositor's only while they change (held as a scroll animation, they were
-   composited on every frame of the scroll). Under reduced motion they change
-   in place; on a device that skips the effects, and once the live map is up,
-   there is no dusk and no layer of lights at all. */
-/* While the viewer loads, the still takes on the live map's light (the layer
-   over it lifts, above), so the hand-over, once the first tiles are drawn, is
-   a single fade. */
 /* The whole screen is the frame itself, HUD, places and all, so nothing reloads:
    the browser's own full screen, or fixed over the page where there is none
    (an iPhone). The album still opens over it; the bars stay under it. */
 .b-frame:fullscreen { height: 100%; min-height: 0; }
 .b-frame.is-full { position: fixed; inset: 0; z-index: var(--z-drawer); height: 100vh; height: 100dvh; min-height: 0; overscroll-behavior: contain; }
-/* for a thumb the bar is a bearing to read, not keys: a mark a few pixels wide that led straight to another map was pressed by mistake; the rail links the bases */
 /* a finger's up-and-down scrolls the page past the sheet, until the sheet has
    been pinched bigger than its frame: then the finger moves the paper */
 .b-pin-map { cursor: pointer; }
@@ -380,28 +272,6 @@
 .b-trail { stroke-dasharray: 1400; stroke-dashoffset: 1400; animation: b-draw 2.4s var(--ease-out) forwards; }
 @keyframes b-draw { to { stroke-dashoffset: 0; } }
 @media (prefers-reduced-motion: reduce) { .b-trail { animation: none; stroke-dashoffset: 0; } }
-/* On a wide screen the tools are the hotbar's slots too, as they are on a
-   phone (below): sunk side by side into one strip of night, each its drawn
-   icon at the art's own scale with its word under it, the way the hotbar's
-   doors carry theirs, since a wide screen has the room to say it and a word
-   behind a hover is a word a keyboard never reads. The slot in hand (the
-   painted map laid over) is framed in light as the hotbar frames it; the
-   pictures' count sits low on the right of its slot, as a stack's does. */
-/* in place on a wide screen, the whole screen below 900 px (World's phone query) */
-/* a phone's frame is smaller and its word has less room: the lantern at four
-   times its pixels instead of six, the word at the bitmap face's smaller size */
-/* the narrowest phones (320 px): the rail's heading wraps and the frame is
-   at its least, so the lantern drops its tag rather than run into the places */
-/* On a phone the places' rail stands high in a short frame, and the words
-   centred in the half of the world under the lantern ran in under its count:
-   under the lantern they hang straight below its tag instead. Alone (the map
-   up, loading) they keep the middle of the world. */
-
-/* the postcard of the chosen place. Scoped to the frame: board.css gives every
-   sheet of paper position: relative, and this one has to sit over the world. */
-/* it comes up from the foot of the frame, and leaves the same way: World keeps it a beat after its place is let go */
-/* on a plate, the hard band of shadow the game lays its chat on: the live map
-   under it is as bright as its sky, and the still's dark foot is gone with the still */
 /* Spjallið (Chat.tsx): the game's chat, over the places' rail as it sits over
    the hotbar. Each line on its own veil of dark, the F3 lines' own, in the
    game's colours with the game's shadow (the colour at a quarter): white for
@@ -435,10 +305,6 @@
 .b-chat__item { color: var(--chat-grey); }
 .b-chat__empty { cursor: default; color: var(--chat-grey); }
 .b-chat__close { margin-top: var(--sp-2); }
-/* On a phone a postcard opens across the middle of the world, and the post,
-   its arm and the top of the lantern stood up out of the card, sliced flat:
-   the sign steps aside while a card is up, as it does for the chat, and the
-   card's own button is the way into the map meanwhile. */
 /* Coming down (Flight.tsx), the post is pulled up out of the camera's way,
    and set down in the town when it lands: the way into the live map stands
    where the flight ends, and the pins under it can be reached while flying. */
@@ -548,16 +414,11 @@
 @media (prefers-reduced-motion: reduce) { .b-tip::after { transition: none; } }   /* on the postcard's paper: the deep lantern was 2.3:1 there */
 
 @media (max-width: 899.98px) {
-  /* the whole screen between the two bars: the world is the phone's window */
   /* and never taller than that room: 30 rem on a short phone (an SE, a phone on its side) ran the rail under the hotbar */
   .b-frame { height: calc(100svh - var(--bar-safe) - var(--doorbar) - var(--safe-bottom)); min-height: min(30rem, calc(100svh - var(--bar-safe) - var(--doorbar) - var(--safe-bottom))); }
   /* a tablet's doors are in the bar, so its frame runs to the foot of the screen */
   @media (min-width: 760px) { .b-frame { height: calc(100svh - var(--bar-safe)); } }
 }
-/* the narrowest phones: the slots give up a little so the title keeps its word */
-/* the plank: the same wood the bar is hung from once the page has moved */
-/* On a touch screen the plank is the room's handle (Drawer.tsx): a grip
-   cut into the wood at its middle says it can be pulled down. */
 /* a room's name is the largest thing in the room: everything inside stops a step below */
 .b-room__body { overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; padding-block: var(--sp-5) var(--sp-6); scrollbar-width: thin; scrollbar-color: var(--wood-light) transparent; }
 @media (max-width: 899.98px) { .b-room__body { padding-block: var(--sp-4) var(--sp-5); } }
@@ -625,18 +486,6 @@
 .b-lb__close { position: absolute; top: max(var(--sp-3), var(--safe-top)); right: var(--sp-4); z-index: 1; background: var(--veil); }
 
 /* ─── the crew: portraits in the room ─────────────────────────── */
-/* The room is named for its posters, so what stands over them is kept short:
-   on a wide screen the room's one line stands beside the portraits, at their
-   names' feet, rather than on a row of its own; and the fire keeps half the
-   air it has on a page of its own. */
-/* where the eight stand in one row there is room for larger portraits */   /* 48px: six of the face's pixels, on the grid */
-/* A phone's arena is 4:3 and a thumb wide: the call starts below the corner
-   labels and its small line drops a size, so the round count, the call and
-   the instructions no longer sit on top of one another; and the round loses
-   its word, so "I af III" and "Best: 2396 ms" stand apart on a 360 px phone.
-   The call then fills the sky from side to side, and the moon's place over
-   the far mesa is cut off at the slice's edge, so the moon goes up into the
-   gap between the two labels (in the SVG's own units, QuickDraw.tsx). */
 
 /* ═══════════════════════════════════════════════════════════════
    Label type: two pixel faces, two voices.
@@ -690,7 +539,7 @@
 .b-night { display: grid; gap: var(--sp-4); margin-block: var(--sp-7); }
 /* no night yet: the dead fire, the line, and the way to light one right after it, read as one sentence rather than a button across the room */
 .b-night--none { grid-template-columns: auto minmax(0, max-content) auto; justify-content: start; align-items: end; column-gap: var(--sp-5); }
-.b-night.is-picked { padding: var(--sp-4); margin-inline: calc(var(--sp-4) * -1); background: var(--veil); box-shadow: 0 0 0 var(--px) var(--hairline); }   /* a hairline, not the lantern: the night is not a press, and it stays picked */
+.b-night.is-picked { padding: var(--sp-4); margin-inline: calc(var(--sp-4) * -1); background: var(--veil); box-shadow: 0 0 0 var(--px) var(--hairline); }
 /* a night under way says so in the green the server's lantern uses for on; amber is only for what can be pressed */
 .b-night--live .b-night__kicker { color: var(--online); }
 /* the ground the fire stands on, and the heads beside it standing on the same line */
@@ -740,7 +589,7 @@
 /* during the evening, those who said yes and aren't in yet stand in the dark */
 .b-night--live .b-night__head:not(.is-in) img { filter: sepia(1) brightness(0.55); }
 .b-night__head.is-in img { box-shadow: 0 0 0 1px var(--night), 0 0 0 calc(1px + var(--px)) var(--online); }
-.b-night__row .b-night__select { flex: 1 1 8rem; width: auto; max-width: 11rem; padding-right: 2.25rem; }   /* room for the chevron (globals.css), which the field's own padding would cover */
+.b-night__row .b-night__select { flex: 1 1 8rem; width: auto; max-width: 11rem; padding-right: 2.25rem; }
 /* the day is a button that opens a month on paper under its row */
 .b-night__day {
   display: inline-flex; align-items: center; gap: var(--sp-2);
@@ -810,10 +659,6 @@
 }
 @media (max-width: 599px) { .b-night--none { grid-template-columns: auto minmax(0, 1fr); } .b-night--none > .b-btn { grid-column: 1 / -1; justify-self: start; } }
 
-/* ═══════════════════════════════════════════════════════════════
-   The time of year (src/lib/season.ts; ?arstid= shows one on any day).
-   ═══════════════════════════════════════════════════════════════ */
-
 /* The day's Yule Lad, somewhere on the page */
 .b-lad { position: relative; display: inline-block; z-index: 3; line-height: 0; }
 .b-lad--mesa { position: absolute; right: 16%; bottom: clamp(3rem, 11svh, 7rem); }
@@ -832,12 +677,6 @@
 .b-lad__note b { font-family: var(--font-display); font-weight: 400; font-size: var(--fs-lg, 1.25rem); color: var(--tc-red); }
 .b-lad__note small { font-size: var(--fs-sm); color: var(--ink-faint); }
 @media (prefers-reduced-motion: reduce) { .b-lad__who { transition: none; } }
-
-/* ═══════════════════════════════════════════════════════════════
-   Paper, the campfire and the effects: drawn by the home page at once
-   (the toast is paper, the footer is the fire), so they ride with the
-   page's own sheet; the posters and the counter wait in board.css.
-   ═══════════════════════════════════════════════════════════════ */
 
 /* ─── a sheet of paper ────────────────────────────────────────── */
 .b-paper {
@@ -867,8 +706,6 @@
   box-shadow: inset 2px 2px 0 rgb(255 255 255 / 0.35), 2px 3px 2px rgb(0 0 0 / 0.4);
   z-index: 1;
 }
-.b-paper__nail--l { left: var(--sp-4); margin-left: 0; }
-.b-paper__nail--r { left: auto; right: var(--sp-4); margin-left: 0; }
 .b-paper__kicker { font-size: var(--fs-sm); font-weight: 600; color: var(--ink-faint); }
 .b-paper p { line-height: var(--lh-text); }
 .b-paper .b-link { color: var(--lantern-ink); }
@@ -928,8 +765,6 @@
   70%  { opacity: 0.3; }
   100% { transform: translate(var(--drift), calc(var(--rise) * -1)) scale(1.8); opacity: 0; }
 }
-/* on a wide screen the band keeps a stretch of night over the fire for the
-   smoke, so it thins out under the stars rather than over the world's places */
 /* Below 1024 px the way up and the wind share the row over the fire: the
    smoke gets a stretch of sky between them and the fire, and rises only
    that far, so it never passes through the buttons. */
@@ -1052,19 +887,10 @@
    the far ridge standing on the line where the page's night begins; the
    posters hang in front of it */
 :root { --nightsky: clamp(19rem, 14rem + 12vw, 26rem); }
-/* On a wall from 760 px the page starts a step below the bar, and until the
-   wall takes two columns at 1024 px its poster runs the page's whole width
-   under the moon, so the paper's top edge cut the moon straight across with
-   its upper part showing. There the moon is not drawn, as below 760 px it
-   is hidden whole behind the paper. */
 /* a sign's own link on its way to the wall (skilti/[id]): one slip nailed up under the night while the wall comes */
 .b-hop { max-width: 24rem; padding: var(--sp-6) var(--sp-5) var(--sp-5); color: var(--ink); }
-/* off the trail (404 and a page that broke): the words stand alone under a dark lantern */
 
 /* ─── the 31 October ideas: the view's link, a place's coordinates, the compass, a place's Nýtt ─── */
-/* a key on the F3 lines, in their own dark, for a touch: the keyboard has C */
-/* a thumb's height where there is a thumb, as padding the margins give back, so the lines keep their place */
-/* on a 320 px phone three long coordinates ran 12 px past the card: the numbers stand without their XYZ there */
 
 /* ─── the 31 October ideas: the lantern's catch, the crosshair, the clouds over the crew pages, the held tooltip ─── */
 /* A lantern that comes on no longer flips from dark glass to full amber: the
@@ -1073,10 +899,5 @@
 .b-lantern__glass, .b-lantern__flame { transition: fill var(--dur-3) steps(2, jump-end); }
 .b-lantern.is-lit::before { transition: opacity calc(var(--dur-3) * 2) steps(3, jump-end); }
 @media (prefers-reduced-motion: reduce) { .b-lantern__glass, .b-lantern__flame, .b-lantern.is-lit::before { transition: none; } }
-/* A wall below its two columns opens with the poster across the whole
-   screen, straight under the bar, where every other page has its title's
-   strip of sky: the two slabs hung there showed as slivers over the poster's
-   top edge. No clouds there; from 1024 px the poster is a column and they
-   hang in the sky beside it. */
 /* a finger held on a slot raises the tooltip (Reactions.tsx) */
 .b-tip.is-held::after { opacity: 1; transform: translate(var(--tip-x, -50%), 0); }
