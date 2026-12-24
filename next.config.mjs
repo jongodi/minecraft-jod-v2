@@ -32,28 +32,24 @@ const nextConfig = {
     '/stadur/[id]/opengraph-image': ['./public/map-flight/tall-*.webp'],
   },
 
-  /* The link cards (and the pictures atop the letters) read their fonts and pictures by paths built at run time,
-     which the tracer cannot follow, so without these they were missing from
-     the functions and every card answered 500. Only the latin woff files the
-     renderer reads (it takes woff, not woff2), the map's still, the
-     flight's stills and the screenshots the bundled gallery points at. */
+  /* The link cards (src/lib/card.tsx) and the pictures atop the letters read
+     their pictures and fonts by paths built at run time, which the tracer
+     cannot follow, so without these they were missing from the functions and
+     every card answered 500. The letters' renderer takes woff, not woff2. */
   outputFileTracingIncludes: {
-    '/crew/[username]/opengraph-image': [
-      './node_modules/@fontsource/{alfa-slab-one,silkscreen,pixelify-sans}/files/*-latin-400-normal.woff',
+    ...Object.fromEntries(['/opengraph-image', '/taflan/opengraph-image', '/crew/opengraph-image', '/crew/[username]/opengraph-image', '/skilti/[id]/opengraph-image', '/kvold/card', '/stadur/[id]/opengraph-image'].map(r => [r, [
+      './src/app/fonts/jodletur.ttf',
+      './public/sneid/deiling.jpg',
+      './public/sneid/rum/{taflan,eftirlyst,kvold}-b2.avif',
+      './public/sneid/rum/{bladid,skinn,rammi}.webp',
+      './public/sneid/efni/fjol-oak.webp',
+      './public/sneid/utsyni/dagur-b2.avif',
       './public/screenshots/*.webp',
-    ],
-    '/kvold/card': [
-      './node_modules/@fontsource/{alfa-slab-one,silkscreen,pixelify-sans}/files/*-latin-400-normal.woff',
-    ],
+      /* a place without a photo is seen from the air, on the flight's wide stills (about 4 MB) */
+      ...(r.startsWith('/stadur') ? ['./public/map-poster.webp', './public/map-flight/wide-*.webp'] : []),
+    ]])),
     '/api/mail-art': [
       './node_modules/@fontsource/{alfa-slab-one,silkscreen,pixelify-sans}/files/*-latin-400-normal.woff',
-    ],
-    '/stadur/[id]/opengraph-image': [
-      './node_modules/@fontsource/{alfa-slab-one,silkscreen,pixelify-sans}/files/*-latin-400-normal.woff',
-      './public/screenshots/*.webp',
-      './public/map-poster.webp',
-      /* a place without a photo is seen from the air, on the flight's wide stills (about 4 MB) */
-      './public/map-flight/wide-*.webp',
     ],
   },
 

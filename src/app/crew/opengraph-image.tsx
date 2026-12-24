@@ -1,18 +1,24 @@
-import { SERVER_IP, HEITI } from '@/components/badlands/data';
-import SiteCard from '../opengraph-image';
+import { CREW, headUrl } from '@/components/badlands/data';
+import { bytesOf } from '@/lib/crew-og';
+import { Letters, behind, card, figure, sheet } from '@/lib/card';
 
-/* The roll call's link card is the site's own, drawn every minute with
-   tonight's lantern and who is in: the layout gives the roll call words of
-   its own (Eftirlýst), and an openGraph without a picture would have dropped
-   the root's. A wall (./[username]) draws its own card, with the member's
-   print, and keeps it. The segment's config is written out here, not passed
-   on from the root: Next reads it from this file as it stands. */
-export const revalidate = 60;
+/* The roll call's card is its wall: the eight of the crew on their hides.
+   A wall (./[username]) draws a card of its own. */
+export const revalidate = 300;
 
-export const alt = `${HEITI}. ${SERVER_IP}`;
+export const alt = 'Eftirlýst: hópurinn á JOÐcraft';
 export const size = { width: 1200, height: 630 };
-export const contentType = 'image/png';
+export const contentType = 'image/jpeg';
 
-export default function Image() {
-  return SiteCard();
+export default async function Image() {
+  const [room, heads] = await Promise.all([behind('rum/eftirlyst-b2.avif'), Promise.all(CREW.map(async n => figure(await bytesOf(headUrl(n, 128)), 80, true)))]);
+  /* between the two posts */
+  const w = 112, gap = 6, from = 600 - (CREW.length * w + (CREW.length - 1) * gap) / 2;
+  return card(room, [
+    <div key="t" style={{ position: 'absolute', left: 0, top: 128, width: 1200, display: 'flex', justifyContent: 'center' }}><Letters size={80} px={4}>Eftirlýst</Letters></div>,
+    ...await Promise.all(CREW.map((n, i) => sheet('skinn', { left: Math.round(from + i * (w + gap)), top: 262 + (i % 2) * 16, width: w, height: 150 }, (<>
+      {heads[i] ? <img src={heads[i]!} alt="" width={80} height={80} /> : <div style={{ display: 'flex', width: 80, height: 80, alignItems: 'center', justifyContent: 'center', fontSize: 72, color: '#7a5526' }}>?</div>}
+      <div style={{ display: 'flex', marginTop: 14, fontSize: 16, lineHeight: 1 }}>{n}</div>
+    </>), { style: { alignItems: 'center', paddingTop: 14 } }))),
+  ]);
 }
