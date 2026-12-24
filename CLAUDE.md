@@ -6,6 +6,7 @@ The site of the private JOÐcraft Minecraft server: the front page is a real pie
 - Last: 2026-12-23, this branch (`feat/sneidin`) builds idea 1, "Sneiðin" (`src/components/sneid`). It grew out of `feat/i-hendi`, which builds idea 2, "Í hendi"; only one of them is to be merged. Before that, 2026-12-16, `motion` 15 replaced `framer-motion` 11, ESLint 9 with flat config.
 - Next: let `map-sync` redraw the block after a new copy of the world (`scripts/sneid/teikna.sh` reads the town off the site's own 3D map); the town on it is that of the last copy, 2026-10-04. A new copy needs a new flight film too (`scripts/flug/teikna.sh`). Then refactor the places the React Compiler lint rules warn about, then make those rules errors again.
 - Decisions (newest first, ten at most):
+  - JOÐ on the block is lava, never gold, and it moves (`src/effects/hraun.ts`). The block is broken out of the world and seen by a real camera (`scripts/sneid/myndavel.py`) over rendered clouds, never as a clean isometric box on a flat sky.
   - The block and its rooms are drawn with the 3D map's own blocks and textures in better light (`scripts/sneid/ljos.c`), never with drawings of our own beside them. The map's tiles and textures stay out of the repo (`scripts/sneid/.vinna`); only the pictures go in.
   - The block is his real town (`scripts/sneid/teikna.sh`), never an invented one. The title "Heimur JOÐ síðan sumarið 2024" and the rooms' names are built into it. Rooms and words are moved in the plan files and the block drawn again.
   - The site lives at jodcraft.world only, never play.jod.cool.
@@ -17,7 +18,7 @@ The site of the private JOÐcraft Minecraft server: the front page is a real pie
 - Screenshots and overflow check at 1440 and 390 px: `node scripts/shots.mjs shots / /crew` (`REDUCE=1` for reduced motion). Performance: `node scripts/perf.mjs fyrir /`.
 - Signed-in local data: start Redis, set `REDIS_URL` and the local `CREW_TOKEN_*` values from the README, then `npm run seed` (writes only to localhost).
 - New Minecraft version: `npm run advancements -- <version>` refreshes `src/lib/advancements.json` with the Icelandic names.
-- The block: `scripts/sneid/teikna.sh` draws it again, and the rooms (about an hour; needs gcc, node and python with numpy, scipy, opencv, pillow). `P=4 S=2` in front of it for a quick look.
+- The block: `scripts/sneid/teikna.sh` draws it again, and the rooms (an hour and a half; needs gcc, node and python with numpy, scipy, opencv, cairosvg, pillow). `P=4 S=2` in front of it for a quick look.
 - The flight film: `scripts/flug/teikna.sh`, when `public/map-flight` or `map-poster.webp` has changed (half an hour; needs ffmpeg too).
 - Map tooling: the `map:*` scripts and the `map-sync`, `map-bases` and `map-flight` workflows.
 

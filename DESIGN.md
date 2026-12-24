@@ -1,19 +1,25 @@
 # Design: JOÐcraft, "Sneiðin"
 
 **The idea.** The site is a real piece of the world, cut out down to bedrock. The town stands on it, lit as the hour is, and the site's rooms are dug into its side. Whatever belongs to the world is built in the world, the title too.
-**Shows up in.** Layout: one screen that never scrolls, the block as large as the screen allows, in a sky of one flat colour. Title: *Heimur JOÐ síðan sumarið 2024*, built across the west face with JOÐ in gold blocks. Navigation: you go to things, in through a door for a room, down to a building for a place, through a portal for the 3D world. Components: the game's own and no others. Motion: one camera.
+**Shows up in.** Layout: one screen that never scrolls, the block as large as the screen allows, hanging over a sea of clouds. Title: *Heimur JOÐ síðan sumarið 2024*, built across the west face, with JOÐ cut into the rock and full of lava. Navigation: you go to things, in through a door for a room, down to a building for a place, through a portal for the 3D world. Components: the game's own and no others. Motion: one camera.
 
 This is the second of the two directions he liked on 23 December 2026. The first, "Í hendi", is on `feat/i-hendi`.
 
 ## The block
 
-It is his town, not a drawing of it, as it stood when the map was last copied, 4 October 2026. Every block, stair, lantern, awning and animal has the shape and the picture it has on the 3D map: the geometry and the textures are read out of the map's own tiles (`lesa.py`, `bua.py`), six million faces of them, so there is nothing in it to guess at. What is ours is the light. `ljos.c` is a small path tracer: a sun with a width, a sky that lights, light that bounces off the grass on to the walls, water one sees down into, leaves the sun comes through, and lanterns that light what is round them at night. It is the map, photographed well. Drawn by `scripts/sneid/teikna.sh` in about an hour; it is a picture and does not change by itself when something is built.
+It is his town, not a drawing of it, as it stood when the map was last copied, 4 October 2026. Every block, stair, lantern, awning and animal has the shape and the picture it has on the 3D map: the geometry and the textures are read out of the map's own tiles (`lesa.py`, `bua.py`), six million faces of them, so there is nothing in it to guess at. What is ours is the light. `ljos.c` is a small path tracer: a sun with a width, a sky that lights, light that bounces off the grass on to the walls, water one sees down into, leaves the sun comes through, and lanterns that light what is round them at night. It is the map, photographed well. Drawn by `scripts/sneid/teikna.sh` in about an hour and a half; it is a picture and does not change by itself when something is built.
 
-The cut is built round it (`berg.py`): grass and earth as deep as they are, stone with its veins, deepslate, bedrock, and the lake seen from the side. No ore is left beside a word, where a speck of it reads as a full stop.
+It is seen by a camera and not by a drawing board. `myndavel.py` holds a long lens that looks a little down on the near corner, so what is near is larger, lines run together and the far shore stands in haze. Bright things are let go white the way film lets them (AgX), and what shines has light round it, from the lens and the air (`ljomi.py`). The sun stands low, so houses throw long shadows and the rock shows how it is broken.
 
-The words are part of it. The title and the rooms' names are set in Joðletur by `stafir.py` and built into the rock by `kubbur.py`, of white quartz and of gold, a block or three to each drawn pixel, standing out from it. On the sunny face they throw their own shadow; on the shaded one it is cut behind them. They light up at night, and are read by nobody but the eye: the page's `h1` and the doors' labels say the same to a screen reader.
+The cut is built round it (`berg.py`): grass and earth as deep as they are, stone with its veins, deepslate, bedrock, and the lake seen from the side. And it is broken out of the world, not sawn (`idur.py`): the faces lie in ledges, the corners are worn, the foot is ragged lumps of bedrock. There are caves in it, a green one with glow berries, one of dripstone and the portal's own, and a ladder shaft between the rooms. No ore is left beside a word, where a speck of it reads as a full stop.
 
-Two cuts: `breid`, 366 by 286 blocks, and `mjo`, 172 by 156, for a screen on its end. Three lights: day, sunset, night. Seven widths of the wide one and five of the narrow, close enough together that a plain screen gets a picture of its own size and not a stretched one, given back the edge that making them smaller takes. Tiles of sixteen pixels to a block come as soon as the view is nearer than that picture is sharp. `sneid.json` holds where everything lies in the picture, in blocks, and the page places names, players and doors by the same sums (`varpa` in `rum.ts`).
+**The lava.** JOÐ is not laid on the rock, it is cut three blocks into it, and what shows is what was under. The rock round it has gone to blackstone, basalt and magma. It has run over, down to a sea of lava at the world's foot, and from there over the edge. It lights the rock beside it at every hour and the clouds under it at night. The colour and the pattern are the game's own from 2009, when lava was worked out and not painted. On the page it moves by the same sums (`src/effects/hraun.ts`), on a small canvas laid on the face as the camera sees it and shown only where the picture has lava.
+
+The words are part of it. The title is set in Joðletur by `stafir.py` and built into the rock by `kubbur.py`, of white quartz, three blocks to each drawn pixel. The rooms' names are on boards of spruce that hang on chains over them, with a lantern at each end. They light up a little at night, and are read by nobody but the eye: the page's `h1` and the doors' labels say the same to a screen reader.
+
+Two cuts: `breid`, 366 by 286 blocks, and `mjo`, 172 by 156, for a screen on its end. Three lights: day, sunset, night. Seven widths of the wide one and five of the narrow, close enough together that a plain screen gets a picture of its own size and not a stretched one, given back the edge that making them smaller takes. Tiles of sixteen pixels to a block come as soon as the view is nearer than that picture is sharp. `sneid.json` holds where the camera stood and where every door's four corners lie, and the page places names, players and doors by the same sums (`varpa` in `rum.ts`).
+
+**Under it.** The clouds are the game's: squares of twelve blocks, four thick, heaped where there are most of them (`skyjahaf.py`). The same camera saw them and the same sun lights them, so the block hangs over them and is not pasted on them. They are out of focus, as something so far below is. On a phone the horizon is in the picture.
 
 ## Tokens
 
@@ -21,20 +27,20 @@ Two cuts: `breid`, 366 by 286 blocks, and `mjo`, 172 by 156, for a screen on its
 
 | Token | Value | Job |
 |---|---|---|
-| `--e` | the lesser of a 484th of the screen's width and a 388th of its height | One block of the picture, in pixels. Everything on the block is placed in it, so it is right before any script runs |
+| `--e` | the lesser of a 484th of the screen's width and a 388th of its height | One unit of the picture, in pixels: a block in the middle of it is one. Everything on the block is placed in it, so it is right before any script runs |
 | `--x`, `--y`, `--k` | set by the camera | How far the view has moved and how near it is |
 | `--k` in a room | the room's height over 10.5, over 13 where it is tall | One block of the room's wall. Whatever hangs there is measured in it |
 | `--skuggi` | three shadows, near, middle and far | What the lanterns lay under paper on a wall |
 | `--blek` | `#0b1428`, white in the dark | The ink on the sky |
 | `--lina` | `rgb(18 18 24 / 0.68)` | The strip under a line of words when there is a picture behind it |
 
-**Colour.** The sky is one flat colour and the hour gives it (`himinn` in `rum.ts`): `#96c4e8` by day, `#ec9668` at sunset by way of pale gold, `#10122c` at night by way of violet. The ink turns from dark to white where the sky does, and a test holds it above 4:1 all day. Gold is JOÐ and nothing else. Yellow `#ffff55` is the game's own, for where you are and what you point at. Paper `#ecdfc0` with ink `#35281a` is what the crew wrote.
+**Colour.** The sky is a picture and the hour gives it: blue under white clouds, mauve under gold ones, deep blue with the lava's red on it. `himinn` in `rum.ts` knows what each comes to, for what is behind before the picture has come and for the ink, which turns from dark to white where the sky does; a test holds it above 4:1 all day. Lava is JOÐ and nothing else; nothing on the screen's own parts is orange. Yellow `#ffff55` is the game's own, for where you are and what you point at. Paper `#ecdfc0` with ink `#35281a` is what the crew wrote.
 
 **Type.** Joðletur alone, on an 8 px grid. Sizes are multiples of 8 px and nothing else, or it goes soft. No bold, no italic. A room's name is 64 px, and a number people play for is 32 to 64.
 
 **Shape.** No radius. The world is lit as a thing is lit, so what hangs in it throws a soft shadow. What belongs to the screen (the buttons, the strips of words, the tooltip, the chest window) is the game's own and stays hard, a drawn pixel at a time.
 
-**Motion.** Into a room 560 ms, the room open at 400; to a place 900 ms; home 700. Between rooms the next slides in from where it lies in the block. The fire burns in four of the game's own frames, drawn in the light of the room. The clouds drift west. Under `prefers-reduced-motion` every journey is a cut.
+**Motion.** Into a room 560 ms, the room open at 400; to a place 900 ms; home 700. Between rooms the next slides in from where it lies in the block. The fire burns in four of the game's own frames, drawn in the light of the room. The lava takes a step twelve times a second, slowly, as that much of it would, and stands still when it is not seen. Under `prefers-reduced-motion` every journey is a cut.
 
 ## Parts
 
@@ -58,9 +64,9 @@ The parts are the game's own, each used for what the game uses it for. A thing t
 
 **The flight.** A film, sixty frames a second, from high over the land to the very view the 3D map opens on. It is under way as the portal lets go and slows down to a stand. The film's last picture, the still under it and the map's first view are the same view, so the hand-over is a change of nothing. Nothing that loads may be seen loading, and nothing that moves may be drawn by the page's own thread.
 
-**The clouds.** Twelve blocks to a square and four thick, at the block's own scale and moving with it.
+**The Yule Lad.** Built of wool, eleven blocks tall, with a lantern (`jolasveinn.py`), and lit as the hour is. By the lighthouse, by the fire or on the front corner, by the day.
 
-**The hour.** A line from midnight to midnight with the sun on it, or the moon. It starts at what the clock in Reykjavík says.
+**The hour.** A line from midnight to midnight with the sun on it, or the moon. It is the only sun on the page: the camera looks down, and the light tells where the real one stands. It starts at what the clock in Reykjavík says.
 
 **The death screen.** Whoever falls out of the world sees the block from the void, through the red veil.
 
@@ -74,7 +80,7 @@ The parts are the game's own, each used for what the game uses it for. A thing t
 
 ## Speed
 
-A phone's first load is about 330 kB in all: one picture of the block (43 to 171 kB by its screen and the hour), 185 kB of script, 12 kB of styles and the font. The other two lights are fetched when the hour is touched, tiles when the view is near, a room when its door is approached (its picture is 60 to 170 kB), the film of the flight (3.4 MB, 2.5 on a phone) when the portal is. Nothing heavy is imported by `Sneid.tsx`. `src/app/badlands.css` belongs to the board and the walls and must not reach the front page.
+A phone's first load is about 320 kB in all: one picture of the block (47 to 242 kB by its screen and the hour) and one of the clouds (6 to 14 kB), 186 kB of script, 12 kB of styles and the font. The other two lights are fetched when the hour is touched, tiles when the view is near, a room when its door is approached (its picture is 50 to 140 kB), the moving lava when the browser rests (a mask of 9 to 13 kB, and about two hundredths of one core), the film of the flight (3.4 MB, 2.5 on a phone) when the portal is. Nothing heavy is imported by `Sneid.tsx`. `src/app/badlands.css` belongs to the board and the walls and must not reach the front page.
 
 ## Never
 
@@ -82,7 +88,9 @@ A phone's first load is about 330 kB in all: one picture of the block (43 to 171
 - A panel, a card or a pill for what the interface says. If words need something behind them, it is a strip as long as the line.
 - The same thing twice: a door on the block needs no card beside it, and the title no second title.
 - A second kind of button.
-- A gradient sky, a glow, rounded corners or glass.
+- A gradient sky, rounded corners or glass. A glow round anything but lava, fire, lanterns and what else gives light in the game.
+- A drawing board's view of the block, with no near and far, or a block with sawn faces and sharp edges. It reads as made by a machine.
+- A flat figure standing on the block. Whoever stands there is built and lit like it.
 - A frame inside a frame. A room is a room, and only pictures have frames.
 - Moving a room or a word in the plan files without drawing the block again: the doors are placed by `sneid.json`, which comes out of the same run.
 - A type size off the 8 px grid, bold, or a second typeface. It stops being pixels.
@@ -108,3 +116,5 @@ A phone's first load is about 330 kB in all: one picture of the block (43 to 171
 - 2026-12-23 | JOÐcraft | asked for | Einvígi: the target has to be hit, a shot beside it is a miss | a duel is about aim, not only about being quick
 - 2026-12-23 | JOÐcraft | rejected | the block and the rooms in textures of our own: houses carved from stills, walls tiled flat | "a bit AI like"; the houses must have the details they have on the real map
 - 2026-12-23 | JOÐcraft | asked for | the map's own look in better graphics, on the block and in every room | "doesnt need to look like we are in game, can be some render of it in similar style"
+- 2026-12-23 | JOÐcraft | rejected | JOÐ in gold blocks | "The JOÐ should be lava, not gold"
+- 2026-12-23 | JOÐcraft | rejected | the block as a clean box seen without perspective: bare grey sides, a flat sky, clouds and words laid on | "kinda looks like ai generated"; it must look more real, impressive and authentic
