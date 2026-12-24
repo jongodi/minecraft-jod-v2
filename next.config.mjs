@@ -49,7 +49,11 @@ const nextConfig = {
       ...(r.startsWith('/stadur') ? ['./public/map-poster.webp', './public/map-flight/wide-*.webp'] : []),
     ]])),
     '/api/mail-art': [
-      './node_modules/@fontsource/{alfa-slab-one,silkscreen,pixelify-sans}/files/*-latin-400-normal.woff',
+      './src/app/fonts/jodletur.ttf',
+      './public/email/*.png',
+      './public/sneid/bref/*',
+      './public/sneid/rum/{taflan,kvold}-b2.avif',
+      './public/sneid/efni/{biti,kedja,fjol-oak,fjol-spruce}.webp',
     ],
   },
 
@@ -128,7 +132,7 @@ const nextConfig = {
       "media-src 'self' blob:",
       // The admin panel uploads photos straight to Vercel Blob from the browser
       "connect-src 'self' https://vercel.com https://blob.vercel-storage.com https://*.blob.vercel-storage.com",
-      // the three faces are self-hosted (@fontsource through next/font/local)
+      // Joðletur is self-hosted (next/font/local)
       "font-src 'self'",
       "frame-ancestors 'none'",
     ].join('; ');
@@ -159,7 +163,7 @@ const nextConfig = {
     return [
       ...store,
       {
-        // the letters' fonts are fetched from mail apps on other sites (and the admin's preview frame)
+        // the letters' font is fetched from mail apps on other sites (and the admin's preview frame)
         source: '/email-fonts/:path*',
         headers: [
           { key: 'Access-Control-Allow-Origin', value: '*' },

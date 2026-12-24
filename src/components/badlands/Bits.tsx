@@ -32,36 +32,6 @@ export function Lantern({ lit, className, style }: { lit: boolean; className?: s
   );
 }
 
-/* The game's clouds: flat slabs on a grid, ragged at the ends. Each is rows
-   of [x, y, width] one cell tall; the last row is the underside, which the
-   sunset lights from below. */
-type CloudShape = { w: number; h: number; rows: ReadonlyArray<readonly [number, number, number]> };
-export const CLOUDS: Record<'a' | 'b' | 'c' | 'd', CloudShape> = {
-  a: { w: 30, h: 4, rows: [[10, 0, 8], [4, 1, 21], [0, 2, 30], [6, 3, 13]] },
-  b: { w: 24, h: 4, rows: [[6, 0, 9], [2, 1, 18], [0, 2, 24], [4, 3, 13]] },
-  c: { w: 16, h: 3, rows: [[3, 0, 7], [0, 1, 16], [2, 2, 10]] },
-  d: { w: 12, h: 3, rows: [[2, 0, 6], [0, 1, 12], [3, 2, 6]] },
-};
-
-const STAR_TILE: Array<[number, number, number]> = [
-  [12, 18, 2], [58, 7, 1], [91, 40, 2], [140, 22, 1], [176, 66, 2], [33, 84, 1], [118, 96, 2], [64, 132, 1],
-  [160, 150, 2], [21, 168, 1], [99, 176, 1], [189, 118, 1], [136, 184, 2], [76, 52, 1], [8, 120, 1], [172, 12, 1],
-];
-
-/** Stars at pixel scale, tiled. */
-export function Stars({ className }: { className?: string }) {
-  return (
-    <svg className={className} aria-hidden="true">
-      <defs>
-        <pattern id="b-stars" width="200" height="200" patternUnits="userSpaceOnUse">
-          {STAR_TILE.map(([x, y, s]) => <rect key={`${x}-${y}`} x={x} y={y} width={s} height={s} fill="currentColor" />)}
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill="url(#b-stars)" />
-    </svg>
-  );
-}
-
 const FLAMES: ReadonlyArray<ReadonlyArray<[number, number, number, number, string]>> = [
   /* x, y, w, h, colour: three frames of the same fire */
   [[7, 2, 2, 2, 'var(--sun)'], [6, 4, 4, 2, 'var(--sun)'], [5, 6, 6, 2, 'var(--ember)'], [4, 8, 8, 3, 'var(--ember)'], [6, 6, 2, 4, 'var(--sun)']],
@@ -218,10 +188,10 @@ export function SoundIcon({ on }: { on: boolean }) {
 /* A wax seal on the 16 by 16 grid: a blob of wax with a pixel or two run
    over its edge, the raised disc pressed into it, and the light along its top
    (only there: light at the left rim ran into the Ð's crossbar, and the Ð
-   read as a D). The link cards draw the same three shapes (src/lib/og-seal.tsx). */
-export const SEAL_WAX = 'M5 0h6v1h2v1h1v2h1v1h1v6h-1v2h-1v1h-1v1h-2v1H5v-1H3v-1H2v-1H1v-2H0V5h1V3h1V2h1V1h2zM15 7h1v2h-1zM7 15h2v1H7z';
-export const SEAL_DISC = 'M6 2h4v1h2v1h1v2h1v4h-1v2h-1v1h-2v1H6v-1H4v-1H3v-2H2V6h1V4h1V3h2z';
-export const SEAL_LIGHT = 'M6 2h4v1H6zM4 3h2v1H4zM10 3h2v1h-2z';
+   read as a D). */
+const SEAL_WAX = 'M5 0h6v1h2v1h1v2h1v1h1v6h-1v2h-1v1h-1v1h-2v1H5v-1H3v-1H2v-1H1v-2H0V5h1V3h1V2h1V1h2zM15 7h1v2h-1zM7 15h2v1H7z';
+const SEAL_DISC = 'M6 2h4v1h2v1h1v2h1v4h-1v2h-1v1h-2v1H6v-1H4v-1H3v-2H2V6h1V4h1V3h2z';
+const SEAL_LIGHT = 'M6 2h4v1H6zM4 3h2v1H4zM10 3h2v1h-2z';
 
 /** The seal of the place: JOÐ's Ð pressed into red wax, the way a notice on
     the frontier was made good. Set at 48 px or larger, where the Ð reads as

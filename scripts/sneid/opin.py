@@ -107,7 +107,7 @@ def einvigi(b,c,wide):
     for i in np.arange(-w/2+.4,w/2,2.6): b.box((i,0,z),(i+.25,1,z+.25),'oak_planks','fulr')
     for j in (.42,.80): b.box((-w/2,j,z+.05),(w/2,j+.15,z+.2),'oak_planks','fud')
     for i in range(-24,25): y=b.ly-.01-.13*np.sin(np.pi*((i%8)/8)); b.box((i*.46,y-.30,b.lk+1.1),(i*.46+.27,y,b.lk+1.12),['red_wool','white_wool','yellow_wool','white_wool'][i%4],'fb')
-def kvold(b,c,wide):
+def kvold(b,c,wide,logar=True):
     w=c['W']; b.c=c; h=c['V']+1.5
     if wide: x=-15; w_=30
     else: x=-6; w_=12
@@ -119,12 +119,15 @@ def kvold(b,c,wide):
     if wide:   # the props a mine is held up by
         for s in (-1,1): b.beam((s*9.3-.35,0,1.6),(s*9.3+.35,b.ly+.1,2.3),'stripped_spruce_log','stripped_spruce_log_top')
     fx,fz=(3.75,D-3.1) if wide else (0.,D-3.3)
-    b.model('campfire',fx-.5,0,fz-.5,sc=1.3); b.lamp(fx,1.0,fz,50,(1,.55,.22),.34); 
-    for i in ((-5,1.8) if wide else (0,)): b.lamp(i,5.5 if wide else 8,.4,8,(1,.62,.34),.6)
+    if logar: b.model('campfire',fx-.5,0,fz-.5,sc=1.3); b.lamp(fx,1.0,fz,50,(1,.55,.22),.34)
+    else:   # burnt out: the logs without their flames, and what glows in them yet
+        m=H.LK['campfire'][0]; q=~np.isin(m[2],[tid('campfire_fire')]); b.model(tuple(a[q] for a in m[:5])+tuple(m[5:]),fx-.5,0,fz-.5,sc=1.3); b.lamp(fx,.55,fz,3.2,(1,.42,.14),.2)
+    for i in ((-5,1.8) if wide else (0,)): b.lamp(i,5.5 if wide else 8,.4,8 if logar else 3.4,(1,.62,.34) if logar else (.62,.74,1),.6)
     L=[(fx-3.1,fz-.1,1.0),(fx+2.1,fz-.1,1.0)] if wide else [(-2.9,fz+.1,.8),(2.1,fz+.1,.8)]
     for i,k,l in L: b.beam((i,0,k-l),(i+.85,.75,k+l),'spruce_log','spruce_log_top')
     if wide: b.stand(fx-6.2,0,D-2.2,6); b.model('bench',fx+3.6,0,D-2.4,1); b.model('candle',fx+3.6,1,D-2.4)
 RM=dict(taflan=taflan,eftirlyst=eftirlyst,hillan=hillan,myndir=myndir,einvigi=einvigi,kvold=kvold)
+RM_BREF=dict(slokkt=lambda b,c,wide: kvold(b,c,wide,False))   # rooms only the letters show (src/lib/mail-scene.ts)
 def bal(n):
     """one of the fire's eight frames"""
     import json,base64,io
@@ -133,9 +136,9 @@ def bal(n):
 def gera(k,snid,scale=1.,ss=4):
     c=SN[snid]
     if not svid.EXTRA.get('mid0'): H.papers()
-    berg.setex(16); svid.Tx[tid('campfire_fire')]['emit']=208; s=Svid(c['W']+60,24,30,1); f=Fr(1,-berg.GO-16+s.G[0]/2,berg.YB+3,1); f.D=20; b=Smidur(s,f,False,3); RM[k](b,c,snid=='breitt'); fn=f'opin-{k}-{snid}.bin'; s.write(fn)
-    cy=c['V']/2-c['low']; e=f((0,cy,D-Z)); t=f((0,cy,D)); px=int(c['px']*scale); w=int(round(px*c['asp'])); fov=2*np.degrees(np.arctan(c['V']/2/Z)); th={'kvold':2.6,'einvigi':1.2,'hillan':1.45}.get(k,.4)
-    subprocess.run(['./ljos',fn,f'opin/{k}-{snid}',str(w),str(px),str(-fov),*[str(v) for v in (*e,*t)],str(ss),str(Z-th),str(3+.02 if k!='kvold' else 3+.3)],check=True,stderr=subprocess.DEVNULL); return w,px
+    berg.setex(16); svid.Tx[tid('campfire_fire')]['emit']=208; s=Svid(c['W']+60,24,30,1); f=Fr(1,-berg.GO-16+s.G[0]/2,berg.YB+3,1); f.D=20; b=Smidur(s,f,False,3); (RM|RM_BREF)[k](b,c,snid=='breitt'); fn=f'opin-{k}-{snid}.bin'; s.write(fn)
+    cy=c['V']/2-c['low']; e=f((0,cy,D-Z)); t=f((0,cy,D)); px=int(c['px']*scale); w=int(round(px*c['asp'])); fov=2*np.degrees(np.arctan(c['V']/2/Z)); th={'kvold':2.6,'slokkt':2.6,'einvigi':1.2,'hillan':1.45}.get(k,.4)
+    subprocess.run(['./ljos',fn,f'opin/{k}-{snid}',str(w),str(px),str(-fov),*[str(v) for v in (*e,*t)],str(ss),str(Z-th),str(3+.02 if k not in ('kvold','slokkt') else 3+.3)],check=True,stderr=subprocess.DEVNULL); return w,px
 def lesa(k,snid,h,w):
     """the picture as it came, with the light round its lanterns"""
     a=np.fromfile(f'opin/{k}-{snid}-0.raw',np.uint8).reshape(h,w,4)[...,:3]; g=np.fromfile(f'opin/{k}-{snid}-g0.raw',np.float32).reshape((h+3)//4,(w+3)//4,3); return yfir(a,ljomi(g,h/SN[snid]['V']*13/(Z-D+2.6)/4*.16,.55))

@@ -6,7 +6,7 @@
 // sign and the small print. The welcome (Borgarabréf) is the longest: what
 // JOÐ is, the server's address, the steps into the game and what waits on
 // the site. How a letter
-// looks (Sólsetur or Varðeldur) is chosen per letter in the admin panel,
+// looks (Á blaði or Á fjöl) is chosen per letter in the admin panel,
 // under Póstur, and drawn in src/lib/email-design.ts.
 //
 // The voice is the site's: a saloon town in the badlands, fires lit for

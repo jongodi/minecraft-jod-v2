@@ -37,5 +37,6 @@ for k in breid mjo; do
 done
 [ "$P" = 16 ] || { python3 "$H/ut.py"; exit 0; }
 python3 "$H/opin.py" allt 1 4
-for s in munir utrum jolasveinn ut flisar taekn efnid; do python3 "$H/$s.py"; done
+python3 "$H/opin.py" slokkt 1 4 breitt
+for s in munir utrum jolasveinn ut flisar taekn efnid bref; do python3 "$H/$s.py"; done
 rm -f sn/*.raw opin/*.raw

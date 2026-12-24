@@ -1,7 +1,7 @@
 'use client';
 
 // Póstur: every letter the site sends, as it will arrive, with made-up words.
-// Each letter wears one of two looks (Sólsetur or Varðeldur), chosen here and
+// Each letter wears one of two grounds (Á blaði or Á fjöl), chosen here and
 // kept from then on, and a test of any of them can be sent to any address.
 // What the letters say is in src/lib/email-copy.ts.
 import { useCallback, useEffect, useState } from 'react';

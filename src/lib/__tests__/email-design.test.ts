@@ -1,8 +1,10 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BANNERS, MAIL_KINDS, SERVER, VERSES, crewBut, welcomeLetter, type Letter } from '@/lib/email-copy';
-import { DEFAULT_THEMES, THEMES, artHeading, artUrl, figuresOf, iconUrl, postmark, renderLetter, textOf, textUrl, verseUrl } from '@/lib/email-design';
-import { drawnChunks, drawnText, drawnWidth } from '@/lib/mail-text';
-import { MAIL_ICONS, iconRows, iconSvg } from '@/lib/mail-icons';
+import { DEFAULT_THEMES, THEMES, artHeading, artUrl, figuresOf, postmark, renderLetter, textOf, textUrl, verseUrl } from '@/lib/email-design';
+import { drawnChunks, drawnWidth } from '@/lib/mail-text';
+import { MAIL_ICONS, iconUrl, type MailIcon } from '@/lib/mail-icons';
 import { moonPhase } from '@/lib/moon';
 import { readThemes, setTheme } from '@/lib/email-settings';
 import { sampleLetter } from '@/lib/email-samples';
@@ -18,7 +20,7 @@ const letter = (over: Partial<Letter> = {}): Letter => ({
   ...over,
 });
 
-describe('a letter in its dress', () => {
+describe('a letter on its ground', () => {
   it('escapes what it is given and says the same in plain text', () => {
     const { subject, html, text } = renderLetter(letter(), 'sunset', SITE);
     expect(subject).toBe('Bál <b>í kvöld</b>');
@@ -32,19 +34,20 @@ describe('a letter in its dress', () => {
     expect(text).toContain('Veggurinn þinn: https://jod.test/crew/joenana');
   });
 
-  it('carries its picture, with tonight\'s moon over the fire, the fonts and the line the inbox shows', () => {
-    const { html } = renderLetter(letter(), 'campfire', SITE, { now: NOW });
-    expect(html).toContain(`src="${artUrl(SITE, 'campfire', 'lit', undefined, { moon: moonPhase(new Date(NOW)) }).replace(/&/g, '&amp;')}"`);
+  it('carries its picture, with tonight\'s moon over the town, the font and the line the inbox shows', () => {
+    const { html } = renderLetter(letter({ kind: 'soon' }), 'campfire', SITE, { now: NOW });
+    expect(html).toContain(`src="${artUrl(SITE, 'campfire', 'soon', undefined, { moon: moonPhase(new Date(NOW)) }).replace(/&/g, '&amp;')}"`);
     expect(html).toContain(`&amp;m=${moonPhase(new Date(NOW))}`);
-    /* the sun has no moon */
-    expect(renderLetter(letter(), 'sunset', SITE, { now: NOW }).html).not.toMatch(/mail-art\?t=sunset[^"]*&amp;m=/);
-    expect(html).toContain(`url(${SITE}/email-fonts/alfa-slab-one.woff2)`);
+    /* the sun has no moon, and neither has a cave */
+    expect(artUrl(SITE, 'campfire', 'lit', undefined, { moon: 3 })).not.toContain('&m=');
+    expect(renderLetter(letter({ kind: 'soon' }), 'sunset', SITE, { now: NOW }).html).not.toMatch(/mail-art\?t=sunset[^"]*&amp;m=/);
+    expect(html).toContain(`url(${SITE}/email-fonts/jodletur.woff2)`);
     expect(html).toContain('Kemur þú?');
     expect(html).toContain('content="dark only"');
     expect(renderLetter(letter(), 'sunset', SITE).html).toContain('content="light only"');
   });
 
-  it('is one card on the mail app\'s own ground, the button\'s address in the small print and its links under it', () => {
+  it('is on the mail app\'s own ground, the button\'s address in the small print and its links under it', () => {
     const { html } = renderLetter(letter(), 'sunset', SITE);
     expect(html).toMatch(/<body style="margin:0;padding:0;word-spacing:normal">/);
     expect(html).toContain('Virkar hnappurinn ekki? Opnaðu <a href="https://jod.test/kvold/a1?x=1&amp;y=&quot;2&quot;"');
@@ -65,15 +68,18 @@ describe('a letter in its dress', () => {
     expect(blocks[1]).toContain('@media (max-width:700px)');
     /* times and addresses are not made links of on the phone */
     expect(html).toContain('<meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">');
-    expect(renderLetter(letter(), 'sunset', SITE, { webFonts: false }).html).not.toContain('@font-face');
+    /* a picture behind words is only where no mail app turns the words' colour without it */
+    expect(blocks[0]).toContain('/email/bladid.jpg');
+    expect(html.split('</style>').pop()).not.toMatch(/bladid|fjol-/);
+    expect(renderLetter(letter(), 'sunset', SITE, { webFonts: false }).html).not.toMatch(/@font-face|bladid|fjol-/);
   });
 
   it('carries a postmark of its own minute, so Gmail does not fold the foot away in a thread', () => {
     expect(postmark(NOW)).toBe('19. nóvember 2026 kl. 16:05');
     const a = renderLetter(letter(), 'sunset', SITE, { now: NOW }).html;
     const b = renderLetter(letter(), 'sunset', SITE, { now: NOW + 60_000 }).html;
-    expect(a).toContain('Stimplað í JOÐ 19. nóvember 2026 kl. 16:05');
-    expect(b).toContain('kl. 16:06');
+    expect(a).toContain('Stimplað í JOÐ 19. nóvember 2026 kl.&nbsp;16:05');
+    expect(b).toContain('kl.&nbsp;16:06');
   });
 
   it('writes the server\'s address so no mail app makes a link of it, and copies as it reads', () => {
@@ -104,8 +110,7 @@ describe('a letter in its dress', () => {
       expect(text).toContain('JOÐcraft · play.jodcraft.world');
       /* every letter ends on its four-line verse, cut on a sign, its words said where the picture is not shown, and in the plain text */
       expect(VERSES[k]).toHaveLength(4);
-      /* a short letter stands the narrower sign beside its words; the long one hangs the full sign under them */
-      expect(html).toContain(`src="${verseUrl(SITE, t, k, k !== 'welcome').replace(/&/g, '&amp;')}"`);
+      expect(html).toContain(`src="${verseUrl(SITE, t, k).replace(/&/g, '&amp;')}"`);
       expect(html).toContain('max-width:680px');
       expect(html).toContain(`alt="${VERSES[k].join(' / ')}"`);
       expect(text).toContain(VERSES[k].join('\n'));
@@ -162,8 +167,7 @@ describe('the welcome', () => {
     expect(text).toContain('Borgaravísan:');
     expect(text).toContain('Veggurinn þinn: https://jod.test/crew/joenana');
     expect(html).toContain('>Skrá mig inn</a>');
-    /* the opening paragraph stands out in bold */
-    expect(html).toMatch(/<p class="jod-lead" style="[^"]*font-weight:700[^"]*">Hæ Jóna! /);
+    expect(html).toMatch(/<p class="jod-lead" style="[^"]*">Hæ Jóna! /);
     /* without a version known, no number is guessed */
     expect(renderLetter(welcome({ version: null }), 'sunset', SITE).text).toContain('Útgáfa: Minecraft Java\n');
   });
@@ -172,25 +176,16 @@ describe('the welcome', () => {
     const { html, text } = renderLetter(welcome(), 'campfire', SITE);
     for (const icon of ['wall', 'board', 'fire', 'wanted'] as const) expect(html).toContain(`src="${iconUrl(SITE, icon).replace(/&/g, '&amp;')}"`);
     expect(text).toContain('JOÐ Á VEFNUM');
-    /* its parts stand side by side: the ticket's two lines, the three steps, the list of four */
-    expect(html.match(/class="jod-col"/g)).toHaveLength(2 + 3 + 4);
-    /* a short letter has two: its words, and its sign beside them */
-    expect(renderLetter(letter({ verse: ['a', 'b', 'c', 'd'] }), 'sunset', SITE).html.match(/class="jod-col"/g)).toHaveLength(2);
+    /* the letter, and the list on a ground of its own */
+    expect(html.match(/class="jod-blad"/g)).toHaveLength(2);
+    expect(renderLetter(letter(), 'sunset', SITE).html.match(/class="jod-blad"/g)).toHaveLength(1);
     expect(text).toContain('* Eftirlýst: Sá sem lofar að mæta en kemur ekki fær nafnbótina Svikarinn. Bara svo þú vitir það.');
   });
 });
 
 describe('the small pictures', () => {
-  it('are each sixteen by sixteen, every pixel a colour they have', () => {
-    for (const icon of MAIL_ICONS) {
-      const { rows, palette } = iconRows(icon);
-      expect(rows, icon).toHaveLength(16);
-      for (const row of rows) {
-        expect(row, `${icon}: ${row}`).toHaveLength(16);
-        for (const ch of row) if (ch !== '.') expect(palette[ch], `${icon}: ${ch}`).toBeTruthy();
-      }
-      expect(iconSvg(icon)).toMatch(/^<svg [^>]*viewBox="0 0 16 16"/);
-    }
+  it('are each a file a mail app can fetch', () => {
+    for (const icon of Object.keys(MAIL_ICONS) as MailIcon[]) expect(existsSync(join('public', new URL(iconUrl(SITE, icon)).pathname)), icon).toBe(true);
   });
 });
 
@@ -242,15 +237,14 @@ describe('the heading in the picture', () => {
   });
 });
 
-describe('the words drawn in the site\'s own faces', () => {
+describe('the words drawn in the site\'s own letters', () => {
   afterEach(() => vi.unstubAllEnvs());
   const q = (url: string) => new URL(url).searchParams;
 
   it('breaks long words into pictures between words, a time before its hour', () => {
     expect(drawnChunks('value', 'Laugardag 28. nóv. kl. 20:00')).toEqual(['Laugardag 28. nóv.', 'kl. 20:00']);
+    expect(drawnChunks('button', 'Laugardag 28. nóv. kl. 20:00')).toEqual(['Laugardag 28. nóv.', 'kl. 20:00']);
     expect(drawnChunks('label', 'Heimilisfang þjónsins')).toEqual(['Heimilisfang þjónsins']);
-    expect(drawnText('label', 'Útgáfa')).toBe('ÚTGÁFA');
-    expect(drawnText('title', 'Svona kemstu inn')).toBe('Svona kemstu inn');
     /* wider words make wider pictures, none wider than a phone's column */
     expect(drawnWidth('title', 'Svona kemstu inn')).toBeGreaterThan(drawnWidth('title', 'Svona'));
     for (const chunk of drawnChunks('value', 'Miðvikudag 28. september kl. 20:00')) expect(drawnWidth('value', chunk)).toBeLessThan(270);
@@ -259,7 +253,7 @@ describe('the words drawn in the site\'s own faces', () => {
   it('are pictures when the site can sign them, their words in the alt, and words when it cannot', () => {
     vi.stubEnv('CRON_SECRET', 'a-long-secret-for-the-cron-job');
     const { html, text } = renderLetter(letter({ struck: true }), 'campfire', SITE);
-    expect(html).toContain('alt="AFLÝST"');
+    expect(html).toContain('alt="Aflýst"');
     expect(html).toContain('alt="Laugardag 10. okt."');
     expect(html).toMatch(/d=text&amp;t=campfire&amp;y=struck&amp;c=ink/);
     expect(html).not.toContain('class="jod-when"');
@@ -287,8 +281,10 @@ describe('the words drawn in the site\'s own faces', () => {
   it('keep the server\'s address as words, to be copied into the game', () => {
     vi.stubEnv('CRON_SECRET', 'a-long-secret-for-the-cron-job');
     const { html } = renderLetter(sampleLetter('welcome', SITE), 'sunset', SITE);
-    expect(html).toContain('class="jod-fact"');
+    expect(html).toMatch(/class="jod-fact"[^>]*>play<span/);
     expect(html).toContain('alt="Svona kemstu inn"');
+    /* a button's words are drawn too, and said by the picture */
+    expect(html).toMatch(/<a href="[^"]*lykill=[^"]*"[^>]*><img [^>]*alt="Skrá mig inn"/);
     /* Gmail cuts a letter off at about 100 kB */
     expect(html.length).toBeLessThan(70_000);
   });
