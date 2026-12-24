@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_CONFIG } from '@/lib/map-types';
 import { PLATES } from '@/components/badlands/data';
 import { hourIn, roofAt } from '@/lib/home-data';
-import { birta, dimmt, himinn, hittir, innan, kassi, klukka, LJOS, ljosin, mal, midja, namedIn, nofn, op, opensAt, RUM, type Snid, stadir, TILE, varpa, way } from '../rum';
+import { birta, dimmt, himinn, hittir, innan, kassi, klukka, LJOS, ljosin, ljosNu, LJOS_STRAX, mal, midja, namedIn, nofn, op, opensAt, RUM, type Snid, stadir, TILE, varpa, skref, type Spor, way } from '../rum';
 
 const CUTS: Snid[] = ['breid', 'mjo'];
 /* the town's own places, as the map's editor has them */
@@ -38,8 +38,69 @@ describe('what a hash opens', () => {
     expect(opensAt('#hopur', '/kvold')).toBe('kvold');
     expect(opensAt('#hopur', '/kvold/abc')).toBe('kvold');
   });
+  it('opens the night on a night\'s own address, with or without a hash', () => {
+    expect(opensAt('', '/kvold')).toBe('kvold');
+    expect(opensAt('', '/kvold/abc')).toBe('kvold');
+    expect(opensAt('#taflan', '/kvold')).toBe('taflan');
+  });
   it('opens nothing for no hash, one it does not know, or the world, which is the page itself', () => {
     for (const h of ['', '#', '#top', '#heimur', '#vistfang', '#%E0']) expect(opensAt(h, '/')).toBeNull();
+  });
+});
+
+describe('how the address follows the visitor', () => {
+  /* a history of its own, walked as Sneid.tsx walks the browser's */
+  const walk = (start: string) => {
+    const all: { url: URL; state: Spor | null }[] = [{ url: new URL(start, 'https://jodcraft.world'), state: null }];
+    let at = 0;
+    const go = (to: Parameters<typeof skref>[1]) => {
+      const { url: u, state } = all[at], s = skref({ pathname: u.pathname, search: u.search, hash: u.hash, state }, to);
+      if (s.act === 'back') at--;
+      else if (s.act !== 'kyrrt') {
+        const next = { url: new URL(s.url, u), state: s.mark };
+        if (s.act === 'push') all.splice(++at, all.length, next); else all[at] = next;
+      }
+      return where();
+    };
+    const where = () => all[at].url.pathname + all[at].url.search + all[at].url.hash;
+    return { go, back: () => { at--; return where(); }, depth: () => at };
+  };
+  it('keeps a visit underground in one entry, and Back leads up', () => {
+    const w = walk('/');
+    expect(w.go({ room: 'taflan' })).toBe('/#taflan');
+    expect(w.go({ room: 'kvold' })).toBe('/#kvold');
+    expect(w.depth()).toBe(1);
+    expect(w.go(null)).toBe('/');
+    expect(w.depth()).toBe(0);
+  });
+  it('gives a place its own address, one entry for all that are looked at', () => {
+    const w = walk('/');
+    expect(w.go({ place: 6 })).toBe('/stadur/6');
+    expect(w.go({ place: 7 })).toBe('/stadur/7');
+    expect(w.depth()).toBe(1);
+    expect(w.go(null)).toBe('/');
+    expect(w.depth()).toBe(0);
+  });
+  it('comes up from a room to the place it was gone into from', () => {
+    const w = walk('/');
+    w.go({ place: 6 });
+    expect(w.go({ room: 'myndir' })).toBe('/stadur/6#myndir');
+    expect(w.go(null)).toBe('/stadur/6');
+    expect(w.go(null)).toBe('/');
+    expect(w.depth()).toBe(0);
+  });
+  it('goes from a room straight to a place, and Back from there is the world', () => {
+    const w = walk('/');
+    w.go({ room: 'myndir' });
+    expect(w.go({ place: 6 })).toBe('/stadur/6');
+    expect(w.back()).toBe('/');
+  });
+  it('never leaves the site from a link that was arrived at', () => {
+    for (const [link, up] of [['/stadur/6', '/'], ['/?stadur=7', '/'], ['/kvold', '/'], ['/kvold/abc?svar=ja#hopur', '/'], ['/#taflan', '/'], ['/stadur/6#taflan', '/stadur/6']]) {
+      const w = walk(link);
+      expect(w.go(null), link).toBe(up);
+      expect(w.depth()).toBe(0);
+    }
   });
 });
 
@@ -174,6 +235,14 @@ describe('the light of the hour', () => {
       expect(Math.abs(a.nott - b.nott)).toBeLessThanOrEqual(0.2);
     }
   });
+  it('is told the page before it is painted by a script that says the same', () => {
+    for (let m = 0; m < 1440; m += 5) {
+      const el = { dataset: {} as Record<string, string> };
+      class At extends Date { constructor() { super(Date.UTC(2026, 0, 1, 0, m)); } }
+      new Function('document', 'Date', LJOS_STRAX)({ currentScript: { parentElement: el } }, At);
+      expect(el.dataset.ljos, klukka(m / 60)).toBe(ljosNu(m / 60));
+    }
+  });
   it('writes the clock, and keeps the hour of Reykjavík', () => {
     expect(klukka(9.75)).toBe('09:45');
     expect(klukka(0)).toBe('00:00');
@@ -194,6 +263,7 @@ describe('the pictures', () => {
       want(`${s}-hraun.webp`);
       for (const n of mal(s).tiles) want(`${s}/${l}/${Math.floor(n / 100)}-${n % 100}.avif`);
     }
+    for (const l of LJOS) for (const k of ['b1', 'b2', 'h']) want(`utsyni/${l}-${k}.avif`);
     expect(missing).toEqual([]);
     expect(TILE).toBeGreaterThan(0);
   });

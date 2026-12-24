@@ -37,6 +37,7 @@ export const rum = (id: RumId): Rum => RUM.find(r => r.id === id)!;
     is the world itself, which nothing has to be opened for. */
 export function opensAt(hash: string, pathname: string): OpnId | null {
   const h = hash.replace(/^#/, '');
+  if (!h) return /^\/kvold(\/|$)/.test(pathname) ? 'kvold' : null;
   if (h === 'hopur') return pathname.startsWith('/kvold') ? 'kvold' : 'eftirlyst';
   if (h === 'birgdir' || h === 'meira') return 'meira';
   if (h === 'flug') return h;
@@ -47,6 +48,32 @@ export function opensAt(hash: string, pathname: string): OpnId | null {
 export function namedIn(pathname: string, search: string): number | null {
   const id = Number(/^\/stadur\/(\d+)\/?$/.exec(pathname)?.[1] ?? new URLSearchParams(search).get('stadur') ?? NaN);
   return Number.isInteger(id) ? id : null;
+}
+
+/** What an entry in the history was put there for: a room gone into, or a place looked at. */
+export interface Spor { jodRoom?: boolean; jodPlace?: boolean }
+export type Skref = { act: 'kyrrt' } | { act: 'back' } | { act: 'push' | 'replace'; url: string; mark: Spor };
+/** How the address follows the visitor. A visit underground is one entry in
+    the history, however many rooms are looked into, and so is a look at the
+    places, so Back always leads up: out of a room to where it was gone into
+    from, and from a place to the whole world. `to` is a room, a place, or
+    null for the way up. */
+export function skref(now: { pathname: string; search: string; hash: string; state: Spor | null }, to: { room: OpnId } | { place: number } | null): Skref {
+  const inRoom = opensAt(now.hash, now.pathname) !== null, atPlace = namedIn(now.pathname, now.search) !== null;
+  const { jodRoom, jodPlace } = now.state ?? {};
+  if (to && 'room' in to) {
+    const url = `#${to.room}`;
+    if (now.hash === url) return { act: 'kyrrt' };
+    return inRoom ? { act: 'replace', url, mark: { jodRoom, jodPlace } } : { act: 'push', url, mark: { jodRoom: true } };
+  }
+  if (to) {
+    const url = `/stadur/${to.place}`;
+    if (inRoom) return { act: 'replace', url, mark: { jodPlace: !!jodRoom && !atPlace } };
+    return atPlace ? { act: 'replace', url, mark: { jodPlace } } : { act: 'push', url, mark: { jodPlace: true } };
+  }
+  if (inRoom) return jodRoom ? { act: 'back' } : { act: 'replace', url: atPlace ? now.pathname + now.search : '/', mark: {} };
+  if (atPlace) return jodPlace ? { act: 'back' } : { act: 'replace', url: '/', mark: {} };
+  return { act: 'kyrrt' };
 }
 
 /** Which way the room lies from another: the wall it slides in over. */
@@ -171,6 +198,13 @@ export function dimmt(t: number): boolean {
   const [r, g, b] = litur(t).map(v => (v / 255) ** 2.2);
   return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.18;
 }
+/** The one light that is most of what is seen at an hour, for what is drawn in a single one. */
+export function ljosNu(t: number): Ljos {
+  const { solsetur, nott } = birta(t);
+  return nott > 0.5 ? 'nott' : solsetur > 0.5 ? 'solsetur' : 'dagur';
+}
+/** The same, as a script for the page to run while it is read, setting it on the element the script stands in. A test holds the two together. */
+export const LJOS_STRAX = "(function(e,d){var t=d.getUTCHours()+d.getUTCMinutes()/60;e.dataset.ljos=t<6.25||t>20?'nott':t<8.25||t>17?'solsetur':'dagur'})(document.currentScript.parentElement,new Date)";
 /** The pictures an hour needs, the lowest first. */
 export function ljosin(t: number): Ljos[] {
   const { solsetur, nott } = birta(t);

@@ -23,7 +23,7 @@ import Jardlag from './Jardlag';
 import Kubbur, { NARROW } from './Kubbur';
 import Stada, { useNightLine } from './Stada';
 import Timi from './Timi';
-import { LJOS, RUM, birta, dimmt, himinn, innan, kassi, isRumId, ljosin, mal, midja, namedIn, op, opensAt, rumMynd, TEIKNING, varpa, way, type Ljos, type OpnId, type RumId, type Snid, type Stadur } from './rum';
+import { LJOS, RUM, birta, dimmt, himinn, innan, kassi, isRumId, ljosin, mal, midja, namedIn, op, opensAt, rumMynd, skref, TEIKNING, varpa, way, type Ljos, type OpnId, type RumId, type Snid, type Stadur } from './rum';
 
 /* Each room is a file of its own, fetched when it is gone into, or a moment
    before, when the pointer comes to its door. */
@@ -90,8 +90,7 @@ export default function Sneid({ bases, initial, place }: SneidProps) {
   const onReady = useCallback((v: Svif | null) => { view.current = v; }, []);
   const entering = useRef<ReturnType<typeof setTimeout>>(undefined);
   const openNow = useRef<OpnId | null>(null);
-  const chosenNow = useRef(chosen);
-  useEffect(() => { openNow.current = open; chosenNow.current = chosen; }, [open, chosen]);
+  useEffect(() => { openNow.current = open; }, [open]);
 
   /* ── the light ─────────────────────────────────────────────────────── */
   const [clock, setClock] = useState(initial.hour);
@@ -126,30 +125,40 @@ export default function Sneid({ bases, initial, place }: SneidProps) {
     const plane = document.querySelector<HTMLElement>('.sn-kubbur')?.offsetWidth ?? w;
     view.current?.fara({ u: p.u / g.pw, v: (p.v - up) / g.ph, k: (NEAR[cut] * g.pw) / (plane * p.b) }, cut === 'mjo' ? { x: w / 2, y: h * 0.3 } : { x: w > 1000 ? w * 0.4 : w * 0.32, y: h * 0.5 }, ms);
   }, []);
-  const velja = useCallback((i: number | null) => {
-    setChosen(i);
-    if (i === null) view.current?.heim(); else lita(places[i]);
-  }, [places, lita]);
 
-  /* ── the rooms: the hash says what is open ─────────────────────────── */
+  /* ── the address says where one is: a room in its hash, a place in its path ── */
   const show = useCallback((id: OpnId | null, how: typeof from = null) => { clearTimeout(entering.current); setFrom(how); setOpen(id); }, []);
+  /** The view and what is open, set by the address. */
+  const read = useCallback((ms?: number) => {
+    const { hash, pathname, search } = window.location, id = opensAt(hash, pathname), named = namedIn(pathname, search);
+    const i = id || named === null ? -1 : places.findIndex(s => s.id === named);
+    show(id);
+    setChosen(i < 0 ? null : i);
+    if (i >= 0) lita(places[i], ms); else if (!id) view.current?.heim();
+  }, [places, lita, show]);
+  /** One step in the history (skref, rum.ts). False when it is a step back, which the address answers for when it has gone. */
+  const stiga = useCallback((to: Parameters<typeof skref>[1]) => {
+    const step = skref({ pathname: window.location.pathname, search: window.location.search, hash: window.location.hash, state: history.state }, to);
+    if (step.act === 'back') { history.back(); return false; }
+    if (step.act !== 'kyrrt') history[step.act === 'push' ? 'pushState' : 'replaceState']({ ...history.state, jodRoom: undefined, jodPlace: undefined, ...step.mark }, '', step.url);
+    return true;
+  }, []);
   useEffect(() => {
-    const read = () => {
-      const id = opensAt(window.location.hash, window.location.pathname);
-      show(id);
-      /* up from a room, unless it was left for a place, which the view is on its way to */
-      if (!id && chosenNow.current === null) view.current?.heim();
-    };
     /* A link to a place carried #heimur when the world was a room of its own; the world is the page now. */
-    const named = namedIn(window.location.pathname, window.location.search);
     if (window.location.hash === '#heimur') history.replaceState(history.state, '', window.location.pathname + window.location.search);
-    if (opensAt(window.location.hash, window.location.pathname)) read();
-    else if (named !== null) { const i = places.findIndex(s => s.id === named); if (i >= 0) { setChosen(i); lita(places[i], 1400); } }
-    window.addEventListener('hashchange', read);
-    return () => { clearTimeout(entering.current); window.removeEventListener('hashchange', read); };
-  // the address is read once, as the page is arrived at
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [show]);
+    if (opensAt(window.location.hash, window.location.pathname) || namedIn(window.location.pathname, window.location.search) !== null) read(1400);
+    const moved = () => read();
+    window.addEventListener('popstate', moved);
+    return () => { clearTimeout(entering.current); window.removeEventListener('popstate', moved); };
+  }, [read]);
+  /** To a place, or up from it to the whole world. */
+  const velja = useCallback((i: number | null) => {
+    if (i === null) { setChosen(null); view.current?.heim(); stiga(null); return; }
+    show(null);
+    setChosen(i);
+    lita(places[i]);
+    stiga({ place: places[i].id });
+  }, [places, lita, show, stiga]);
   /** Into the rock: the view closes in on the mouth, and `then` opens. */
   const inn = useCallback((mouth: RumId | 'gatt', then: () => void) => {
     const cut = cutNow(), g = mal(cut), { mouth: o } = op(cut, mouth), m = midja(o), w = window.innerWidth;
@@ -158,14 +167,9 @@ export default function Sneid({ bases, initial, place }: SneidProps) {
     clearTimeout(entering.current);
     entering.current = setTimeout(then, OPEN_AT_MS);
   }, []);
-  /* One entry in the history for a visit underground, however many rooms are
-     looked into, so Back always leads up to the world. */
   const opna = useCallback((id: OpnId) => {
-    const hash = `#${id}`, was = openNow.current;
-    if (window.location.hash !== hash) {
-      if (opensAt(window.location.hash, window.location.pathname)) history.replaceState({ ...history.state }, '', hash);
-      else history.pushState({ ...history.state, jodRoom: true }, '', hash);
-    }
+    const was = openNow.current;
+    stiga({ room: id });
     warm(id);
     setChosen(null);
     if (id === 'meira') { show(id); return; }
@@ -173,16 +177,12 @@ export default function Sneid({ bases, initial, place }: SneidProps) {
     if (calm || (was && was !== 'meira')) { show(id); return; }
     if (was === 'meira') setOpen(null);
     inn(id === 'flug' ? 'gatt' : id, () => show(id, 'inn'));
-  }, [show, inn, calm]);
+  }, [show, inn, calm, stiga]);
+  /** Up from a room, to where it was gone into from. */
   const loka = useCallback(() => {
-    clearTimeout(entering.current);
-    if (window.location.hash) {
-      if (history.state?.jodRoom) history.back();
-      else history.replaceState(null, '', window.location.pathname + window.location.search);
-    }
-    setOpen(null);
-    view.current?.heim();
-  }, []);
+    show(null);
+    if (stiga(null)) read();
+  }, [show, stiga, read]);
   const fljuga = useCallback((to: Stadur | null, follow: string | null = null) => { setFlight({ to, follow }); opna('flug'); }, [opna]);
   const gatt = useCallback(() => fljuga(null), [fljuga]);
 
@@ -247,8 +247,7 @@ export default function Sneid({ bases, initial, place }: SneidProps) {
   }, []);
   /* the portal's 3D world tells which place was chosen there: the visitor comes back to it */
   const back = useRef<number | null>(null);
-  const shutFlight = useCallback(() => { const i = back.current; back.current = null; loka(); if (i !== null) velja(i); }, [loka, velja]);
-  const toPlace = useCallback((i: number) => { loka(); velja(i); }, [loka, velja]);
+  const shutFlight = useCallback(() => { const i = back.current; back.current = null; if (i === null) loka(); else velja(i); }, [loka, velja]);
 
   const here = chosen === null ? undefined : places[chosen];
   const lower = server.online ? server.list.map(n => n.toLowerCase()) : [];
@@ -295,7 +294,7 @@ export default function Sneid({ bases, initial, place }: SneidProps) {
             {open === 'eftirlyst' && <Eftirlyst server={server} onClose={loka} />}
             {open === 'kvold' && <Kvold server={server} onClose={loka} />}
             {open === 'hillan' && <Hillan version={server.version} onClose={loka} />}
-            {open === 'myndir' && <Myndir plates={plates} places={places} onPlace={toPlace} onClose={loka} />}
+            {open === 'myndir' && <Myndir plates={plates} places={places} onPlace={velja} onClose={loka} />}
             {open === 'einvigi' && <Einvigi onClose={loka} />}
           </div>
         )}

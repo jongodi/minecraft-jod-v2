@@ -22,8 +22,8 @@ export default function Jardlag({ here, news, onGo, onUp, onNear, href, link: A 
   const label = (name: string, n: number) => (n > 0 ? `${name}, ${n} ólesið` : name);
   return (
     <nav className="sn-jardlag" aria-label="Herbergin">
-      {A && href ? <A href="/" className="sn-jardlag__upp">{inner(<i className="sn-stigi" aria-hidden="true" />, 'Upp')}</A>
-        : <button type="button" className="sn-jardlag__upp" onClick={onUp}>{inner(<i className="sn-stigi" aria-hidden="true" />, 'Upp')}</button>}
+      {A && href ? <A href="/" className="sn-jardlag__upp" aria-label="Upp í heiminn">{inner(<i className="sn-stigi" aria-hidden="true" />, 'Upp')}</A>
+        : <button type="button" className="sn-jardlag__upp" aria-label="Upp í heiminn" onClick={onUp}>{inner(<i className="sn-stigi" aria-hidden="true" />, 'Upp')}</button>}
       {RUM.map(r => {
         const n = r.id === 'taflan' ? news : 0, icon = <Mynd n={r.icon} />;
         return A && href
