@@ -28,7 +28,7 @@ interface JodViewer {
 /* this file is asked for when the pointer nears the portal, and the film with it */
 if (typeof window !== 'undefined' && viljaFilm()) saekja(lag(window.innerWidth, window.innerHeight));
 
-type Message = { source?: string; type?: string; tiles?: number; of?: number; id?: number; on?: boolean; name?: string | null; outside?: string; gone?: string };
+type Message = { source?: string; type?: string; tiles?: number; of?: number; id?: number; on?: boolean; open?: boolean; name?: string | null; outside?: string; gone?: string };
 
 interface Props {
   server: ServerState;
@@ -65,6 +65,8 @@ export default function Flug({ server, bases, to, follow, onPlace, onClose }: Pr
   const [night, setNight] = useState(false);
   const [with_, setWith] = useState<string | null>(null);
   const [note, setNote] = useState('');
+  const [menu, setMenu] = useState(false);        // the map's own, over the same edge as this page's row
+  const [more, setMore] = useState(false);        // the other maps
 
   const jod = useCallback((): JodViewer | null => {
     try {
@@ -98,6 +100,7 @@ export default function Flug({ server, bases, to, follow, onPlace, onClose }: Pr
       else if (m.type === 'ready') setReady(true);
       else if (m.type === 'failed') { setFailed(true); setReady(false); }
       else if (m.type === 'night') setNight(!!m.on);
+      else if (m.type === 'menu') { setMenu(!!m.open); setMore(false); }
       else if (m.type === 'place' && typeof m.id === 'number') place.current(m.id);
       else if (m.type === 'follow') {
         setWith(m.name ?? null);
@@ -157,14 +160,19 @@ export default function Flug({ server, bases, to, follow, onPlace, onClose }: Pr
           )}
         </div>
       )}
-      <div className="sn-flug__takkar sn-rod">
+      <div className="sn-flug__takkar sn-rod" hidden={menu}>
         <button ref={close} type="button" className="sn-hnappur" onClick={onClose}>Til baka</button>
         {open && <button type="button" className="sn-hnappur" aria-pressed={night} onClick={() => jod()?.setNight(!night)}>Nótt</button>}
         {open && inside.map(n => (
           <button key={n} type="button" className="sn-hnappur sn-hnappur--haus" aria-pressed={with_ === n} aria-label={with_ === n ? `Hætta að elta: ${n}` : `Elta: ${n}`}
             onClick={() => { if (with_ === n) { jod()?.unfollow(); setWith(null); } else keep(n); }}><PlayerHead name={n} size={24} alt="" /></button>
         ))}
-        {open && bases.map(b => <a key={b.id} className="sn-hnappur sn-flug__annad" href={baseUrl(b.id)}>{b.name}</a>)}
+        {open && bases.length > 0 && (
+          <div className="sn-flug__fleiri">
+            <button type="button" className="sn-hnappur" aria-expanded={more} aria-controls="sn-fleiri" onClick={() => setMore(m => !m)}>Fleiri kort</button>
+            {more && <ul id="sn-fleiri">{bases.map(b => <li key={b.id}><a className="sn-hnappur" href={baseUrl(b.id)}>{b.name}</a></li>)}</ul>}
+          </div>
+        )}
       </div>
       <p className="sn-flug__ord" role="status">{note || (with_ ? `Fylgi: ${with_}` : '')}</p>
     </section>

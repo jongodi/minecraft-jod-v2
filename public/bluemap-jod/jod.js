@@ -110,9 +110,7 @@
     glass(on) { document.documentElement.classList.toggle('jod-glass', !!on); },
   });
 
-  /* ─── the plank (full screen only) ─────────────────────────── */
-
-  const ARROW = '<svg viewBox="0 0 8 8" width="14" height="14" shape-rendering="crispEdges" aria-hidden="true" fill="currentColor"><rect x="0" y="3" width="8" height="2"/><rect x="1" y="2" width="2" height="4"/><rect x="2" y="1" width="2" height="6"/><rect x="3" y="0" width="1" height="8"/></svg>';
+  /* ─── the way back, and what this is (full screen only) ────── */
 
   /* Written out rather than left to toLocaleDateString, which falls back to
      English wherever the browser carries no Icelandic. Iceland keeps UTC. */
@@ -124,9 +122,8 @@
     bar.id = 'jod-plank';
     const back = document.createElement('a');
     back.className = 'jod-plank__back';
-    back.href = '/#heimur';
-    back.setAttribute('aria-label', 'Aftur á JOÐ');
-    back.innerHTML = `${ARROW}<span>JOÐ</span>`;
+    back.href = '/';
+    back.textContent = 'Til baka';
     /* came from the site: go back to exactly where the visitor was */
     back.addEventListener('click', (e) => {
       if (document.referrer.startsWith(location.origin) && history.length > 1) {
@@ -166,7 +163,7 @@
       return;
     }
     if (pin.classList.contains('is-chosen')) {
-      location.href = `/?stadur=${id}#heimur`;
+      location.href = `/stadur/${id}`;
       return;
     }
     jod.choose(id);
@@ -181,7 +178,7 @@
     if (!embedded && !pin.querySelector('.jod-pin__more')) {
       const more = document.createElement('small');
       more.className = 'jod-pin__more';
-      more.textContent = 'Smelltu aftur: póstkortið';
+      more.textContent = 'Ýttu aftur til að skoða';
       pin.querySelector('.jod-pin__label')?.append(more);
     }
   }
