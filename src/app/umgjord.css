@@ -30,7 +30,7 @@
 @media (max-width: 440px) { .u-jord { background-image: linear-gradient(transparent, rgb(14 12 12 / 0.4) 9rem), url('/sneid/rum/gras-h.avif'), url('/sneid/rum/berg-h.avif'); background-size: auto, 440px 320px, 440px 960px; } }
 
 /* the words over the town are the game's: white, with a black edge of a pixel all round, so they read on a roof as on the sky */
-.u-haus { position: relative; z-index: 2; display: flex; align-items: flex-start; gap: 1.5rem; height: calc(var(--himinn) + var(--safe-top)); max-width: calc(var(--wrap) + var(--gutter) * 2); margin-inline: auto; padding: calc(var(--safe-top) + 0.75rem) var(--gutter) 0; font: 400 1rem/1 var(--font-jod); color: #fff; text-shadow: 2px 0 #17171b, -2px 0 #17171b, 0 2px #17171b, 0 -2px #17171b, 2px 2px #17171b, -2px 2px #17171b, 2px -2px #17171b, -2px -2px #17171b, 0 4px #17171b; }
+.u-haus { position: relative; z-index: 2; display: flex; align-items: flex-start; gap: 1.5rem; height: calc(var(--himinn) + var(--safe-top)); max-width: var(--wrap); margin-inline: auto; padding: calc(var(--safe-top) + 0.75rem) var(--gutter) 0; font: 400 1rem/1 var(--font-jod); color: #fff; text-shadow: 2px 0 #17171b, -2px 0 #17171b, 0 2px #17171b, 0 -2px #17171b, 2px 2px #17171b, -2px 2px #17171b, 2px -2px #17171b, -2px -2px #17171b, 0 4px #17171b; }
 .u-haus a { display: inline-flex; align-items: center; min-height: 2.75rem; }
 .u-haus > a:first-child { font-size: 1.5rem; margin-right: auto; }
 .u-haus__eg img { width: 32px; height: 32px; image-rendering: pixelated; }

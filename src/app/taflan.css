@@ -244,7 +244,10 @@
 /* ─── Á döfinni: pinned beside the board ───────────────────────── */
 .t-board__side { display: grid; gap: var(--sp-4); align-content: start; min-width: 0; }
 .t-side__title { font-family: var(--font-display); font-weight: 400; font-size: var(--fs-lg); line-height: var(--lh-tight); color: var(--paper); }
-.t-side__night .b-nightline { max-width: none; }
+/* the next fire is on a slip like the rest of the column */
+.t-side__night .b-nightline { max-width: none; padding: var(--sp-4); background: var(--bladid); box-shadow: var(--skuggi); color: var(--ink); --focus: var(--lantern-ink); }
+.t-side__night .b-nightline .b-nightline__text > * { color: var(--ink-soft); text-shadow: none; }
+.t-side__night .b-nightline .b-nightline__kicker { color: var(--tc-red); }
 .t-side__block { display: grid; gap: var(--sp-2); padding: var(--sp-4); color: var(--ink); background: var(--bladid); box-shadow: var(--skuggi); }
 .t-side__kicker { font-size: var(--fs-sm); font-weight: 600; color: var(--tc-red); }
 .t-side__none { font-size: var(--fs-sm); color: var(--ink-faint); }
