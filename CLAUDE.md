@@ -3,13 +3,14 @@
 The site of the private JOÐcraft Minecraft server: the front page is a real piece of the world cut out down to bedrock, with the site's rooms dug into its side. The rooms: the notice board (Taflan), Eftirlýst, play nights, the datapack shelf, photos and a duel; a portal leads to the 3D world, and beside them are the crew's walls. README.md is the full spec, in Icelandic; DESIGN.md records the design.
 
 ## Status
-- Last: 2026-12-24, an evolve pass on `feat/sneidin` (idea 1, "Sneiðin"): the real town over the board and the walls (`scripts/sneid/utsyni.py`), real wood, paper and hide (`efnid.py`), link cards drawn from the rooms (`src/lib/card.tsx`), places in the address (`skref` in `rum.ts`). `feat/i-hendi` builds idea 2, "Í hendi"; only one of them is to be merged.
-- Next: let `map-sync` redraw the block after a new copy of the world (`scripts/sneid/teikna.sh` reads the town off the site's own 3D map); the town on it is that of the last copy, 2026-10-04. A new copy needs a new flight film too (`scripts/flug/teikna.sh`). The letters (`src/lib/email-design.ts`, `/api/mail-art`) are still in the look before this one. Then refactor the places the React Compiler lint rules warn about, then make those rules errors again.
+- Last: 2026-12-24, on `feat/sneidin` (idea 1, "Sneiðin"): the letters are written in the places they are about (`mail-scene.tsx`, `mail-sign.tsx`), the live 3D map, the admin panel and the chest of datapacks are in the site's look, and the crew sit by the fire in their own skins (`felagi.ts`, `figura.ts`). `feat/i-hendi` builds idea 2, "Í hendi"; only one of them is to be merged.
+- Next: let `map-sync` redraw the block after a new copy of the world (`scripts/sneid/teikna.sh` reads the town off the site's own 3D map); the town on it is that of the last copy, 2026-10-04. A new copy needs a new flight film too (`scripts/flug/teikna.sh`). Then refactor the places the React Compiler lint rules warn about, then make those rules errors again.
 - Decisions (newest first, ten at most):
   - JOÐ on the block is lava, never gold, and it moves (`src/effects/hraun.ts`). The block is broken out of the world and seen by a real camera (`scripts/sneid/myndavel.py`) over rendered clouds, never as a clean isometric box on a flat sky.
   - The block and its rooms are drawn with the 3D map's own blocks and textures in better light (`scripts/sneid/ljos.c`), never with drawings of our own beside them. The map's tiles and textures stay out of the repo (`scripts/sneid/.vinna`); only the pictures go in.
   - The block is his real town (`scripts/sneid/teikna.sh`), never an invented one. The title "Heimur JOÐ síðan sumarið 2024" and the rooms' names are built into it. Rooms and words are moved in the plan files and the block drawn again.
   - The site lives at jodcraft.world only, never play.jod.cool.
+  - Mail apps get no picture behind words outside the block Gmail drops: its phone app at night turns the words' colour and leaves the picture (`email-design.ts`).
   - Plain CSS with tokens in `src/app/tokens.css`; no UI framework. Motion is only used for pointer movement (map, photos, menu).
 
 ## Commands

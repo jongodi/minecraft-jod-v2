@@ -60,9 +60,9 @@ The parts are the game's own, each used for what the game uses it for. A thing t
 
 **The names of places.** With a mouse the town is left in peace: a name comes up over the building the pointer is on. Close up, and on a touch screen, they are all there. A building can be pressed itself.
 
-**The rooms.** Stood in, not looked at. The six in the rock are built of real blocks (`herbergi.py`), and going into one is going into a real room (`opin.py`): one looks in under a beam that bears its name, at a wall, over a floor with what belongs there. The picture is laid down twice, behind what hangs on the wall and, cut to what stands before the wall, in front of it. So the visitor goes down along the wall while the room stands still, a poster goes in behind the barrel and comes out from under the beam. No two are laid out alike. Taflan: notes on oak, the newest large. Eftirlýst: posters that are mostly a face, in one ink, and a number. Spilakvöld: the cave and its fire. Á hillunni: a storeroom full of chests, and one of them open. Myndir: a gallery, its pictures in frames of dark oak with a gilt edge, one of them large. Einvígi: the range. The target hangs somewhere new each time and has to be hit; the arrow stays in the wall where it struck, so a miss is seen for what it was.
+**The rooms.** Stood in, not looked at. The six in the rock are built of real blocks (`herbergi.py`), and going into one is going into a real room (`opin.py`): one looks in under a beam that bears its name, at a wall, over a floor with what belongs there. The picture is laid down twice, behind what hangs on the wall and, cut to what stands before the wall, in front of it. So the visitor goes down along the wall while the room stands still, a poster goes in behind the barrel and comes out from under the beam. No two are laid out alike. Taflan: notes on oak, the newest large. Eftirlýst: posters that are mostly a face, in one ink, and a number. Spilakvöld: the cave and its fire, and round it whoever is coming to the next night, or is in the game now, in their own skins with their names over them. Á hillunni: a storeroom full of chests, and one of them open, with an item in it for every datapack, drawn like the game's. Myndir: a gallery, its pictures in frames of dark oak with a gilt edge, one of them large. Einvígi: the range. The target hangs somewhere new each time and has to be hit; the arrow stays in the wall where it struck, so a miss is seen for what it was.
 
-**The flight.** A film, sixty frames a second, from high over the land to the very view the 3D map opens on. It is under way as the portal lets go and slows down to a stand. The film's last picture, the still under it and the map's first view are the same view, so the hand-over is a change of nothing. Nothing that loads may be seen loading, and nothing that moves may be drawn by the page's own thread.
+**The flight.** A film, sixty frames a second, from high over the land to the very view the 3D map opens on. It is under way as the portal lets go and slows down to a stand. The film's last picture, the still under it and the map's first view are the same view, so the hand-over is a change of nothing. Nothing that loads may be seen loading, and nothing that moves may be drawn by the page's own thread. What it lands in is the same site: the viewer's tools are stone, its names are written as on the front page, and nothing frames or darkens the view (`public/bluemap-jod/jod.css`).
 
 **The Yule Lad.** Built of wool, eleven blocks tall, with a lantern (`jolasveinn.py`), and lit as the hour is. By the lighthouse, by the fire or on the front corner, by the day.
 
@@ -108,7 +108,9 @@ A phone's first load is about 320 kB in all: one picture of the block (47 to 242
 - A second kind of button.
 - A gradient sky, rounded corners or glass. A glow round anything but lava, fire, lanterns and what else gives light in the game.
 - A drawing board's view of the block, with no near and far, or a block with sawn faces and sharp edges. It reads as made by a machine.
-- A flat figure standing on the block. Whoever stands there is built and lit like it.
+- A flat figure, on the block, in a room, in a letter or on a poster. Whoever stands there is built and lit like it.
+- A pictogram in one or two inks where the game would show an item.
+- A place that is left in an earlier look because few see it: the map's tools, the letters and the admin panel are the site too.
 - A frame inside a frame. A room is a room, and only pictures have frames.
 - Moving a room or a word in the plan files without drawing the block again: the doors are placed by `sneid.json`, which comes out of the same run.
 - A type size off the 8 px grid, bold, or a second typeface. It stops being pixels.
@@ -132,6 +134,7 @@ A phone's first load is about 320 kB in all: one picture of the block (47 to 242
 - 2026-12-23 | JOÐcraft | asked for | the title is "Heimur JOÐ síðan sumarið 2024" | his own words; they replace "Heimur vinahópsins síðan sumarið 2024"
 - 2026-12-23 | JOÐcraft | rejected | the block's texture: flat blocks in smudged colours, soft on a plain screen | "looks low quality"; it looked better in screenshots taken at twice the sharpness than on his own screen
 - 2026-12-23 | JOÐcraft | rejected | the fly-in as a cross-fade of stills | "it stutters and is almost like a slideshow"; it has to be smooth all the way down to the landing
+- 2026-12-24 | JOÐcraft | asked for | the letters in the look of the site, and nothing on it that looks generated | "must look authentic and impressive and creative"
 - 2026-12-23 | JOÐcraft | asked for | Einvígi: the target has to be hit, a shot beside it is a miss | a duel is about aim, not only about being quick
 - 2026-12-23 | JOÐcraft | rejected | the block and the rooms in textures of our own: houses carved from stills, walls tiled flat | "a bit AI like"; the houses must have the details they have on the real map
 - 2026-12-23 | JOÐcraft | asked for | the map's own look in better graphics, on the block and in every room | "doesnt need to look like we are in game, can be some render of it in similar style"
