@@ -8,15 +8,19 @@
 /* ── the town, seen from the south over the edge of the ground one has gone
       down into (scripts/sneid/utsyni.py), in the light of the hour. The page
       says which light it is before it is painted (Umgjord.tsx) ── */
-.u-utsyni { position: absolute; z-index: -1; inset: 0 0 auto; height: calc(var(--himinn) + var(--safe-top) + 2px); background: #b9c6d6 center bottom / max(100vw, 1150px) auto no-repeat; }
-.u[data-ljos='dagur'] .u-utsyni { background-image: image-set(url('/sneid/utsyni/dagur-b1.avif') 1x, url('/sneid/utsyni/dagur-b2.avif') 2x); }
-.u[data-ljos='solsetur'] .u-utsyni { background-color: #cdb0a2; background-image: image-set(url('/sneid/utsyni/solsetur-b1.avif') 1x, url('/sneid/utsyni/solsetur-b2.avif') 2x); }
-.u[data-ljos='nott'] .u-utsyni { background-color: #1a2750; background-image: image-set(url('/sneid/utsyni/nott-b1.avif') 1x, url('/sneid/utsyni/nott-b2.avif') 2x); }
+.u-utsyni { position: absolute; z-index: -1; inset: 0 0 auto; height: calc(var(--himinn) + var(--safe-top) + 2px); background: #8fb2cc center bottom / max(100vw, 1150px) auto no-repeat; }
+.u[data-ljos='dagur'] { --ut: #8fb2cc; --b1: url('/sneid/utsyni/dagur-b1.avif'); --b2: url('/sneid/utsyni/dagur-b2.avif'); --b3: url('/sneid/utsyni/dagur-b3.avif'); --b4: url('/sneid/utsyni/dagur-b4.avif'); --h: url('/sneid/utsyni/dagur-h.avif'); --h2: url('/sneid/utsyni/dagur-h2.avif'); }
+.u[data-ljos='solsetur'] { --ut: #b87f88; --b1: url('/sneid/utsyni/solsetur-b1.avif'); --b2: url('/sneid/utsyni/solsetur-b2.avif'); --b3: url('/sneid/utsyni/solsetur-b3.avif'); --b4: url('/sneid/utsyni/solsetur-b4.avif'); --h: url('/sneid/utsyni/solsetur-h.avif'); --h2: url('/sneid/utsyni/solsetur-h2.avif'); }
+.u[data-ljos='nott'] { --ut: #1d3a7c; --b1: url('/sneid/utsyni/nott-b1.avif'); --b2: url('/sneid/utsyni/nott-b2.avif'); --b3: url('/sneid/utsyni/nott-b3.avif'); --b4: url('/sneid/utsyni/nott-b4.avif'); --h: url('/sneid/utsyni/nott-h.avif'); --h2: url('/sneid/utsyni/nott-h2.avif'); }
+/* as large as the screen shows it, never larger than it is; the script in Umgjord.tsx (LJOS_STRAX) asks for the same one */
+.u[data-ljos] .u-utsyni { background-color: var(--ut); background-image: image-set(var(--b1) 1x, var(--b2) 2x); }
+@media (min-width: 1281px) { .u[data-ljos] .u-utsyni { background-image: image-set(var(--b1) 1x, var(--b3) 2x); } }
+@media (min-width: 1441px) { .u[data-ljos] .u-utsyni { background-image: image-set(var(--b2) 1x, var(--b3) 2x); } }
+@media (min-width: 1921px) { .u[data-ljos] .u-utsyni { background-image: image-set(var(--b2) 1x, var(--b4) 2x); } }
+@media (min-width: 2561px) { .u[data-ljos] .u-utsyni { background-image: image-set(var(--b3) 1x, var(--b4) 2x); } }
 /* a phone sees the middle of the town, near enough to know it */
-@media (max-width: 700px) {
-  .u-utsyni { background-size: max(100%, 400px) auto; }
-  .u[data-ljos='dagur'] .u-utsyni { background-image: url('/sneid/utsyni/dagur-h.avif'); } .u[data-ljos='solsetur'] .u-utsyni { background-image: url('/sneid/utsyni/solsetur-h.avif'); } .u[data-ljos='nott'] .u-utsyni { background-image: url('/sneid/utsyni/nott-h.avif'); }
-}
+@media (max-width: 700px) { .u .u-utsyni { background-size: max(100%, 400px) auto; } .u[data-ljos] .u-utsyni { background-image: var(--h2); } }
+@media (max-width: 480px) { .u[data-ljos] .u-utsyni { background-image: image-set(var(--h) 2x, var(--h2) 3x); } }
 /* what grows on the edge, near the eye, and by night in its own shade */
 .u-utsyni::after { content: ''; position: absolute; inset: auto 0 0; height: 40px; background: url('/sneid/efni/toppar.webp') center bottom / 1280px 40px repeat-x; }
 .u[data-ljos='nott'] .u-utsyni::after { filter: brightness(0.42) saturate(0.8); }

@@ -1,9 +1,9 @@
 #!/bin/bash
 # Draws the front page's block again, and the rooms in it: the town as it is
 # on the 3D map, every block with its own shape and picture, cut out of the
-# world over a sea of clouds and lit by a path tracer (ljos.c) by day, at
-# sunset and at night. Needs gcc, node, and python with numpy, scipy, opencv,
-# cairosvg and pillow (with avif). About an hour and a half on two cores.
+# world and lit by a path tracer (ljos.c) by day, at sunset and at night, and
+# the sky behind it (himinn.py). Needs gcc, node, and python with numpy, scipy,
+# opencv, cairosvg and pillow (with avif). About two hours on two cores.
 # Works in scripts/sneid/.vinna, which git leaves alone.
 #
 # The town comes off the site's own map (saekja.mjs) the first time; delete
@@ -23,19 +23,20 @@
 # what the site serves is cut from 16.
 set -e
 H=$(cd "$(dirname "$0")" && pwd); export P=${P:-16} S=${S:-3}; mkdir -p "$H/.vinna/sn" "$H/.vinna/opin"; cd "$H/.vinna"
-C="gcc -O3 -march=native -ffast-math -fopenmp -w"; $C "$H/ljos.c" -o ljos -lm; $C -shared -fPIC "$H/net.c" -o net.so -lm
+C="gcc -O3 -march=native -ffast-math -fopenmp -w"; $C "$H/ljos.c" -o ljos -lm; $C "$H/himinn.c" -o himinn -lm; $C -shared -fPIC "$H/net.c" -o net.so -lm
 [ -d town ] || node "$H/saekja.mjs" town
 python3 "$H/jord.py" 476 430 396 286 town.bin
 python3 "$H/stafir.py"
 python3 "$H/bua.py"
 python3 "$H/likon.py"
 for k in breid mjo; do
-  python3 "$H/kubbur.py" $k; python3 "$H/fullt.py" $k haf-$k
+  python3 "$H/kubbur.py" $k; python3 "$H/fullt.py" $k
   # the same town from the south, over the board and the walls
   if [ "$P$k" = 16breid ]; then python3 "$H/utsyni.py"; fi
   rm $k.bin
 done
 [ "$P" = 16 ] || { python3 "$H/ut.py"; exit 0; }
+python3 "$H/himinn.py"
 python3 "$H/opin.py" allt 1 4
 python3 "$H/opin.py" slokkt 1 4 breitt
 for s in munir utrum jolasveinn ut flisar taekn efnid bref; do python3 "$H/$s.py"; done

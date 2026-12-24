@@ -38,7 +38,7 @@ for f,n in (('icon-32',32),('icon-192',192),('icon-512',512),('apple-touch-icon'
     im.save(R+f'public/{f}.png',optimize=True)
 # --- share picture: the block at sunset over its clouds, near enough that the title is read in a chat
 if os.path.exists('sn/heild.png'):
-    from fullt import HAF
+    import numpy as np, himinn
     from myndavel import CAM
-    k=2.35; c=CAM['breid']; w,h,_=HAF['breid']; sky=Image.open('sn/haf.png').convert('RGB').resize((round(w*k),round(h*k)),Image.LANCZOS); b=Image.open('sn/heild.png').resize((round(c['pw']*k),round(c['ph']*k)),Image.LANCZOS)
+    k=2.35; c=CAM['breid']; w,h=1240,640; W,H=round(w*k),round(h*k); himinn.teikna('breid','sn/himinn-deiling',(-w/2,-h/2,w,h),W,H,3); sky=Image.fromarray(np.fromfile('sn/himinn-deiling-1.raw',np.uint8).reshape(H,W,3)); b=Image.open('sn/heild.png').resize((round(c['pw']*k),round(c['ph']*k)),Image.LANCZOS)
     x,y=(sky.width-b.width)//2,(sky.height-b.height)//2; sky.paste(b,(x,y),b); sky.crop((x-36,y+round(118*k),x-36+1200,y+round(118*k)+630)).save(R+'public/sneid/deiling.jpg',quality=88)

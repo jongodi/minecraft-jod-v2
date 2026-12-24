@@ -102,7 +102,7 @@ int main(int ac,char**av){
   else{ox=atof(av[6]);oy=atof(av[7]);ss=atoi(av[8]);ccx=atof(av[9]);ccy=atof(av[10]);ccz=atof(av[11]);float yaw=M_PI/4,pit=33*M_PI/180;F[0]=sinf(yaw)*cosf(pit);F[1]=-sinf(pit);F[2]=-cosf(yaw)*cosf(pit);R[0]=cosf(yaw);R[1]=0;R[2]=sinf(yaw);U[0]=sinf(yaw)*sinf(pit);U[1]=cosf(pit);U[2]=-cosf(yaw)*sinf(pit);}
   int nn=ss*ss;uint8_t*Hr=getenv("HRAUN")?calloc((size_t)w*h,1):0; // where lava is seen on the west face, for the page to let it move there
   uint8_t*O[3],*Mk=fgd>0?calloc((size_t)w*h,1):0;int L0=0,L1=nosky?1:3;float*Gl[3]={0};for(int l=L0;l<L1;l++){O[l]=calloc((size_t)w*h,4);Gl[l]=calloc((size_t)((w+3)/4)*((h+3)/4)*3,4);}
-  int botn=getenv("BOTN")!=0;float cx0=0,cy0=0,fw=w,fh=h;if(getenv("PART"))sscanf(getenv("PART"),"%f %f %f %f",&cx0,&cy0,&fw,&fh); // a part of a larger picture
+  float cx0=0,cy0=0,fw=w,fh=h;if(getenv("PART"))sscanf(getenv("PART"),"%f %f %f %f",&cx0,&cy0,&fw,&fh); // a part of a larger picture
   float fog=getenv("FOG")?atof(getenv("FOG")):0,fog0=getenv("FOG0")?atof(getenv("FOG0")):0;
   const int TS=512,PD=20;int tw=(w+TS-1)/TS,th=(h+TS-1)/TS,done=0;
   #pragma omp parallel for schedule(dynamic,1)
@@ -114,7 +114,7 @@ int main(int ac,char**av){
         else{float a=((gx+jx)-w/2.f)/ppb-ox,b=-(((gy+jy)-h/2.f)/ppb-oy);o[0]=ccx+R[0]*a+U[0]*b-F[0]*900;o[1]=ccy+U[1]*b-F[1]*900;o[2]=ccz+R[2]*a+U[2]*b-F[2]*900;for(int c=0;c<3;c++)d[c]=F[c];}
         float T[3]={1,1,1},tm=.001f,wet=-1;Hit H;Sf S;int hit=0;float add[3][3]={{0}};
         for(int g=0;g<14;g++){
-          if(!trace(o,d,tm,3000,&H,0)){hit=g?2:0;if(botn&&!g){hit=3;static const float DP[3][3]={{.16f,.42f,.92f},{.34f,.26f,.52f},{.010f,.018f,.055f}},FC_[3][3]={{.95f,1.22f,1.60f},{1.65f,.98f,.74f},{.05f,.075f,.17f}};float y=d[1]<0?-d[1]:0,k=expf(-y*3.1f);for(int l=L0;l<L1;l++)for(int c=0;c<3;c++)add[l][c]=DP[l][c]*(1-k)+FC_[l][c]*k;}break;}
+          if(!trace(o,d,tm,3000,&H,0)){hit=g?2:0;break;}
           surf(o,d,&H,&S);
           if(wet>=0){float k=H.t-wet;T[0]*=expf(-k*.52f);T[1]*=expf(-k*.20f);T[2]*=expf(-k*.115f);wet=S.kd==3?-1:H.t;}
           if(S.kd==3){int in=dot(q[H.i].n,d)<0; // the water's face: some sky, or what stands on the shore, and the bed through it
@@ -153,7 +153,7 @@ int main(int ac,char**av){
         float*t=I;I=J;J=t;}
       free(J);
       for(int py=PD;py<PD+TS;py++)for(int px=PD;px<PD+TS;px++){int gx=X0+px,gy=Y0+py;if(gx>=w||gy>=h)continue;size_t i=(size_t)py*B+px;if(Cv[i]<=0)continue;float k=1/Cv[i];
-        for(int l=L0;l<L1;l++){static const float EX[3]={.88f,.80f,1.35f},FC[3][3]={{.95f,1.22f,1.60f},{1.65f,.98f,.74f},{.05f,.075f,.17f}};float ex=nosky?1.12f:EX[l]*(botn?(l==0?1.22f:l==1?1.05f:.42f):1);uint8_t*p=O[l]+((size_t)gy*w+gx)*4;float v[3],fk=fog>0?1-expf(-fog*(dist[i]*k>fog0?dist[i]*k-fog0:0)):0;for(int c=0;c<3;c++){v[c]=(D[i*9+l*3+c]*k+A[i*3+c]*k*I[i*9+l*3+c]);v[c]=(v[c]*(1-fk)+FC[l][c]*fk)*ex;}
+        for(int l=L0;l<L1;l++){static const float EX[3]={.88f,.80f,1.35f},FC[3][3]={{.95f,1.22f,1.60f},{1.65f,.98f,.74f},{.05f,.075f,.17f}};float ex=nosky?1.12f:EX[l];uint8_t*p=O[l]+((size_t)gy*w+gx)*4;float v[3],fk=fog>0?1-expf(-fog*(dist[i]*k>fog0?dist[i]*k-fog0:0)):0;for(int c=0;c<3;c++){v[c]=(D[i*9+l*3+c]*k+A[i*3+c]*k*I[i*9+l*3+c]);v[c]=(v[c]*(1-fk)+FC[l][c]*fk)*ex;}
           if(Gl[l]){float*g=Gl[l]+((size_t)(gy/4)*((w+3)/4)+gx/4)*3;for(int c=0;c<3;c++){float a=G_[i*9+l*3+c]*k*Cv[i]/nn*ex/16;
             #pragma omp atomic
             g[c]+=a;}}

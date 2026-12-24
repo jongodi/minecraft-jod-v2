@@ -109,8 +109,6 @@ interface Mal {
   x: number; z: number; w: number; d: number; ex: number; pw: number; ph: number; widths: number[]; fall: number; rooms: Record<string, number[]>; tiles: number[];
   /** where the camera stands in the world, the way it looks, its right and its up, and how long its lens is (scripts/sneid/myndavel.py) */
   cam: { e: Thrir; f: Thrir; r: Thrir; u: Thrir; k: number };
-  /** the picture of the clouds behind it: its size in the same units, about the same middle */
-  haf: { w: number; h: number; widths: number[] };
   hraun: HraunGogn;
 }
 export const mal = (s: Snid): Mal => geo[s];
@@ -186,28 +184,27 @@ export function birta(t: number): { solsetur: number; nott: number } {
   return { solsetur: ramp(t, 16, 18), nott: ramp(t, 19, 21) };
 }
 /* What the sky and its clouds come to in each light, taken together: what is
-   behind the block before its picture has come, and what the ink is chosen by. */
+   behind the block before its picture has come. */
 const HIMNAR: Record<Ljos, readonly [number, number, number]> = { dagur: [166, 188, 214], solsetur: [176, 146, 164], nott: [14, 22, 54] };
 function litur(t: number): [number, number, number] {
   const { solsetur, nott } = birta(t);
   return [0, 1, 2].map(i => { const c = HIMNAR.dagur[i] + (HIMNAR.solsetur[i] - HIMNAR.dagur[i]) * solsetur; return Math.round(c + (HIMNAR.nott[i] - c) * nott); }) as [number, number, number];
 }
 export const himinn = (t: number): string => `rgb(${litur(t).join(' ')})`;
-/** Whether the sky is so dark at this hour that what is written on it is white. */
-export function dimmt(t: number): boolean {
-  const [r, g, b] = litur(t).map(v => (v / 255) ** 2.2);
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.18;
-}
+/** Whether it is the moon that is up. */
+export const dimmt = (t: number): boolean => birta(t).nott > 0.5;
 /** The one light that is most of what is seen at an hour, for what is drawn in a single one. */
 export function ljosNu(t: number): Ljos {
   const { solsetur, nott } = birta(t);
   return nott > 0.5 ? 'nott' : solsetur > 0.5 ? 'solsetur' : 'dagur';
 }
+/** An hour when there is nothing but that light. */
+export const HREIN: Record<Ljos, number> = { dagur: 12, solsetur: 18.5, nott: 0 };
 /** The same, as a script for the page to run while it is read: it sets the
     light on the element it stands in, and asks at once for the town in that
     light (umgjord.css), which the page would else find when its stylesheets
     have come. A test holds the two together. */
-export const LJOS_STRAX = "(function(e,d,p){var t=d.getUTCHours()+d.getUTCMinutes()/60,l=e.dataset.ljos=t<6.25||t>20?'nott':t<8.25||t>17?'solsetur':'dagur';p.rel='preload';p.as='image';p.fetchPriority='high';p.href='/sneid/utsyni/'+l+'-'+(innerWidth<=700?'h':devicePixelRatio>1?'b2':'b1')+'.avif';document.head.appendChild(p)})(document.currentScript.parentElement,new Date,document.createElement('link'))";
+export const LJOS_STRAX = "(function(e,d,p){var w=innerWidth,q=devicePixelRatio,t=d.getUTCHours()+d.getUTCMinutes()/60,l=e.dataset.ljos=t<6.25||t>20?'nott':t<8.25||t>17?'solsetur':'dagur';p.rel='preload';p.as='image';p.fetchPriority='high';p.href='/sneid/utsyni/'+l+'-'+(w<=480?q>2?'h2':'h':w<=700?'h2':q>1?w<=1280?'b2':w<=1920?'b3':'b4':w<=1440?'b1':w<=2560?'b2':'b3')+'.avif';document.head.appendChild(p)})(document.currentScript.parentElement,new Date,document.createElement('link'))";
 /** The pictures an hour needs, the lowest first. */
 export function ljosin(t: number): Ljos[] {
   const { solsetur, nott } = birta(t);

@@ -11,13 +11,14 @@
    rooms are in herbergi.css, the portal in flug.css. */
 
 .sn {
-  --bh: 384; --bb: 480; --hh: 720; --hb: 1240;            /* the block's picture, and the clouds', in units: a block in the middle of it is one */
+  --bh: 384; --bb: 480;                                   /* the block's picture, in units: a block in the middle of it is one */
+  --hx: 373; --hy: 202; --hw: 746; --hh: 404;             /* the sky's: how far its left and upper edge are from the block's middle, and its size (himinn.json) */
   --e: min(100vw / 484, 100svh / 388);
   --vx: calc((100vw - var(--bb) * var(--e)) / 2);
   --vy: calc((100svh - var(--bh) * var(--e)) / 2);
   --kantur: calc(2rem + var(--safe-left)); --haegri: calc(2rem + var(--safe-right));
-  /* the ink on the sky, whose colour the hour gives (rum.ts, himinn) */
-  --blek: #0b1428;
+  /* the dark edge that keeps white words off the clouds and the town */
+  --brun: 2px 0 0 #16202c, -2px 0 0 #16202c, 0 2px 0 #16202c, 0 -2px 0 #16202c, 2px 2px 0 #16202c, -2px 2px 0 #16202c, 2px -2px 0 #16202c, -2px -2px 0 #16202c;
   --lina: rgb(18 18 24 / 0.68);                            /* the strip under a line of words over a picture */
   --blad: #ecdfc0; --blad-skuggi: #cdbb8f; --blad-blek: #35281a; --rautt: #8a2a16; --gull: #ffd76a; --gult: #ffff55;
   position: fixed;
@@ -30,7 +31,6 @@
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
-.sn.er-nott { --blek: #fff; }
 .sn :where(h1, h2, h3, h4, p, ul, ol, figure) { margin: 0; padding: 0; font: inherit; }
 .sn :where(ul, ol) { list-style: none; }
 .sn :where(button) { font: inherit; color: inherit; text-shadow: inherit; border: 0; padding: 0; background: none; cursor: pointer; border-radius: 0; text-align: left; }
@@ -42,6 +42,11 @@
 .sn-falid { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .sn-rod { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
 .sn-rod--thett { flex-wrap: nowrap; }
+
+/* the sky is cut to the shape of the screen, in the same order as Himinn.tsx asks */
+@media (max-aspect-ratio: 5/4) { .sn { --hx: 252; --hy: 315; --hw: 504; --hh: 630; } }
+@media (min-aspect-ratio: 37/20) { .sn { --hx: 492; --hw: 984; } }
+@media (min-aspect-ratio: 49/20) { .sn { --hx: 712; --hw: 1424; } }
 
 /* the button: stone with a black edge, lit from above and to the left, and a white edge under the pointer */
 .sn .sn-hnappur { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.5rem; margin: 2px; padding: 0.125rem 1rem 0; background: #6e6e6e; color: #fff; text-shadow: 2px 2px 0 #373737; line-height: 1; white-space: nowrap; box-shadow: 0 0 0 2px #000, inset 2px 2px 0 #a9a9a9, inset -2px -4px 0 #4c4c4c; }
@@ -60,18 +65,22 @@
 .sn-svid { position: absolute; inset: 0; touch-action: none; cursor: grab; }
 .sn-svid.er-yfir { cursor: pointer; }
 .sn-svid.er-dregid { cursor: grabbing; }
-.sn-kubbur, .sn-nofn { position: absolute; left: var(--vx); top: var(--vy); width: calc(var(--bb) * var(--e)); height: calc(var(--bh) * var(--e)); }
-.sn-kubbur { transform-origin: 0 0; }
-.er-a-ferd .sn-kubbur { will-change: transform; }
+.sn-himinn, .sn-kubbur, .sn-nofn { position: absolute; left: var(--vx); top: var(--vy); width: calc(var(--bb) * var(--e)); height: calc(var(--bh) * var(--e)); }
+.sn-himinn, .sn-kubbur { transform-origin: 0 0; }
+.er-a-ferd :is(.sn-himinn, .sn-kubbur) { will-change: transform; }
+.sn-himinn { pointer-events: none; }
 .sn-nofn { pointer-events: none; }
 .sn-ljos { pointer-events: none; }
 .sn-ljos, .sn-ljos img { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* the sea of clouds the block hangs over: the same camera saw it, so it is the same distance about the same middle */
-.sn-ljos .sn-haf { inset: 50% auto auto 50%; width: max(calc(var(--hb) * var(--e)), 104vw); height: auto; aspect-ratio: var(--hb) / var(--hh); transform: translate(-50%, -50%); }
+/* the clouds it hangs over, seen by the same camera, so they are the same distance about the same middle; on a screen of a shape nobody has they are drawn out to its edges */
+.sn-ljos .sn-haf { position: absolute;
+  left: min(calc(50% - var(--hx) * var(--e)), calc(-1 * var(--vx))); right: min(calc(50% - (var(--hw) - var(--hx)) * var(--e)), calc(var(--vx) + var(--bb) * var(--e) - 100vw));
+  top: min(calc(50% - var(--hy) * var(--e)), calc(-1 * var(--vy))); bottom: min(calc(50% - (var(--hh) - var(--hy)) * var(--e)), calc(var(--vy) + var(--bh) * var(--e) - 100svh)); }
+.sn-ljos .sn-haf img { object-fit: cover; }
 /* the lava that moves (src/effects/Hraun.tsx) */
 .sn-hraun { position: absolute; left: calc(var(--u) * var(--e)); top: calc(var(--v) * var(--e)); width: calc(var(--w) * var(--e)); height: calc(var(--h) * var(--e)); overflow: hidden; pointer-events: none; -webkit-mask: 0 0 / 100% 100% no-repeat; mask: 0 0 / 100% 100% no-repeat; }
 .sn-hraun canvas { transform-origin: 0 0; image-rendering: pixelated; opacity: 0; transition: opacity 1.6s linear; } .sn-hraun canvas.is-in { opacity: 1; }
-.sn-ljos + .sn-ljos { transition: opacity 0.25s linear; }
+.sn-ljos + .sn-ljos { transition: opacity 0.25s linear; } .er-klukka .sn-ljos + .sn-ljos { transition-duration: 1.6s; }
 .sn-ljos img { -webkit-user-drag: none; }
 .sn .sn-flis { inset: auto; opacity: 0; } .sn .sn-flis.is-in { opacity: 1; }
 .sn-svid :is(.sn-op, .sn-nytt, .sn-nafn, .sn-inni) { --u: var(--bu); --v: var(--bv); --l: var(--bl, 0); --o: var(--bo, 0); }
@@ -90,7 +99,7 @@
 .sn-nofn > * { position: absolute; left: 0; top: 0; }
 .sn-nafn, .sn-inni, .sn-nofn > .b-lad { transform: translate(calc(var(--x, 0px) + var(--u) * var(--e) * var(--k, 1)), calc(var(--y, 0px) + (var(--v) - var(--l, 0)) * var(--e) * var(--k, 1))) translate(-50%, -100%); }
 .sn .sn-nafn { padding: 0.25rem 0.25rem 0; pointer-events: auto; white-space: nowrap; }
-.sn-nafn b, .sn-inni b { display: block; line-height: 1.25rem; padding: 0.125rem 0.375rem 0; text-shadow: 2px 0 0 #16202c, -2px 0 0 #16202c, 0 2px 0 #16202c, 0 -2px 0 #16202c, 2px 2px 0 #16202c, -2px 2px 0 #16202c, 2px -2px 0 #16202c, -2px -2px 0 #16202c; }
+.sn-nafn b, .sn-inni b { display: block; line-height: 1.25rem; padding: 0.125rem 0.375rem 0; text-shadow: var(--brun); }
 .sn-nafn b { transform: translateX(calc(var(--o, 0) * var(--e))); }
 .sn .sn-nafn[aria-pressed='true'] { z-index: 2; } .sn-nafn:is([aria-pressed='true'], .er-heitt) b { color: var(--gult); }
 .sn .sn-nafn.er-heitt { z-index: 3; display: block !important; }
@@ -109,35 +118,35 @@
 
 /* ── what is said round it ─────────────────────────────────────────────── */
 .sn-hud { position: absolute; } .sn-hud:not(button) { pointer-events: none; } .sn-hud :is(a, button, .sn-timi, .b-chat) { pointer-events: auto; }
-.sn :is(.sn-horn, .sn-fotur) { color: var(--blek); }
+.sn :is(.sn-horn, .sn-fotur) { color: #fff; text-shadow: var(--brun); }
 .sn-horn { right: var(--haegri); top: calc(1.75rem + var(--safe-top)); display: flex; align-items: flex-start; gap: 1.5rem; }
 .sn-stada { display: grid; justify-items: end; text-align: right; line-height: 1.5rem; padding-top: 0.625rem; }
 .sn-stada a { display: block; } .sn-mjott { display: none; }
 .sn-stada__rod { display: flex; align-items: center; gap: 0.5rem; } .sn-stada img { width: 24px; height: 24px; image-rendering: pixelated; margin-top: -0.25rem; }
-@media (hover: hover) { .sn-stada a:hover { text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 2px; } }
+@media (hover: hover) { .sn .sn-stada a:hover { color: var(--gult); } }
 
 .sn-fotur { left: var(--kantur); right: var(--haegri); bottom: calc(1.75rem + var(--safe-bottom)); display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; }
 .sn-vistfang { display: flex; align-items: center; gap: 1rem; } .sn-vistfang > button:first-child { font-size: 1.5rem; line-height: 2rem; padding-top: 0.25rem; }
 .sn-dyr { display: none; }
-.sn-fotur__timi { display: flex; align-items: flex-end; gap: 1rem; width: 20rem; }
+.sn-fotur__timi { display: flex; align-items: flex-end; gap: 1rem; width: 23rem; }
 .sn-timi { flex: 1; min-width: 0; } .sn-timi p { display: flex; gap: 0.625rem; line-height: 1.5rem; white-space: nowrap; }
 .sn-timi button { margin: -0.5rem 0 -0.5rem auto; padding: 0.5rem 0; text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 2px; }
 .sn-timi input { --sol: #fff4c2; appearance: none; display: block; width: 100%; height: 2rem; margin: 0; background: none; cursor: pointer; }
 .er-tungl input { --sol: #e8ecf8; }
-.sn-timi input::-webkit-slider-runnable-track { height: 4px; background: var(--blek); }
-.sn-timi input::-moz-range-track { height: 4px; background: var(--blek); }
-.sn-timi input::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; margin-top: -8px; background: var(--sol); border: 4px solid var(--blek); border-radius: 0; }
-.sn-timi input::-moz-range-thumb { width: 12px; height: 12px; background: var(--sol); border: 4px solid var(--blek); border-radius: 0; }
+.sn-timi input::-webkit-slider-runnable-track { height: 4px; background: #fff; }
+.sn-timi input::-moz-range-track { height: 4px; background: #fff; }
+.sn-timi input::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; margin-top: -8px; background: var(--sol); border: 4px solid #000; border-radius: 0; }
+.sn-timi input::-moz-range-thumb { width: 12px; height: 12px; background: var(--sol); border: 4px solid #000; border-radius: 0; }
 .er-nott .sn-timi input::-webkit-slider-thumb { border-color: #6f78a8; } .er-nott .sn-timi input::-moz-range-thumb { border-color: #6f78a8; }
 .sn-naerni { display: flex; } .sn .sn-naerni button { width: 2.25rem; height: 2.75rem; display: grid; place-items: center; font-size: 1.5rem; line-height: 1; } .sn .sn-naerni button:disabled { opacity: 0.4; cursor: default; }
 .sn .sn-ut { left: calc(var(--kantur) - 2px); top: calc(1.75rem + var(--safe-top)); }
 
-/* near the ground there is a picture behind the words, and each line gets its strip */
-.er-naer :is(.sn-horn, .sn-fotur) { color: #fff; --blek: #fff; }
-.er-naer :is(.sn-stada a, .sn-vistfang > button:first-child, .sn-timi, .sn-naerni) { background: var(--lina); }
-.er-naer .sn-stada a { padding: 0.25rem 0.625rem 0; } .er-naer .sn-stada { padding-top: 0.25rem; } .er-naer .sn-stada a:hover { text-decoration: none; }
-.er-naer .sn-vistfang > button:first-child { padding: 0.375rem 0.75rem 0.125rem; } .er-naer .sn-timi { padding: 0.5rem 0.75rem 0; } .er-naer .sn-fotur__timi { gap: 0.25rem; } .er-naer .sn-naerni { height: 4rem; align-items: center; }
-.er-naer .sn-timi input::-webkit-slider-thumb { border-color: #000; } .er-naer .sn-timi input::-moz-range-thumb { border-color: #000; }
+/* large words stand on the sky with the dark edge; the small ones would clog in it, so each line of them has its strip */
+.sn :is(.sn-stada a, .sn-timi, .sn-naerni) { background: var(--lina); text-shadow: none; }
+.sn-stada { padding-top: 0.25rem; } .sn .sn-stada a { padding: 0.25rem 0.625rem 0; }
+.sn-timi { padding: 0.5rem 0.75rem 0; } .sn-fotur__timi { gap: 0.25rem; } .sn-naerni { height: 4rem; align-items: center; }
+/* near the ground the town is behind the address too */
+.er-naer .sn-vistfang > button:first-child { background: var(--lina); text-shadow: none; padding: 0.375rem 0.75rem 0.125rem; }
 
 /* ── a place: its picture, and what is known of it in the lines of the game's own F3 ── */
 .sn-spjald { position: absolute; z-index: 3; right: var(--haegri); top: 50%; transform: translateY(-50%); width: 26rem; animation: sn-inn 0.18s steps(5); user-select: text; }
@@ -178,7 +187,7 @@
 .sn .sn-jardlag > [aria-current]::before { content: ''; position: absolute; left: 0.875rem; right: 0.875rem; top: 0; height: 4px; background: var(--gult); }
 @media (hover: hover) { .sn .sn-jardlag > :not([aria-current]):hover { color: #fff; } .sn .sn-jardlag > :hover .sn-ic { opacity: 1; } }
 .sn-jardlag span:not(.sn-ic) { padding-top: 0.125rem; }
-.sn-jardlag em, .sn-dyr em { color: var(--blad-blek); background: var(--blad); padding: 0.1875rem 0.3125rem 0.0625rem; line-height: 1rem; }
+.sn-jardlag em, .sn-dyr em { color: var(--blad-blek); text-shadow: none; background: var(--blad); padding: 0.1875rem 0.3125rem 0.0625rem; line-height: 1rem; }
 .sn-stigi { width: 32px; height: 32px; background: url('/sneid/flisar/stigi.webp') 0 0 / 32px; image-rendering: pixelated; }
 
 /* ── the chat (Chat.tsx), printed as the game prints it, up where there is only sky behind it ── */
@@ -226,14 +235,14 @@
   .sn { --kantur: 3rem; --haegri: 3rem; }
   .sn :is(.sn-horn, .sn-fotur, .sn-nafn, .sn-abending) { font-size: 1.5rem; line-height: 2rem; } .sn-nafn b, .sn-timi p, .sn-stada { line-height: 2rem; } .sn-stada img { width: 32px; height: 32px; }
   .sn-vistfang > button:first-child { font-size: 2.5rem; line-height: 3rem; } .sn :is(.sn-horn, .sn-fotur) .sn-hnappur { min-height: 3.25rem; padding-inline: 1.25rem; text-shadow: 3px 3px 0 #373737; } .sn-stada { padding-top: 0.75rem; }
-  .sn-fotur__timi { width: 28rem; } .sn .sn-naerni button { font-size: 2rem; } .sn .sn-abending { max-width: 28rem; }
+  .sn-fotur__timi { width: 32rem; } .sn .sn-naerni button { font-size: 2rem; } .sn .sn-abending { max-width: 28rem; }
 }
 /* ── a laptop low on height, a tablet on its side ──────────────────────── */
 @media (max-width: 1180px), (max-height: 740px) {
   .sn { --kantur: calc(1.25rem + var(--safe-left)); --haegri: calc(1.25rem + var(--safe-right)); }
   .sn-fotur { bottom: calc(1rem + var(--safe-bottom)); } .sn-horn, .sn-spjallid, .sn .sn-ut { top: calc(1rem + var(--safe-top)); }
-  .sn-vistfang { flex-direction: column; align-items: flex-start; gap: 0.25rem; } .sn-vistfang > button:first-child { font-size: 1rem; line-height: 1.5rem; }
-  .sn-fotur__timi { width: 17rem; }
+  .sn-vistfang { flex-direction: column; align-items: flex-start; gap: 0.25rem; } .sn .sn-vistfang > button:first-child { font-size: 1rem; line-height: 1.5rem; padding: 0.25rem 0.625rem 0; background: var(--lina); text-shadow: none; }
+  .sn-fotur__timi { width: 21rem; }
   .sn-spjald { width: min(21rem, 40vw); }
   .sn-jardlag span:not(.sn-ic) { display: none; } .sn .sn-jardlag > * { padding: 0 0.625rem; } .sn .sn-jardlag > [aria-current] span { display: block; }
 }
@@ -243,7 +252,7 @@
       under the block as a list of words. */
 @media (max-aspect-ratio: 4/5) {
   .sn {
-    --bh: 240; --bb: 240; --hh: 780; --hb: 360; --ofan: calc(3.75rem + var(--safe-top)); --nedan: calc(17.25rem + var(--safe-bottom)); --kantur: 1rem; --haegri: 1rem;
+    --bh: 240; --bb: 240; --hx: 125; --hy: 235; --hw: 250; --hh: 620; --ofan: calc(3.75rem + var(--safe-top)); --nedan: calc(17.25rem + var(--safe-bottom)); --kantur: 1rem; --haegri: 1rem;
     --e: min(100vw / 236, (100svh - var(--ofan) - var(--nedan)) / 238);
     --vx: calc((100vw - var(--bb) * var(--e)) / 2);
     --vy: calc(var(--ofan) + (100svh - var(--ofan) - var(--nedan) - var(--bh) * var(--e)) / 2);
@@ -259,7 +268,7 @@
   /* a night planned is a line more, and the block makes room for it */
   .er-kvold { --ofan: calc(7rem + var(--safe-top)); } .sn-stada__kvold { margin-top: 0.75rem; } .er-naer .sn-stada__kvold, .sn:has(.sn-spjald) .sn-stada { display: none; }
   .sn-fotur { bottom: calc(0.75rem + var(--safe-bottom)); flex-direction: column; align-items: stretch; gap: 0; }
-  .sn-vistfang { flex-direction: row; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 3.5rem; } .sn-vistfang > button:first-child { min-height: 3rem; font-size: 1.5rem; line-height: 2rem; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; } .sn-vistfang > .sn-hnappur { display: none; }
+  .sn-vistfang { flex-direction: row; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 3.5rem; } .sn .sn-vistfang > button:first-child { background: none; text-shadow: var(--brun); padding: 0.25rem 0 0; min-height: 3rem; font-size: 1.5rem; line-height: 2rem; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; } .sn-vistfang > .sn-hnappur { display: none; }
   .sn-dyr { display: grid; grid-template-columns: 1fr 1fr; margin-block: 0.25rem 0.5rem; }
   .sn .sn-dyr a { display: flex; align-items: center; gap: 0.625rem; min-height: 3rem; padding-top: 0.25rem; font-size: 1.5rem; line-height: 1; } .sn-dyr em { font-size: 1rem; margin-top: -0.25rem; }
   .sn-fotur__timi { width: auto; }
@@ -277,11 +286,11 @@
   .sn-dauda h1 { font-size: 3rem; text-shadow: 6px 6px 0 #2a0606; } .sn-dauda { background-size: auto, 220vw auto; background-position: 0 0, 50% 6svh; }
 }
 /* a short phone: the words draw closer together, and the names wait until the view is near */
-@media (max-aspect-ratio: 4/5) and (max-height: 700px) { .sn { --nedan: calc(12rem + var(--safe-bottom)); } .sn-vistfang > button:first-child { font-size: 1rem; } .sn-dyr { grid-template-columns: repeat(3, auto); } .sn .sn-dyr a { font-size: 1rem; min-height: 2.75rem; } .sn-nofn .sn-nafn { display: none !important; } .er-nar .sn-nofn .sn-nafn:not(.er-bara-breid) { display: block !important; } }
+@media (max-aspect-ratio: 4/5) and (max-height: 700px) { .sn { --nedan: calc(12rem + var(--safe-bottom)); } .sn .sn-vistfang > button:first-child { font-size: 1rem; background: var(--lina); text-shadow: none; padding: 0.25rem 0.625rem 0; min-height: 2.75rem; text-decoration: none; } .sn-dyr { grid-template-columns: repeat(3, auto); justify-content: space-between; padding: 0 clamp(0.25rem, 3vw - 0.35rem, 0.75rem); background: var(--lina); text-shadow: none; } .sn .sn-dyr a { font-size: 1rem; min-height: 2.75rem; gap: 0.25rem; } .sn-nofn .sn-nafn { display: none !important; } .er-nar .sn-nofn .sn-nafn:not(.er-bara-breid) { display: block !important; } }
 /* a phone on its side */
 @media (max-height: 540px) and (min-aspect-ratio: 4/5) {
   .sn-nofn .sn-nafn { display: none; } .er-nar .sn-nofn .sn-nafn { display: block; }
-  .sn-dyr { display: grid; position: absolute; right: 0; bottom: 4.5rem; justify-items: end; } .sn .sn-dyr a { display: flex; align-items: center; gap: 0.5rem; min-height: 2.25rem; } .sn-naerni, .sn .b-chat:not(.is-open) { display: none; } .sn-fotur__timi { width: 14rem; }
+  .sn-dyr { display: grid; position: absolute; right: 0; bottom: 4.5rem; justify-items: end; } .sn .sn-dyr a { display: flex; align-items: center; gap: 0.5rem; min-height: 2.25rem; padding: 0.25rem 0.625rem 0; background: var(--lina); text-shadow: none; } .sn-naerni, .sn .b-chat:not(.is-open) { display: none; } .sn-fotur__timi { width: 15.5rem; }
   .er-naer .sn-dyr, .sn:has(.sn-spjald) :is(.sn-dyr, .sn-stada) { display: none; }
   .sn-spjald { top: 0.75rem; bottom: 0.75rem; transform: none; width: 19rem; overflow: auto; } .sn-spjald > img { height: 7rem; }
   .sn-meira { place-items: start center; } .sn-meira h2 { font-size: 2rem; line-height: 2.5rem; text-shadow: 4px 4px 0 #3f3f3f; } .sn-meira h2 span { background-size: 160px 512px; filter: brightness(1.35) drop-shadow(4px 4px 0 #4a1206); animation: none; }

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_CONFIG } from '@/lib/map-types';
 import { PLATES } from '@/components/badlands/data';
 import { hourIn, roofAt } from '@/lib/home-data';
-import { birta, dimmt, himinn, hittir, innan, kassi, klukka, LJOS, ljosin, ljosNu, LJOS_STRAX, mal, midja, namedIn, nofn, op, opensAt, RUM, type Snid, stadir, TILE, varpa, skref, type Spor, way } from '../rum';
+import { birta, himinn, hittir, innan, kassi, klukka, LJOS, ljosin, ljosNu, LJOS_STRAX, mal, midja, namedIn, nofn, op, opensAt, RUM, type Snid, stadir, TILE, varpa, skref, type Spor, way } from '../rum';
 
 const CUTS: Snid[] = ['breid', 'mjo'];
 /* the town's own places, as the map's editor has them */
@@ -210,13 +210,6 @@ describe('the sky of the hour', () => {
     expect(himinn(0)).toBe(himinn(23.99));
     for (let t = 0; t < 23.75; t += 0.25) for (const [i, v] of rgb(t).entries()) expect(Math.abs(v - rgb(t + 0.25)[i])).toBeLessThanOrEqual(48);
   });
-  it('carries ink that can be read on it, at every quarter of the day', () => {
-    const lum = (c: number[]) => { const [r, g, b] = c.map(v => { const x = v / 255; return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-    for (let t = 0; t < 24; t += 0.25) {
-      const a = lum(rgb(t)), b = lum(dimmt(t) ? [255, 255, 255] : [11, 20, 40]);
-      expect((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05), klukka(t)).toBeGreaterThan(4);
-    }
-  });
 });
 
 describe('the light of the hour', () => {
@@ -240,7 +233,7 @@ describe('the light of the hour', () => {
       const el = { dataset: {} as Record<string, string> };
       class At extends Date { constructor() { super(Date.UTC(2026, 0, 1, 0, m)); } }
       const link = { href: '' }, page = { currentScript: { parentElement: el }, createElement: () => link, head: { appendChild: () => {} } };
-      for (const [wide, dots, piece] of [[390, 3, 'h'], [1440, 1, 'b1'], [1440, 2, 'b2']] as const) {
+      for (const [wide, dots, piece] of [[390, 2, 'h'], [390, 3, 'h2'], [640, 2, 'h2'], [1440, 1, 'b1'], [1440, 2, 'b3'], [1920, 1, 'b2'], [1920, 2, 'b3'], [2560, 1, 'b2'], [2560, 2, 'b4']] as const) {
         new Function('document', 'Date', 'innerWidth', 'devicePixelRatio', LJOS_STRAX)(page, At, wide, dots);
         expect(el.dataset.ljos, klukka(m / 60)).toBe(ljosNu(m / 60));
         expect(link.href).toBe(`/sneid/utsyni/${ljosNu(m / 60)}-${piece}.avif`);
@@ -262,12 +255,10 @@ describe('the pictures', () => {
     for (const s of CUTS) for (const l of LJOS) {
       for (const w of mal(s).widths) want(`${s}-${l}-${w}.avif`);
       want(`${s}-${l}-${mal(s).fall}.webp`);
-      for (const w of mal(s).haf.widths) want(`haf-${s}-${l}-${w}.avif`);
-      want(`haf-${s}-${l}-${mal(s).haf.widths[0]}.webp`);
       want(`${s}-hraun.webp`);
       for (const n of mal(s).tiles) want(`${s}/${l}/${Math.floor(n / 100)}-${n % 100}.avif`);
     }
-    for (const l of LJOS) for (const k of ['b1', 'b2', 'h']) want(`utsyni/${l}-${k}.avif`);
+    for (const l of LJOS) for (const k of ['b1', 'b2', 'b3', 'b4', 'h', 'h2']) want(`utsyni/${l}-${k}.avif`);
     expect(missing).toEqual([]);
     expect(TILE).toBeGreaterThan(0);
   });

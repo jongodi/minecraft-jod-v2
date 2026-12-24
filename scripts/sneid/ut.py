@@ -1,5 +1,4 @@
-# 7. The pictures of ljos.c -> what the site serves: the whole block in several widths, tiles for close up, the sea of
-# clouds behind it, and the numbers the page places things by (src/components/sneid/sneid.json, src/lib/sneid-haed.json).
+# 7. The pictures of ljos.c -> what the site serves: the whole block in several widths, tiles for close up, and the numbers the page places things by (src/components/sneid/sneid.json, src/lib/sneid-haed.json).
 import os
 HERE=os.path.dirname(os.path.abspath(__file__)); R=os.path.join(HERE,'../../')
 import hashlib, json, math, shutil
@@ -7,14 +6,14 @@ import cv2, numpy as np
 from multiprocessing import Pool
 from PIL import Image, ImageFilter
 import myndavel as M
-from fullt import HAF
 from ljomi import ljomi
 Image.MAX_IMAGE_PIXELS=None
 OUT=R+'public/sneid/'
 LIGHTS=['dagur','solsetur','nott']; UNIT=int(os.environ.get('P',16)); TILE=48
-CUTS={'breid':dict(x=-7500+476+14,z=-9500+430,w=382,d=286,ex=16,plan='plan-breid.txt',widths=(1000,1200,1400,1680,2000,2400,3000),fall=1200,haf=(1000,1500,2200)),
-      'mjo':dict(x=-7500+476+52,z=-9500+430+130,w=198,d=156,ex=26,plan='plan-mjo.txt',widths=(560,760,960,1160,1440),fall=760,haf=(540,900))}
+CUTS={'breid':dict(x=-7500+476+14,z=-9500+430,w=382,d=286,ex=16,plan='plan-breid.txt',widths=(1000,1200,1400,1680,2000,2400,3000),fall=1200),
+      'mjo':dict(x=-7500+476+52,z=-9500+430+130,w=198,d=156,ex=26,plan='plan-mjo.txt',widths=(560,760,960,1160,1300,1440),fall=760)}
 GO,Y0=M.G,M.Y0
+GAEDI=lambda n,w:50 if n=='mjo' and w==1300 else 62 if w<2000 else 56   # 1300 is for the largest phones, with three pixels to a point
 STYRK=(.35,.8,1.)   # how much of the light round what shines (ljomi.py) is seen by day, at sunset and at night
 def glod(g,l,h,w):
     b=ljomi(g,UNIT/4,STYRK[l]); b[b<.012]=0
@@ -74,7 +73,7 @@ def rum(n,c):
 if __name__=='__main__':
     os.makedirs(OUT,exist_ok=True)
     for f in os.listdir(OUT):
-        if f.startswith(('breid','mjo','haf-','sky-')): (shutil.rmtree if os.path.isdir(OUT+f) else os.remove)(OUT+f)
+        if f.startswith(('breid','mjo')): (shutil.rmtree if os.path.isdir(OUT+f) else os.remove)(OUT+f)
     geo={}; pool=Pool(2); jobs=[]
     for n,c in CUTS.items():
         cam=M.CAM[n]; pw,ph=cam['pw'],cam['ph']; W,H=pw*UNIT,ph*UNIT; glows=[]
@@ -82,19 +81,14 @@ if __name__=='__main__':
             a,g,tiles=mynd(n,li,W,H); glows.append(cv2.resize(g,(W//4,H//4))); m=Image.fromarray(a,'RGBA')
             if n=='breid' and li==1: m.resize((1800,1440),Image.LANCZOS).save('sn/heild.png')
             for w in c['widths']:
-                s=minni(m,w,round(w*ph/pw)); jobs.append(pool.apply_async(vista,((s,f'{OUT}{n}-{l}-{w}.avif',62 if w<2000 else 56),)))
+                s=minni(m,w,round(w*ph/pw)); jobs.append(pool.apply_async(vista,((s,f'{OUT}{n}-{l}-{w}.avif',GAEDI(n,w)),)))
                 if w==c['fall']: jobs.append(pool.apply_async(vista,((s,f'{OUT}{n}-{l}-{w}.webp',72),)))   # for a browser without avif
             os.makedirs(f'{OUT}{n}/{l}')
             s=TILE*UNIT
             for t in tiles: r,q=divmod(t,100); jobs.append(pool.apply_async(vista,((m.crop((q*s,r*s,(q+1)*s,(r+1)*s)),f'{OUT}{n}/{l}/{r}-{q}.avif',52),)))
-            # the clouds: far below and out of focus, so what is near stands out from them
-            hw,hh,q=HAF[n]; w,h=round(hw*q),round(hh*q); b=np.fromfile(f'sn/haf-{n}-{li}.raw',np.uint8).reshape(h,w,4)[...,:3]; b=Image.fromarray(cv2.GaussianBlur(b,(0,0),.42*q))
-            for w in c['haf']: jobs.append(pool.apply_async(vista,((b.resize((w,round(w*hh/hw)),Image.LANCZOS),f'{OUT}haf-{n}-{l}-{w}.avif',52),)))
-            jobs.append(pool.apply_async(vista,((b.resize((c['haf'][0],round(c['haf'][0]*hh/hw)),Image.LANCZOS),f'{OUT}haf-{n}-{l}-{c["haf"][0]}.webp',70),)))
-            if n=='breid' and li==1: b.save('sn/haf.png')
         e,F,Rt,U=M.axes(n); e=e-[GO-c['x'],Y0,-c['z']]
         geo[n]={k:c[k] for k in('x','z','w','d','ex')}|dict(pw=pw,ph=ph,cam=dict(e=[round(float(v),3) for v in e],f=[round(float(v),6) for v in F],r=[round(float(v),6) for v in Rt],u=[round(float(v),6) for v in U],k=round(ph/2/math.tan(math.radians(cam['fov']/2)),3)),
-            widths=list(c['widths']),fall=c['fall'],haf=dict(w=HAF[n][0],h=HAF[n][1],widths=list(c['haf'])),rooms=rum(n,c),tiles=sorted(tiles),hraun=hraun(n,c,H,W,glows))
+            widths=list(c['widths']),fall=c['fall'],rooms=rum(n,c),tiles=sorted(tiles),hraun=hraun(n,c,H,W,glows))
     geo['tile']=TILE
     for j in jobs: j.get()
     # which drawing this is: in every address, so the browser may keep a picture for good (next.config.mjs)
@@ -103,7 +97,7 @@ if __name__=='__main__':
         ds.sort()
         if 'flisar' in r: continue
         for f in sorted(fs):
-            if r!=OUT or f.startswith(('breid','mjo','haf-','lad-')): v.update(open(os.path.join(r,f),'rb').read())
+            if r!=OUT or f.startswith(('breid','mjo','lad-')): v.update(open(os.path.join(r,f),'rb').read())
     geo['v']=v.hexdigest()[:10]
     os.makedirs(R+'src/components/sneid',exist_ok=True)
     json.dump(geo,open(R+'src/components/sneid/sneid.json','w'),separators=(',',':'))

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hold, milli, synAf } from '../svif';
+import { himinnAf, hold, milli, synAf } from '../svif';
 
 const r = { x: 100, y: 50, w: 1000, h: 800, sw: 1200, sh: 900 };
 /** where a point of the picture is on the screen */
@@ -33,5 +33,27 @@ describe('the view over the block', () => {
     expect(end.x).toBeCloseTo(b.x, 6);
     expect(end.y).toBeCloseTo(b.y, 6);
     expect(milli(a, b, 0.5).k).toBeCloseTo(2, 6);
+  });
+});
+
+describe('the sky behind it', () => {
+  const h = { l: -30, t: -20, r: 1230, b: 930 };
+  const edge = (s: { x: number; y: number; k: number }) => ({ l: r.x + s.x + (h.l - r.x) * s.k, t: r.y + s.y + (h.t - r.y) * s.k, r: r.x + s.x + (h.r - r.x) * s.k, b: r.y + s.y + (h.b - r.y) * s.k });
+  it('lies as it was laid at home', () => {
+    const s = himinnAf({ x: 0, y: 0, k: 1 }, r, h);
+    expect([s.k, s.x + 0, s.y + 0]).toEqual([1, 0, 0]);
+  });
+  it('covers the screen wherever the view goes, and grows much less than the block', () => {
+    for (const k of [1, 1.1, 1.6, 3, 7]) for (const u of [0, 0.5, 1]) for (const v of [0, 0.5, 1]) {
+      const at = hold(synAf({ u, v, k }, { x: r.sw / 2, y: r.sh / 2 }, r), r), s = himinnAf(at, r, h), e = edge(s);
+      expect(e.l).toBeLessThanOrEqual(1e-6); expect(e.t).toBeLessThanOrEqual(1e-6);
+      expect(e.r).toBeGreaterThanOrEqual(r.sw - 1e-6); expect(e.b).toBeGreaterThanOrEqual(r.sh - 1e-6);
+      expect(s.k).toBeLessThan(1.3);
+    }
+  });
+  it('goes the way the block goes, only less', () => {
+    const s = himinnAf(synAf({ u: 0.9, v: 0.5, k: 4 }, { x: 600, y: 450 }, r), r, h);
+    /* what stood in the middle of the screen at home is now to the left */
+    expect(r.x + s.x + (600 - r.x) * s.k).toBeLessThan(600);
   });
 });

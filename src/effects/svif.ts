@@ -1,13 +1,15 @@
 /* Going about over the block: it is dragged, pinched, turned nearer with the
    wheel, or the page sends the view to a place or into a room. Only the
-   picture's own transform and three numbers on the layer of names change, and
-   nothing runs while nothing moves. Under reduced motion every journey is a
+   picture's own transform, the sky's and three numbers on the layer of names
+   change, and nothing runs while nothing moves. Under reduced motion every journey is a
    cut, and there is no glide after a throw. */
 
 /** Where the view is: how far the picture is moved, in the screen's pixels, and how much nearer it is than at home. */
 export interface Syn { x: number; y: number; k: number }
 /** The picture as it lies at home, and the screen it lies on. */
 interface Rammi { x: number; y: number; w: number; h: number; sw: number; sh: number }
+/** The sky's picture as it lies at home: its edges, on the screen. */
+interface Himinn { l: number; t: number; r: number; b: number }
 
 export interface Svif {
   /** to a point of the picture (in parts of its width and height), `k` times nearer than home, put at `at` on the screen */
@@ -24,6 +26,8 @@ const FOLLOW_MS = 70;       // how quickly the view comes to where the hand has 
 const THROW_MS = 160;       // how far a throw carries on
 const SLOP = 6;             // a finger that moved less than this has pressed, not dragged
 const PER_BLOCK = 15;       // as near as it goes: this many pixels to a block
+const SKY_NEAR = 0.12;      // the sky is far behind the block, so it comes this much of the way when the block comes nearer
+const SKY_SIDE = 0.14;      // and goes this much of the way to the side
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 
@@ -52,21 +56,39 @@ export function milli(a: Syn, b: Syn, p: number): Syn {
   const f = (k - a.k) / (b.k - a.k);
   return { k, x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f };
 }
+/** Where the sky behind the block is moved to for a view: it is far off, so it
+    grows and goes aside much less than the block, and its picture always
+    covers the screen. */
+export function himinnAf(s: Syn, r: Rammi, h: Himinn): Syn {
+  const k = s.k ** SKY_NEAR;
+  const part = (home: number, moved: number, screen: number, from: number, to: number) => {
+    const mid = screen / 2, looks = home + (mid - home - moved) / s.k - mid;
+    /* at the ends of its picture it goes no farther */
+    const side = clamp(looks * SKY_SIDE, Math.min(0, from - mid + mid / k), Math.max(0, to - mid - mid / k));
+    return (mid - home) * (1 - k) - side * k;
+  };
+  return { k, x: part(r.x, s.x, r.sw, h.l, h.r), y: part(r.y, s.y, r.sh, h.t, h.b) };
+}
 const ease = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
 
 export function svif(stage: HTMLElement, { onView, blocks }: { onView: (s: Syn, r: Rammi) => void; /** how many blocks wide the picture is */ blocks: () => number }): Svif {
-  const plane = stage.querySelector<HTMLElement>('[data-svif="mynd"]')!, names = stage.querySelector<HTMLElement>('[data-svif="nofn"]')!;
+  const plane = stage.querySelector<HTMLElement>('[data-svif="mynd"]')!, names = stage.querySelector<HTMLElement>('[data-svif="nofn"]')!, sky = stage.querySelector<HTMLElement>('[data-svif="himinn"]')!;
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
   let r: Rammi = { x: 0, y: 0, w: 1, h: 1, sw: 1, sh: 1 };
+  let h: Himinn = { l: 0, t: 0, r: 1, b: 1 };
   let now: Syn = { x: 0, y: 0, k: 1 }, goal = now;
   let journey: { from: Syn; to: Syn; t0: number; ms: number } | null = null;
   let raf = 0, last = 0, told = 0;
 
-  const measure = () => { r = { x: plane.offsetLeft, y: plane.offsetTop, w: plane.offsetWidth, h: plane.offsetHeight, sw: stage.clientWidth, sh: stage.clientHeight }; };
+  const measure = () => {
+    r = { x: plane.offsetLeft, y: plane.offsetTop, w: plane.offsetWidth, h: plane.offsetHeight, sw: stage.clientWidth, sh: stage.clientHeight };
+    const p = sky.querySelector<HTMLElement>('picture');
+    if (p) h = { l: r.x + p.offsetLeft, t: r.y + p.offsetTop, r: r.x + p.offsetLeft + p.offsetWidth, b: r.y + p.offsetTop + p.offsetHeight };
+  };
   const most = () => Math.max(2, (PER_BLOCK * blocks()) / r.w);
   const draw = () => {
-    const home = now.k === 1 && now.x === 0 && now.y === 0;
-    plane.style.transform = home ? '' : `translate3d(${now.x.toFixed(2)}px, ${now.y.toFixed(2)}px, 0) scale(${now.k.toFixed(4)})`;
+    const home = now.k === 1 && now.x === 0 && now.y === 0, put = (s: Syn) => (home ? '' : `translate3d(${s.x.toFixed(2)}px, ${s.y.toFixed(2)}px, 0) scale(${s.k.toFixed(4)})`);
+    plane.style.transform = put(now); sky.style.transform = put(himinnAf(now, r, h));
     names.style.setProperty('--x', `${now.x.toFixed(2)}px`); names.style.setProperty('--y', `${now.y.toFixed(2)}px`); names.style.setProperty('--k', now.k.toFixed(4));
   };
   const tell = (t: number) => { told = t; onView(now, r); };

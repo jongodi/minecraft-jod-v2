@@ -7,6 +7,7 @@ import { CREW } from '@/components/badlands/data';
 import { lostEffect } from '@/components/badlands/lost';
 import { useLivePlayers } from '@/components/badlands/livePlayers';
 import { svif, type Syn, type Svif } from '@/effects/svif';
+import Himinn from './Himinn';
 import { LJOS, RUM, TEIKNING, TILE, hittir, innan, kassi, mal, nofn, op, varpa, type Flotur, type Ljos, type RumId, type Snid, type Stadur } from './rum';
 
 const Hraun = dynamic(() => import('@/effects/Hraun').catch(lostEffect), { ssr: false });
@@ -18,42 +19,28 @@ const vars = (o: Record<string, string | number | undefined>) => o as React.CSSP
 const px = (n: number) => +n.toFixed(2);
 
 const set = (s: Snid, l: Ljos) => mal(s).widths.map(w => `/sneid/${s}-${l}-${w}.avif${TEIKNING} ${w}w`).join(', ');
-/* as wide as --e draws it (src/app/sneid.css), and a little over: a picture made larger goes soft, one made smaller does not */
-const SIZES: Record<Snid, string> = { breid: 'min(105vw, 131vh)', mjo: 'min(103vw, calc(103vh - 330px))' };
+/* as wide as --e draws it (src/app/sneid.css), and a little over: a picture made larger goes soft, one made smaller does not. The narrow one asks for just what it needs, or the largest phones would get a size twice as heavy */
+const SIZES: Record<Snid, string> = { breid: 'min(105vw, 131vh)', mjo: 'min(100.5vw, calc(100.5vh - 322px))' };
 /** for a browser without avif: one size of each */
 const fall = (s: Snid, l: Ljos) => `/sneid/${s}-${l}-${mal(s).fall}.webp${TEIKNING}`;
 
-/* the clouds behind it are out of focus, so half of what the screen could show is as good */
-const hafSet = (s: Snid, l: Ljos) => mal(s).haf.widths.map(w => `/sneid/haf-${s}-${l}-${w}.avif${TEIKNING} ${w}w`).join(', ');
-const HAF_SIZES: Record<Snid, string> = { breid: 'min(128vw, 160vh)', mjo: '60vw' };
-const hafFall = (s: Snid, l: Ljos) => `/sneid/haf-${s}-${l}-${mal(s).haf.widths[0]}.webp${TEIKNING}`;
-
-/** One light: the sea of clouds and the block over it, in the cut for the screen it is on. */
+/** The block in one light, in the cut for the screen it is on. */
 function Mynd({ light, first, onLoad }: { light: Ljos; first: boolean; onLoad: () => void }) {
-  const box = useRef<HTMLDivElement>(null), told = useRef(onLoad), done = useRef(false);
-  useEffect(() => { told.current = onLoad; }, [onLoad]);
-  /* it is there when both pictures are; one that came from the cache is done before React listens */
+  const img = useRef<HTMLImageElement>(null), done = useRef(false);
+  /* one that came from the cache is there before React listens */
   const look = useCallback(() => {
-    if (done.current || ![...(box.current?.querySelectorAll('img') ?? [])].every(i => i.complete && i.naturalWidth)) return;
-    done.current = true; told.current();
-  }, []);
+    if (done.current || !img.current?.complete || !img.current.naturalWidth) return;
+    done.current = true; onLoad();
+  }, [onLoad]);
   useEffect(look, [look]);
   return (
-    <div ref={box}>
-      <picture>
-        <source type="image/avif" media={NARROW} srcSet={hafSet('mjo', light)} sizes={HAF_SIZES.mjo} />
-        <source type="image/avif" srcSet={hafSet('breid', light)} sizes={HAF_SIZES.breid} />
-        <source media={NARROW} srcSet={hafFall('mjo', light)} />
-        <img className="sn-haf" src={hafFall('breid', light)} alt="" draggable={false} decoding="async" fetchPriority={first ? 'high' : 'low'} onLoad={look} />
-      </picture>
-      <picture>
-        <source type="image/avif" media={NARROW} srcSet={set('mjo', light)} sizes={SIZES.mjo} />
-        <source type="image/avif" srcSet={set('breid', light)} sizes={SIZES.breid} />
-        <source media={NARROW} srcSet={fall('mjo', light)} />
-        <img className="sn-bjarg" src={fall('breid', light)} draggable={false}
-          alt={first ? 'Bærinn á JOÐ, skorinn út úr heiminum niður að berggrunni yfir skýjunum, með nafninu í hrauni og herbergjum í jörðinni' : ''} decoding={first ? 'sync' : 'async'} fetchPriority={first ? 'high' : 'low'} onLoad={look} />
-      </picture>
-    </div>
+    <picture>
+      <source type="image/avif" media={NARROW} srcSet={set('mjo', light)} sizes={SIZES.mjo} />
+      <source type="image/avif" srcSet={set('breid', light)} sizes={SIZES.breid} />
+      <source media={NARROW} srcSet={fall('mjo', light)} />
+      <img ref={img} className="sn-bjarg" src={fall('breid', light)} draggable={false}
+        alt={first ? 'Bærinn á JOÐ, skorinn út úr heiminum niður að berggrunni yfir skýjunum, með nafninu í hrauni og herbergjum í jörðinni' : ''} decoding={first ? 'sync' : 'async'} fetchPriority={first ? 'high' : 'low'} onLoad={look} />
+    </picture>
   );
 }
 
@@ -95,6 +82,8 @@ export interface KubburProps {
   news: number;
   /** what is new in each room, said where the pointer is */
   lines: Record<RumId, string>;
+  /** whether a room or the portal is over it */
+  covered: boolean;
   /** whether the lava moves */
   alive: boolean;
   /** handed the way to move the view once it is there, and null when it goes */
@@ -121,10 +110,11 @@ const HORN = op('breid', 'taflan').door[2];
     built into it, the doors to the rooms, the names over its roofs and
     whoever is in the game, where they stand. A building can be pressed
     itself; its name need not be. */
-function Kubbur({ places, chosen, lights, weight, onLight, online, onPlace, onRoom, onPortal, onNear, onAway, onReady, news, lines, alive, children }: KubburProps) {
+function Kubbur({ places, chosen, lights, weight, onLight, online, onPlace, onRoom, onPortal, onNear, onAway, onReady, news, lines, covered, alive, children }: KubburProps) {
   const stage = useRef<HTMLDivElement>(null);
   const [snid, setSnid] = useState<Snid>('breid');
   const [near, setNear] = useState(false);
+  const [close, setClose] = useState(false);
   const [seen, setSeen] = useState<readonly number[]>([]);
   const cut = useRef<Snid>('breid');
   const away = useRef(onAway);
@@ -140,6 +130,8 @@ function Kubbur({ places, chosen, lights, weight, onLight, online, onPlace, onRo
       onView: (now, r) => {
         const perBlock = (r.w * now.k) / mal(cut.current).pw;
         setNear(now.k > 1.7);
+        /* the sky has come nearer too, and is asked for larger once the view has come to rest */
+        if (!stage.current?.classList.contains('er-a-ferd')) setClose(now.k > 2.2);
         away.current(now.k > 1.05);
         /* nearer than the whole picture is sharp: how many pixels to a block the one the browser chose has */
         const has = Number(/-(\d+)\.\w+/.exec(stage.current?.querySelector<HTMLImageElement>('.sn-bjarg')?.currentSrc ?? '')?.[1] ?? 0) / mal(cut.current).pw;
@@ -150,6 +142,15 @@ function Kubbur({ places, chosen, lights, weight, onLight, online, onPlace, onRo
     onReady(s);
     return () => { q.removeEventListener('change', read); s.stop(); onReady(null); };
   }, [onReady]);
+
+  /* a light has come when both its pictures have, the sky's and the block's */
+  const come = useRef(new Set<string>());
+  /* the light the page came with is what is waited for; the others are not in its way */
+  const [lead] = useState(lights[0]);
+  const [skyIn, blockIn] = useMemo(() => {
+    const one = (part: string, other: string) => Object.fromEntries(LJOS.map(l => [l, () => { come.current.add(part + l); if (come.current.has(other + l)) onLight(l); }])) as Record<Ljos, () => void>;
+    return [one('h', 'b'), one('b', 'h')];
+  }, [onLight]);
 
   const names = useMemo(() => {
     const [b, m] = SNID.map(s => new Map(nofn(s, places).map(n => [n.id, n])));
@@ -169,7 +170,7 @@ function Kubbur({ places, chosen, lights, weight, onLight, online, onPlace, onRo
     if (t) t.style.transform = `translate(${Math.min(spot.current.x + 18, window.innerWidth - t.offsetWidth - 8)}px, ${Math.max(8, spot.current.y - t.offsetHeight - 6)}px)`;
   }, []);
   const follow = (e: { clientX: number; clientY: number }) => { spot.current = { x: e.clientX, y: e.clientY }; lay(tip.current); };
-  const come = (id: RumId | 'gatt') => (e: React.PointerEvent) => { onNear(id === 'gatt' ? 'flug' : id); if (e.pointerType === 'mouse') { follow(e); setDoor(id); } };
+  const over = (id: RumId | 'gatt') => (e: React.PointerEvent) => { onNear(id === 'gatt' ? 'flug' : id); if (e.pointerType === 'mouse') { follow(e); setDoor(id); } };
   const go = () => setDoor(null);
   /* which building the pointer is on: the picture is one image, so it is asked of the map */
   const [hot, setHot] = useState<number | null>(null);
@@ -183,19 +184,24 @@ function Kubbur({ places, chosen, lights, weight, onLight, online, onPlace, onRo
     <div ref={stage} className={`sn-svid${near ? ' er-nar' : ''}${hot !== null ? ' er-yfir' : ''}`}
       onPointerMove={e => { if (e.pointerType !== 'mouse') return; if (!e.buttons) setHot(under(e)); if (door) follow(e); }} onPointerLeave={() => setHot(null)}
       onClick={e => { const i = under(e); if (i !== null) { e.stopPropagation(); onPlace(i); } }}>
+      <div className="sn-himinn" data-svif="himinn">
+        {LJOS.filter(l => lights.includes(l)).map(l => (
+          <div key={l} className="sn-ljos" style={{ opacity: weight[l] }}><Himinn light={l} first={l === lead} near={close && !covered} onLoad={skyIn[l]} /></div>
+        ))}
+      </div>
       <div className="sn-kubbur" data-svif="mynd">
-        {LJOS.filter(l => lights.includes(l)).map((l, i) => (
+        {LJOS.filter(l => lights.includes(l)).map(l => (
           <div key={l} className="sn-ljos" style={{ opacity: weight[l] }}>
-            <Mynd light={l} first={i === 0} onLoad={() => onLight(l)} />
+            <Mynd light={l} first={l === lead} onLoad={blockIn[l]} />
             {weight[l] > 0 && seen.length > 0 && <Flisar snid={snid} light={l} seen={seen} />}
           </div>
         ))}
         {alive && <Hraun gogn={mal(snid).hraun} grima={`/sneid/${snid}-hraun.webp${TEIKNING}`} breidd={mal(snid).pw} weight={weight} key={snid} />}
         {RUM.map(r => (
-          <button key={r.id} type="button" className="sn-op" style={doorAt(r.id)} aria-label={r.id === 'taflan' && news > 0 ? `${r.name}, ${news} ólesið` : r.name} onClick={() => { go(); onRoom(r.id); }} onPointerEnter={come(r.id)} onPointerLeave={go} onFocus={() => onNear(r.id)}><Lina id={r.id} /></button>
+          <button key={r.id} type="button" className="sn-op" style={doorAt(r.id)} aria-label={r.id === 'taflan' && news > 0 ? `${r.name}, ${news} ólesið` : r.name} onClick={() => { go(); onRoom(r.id); }} onPointerEnter={over(r.id)} onPointerLeave={go} onFocus={() => onNear(r.id)}><Lina id={r.id} /></button>
         ))}
         {news > 0 && <em className="sn-nytt" aria-hidden="true" style={vars({ '--bu': HORN.u, '--bv': HORN.v })}>{news > 99 ? '99' : news}</em>}
-        <button type="button" className="sn-op sn-op--gatt" style={doorAt('gatt')} aria-label="Gáttin: heimurinn í þrívídd" onClick={() => { go(); onPortal(); }} onPointerEnter={come('gatt')} onPointerLeave={go} onFocus={() => onNear('flug')}><Lina id="gatt" /></button>
+        <button type="button" className="sn-op sn-op--gatt" style={doorAt('gatt')} aria-label="Gáttin: heimurinn í þrívídd" onClick={() => { go(); onPortal(); }} onPointerEnter={over('gatt')} onPointerLeave={go} onFocus={() => onNear('flug')}><Lina id="gatt" /></button>
       </div>
       <div className="sn-nofn" data-svif="nofn">
         {names.map(({ p, i, w, t }) => (

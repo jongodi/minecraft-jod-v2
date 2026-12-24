@@ -23,7 +23,7 @@ import Jardlag from './Jardlag';
 import Kubbur, { NARROW } from './Kubbur';
 import Stada, { useNightLine } from './Stada';
 import Timi from './Timi';
-import { LJOS, RUM, birta, dimmt, himinn, innan, kassi, isRumId, ljosin, mal, midja, namedIn, op, opensAt, rumMynd, skref, TEIKNING, varpa, way, type Ljos, type OpnId, type RumId, type Snid, type Stadur } from './rum';
+import { HREIN, LJOS, RUM, birta, dimmt, himinn, innan, kassi, isRumId, ljosNu, ljosin, mal, midja, namedIn, op, opensAt, rumMynd, skref, TEIKNING, varpa, way, type Ljos, type OpnId, type RumId, type Snid, type Stadur } from './rum';
 
 /* Each room is a file of its own, fetched when it is gone into, or a moment
    before, when the pointer comes to its door. */
@@ -96,9 +96,10 @@ export default function Sneid({ bases, initial, place }: SneidProps) {
   const [clock, setClock] = useState(initial.hour);
   const [set, setSet] = useState<number | null>(null);     // the hour the visitor has put it at
   const hour = set ?? clock;
-  const [asked, setAsked] = useState<readonly Ljos[]>(() => ljosin(initial.hour));
+  /* the light that is most of the hour comes first, by itself; what else the hour has in it when the browser rests, so between two lights a phone does not wait for both */
+  const [asked, setAsked] = useState<readonly Ljos[]>(() => [ljosNu(initial.hour)]);
   const [come, setCome] = useState<ReadonlySet<Ljos>>(() => new Set());
-  const [lit, setLit] = useState(initial.hour);            // the hour the block is drawn at: it waits for its pictures
+  const [lit, setLit] = useState(() => HREIN[ljosNu(initial.hour)]);   // the hour the block is drawn at: it waits for its pictures
   const ask = useCallback((l: readonly Ljos[]) => setAsked(was => (l.every(x => was.includes(x)) ? was : LJOS.filter(x => was.includes(x) || l.includes(x)))), []);
   const askAll = useCallback(() => ask(LJOS), [ask]);
   const moveHour = useCallback((h: number) => { askAll(); setSet(h); }, [askAll]);
@@ -109,10 +110,10 @@ export default function Sneid({ bases, initial, place }: SneidProps) {
      the evening goes on while it is open: the clock is read as the page is
      taken up, and every few minutes after. */
   useEffect(() => {
-    const read = () => { const d = new Date(), h = d.getUTCHours() + d.getUTCMinutes() / 60; ask(ljosin(h)); setClock(was => (Math.abs(was - h) < 0.05 ? was : h)); };
+    const read = () => { const d = new Date(), h = d.getUTCHours() + d.getUTCMinutes() / 60; ask(awake ? ljosin(h) : [ljosNu(h)]); setClock(was => (Math.abs(was - h) < 0.05 ? was : h)); };
     const first = setTimeout(read, 0), id = setInterval(read, 300_000);
     return () => { clearTimeout(first); clearInterval(id); };
-  }, [ask]);
+  }, [ask, awake]);
   const weight = useMemo(() => { const b = birta(lit); return { dagur: 1, solsetur: b.solsetur, nott: b.nott }; }, [lit]);
   const dark = dimmt(hour);
 
@@ -255,10 +256,10 @@ export default function Sneid({ bases, initial, place }: SneidProps) {
   const under = open !== null && isRumId(open);
   const covered = under || open === 'flug';
   return (
-    <div className={`sn${under ? ' er-nidri' : ''}${covered ? ' er-hulid' : ''}${here ? ' er-a-stad' : ''}${away ? ' er-naer' : ''}${night ? ' er-kvold' : ''}${dark ? ' er-nott' : ''}`} style={{ '--himinn': himinn(hour) } as React.CSSProperties}>
+    <div className={`sn${under ? ' er-nidri' : ''}${covered ? ' er-hulid' : ''}${here ? ' er-a-stad' : ''}${away ? ' er-naer' : ''}${night ? ' er-kvold' : ''}${dark ? ' er-nott' : ''}${set === null ? ' er-klukka' : ''}`} style={{ '--himinn': himinn(hour) } as React.CSSProperties}>
       <main id="efni" onClick={e => { if (chosen !== null && !(e.target as Element).closest('button, a, .sn-spjald, .sn-fotur, .sn-horn')) velja(null); }}>
         <Kubbur places={places} chosen={chosen} lights={asked} weight={weight} onLight={onLight} online={!!server.online && !covered} onReady={onReady}
-          onPlace={velja} onRoom={opna} onPortal={gatt} onNear={warm} onAway={setAway} news={count ?? 0} lines={says} alive={effects && !calm && awake && !covered}>
+          onPlace={velja} onRoom={opna} onPortal={gatt} onNear={warm} onAway={setAway} news={count ?? 0} lines={says} covered={covered} alive={effects && !calm && awake && !covered}>
           {/* the day's Yule Lad hides in one of three spots: up by the lighthouse, by the fire, or on the block's front corner */}
           {awake && !covered && (['mesa', 'fire', 'hero'] as const).map(spot => <YuleLad key={spot} season={season} spot={spot} mynd={`/sneid/lad-${weight.nott > 0.5 ? 'nott' : weight.solsetur > 0.5 ? 'solsetur' : 'dagur'}.webp${TEIKNING}`} />)}
         </Kubbur>

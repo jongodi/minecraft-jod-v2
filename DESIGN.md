@@ -17,9 +17,11 @@ The cut is built round it (`berg.py`): grass and earth as deep as they are, ston
 
 The words are part of it. The title is set in Joðletur by `stafir.py` and built into the rock by `kubbur.py`, of white quartz, three blocks to each drawn pixel. The rooms' names are on boards of spruce that hang on chains over them, with a lantern at each end. They light up a little at night, and are read by nobody but the eye: the page's `h1` and the doors' labels say the same to a screen reader.
 
-Two cuts: `breid`, 366 by 286 blocks, and `mjo`, 172 by 156, for a screen on its end. Three lights: day, sunset, night. Seven widths of the wide one and five of the narrow, close enough together that a plain screen gets a picture of its own size and not a stretched one, given back the edge that making them smaller takes. Tiles of sixteen pixels to a block come as soon as the view is nearer than that picture is sharp. `sneid.json` holds where the camera stood and where every door's four corners lie, and the page places names, players and doors by the same sums (`varpa` in `rum.ts`).
+Two cuts: `breid`, 366 by 286 blocks, and `mjo`, 172 by 156, for a screen on its end. Three lights: day, sunset, night. Seven widths of the wide one and six of the narrow, close enough together that a plain screen gets a picture of its own size and not a stretched one, given back the edge that making them smaller takes. Tiles of sixteen pixels to a block come as soon as the view is nearer than that picture is sharp. `sneid.json` holds where the camera stood and where every door's four corners lie, and the page places names, players and doors by the same sums (`varpa` in `rum.ts`).
 
-**Under it.** The clouds are the game's: squares of twelve blocks, four thick, heaped where there are most of them (`skyjahaf.py`). The same camera saw them and the same sun lights them, so the block hangs over them and is not pasted on them. They are out of focus, as something so far below is. On a phone the horizon is in the picture.
+**Under it.** The clouds are the game's, squares of twelve blocks, but with the thickness of real ones: heaps on a flat foot, with smaller heaps on their shoulders, six blocks to a step (`himinn.py`). They are drawn by a renderer of their own (`himinn.c`), because a cloud is not a lid that light falls on. It is mist, and light goes into it: an edge is thin and bright, a foot is dark, a cloud lays its shadow on the next and the block lays its own on them all. They lie in three layers, one near under the block, one far below it, one farther still, and between them is air that turns them blue, so the blue has a depth and is not a colour. The same camera saw them as the block. The sun stands a little more to the side than on the town, or everything would be lit from the front and flat. At night the lava under the block lights the clouds that are nearest to it. On a phone the horizon is in the picture, and the stars over it are the square ones.
+
+**How the sky is served.** It is cut to the shape of the screen, five pieces in all (`SKURDIR` in `himinn.py`, `Himinn.tsx`, and the `--h` numbers in `sneid.css`; a test holds the three together), each in enough widths that no screen draws it larger than it is. It lies on a layer of its own behind the block. As the block comes nearer the sky follows an eighth as fast (`himinnAf` in `src/effects/svif.ts`), as something far behind does, so there is air between them and the sky is still sharp close up.
 
 ## Tokens
 
@@ -31,10 +33,11 @@ Two cuts: `breid`, 366 by 286 blocks, and `mjo`, 172 by 156, for a screen on its
 | `--x`, `--y`, `--k` | set by the camera | How far the view has moved and how near it is |
 | `--k` in a room | the room's height over 10.5, over 13 where it is tall | One block of the room's wall. Whatever hangs there is measured in it |
 | `--skuggi` | three shadows, near, middle and far | What the lanterns lay under paper on a wall |
-| `--blek` | `#0b1428`, white in the dark | The ink on the sky |
-| `--lina` | `rgb(18 18 24 / 0.68)` | The strip under a line of words when there is a picture behind it |
+| `--brun` | a black edge two pixels wide, all the way round | Large words on the sky and the names over the roofs. White at every hour: there are both white clouds and deep blue behind them |
+| `--hx`, `--hy`, `--hw`, `--hh` | by the shape of the screen | Where the sky's picture lies about the block's middle, and its size |
+| `--lina` | `rgb(18 18 24 / 0.68)` | The strip under a line of small words when there is a picture behind it, the sky too: an edge would clog letters of 16 px |
 
-**Colour.** The sky is a picture and the hour gives it: blue under white clouds, mauve under gold ones, deep blue with the lava's red on it. `himinn` in `rum.ts` knows what each comes to, for what is behind before the picture has come and for the ink, which turns from dark to white where the sky does; a test holds it above 4:1 all day. Lava is JOÐ and nothing else; nothing on the screen's own parts is orange. Yellow `#ffff55` is the game's own, for where you are and what you point at. Paper `#ecdfc0` with ink `#35281a` is what the crew wrote.
+**Colour.** The sky is a picture and the hour gives it: deep blue under white clouds, violet under peach ones, the dark blue of the night with the lava's gold on it. `himinn` in `rum.ts` knows what each comes to, for what is behind before the picture has come. Lava is JOÐ and nothing else; nothing on the screen's own parts is orange. Yellow `#ffff55` is the game's own, for where you are and what you point at. Paper `#ecdfc0` with ink `#35281a` is what the crew wrote.
 
 **Type.** Joðletur alone, on an 8 px grid. Sizes are multiples of 8 px and nothing else, or it goes soft. No bold, no italic. A room's name is 64 px, and a number people play for is 32 to 64.
 
@@ -98,7 +101,7 @@ Labels are written as words are: no capitals, no letters set apart.
 
 ## Speed
 
-A phone's first load is about 320 kB in all: one picture of the block (47 to 242 kB by its screen and the hour) and one of the clouds (6 to 14 kB), 186 kB of script, 12 kB of styles and the font. The other two lights are fetched when the hour is touched, tiles when the view is near, a room when its door is approached (its picture is 50 to 140 kB), the moving lava when the browser rests (a mask of 9 to 13 kB, and about two hundredths of one core), the film of the flight (3.4 MB, 2.5 on a phone) when the portal is. Nothing heavy is imported by `Sneid.tsx`. On the board and the walls the ground, the rock and the town are named in the page's head, and a phone gets the 440 pixels of the ground it sees: the largest paint on a slow phone came from 2.4 s down to 1.0 s. `src/app/badlands.css` belongs to the board and the walls and must not reach the front page.
+A phone's first load is 375 to 425 kB in all, by how sharp its screen is: one picture of the block (47 to 168 kB by the screen and the hour) and one of the sky (30 to 79 kB), 191 kB of script, 13 kB of styles and the font. The light that is most of the hour comes first and by itself; between two lights the other is fetched when the browser rests, and fades in. On a phone with two or three pixels to a point the sky is packed harder, as nobody can see it there. A plain computer screen gets 470 kB, a sharp one 790. The other two lights are fetched when the hour is touched, tiles when the view is near, a room when its door is approached (its picture is 50 to 140 kB), the moving lava when the browser rests (a mask of 9 to 13 kB, and about two hundredths of one core), the film of the flight (3.4 MB, 2.5 on a phone) when the portal is. Nothing heavy is imported by `Sneid.tsx`. On the board and the walls the ground, the rock and the town are named in the page's head, and a phone gets the 440 pixels of the ground it sees: the largest paint on a slow phone came from 2.4 s down to 1.0 s. `src/app/badlands.css` belongs to the board and the walls and must not reach the front page.
 
 ## Never
 
@@ -106,7 +109,7 @@ A phone's first load is about 320 kB in all: one picture of the block (47 to 242
 - A panel, a card or a pill for what the interface says. If words need something behind them, it is a strip as long as the line.
 - The same thing twice: a door on the block needs no card beside it, and the title no second title.
 - A second kind of button.
-- A gradient sky, rounded corners or glass. A glow round anything but lava, fire, lanterns and what else gives light in the game.
+- A sky that is a gradient or a flat colour with white patches on it, a cloud without a lit and a shaded side, or a picture of the sky that is drawn larger than it is. Rounded corners or glass. A glow round anything but lava, fire, lanterns and what else gives light in the game.
 - A drawing board's view of the block, with no near and far, or a block with sawn faces and sharp edges. It reads as made by a machine.
 - A flat figure, on the block, in a room, in a letter or on a poster. Whoever stands there is built and lit like it.
 - A pictogram in one or two inks where the game would show an item.
@@ -142,3 +145,5 @@ A phone's first load is about 320 kB in all: one picture of the block (47 to 242
 - 2026-12-23 | JOÐcraft | rejected | the block as a clean box seen without perspective: bare grey sides, a flat sky, clouds and words laid on | "kinda looks like ai generated"; it must look more real, impressive and authentic
 - 2026-12-24 | JOÐcraft | asked for | a pass over the whole site: logic, design, speed, bugs | no verdict yet on the town over the board and the walls, the real materials and the link cards
 - 2026-12-24 | JOÐcraft | rejected | words that do not fit what they are on: the large poster's text over itself, the small ones cut at the ledge | "The descriptions and such must fit in each card/component"; holds for every tab and screen, with the crew's real numbers and names
+- 2026-12-24 | JOÐcraft | rejected | the clouds under the block: rendered small, blurred, stretched to twice their size, flat white on one flat blue | "the sky looks cheap"; they must be rendered as well as the town, and judged on a plain screen, where softness shows
+- 2026-12-24 | JOÐcraft | rejected | the fly-in from high over the town, and the words from the old western site | "were made for the old western site"; the visitor already hangs over the town in the front page's light, so a flight down to it goes nowhere
