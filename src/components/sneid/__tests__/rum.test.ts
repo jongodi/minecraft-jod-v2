@@ -239,8 +239,12 @@ describe('the light of the hour', () => {
     for (let m = 0; m < 1440; m += 5) {
       const el = { dataset: {} as Record<string, string> };
       class At extends Date { constructor() { super(Date.UTC(2026, 0, 1, 0, m)); } }
-      new Function('document', 'Date', LJOS_STRAX)({ currentScript: { parentElement: el } }, At);
-      expect(el.dataset.ljos, klukka(m / 60)).toBe(ljosNu(m / 60));
+      const link = { href: '' }, page = { currentScript: { parentElement: el }, createElement: () => link, head: { appendChild: () => {} } };
+      for (const [wide, dots, piece] of [[390, 3, 'h'], [1440, 1, 'b1'], [1440, 2, 'b2']] as const) {
+        new Function('document', 'Date', 'innerWidth', 'devicePixelRatio', LJOS_STRAX)(page, At, wide, dots);
+        expect(el.dataset.ljos, klukka(m / 60)).toBe(ljosNu(m / 60));
+        expect(link.href).toBe(`/sneid/utsyni/${ljosNu(m / 60)}-${piece}.avif`);
+      }
     }
   });
   it('writes the clock, and keeps the hour of Reykjavík', () => {

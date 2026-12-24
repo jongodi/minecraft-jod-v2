@@ -15,5 +15,8 @@ for s,(n,H) in S.items():
 Image.open('opin/skotmark.png').save(OUT+'skotmark.webp',quality=88,method=6)
 r=Image.open('opin/rammi.png'); r.save(OUT+'rammi.webp',quality=86,method=6)
 for n in ('bladid','skinn'): Image.open(f'opin/{n}.png').save(OUT+n+'.webp',quality=96,method=6)
-j=Image.open('opin/jord.png'); q=j.width//32; j.crop((0,0,j.width,8*q)).save(OUT+'gras.avif',quality=55,speed=4); j.crop((0,8*q,j.width,32*q)).save(OUT+'berg.avif',quality=50,speed=4)
+# the ground under the board and the walls, 1280 of the page across, and the 440 in the middle of it for a phone, which sees no more
+j=Image.open('opin/jord.png').convert('RGB'); q=j.width//32
+for f,y0,y1 in (('gras',0,8),('berg',8,32)):
+    i=j.crop((0,y0*q,j.width,y1*q)); m=round(j.width*440/1280/2); i.save(OUT+f+'.avif',quality=46,speed=4); i.crop((j.width//2-m,0,j.width//2+m,i.height)).save(OUT+f+'-h.avif',quality=46,speed=4)
 for f in sorted(os.listdir(OUT)): print(f,os.path.getsize(OUT+f)//1024,end='  ')

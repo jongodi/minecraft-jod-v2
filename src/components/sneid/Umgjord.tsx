@@ -20,6 +20,8 @@ import { LJOS_STRAX, RUM, ljosNu, type RumId } from './rum';
 const PAGE: Partial<Record<RumId, string>> = { taflan: '/taflan', eftirlyst: '/crew' };
 const leads = (id: RumId) => PAGE[id] ?? `/#${id}`;
 
+/* where the ground is drawn from the piece of it cut for a phone (umgjord.css) */
+const NARROW = '(max-width: 440px)';
 /* on the server there is nothing to lay out, and React says so of a layout effect there */
 const useEarly = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 const hourNow = () => { const d = new Date(); return d.getUTCHours() + d.getUTCMinutes() / 60; };
@@ -35,7 +37,7 @@ export default function Umgjord({ here, children }: { here: RumId; children: Rea
   const router = useRouter();
   const path = usePathname();
   useTabLantern(server);
-  preload('/sneid/rum/gras.avif', { as: 'image', type: 'image/avif', fetchPriority: 'high' });
+  for (const [part, media] of [['-h', NARROW], ['', `not all and ${NARROW}`]]) for (const f of ['gras', 'berg']) preload(`/sneid/rum/${f}${part}.avif`, { as: 'image', type: 'image/avif', fetchPriority: 'high', media });
   /* The page may have been drawn hours ago, so the light is read here: by the
      script below while the page is read, before anything of it is painted,
      and by this for a visit from inside the site and as the evening goes on. */

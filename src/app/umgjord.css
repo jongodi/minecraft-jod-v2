@@ -26,6 +26,9 @@
 .u-jord { --y: calc(var(--himinn) + var(--safe-top)); position: absolute; z-index: -1; inset: var(--y) 0 0; background: linear-gradient(transparent, rgb(14 12 12 / 0.4) 9rem), url('/sneid/rum/gras.avif') center 0 / 1280px 320px repeat-x, url('/sneid/rum/berg.avif') center 320px / 1280px 960px #4a4a4a; }
 .u[data-ljos='nott'] .u-jord::before { content: ''; position: absolute; inset: 0 0 auto; height: 12rem; background: linear-gradient(rgb(8 12 34 / 0.55), transparent); }
 
+/* a phone sees 440 of the ground's 1280, so that is what it fetches */
+@media (max-width: 440px) { .u-jord { background-image: linear-gradient(transparent, rgb(14 12 12 / 0.4) 9rem), url('/sneid/rum/gras-h.avif'), url('/sneid/rum/berg-h.avif'); background-size: auto, 440px 320px, 440px 960px; } }
+
 /* the words over the town are the game's: white, with a black edge of a pixel all round, so they read on a roof as on the sky */
 .u-haus { position: relative; z-index: 2; display: flex; align-items: flex-start; gap: 1.5rem; height: calc(var(--himinn) + var(--safe-top)); max-width: calc(var(--wrap) + var(--gutter) * 2); margin-inline: auto; padding: calc(var(--safe-top) + 0.75rem) var(--gutter) 0; font: 400 1rem/1 var(--font-jod); color: #fff; text-shadow: 2px 0 #17171b, -2px 0 #17171b, 0 2px #17171b, 0 -2px #17171b, 2px 2px #17171b, -2px 2px #17171b, 2px -2px #17171b, -2px -2px #17171b, 0 4px #17171b; }
 .u-haus a { display: inline-flex; align-items: center; min-height: 2.75rem; }

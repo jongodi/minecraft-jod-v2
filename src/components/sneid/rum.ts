@@ -203,8 +203,11 @@ export function ljosNu(t: number): Ljos {
   const { solsetur, nott } = birta(t);
   return nott > 0.5 ? 'nott' : solsetur > 0.5 ? 'solsetur' : 'dagur';
 }
-/** The same, as a script for the page to run while it is read, setting it on the element the script stands in. A test holds the two together. */
-export const LJOS_STRAX = "(function(e,d){var t=d.getUTCHours()+d.getUTCMinutes()/60;e.dataset.ljos=t<6.25||t>20?'nott':t<8.25||t>17?'solsetur':'dagur'})(document.currentScript.parentElement,new Date)";
+/** The same, as a script for the page to run while it is read: it sets the
+    light on the element it stands in, and asks at once for the town in that
+    light (umgjord.css), which the page would else find when its stylesheets
+    have come. A test holds the two together. */
+export const LJOS_STRAX = "(function(e,d,p){var t=d.getUTCHours()+d.getUTCMinutes()/60,l=e.dataset.ljos=t<6.25||t>20?'nott':t<8.25||t>17?'solsetur':'dagur';p.rel='preload';p.as='image';p.fetchPriority='high';p.href='/sneid/utsyni/'+l+'-'+(innerWidth<=700?'h':devicePixelRatio>1?'b2':'b1')+'.avif';document.head.appendChild(p)})(document.currentScript.parentElement,new Date,document.createElement('link'))";
 /** The pictures an hour needs, the lowest first. */
 export function ljosin(t: number): Ljos[] {
   const { solsetur, nott } = birta(t);
