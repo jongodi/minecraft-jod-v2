@@ -1,12 +1,12 @@
 'use client';
 
-import { bodyFallback, bodyUrl, headUrl, headFallback } from './data';
+import { bodyUrl, headUrl, headFallback } from './data';
 
 interface Props {
   name: string;
   /** CSS pixels; the image is fetched at four times this */
   size?: number;
-  /** The whole skin, front on, instead of the head. The image is twice as tall as it is wide. */
+  /** The whole of them, in three dimensions (src/lib/felagi.ts), instead of the head. The image is twice as tall as it is wide. */
   full?: boolean;
   className?: string;
   /** '' where the name is written beside the head, so it is not read twice */
@@ -30,12 +30,12 @@ const UNKNOWN_BODY = `data:image/svg+xml,${encodeURIComponent(
   `<g fill='#D1B2A1'>${px(7, 1, 2)}${px(6, 2)}${px(9, 2)}${px(9, 3)}${px(8, 4)}${px(8, 6)}</g></svg>`,
 )}`;
 
-/** Pixel head (or whole skin) from minotar, with mc-heads as a fallback. Raw
+/** Pixel head from minotar, with mc-heads as a fallback; the whole figure is the site's own. Raw
     <img> on purpose: Next's image optimiser would blur the 8×8 texture. */
 export default function PlayerHead({ name, size = 64, full = false, className, alt, priority = false }: Props) {
   const px = size * 4;
-  const src = full ? bodyUrl(name, px) : headUrl(name, px);
-  const fallback = full ? bodyFallback(name, px) : headFallback(name, px);
+  const src = full ? `/api/felagi/${name}/spjald` : headUrl(name, px);
+  const fallback = full ? bodyUrl(name, px) : headFallback(name, px);
   /* the next source down: the other service, then the drawn stand-in */
   const fall = (img: HTMLImageElement) => {
     if (!img.dataset.fallback) { img.dataset.fallback = '1'; img.src = fallback; }

@@ -10,9 +10,9 @@ import type { ReactElement } from 'react';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Letters, behind, card, lines, wide, type Layer } from '@/lib/card';
-import { bytesOf } from '@/lib/crew-og';
 import { BANNERS, BRAND, type MailKind } from '@/lib/email-copy';
 import { ART, fromTown, type Theme } from '@/lib/email-design';
+import { STODUR, set, skinOf, type Stada } from '@/lib/felagi';
 import { figura, stranger, type Light, type Pose, type Skin } from '@/lib/figura';
 import { MOON_COLUMNS, MOON_CRATERS } from '@/lib/moon';
 
@@ -21,12 +21,11 @@ const { width: W, height: H } = SIZE;
 const sharpOf = async () => (await import('sharp')).default;
 
 /** A place to stand or sit in a picture, and how the light falls there. */
-interface Spot { x: number; y: number; unit: number; pose: Pose; light: Light; down?: number }
+export interface Spot { x: number; y: number; unit: number; pose: Pose; light: Light; down?: number }
 /** Where a heading may run, its size chosen to fit. */
 interface Room { left: number; top: number; width: number; most: number; /** no larger than this */ size?: number }
 
 /* ── the light in each place, as it is in the picture ─────────────────── */
-const fire = (dx: number, dz: number): Light => ({ at: [dx, 9, dz], size: 9, color: [2.5, 1.3, 0.5], sky: [0.26, 0.2, 0.15], ground: [0.2, 0.13, 0.08], shadow: 0.6 });
 const LAMPS: Light = { at: [-60, 120, 90], size: 40, color: [1.5, 1.12, 0.72], sky: [0.42, 0.33, 0.24], ground: [0.22, 0.13, 0.08], shadow: 0.55 };
 type Hour = 'dagur' | 'solsetur' | 'nott';
 const SKY: Record<Hour, Light> = {
@@ -35,13 +34,8 @@ const SKY: Record<Hour, Light> = {
   nott:     { at: [-380, 420, 300], size: 40, color: [0.34, 0.42, 0.66], sky: [0.13, 0.16, 0.27], ground: [0.09, 0.09, 0.1], shadow: 0 },
 };
 
-/* the seats by the fire: a log on each side of it, and two places behind it. Whoever the letter is about first sits on the left. */
-const BY_THE_FIRE: Spot[] = [
-  { x: 756, y: 486, unit: 5.4, pose: { turn: 58, sit: true, look: -14 }, light: fire(33, 7) },
-  { x: 1122, y: 486, unit: 5.4, pose: { turn: -58, sit: true, look: 12 }, light: fire(-34, 7) },
-  { x: 838, y: 486, unit: 5, pose: { turn: 26, look: 10 }, light: fire(20, 11) },
-  { x: 1024, y: 486, unit: 5, pose: { turn: -28, look: -8 }, light: fire(-18, 11) },
-];
+/** The seats by the fire, in a picture of the cave 1360 wide. Whoever is named first sits on the left. */
+export const BY_THE_FIRE: Spot[] = ([[756, 5.4, 'eldur-1'], [1122, 5.4, 'eldur-2'], [838, 5, 'eldur-3'], [1024, 5, 'eldur-4']] as [number, number, Stada][]).map(([x, unit, s]) => ({ x, y: 486, unit, ...STODUR[s] }));
 const AT_THE_BOARD: Spot = { x: 1138, y: 512, unit: 5.8, pose: { turn: -24, wave: true, look: 8 }, light: LAMPS };
 /* on the edge of the ground before the town: one alone waves, more stand about as they do before a ride */
 const ON_THE_GRASS = (hour: Hour, n: number): Spot[] => (n < 2
@@ -80,26 +74,10 @@ export function headingLines(text: string, size: number, width: number): string[
 }
 
 /* ── the crew ─────────────────────────────────────────────────────────── */
-const skinUrls = (name: string) => [`https://minotar.net/skin/${name}`, `https://mc-heads.net/skin/${name}`];
-
-/** Their skin's sheet, from either skin service; null when neither answers with one. */
-async function skinOf(name: string): Promise<Skin | null> {
-  for (const url of skinUrls(name)) {
-    const bytes = await bytesOf(url); if (!bytes) continue;
-    try {
-      const { data, info } = await (await sharpOf())(bytes).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-      if (info.width === 64 && (info.height === 64 || info.height === 32)) return { data, width: 64, height: info.height };
-    } catch { /* the next one, or none */ }
-  }
-  return null;
-}
-
-async function stand(spot: Spot, skin: Skin): Promise<Layer & { top: number }> {
-  const f = figura(skin, spot.pose, spot.light, spot.unit, spot.down ?? 13);
-  return { input: await (await sharpOf())(f.data, { raw: { width: f.width, height: f.height, channels: 4 } }).png().toBuffer(), left: Math.round(spot.x - f.x), top: Math.round(spot.y - f.y), width: f.width, height: f.height };
-}
+/** One of them in their place, as a layer of the picture. */
+export const stand = (s: Spot, skin: Skin | null): Promise<Layer> => set(figura(skin ?? stranger(), s.pose, s.light, s.unit, s.down ?? 13), s.x, s.y);
 /** The name the game floats over a head. */
-function Name({ children, spot, size }: { children: string; spot: Spot; size: number }) {
+export function Name({ children, spot, size }: { children: string; spot: Spot; size: number }) {
   const w = Math.ceil(wide(children, size)) + 20, h = size + 10, tall = (spot.pose.sit ? 20 : 32) * spot.unit * 0.98 + (spot.pose.wave ? 34 : 0);
   return <div style={{ position: 'absolute', left: Math.round(spot.x - w / 2), top: Math.round(spot.y - tall - 12 - h), width: w, height: h, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'rgba(0,0,0,0.45)', color: '#fff', fontSize: size, lineHeight: 1 }}>{children}</div>;
 }
@@ -131,7 +109,7 @@ export async function scene({ kind, theme, heading, names, moon }: { kind: MailK
   const skins = await Promise.all(who.map(skinOf)), layers: Layer[] = [];
   /* the furthest off first, so whoever sits in front covers whoever stands behind */
   const order = who.map((_, i) => i).sort((a, b) => place.spots[a].unit - place.spots[b].unit);
-  for (const i of order) layers.push(await stand(place.spots[i], skins[i] ?? stranger()));
+  for (const i of order) layers.push(await stand(place.spots[i], skins[i]));
   if (!place.beam) {
     const turf = await (await sharpOf())(await readFile(join(process.cwd(), 'public/sneid/bref/brun.webp'))).modulate({ nott: { brightness: 0.42, saturation: 0.7 }, solsetur: { brightness: 0.86, saturation: 0.95 }, dagur: {} }[place.hour!]).png().toBuffer();
     layers.push({ input: turf, left: -40, top: H - 134, width: 1440, height: 160 });

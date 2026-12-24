@@ -109,19 +109,27 @@ export function figura(skin: Skin, pose: Pose, light: Light, unit: number, down 
   let seed = 7; const rnd = () => { seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff; return seed / 0x7fffffff - 0.5; };
   const toLight = (p: V3): { n: V3; far: number } => { const v: V3 = [light.at[0] - p[0] + rnd() * light.size, light.at[1] - p[1] + rnd() * light.size, light.at[2] - p[2] + rnd() * light.size], far = Math.hypot(...v); return { n: [v[0] / far, v[1] / far, v[2] / far], far }; };
   const reachAt = Math.hypot(...light.at);
+  /* where each box is in the picture, so a ray is only sent at those it can meet */
+  const areas = parts.map(q => {
+    const at = [0, 1, 2, 3, 4, 5, 6, 7].map(c => { const p = to(q.m, [0, 1, 2].map(i => ((c >> i) & 1 ? q.b.hi[i] : q.b.lo[i]) - q.pivot[i]) as unknown as V3), v = to(view, [p[0] + q.at[0], p[1] + q.at[1], p[2] + q.at[2]]); return [fx + v[0] * unit, fy - v[1] * unit]; });
+    return { q, x0: Math.min(...at.map(p => p[0])) - 1, x1: Math.max(...at.map(p => p[0])), y0: Math.min(...at.map(p => p[1])) - 1, y1: Math.max(...at.map(p => p[1])) };
+  });
+  const shaded = light.shadow > 0 && !pose.sit;
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const near = areas.filter(a => x >= a.x0 && x <= a.x1 && y >= a.y0 && y <= a.y1);
+    if (!near.length && !shaded) continue;
     let r = 0, g = 0, b = 0, cover = 0, dark = 0;
     for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
       const from = to(back, [(x + (i + 0.5) / N - fx) / unit, (fy - (y + (j + 0.5) / N)) / unit, 60]);
       let best: { t: number; q: typeof parts[number]; face: number; c: number } | null = null;
-      for (const q of parts) {
+      for (const { q } of near) {
         const h = hit(q, from, dir, best ? best.t : 1e9); if (!h) continue;
         const [u, v] = texel(q.b, h.face, h.p), c = (v * skin.width + u) * 4;
         if (skin.data[c + 3] > 127 || !q.b.over) best = { t: h.t, q, face: h.face, c };
       }
       if (!best) {
         const t = (floor - from[1]) / dir[1], p: V3 = [from[0] + dir[0] * t, floor, from[2] + dir[2] * t];
-        if (light.shadow && !pose.sit) { const l = toLight(p); if (solid.some(q => hit(q, p, l.n, l.far))) dark += Math.max(0, 1 - Math.hypot(p[0], p[2]) / 17); }
+        if (shaded) { const l = toLight(p); if (solid.some(q => hit(q, p, l.n, l.far))) dark += Math.max(0, 1 - Math.hypot(p[0], p[2]) / 17); }
         continue;
       }
       const p: V3 = [from[0] + dir[0] * best.t, from[1] + dir[1] * best.t, from[2] + dir[2] * best.t], axis = best.face >> 1, n = to(best.q.m, [0, 1, 2].map(k => (k === axis ? (best!.face & 1 ? 1 : -1) : 0)) as unknown as V3);

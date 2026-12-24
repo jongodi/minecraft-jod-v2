@@ -79,7 +79,7 @@
     radial-gradient(60% 40% at 90% 10%, rgb(from var(--tc-brown) r g b / 0.12), transparent 70%),
     repeating-linear-gradient(90deg, rgb(from var(--tc-brown) r g b / 0.025) 0 1px, transparent 1px 3px); }
 .w-poster__skin { width: 8.5rem; }
-.w-poster__skin img { width: 100%; aspect-ratio: 1 / 2; image-rendering: pixelated; object-fit: contain; object-position: center bottom; background: none; }
+.w-poster__skin img { width: 100%; aspect-ratio: 1 / 2; image-rendering: auto; object-fit: contain; object-position: center bottom; background: none; }
 .w-poster__body { min-width: 0; }
 .w-poster__top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: var(--sp-3) var(--sp-5); }
 /* The name is the poster's loudest line and is never broken: it is set as

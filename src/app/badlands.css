@@ -522,7 +522,7 @@
 
 .b-nightline {
   display: flex; align-items: center; gap: var(--sp-3);
-  max-width: 22rem; padding-block: var(--sp-1);
+  max-width: 36rem; padding-block: var(--sp-1);
   color: var(--text-soft); text-decoration: none; text-shadow: 0 var(--px) 0 var(--night);
   font-size: var(--fs-sm); line-height: 1.5; font-variant-numeric: tabular-nums;
 }
