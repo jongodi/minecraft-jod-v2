@@ -1,11 +1,15 @@
 'use client';
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import PlayerHead from '@/components/badlands/PlayerHead';
 import { CREW } from '@/components/badlands/data';
+import { lostEffect } from '@/components/badlands/lost';
 import { useLivePlayers } from '@/components/badlands/livePlayers';
 import { svif, type Syn, type Svif } from '@/effects/svif';
-import { HALLI, LJOS, RUM, SKY, TEIKNING, TILE, hittir, innan, mal, nofn, op, varpa, type Ljos, type Op, type RumId, type Snid, type Stadur } from './rum';
+import { LJOS, RUM, TEIKNING, TILE, hittir, innan, kassi, mal, nofn, op, varpa, type Flotur, type Ljos, type RumId, type Snid, type Stadur } from './rum';
+
+const Hraun = dynamic(() => import('@/effects/Hraun').catch(lostEffect), { ssr: false });
 
 const SNID: readonly Snid[] = ['breid', 'mjo'];
 /** The narrow cut is for a screen that stands on end; the stylesheet draws the same line. */
@@ -19,21 +23,37 @@ const SIZES: Record<Snid, string> = { breid: 'min(105vw, 131vh)', mjo: 'min(103v
 /** for a browser without avif: one size of each */
 const fall = (s: Snid, l: Ljos) => `/sneid/${s}-${l}-${mal(s).fall}.webp${TEIKNING}`;
 
-/** One light's picture of the whole block, the cut for the screen it is on. */
+/* the clouds behind it are out of focus, so half of what the screen could show is as good */
+const hafSet = (s: Snid, l: Ljos) => mal(s).haf.widths.map(w => `/sneid/haf-${s}-${l}-${w}.avif${TEIKNING} ${w}w`).join(', ');
+const HAF_SIZES: Record<Snid, string> = { breid: 'min(128vw, 160vh)', mjo: '60vw' };
+const hafFall = (s: Snid, l: Ljos) => `/sneid/haf-${s}-${l}-${mal(s).haf.widths[0]}.webp${TEIKNING}`;
+
+/** One light: the sea of clouds and the block over it, in the cut for the screen it is on. */
 function Mynd({ light, first, onLoad }: { light: Ljos; first: boolean; onLoad: () => void }) {
-  const img = useRef<HTMLImageElement>(null);
-  const told = useRef(onLoad);
+  const box = useRef<HTMLDivElement>(null), told = useRef(onLoad), done = useRef(false);
   useEffect(() => { told.current = onLoad; }, [onLoad]);
-  /* one that came from the cache is done before React listens */
-  useEffect(() => { if (img.current?.complete && img.current.naturalWidth) told.current(); }, []);
+  /* it is there when both pictures are; one that came from the cache is done before React listens */
+  const look = useCallback(() => {
+    if (done.current || ![...(box.current?.querySelectorAll('img') ?? [])].every(i => i.complete && i.naturalWidth)) return;
+    done.current = true; told.current();
+  }, []);
+  useEffect(look, [look]);
   return (
-    <picture>
-      <source type="image/avif" media={NARROW} srcSet={set('mjo', light)} sizes={SIZES.mjo} />
-      <source type="image/avif" srcSet={set('breid', light)} sizes={SIZES.breid} />
-      <source media={NARROW} srcSet={fall('mjo', light)} />
-      <img ref={img} src={fall('breid', light)} draggable={false}
-        alt={first ? 'Bærinn á JOÐ, skorinn út úr heiminum niður að berggrunni, með herbergjum í jörðinni' : ''} decoding={first ? 'sync' : 'async'} fetchPriority={first ? 'high' : 'low'} onLoad={onLoad} />
-    </picture>
+    <div ref={box}>
+      <picture>
+        <source type="image/avif" media={NARROW} srcSet={hafSet('mjo', light)} sizes={HAF_SIZES.mjo} />
+        <source type="image/avif" srcSet={hafSet('breid', light)} sizes={HAF_SIZES.breid} />
+        <source media={NARROW} srcSet={hafFall('mjo', light)} />
+        <img className="sn-haf" src={hafFall('breid', light)} alt="" draggable={false} decoding="async" fetchPriority={first ? 'high' : 'low'} onLoad={look} />
+      </picture>
+      <picture>
+        <source type="image/avif" media={NARROW} srcSet={set('mjo', light)} sizes={SIZES.mjo} />
+        <source type="image/avif" srcSet={set('breid', light)} sizes={SIZES.breid} />
+        <source media={NARROW} srcSet={fall('mjo', light)} />
+        <img className="sn-bjarg" src={fall('breid', light)} draggable={false}
+          alt={first ? 'Bærinn á JOÐ, skorinn út úr heiminum niður að berggrunni yfir skýjunum, með nafninu í hrauni og herbergjum í jörðinni' : ''} decoding={first ? 'sync' : 'async'} fetchPriority={first ? 'high' : 'low'} onLoad={look} />
+      </picture>
+    </div>
   );
 }
 
@@ -75,19 +95,33 @@ export interface KubburProps {
   news: number;
   /** what is new in each room, said where the pointer is */
   lines: Record<RumId, string>;
+  /** whether the lava moves */
+  alive: boolean;
   /** handed the way to move the view once it is there, and null when it goes */
   onReady: (view: Svif | null) => void;
   /** what else stands on the block (the day's Yule Lad) */
   children?: React.ReactNode;
 }
 
-const face = (o: Op) => ({ u: o.u, v: o.v, w: o.w, h: o.h, s: o.right ? -HALLI : HALLI });
+/** A door as the page places it: the square it stands in, and its four corners in parts of that. */
+function dyr(f: Flotur) {
+  const k = kassi(f), at = f.map(c => [px(((c.u - k.u) / k.w) * 100), px(((c.v - k.v) / k.h) * 100)]);
+  return { u: px(k.u), v: px(k.v), w: px(k.w), h: px(k.h), clip: `polygon(${at.map(([x, y]) => `${x}% ${y}%`).join(',')})`, points: at.map(p => p.join(' ')).join(',') };
+}
+const DYR = Object.fromEntries([...RUM.map(r => r.id), 'gatt' as const].map(id => [id, { b: dyr(op('breid', id).door), m: dyr(op('mjo', id).door) }])) as Record<RumId | 'gatt', Record<'b' | 'm', ReturnType<typeof dyr>>>;
+const doorAt = (id: RumId | 'gatt') => { const { b, m } = DYR[id]; return vars({ '--bu': b.u, '--bv': b.v, '--bw': b.w, '--bh': b.h, '--bp': b.clip, '--mu': m.u, '--mv': m.v, '--mw': m.w, '--mh': m.h, '--mp': m.clip }); };
+/** The line round a door under the pointer, or when the keys are on it. */
+const Lina = ({ id }: { id: RumId | 'gatt' }) => (
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon className="a-breid" points={DYR[id].b.points} /><polygon className="a-mjo" points={DYR[id].m.points} /></svg>
+);
+/* what is unread is said by the upper right corner of the board's own sign */
+const HORN = op('breid', 'taflan').door[2];
 
 /** The block itself: the picture, with the site's title and the rooms' names
     built into it, the doors to the rooms, the names over its roofs and
     whoever is in the game, where they stand. A building can be pressed
     itself; its name need not be. */
-function Kubbur({ places, chosen, lights, weight, onLight, online, onPlace, onRoom, onPortal, onNear, onAway, onReady, news, lines, children }: KubburProps) {
+function Kubbur({ places, chosen, lights, weight, onLight, online, onPlace, onRoom, onPortal, onNear, onAway, onReady, news, lines, alive, children }: KubburProps) {
   const stage = useRef<HTMLDivElement>(null);
   const [snid, setSnid] = useState<Snid>('breid');
   const [near, setNear] = useState(false);
@@ -108,7 +142,7 @@ function Kubbur({ places, chosen, lights, weight, onLight, online, onPlace, onRo
         setNear(now.k > 1.7);
         away.current(now.k > 1.05);
         /* nearer than the whole picture is sharp: how many pixels to a block the one the browser chose has */
-        const has = Number(/-(\d+)\.\w+/.exec(stage.current?.querySelector('img')?.currentSrc ?? '')?.[1] ?? 0) / mal(cut.current).pw;
+        const has = Number(/-(\d+)\.\w+/.exec(stage.current?.querySelector<HTMLImageElement>('.sn-bjarg')?.currentSrc ?? '')?.[1] ?? 0) / mal(cut.current).pw;
         const list = now.k > 1.15 && perBlock * Math.min(2, window.devicePixelRatio) > has * 1.15 ? sjast(cut.current, now, r) : [];
         setSeen(was => (was.length === list.length && was.every((n, i) => n === list[i]) ? was : list));
       },
@@ -127,10 +161,6 @@ function Kubbur({ places, chosen, lights, weight, onLight, online, onPlace, onRo
   const players = useLivePlayers(online, CREW);
   const inn = players.filter(p => innan('breid', p));
 
-  const mouth = (id: RumId | 'gatt') => {
-    const b = face(op('breid', id)), m = face(op('mjo', id));
-    return vars({ '--bu': b.u, '--bv': b.v, '--bw': b.w, '--bh': b.h, '--mu': m.u, '--mv': m.v, '--mw': m.w, '--mh': m.h, '--s': b.s });
-  };
   /* the game's tooltip, by the pointer, over a door */
   const [door, setDoor] = useState<RumId | 'gatt' | null>(null);
   const tip = useRef<HTMLParagraphElement>(null), spot = useRef({ x: 0, y: 0 });
@@ -154,19 +184,18 @@ function Kubbur({ places, chosen, lights, weight, onLight, online, onPlace, onRo
       onPointerMove={e => { if (e.pointerType !== 'mouse') return; if (!e.buttons) setHot(under(e)); if (door) follow(e); }} onPointerLeave={() => setHot(null)}
       onClick={e => { const i = under(e); if (i !== null) { e.stopPropagation(); onPlace(i); } }}>
       <div className="sn-kubbur" data-svif="mynd">
-        {SKY.map(s => <i key={s.n} className="sn-sky" aria-hidden="true" style={vars({ '--bu': s.u, '--bv': s.v, '--mu': s.mu, '--mv': s.mv, '--w': s.w, '--h': s.h, backgroundImage: `url(/sneid/sky-${s.n}.webp${TEIKNING})` })} />)}
         {LJOS.filter(l => lights.includes(l)).map((l, i) => (
           <div key={l} className="sn-ljos" style={{ opacity: weight[l] }}>
             <Mynd light={l} first={i === 0} onLoad={() => onLight(l)} />
             {weight[l] > 0 && seen.length > 0 && <Flisar snid={snid} light={l} seen={seen} />}
           </div>
         ))}
+        {alive && <Hraun gogn={mal(snid).hraun} grima={`/sneid/${snid}-hraun.webp${TEIKNING}`} breidd={mal(snid).pw} weight={weight} key={snid} />}
         {RUM.map(r => (
-          <button key={r.id} type="button" className="sn-op" style={mouth(r.id)} aria-label={r.id === 'taflan' && news > 0 ? `${r.name}, ${news} ólesið` : r.name} onClick={() => { go(); onRoom(r.id); }} onPointerEnter={come(r.id)} onPointerLeave={go} onFocus={() => onNear(r.id)}>
-            {r.id === 'taflan' && news > 0 && <em aria-hidden="true">{news > 99 ? '99' : news}</em>}
-          </button>
+          <button key={r.id} type="button" className="sn-op" style={doorAt(r.id)} aria-label={r.id === 'taflan' && news > 0 ? `${r.name}, ${news} ólesið` : r.name} onClick={() => { go(); onRoom(r.id); }} onPointerEnter={come(r.id)} onPointerLeave={go} onFocus={() => onNear(r.id)}><Lina id={r.id} /></button>
         ))}
-        <button type="button" className="sn-op sn-op--gatt" style={mouth('gatt')} aria-label="Gáttin: heimurinn í þrívídd" onClick={() => { go(); onPortal(); }} onPointerEnter={come('gatt')} onPointerLeave={go} onFocus={() => onNear('flug')} />
+        {news > 0 && <em className="sn-nytt" aria-hidden="true" style={vars({ '--bu': HORN.u, '--bv': HORN.v })}>{news > 99 ? '99' : news}</em>}
+        <button type="button" className="sn-op sn-op--gatt" style={doorAt('gatt')} aria-label="Gáttin: heimurinn í þrívídd" onClick={() => { go(); onPortal(); }} onPointerEnter={come('gatt')} onPointerLeave={go} onFocus={() => onNear('flug')}><Lina id="gatt" /></button>
       </div>
       <div className="sn-nofn" data-svif="nofn">
         {names.map(({ p, i, w, t }) => (

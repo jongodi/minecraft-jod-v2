@@ -6,6 +6,7 @@ from svid import *
 from berg import box, Fr, vn, hsh
 import herbergi as H
 H.WARM=np.array([1,.77,.52])
+from ljomi import ljomi, yfir
 from herbergi import Smidur, chest, shelfful, cave, HANG, STAND, hung, hung_flat
 WARM=H.WARM; GLUGG=np.array([1,.86,.70])
 from PIL import Image
@@ -26,14 +27,16 @@ def pos(b,sx,k):
     """how far along at depth k, for something seen sx blocks of the wall from the middle"""
     return sx*(Z-D+k)/Z
 def hang(b,sx,k,drop,power=22):
+    power*=2.1
     """a lantern under the beam; drop: how low its foot is seen, in blocks of the wall over the floor"""
     cy=b.c['V']/2-b.c['low']; z=Z-D+k; j=cy+(drop-cy)*z/Z; b.lantern(pos(b,sx,k),j,k,int(np.ceil(b.ly-j)) if hasattr(b,'ly') else 4,power)
 def fill(b,p,wide,col=GLUGG,k=1.8,j=6.2):
     """light from lamps out of sight, behind the beam"""
+    p*=.72
     for i in (np.linspace(-9,9,4) if wide else (-2.2,2.2)): b.lamp(i,j,k,p,col,.5)
     for i in (np.linspace(-9,9,3) if wide else (0,)): b.lamp(i,b.ly+.2,-3.2,p*.95,col,.5)   # and on the beam itself, from behind whoever looks in
-def rug(b,x0,x1,z0,z1,t='red_wool',edge=(190,120,110)):
-    b.box((x0,0,z0),(x1,.06,z1),t,'fulr'); 
+def rug(b,x0,x1,z0,z1,t='red_wool'):
+    b.box((x0,0,z0),(x1,.06,z1),t,'fulr',col=(150,118,112)); 
     for a,c in (((x0+.2,0,z0+.2),(x1-.2,.066,z0+.32)),((x0+.2,0,z1-.32),(x1-.2,.066,z1-.2))): b.box(a,c,'yellow_wool','u',col=(210,170,90))
 def crate(b,i,j,k,n=1.): b.box((i,j,k),(i+n,j+n,k+n),{'f':'barrel_side_2','u':'barrel_top','l':'barrel_side','r':'barrel_side'},'fulr')
 def barrel(b,i,j,k): b.box((i,j,k),(i+1,j+1,k+1),{'f':'barrel_side','u':'barrel_top','l':'barrel_side','r':'barrel_side'},'fulr')
@@ -130,17 +133,20 @@ def bal(n):
 def gera(k,snid,scale=1.,ss=4):
     c=SN[snid]
     if not svid.EXTRA.get('mid0'): H.papers()
-    berg.setex(16); s=Svid(c['W']+60,24,30,1); f=Fr(1,-berg.GO-16+s.G[0]/2,-64+3,1); f.D=20; b=Smidur(s,f,False,3); RM[k](b,c,snid=='breitt'); fn=f'opin-{k}-{snid}.bin'; s.write(fn)
+    berg.setex(16); svid.Tx[tid('campfire_fire')]['emit']=208; s=Svid(c['W']+60,24,30,1); f=Fr(1,-berg.GO-16+s.G[0]/2,berg.YB+3,1); f.D=20; b=Smidur(s,f,False,3); RM[k](b,c,snid=='breitt'); fn=f'opin-{k}-{snid}.bin'; s.write(fn)
     cy=c['V']/2-c['low']; e=f((0,cy,D-Z)); t=f((0,cy,D)); px=int(c['px']*scale); w=int(round(px*c['asp'])); fov=2*np.degrees(np.arctan(c['V']/2/Z)); th={'kvold':2.6,'einvigi':1.2,'hillan':1.45}.get(k,.4)
     subprocess.run(['./ljos',fn,f'opin/{k}-{snid}',str(w),str(px),str(-fov),*[str(v) for v in (*e,*t)],str(ss),str(Z-th),str(3+.02 if k!='kvold' else 3+.3)],check=True,stderr=subprocess.DEVNULL); return w,px
+def lesa(k,snid,h,w):
+    """the picture as it came, with the light round its lanterns"""
+    a=np.fromfile(f'opin/{k}-{snid}-0.raw',np.uint8).reshape(h,w,4)[...,:3]; g=np.fromfile(f'opin/{k}-{snid}-g0.raw',np.float32).reshape((h+3)//4,(w+3)//4,3); return yfir(a,ljomi(g,h/SN[snid]['V']*13/(Z-D+2.6)/4*.16,.55))
 if __name__=='__main__':
     os.makedirs('opin',exist_ok=True); sc=float(sys.argv[2]); ss=int(sys.argv[3])
     for k in (sys.argv[1].split(',') if sys.argv[1]!='allt' else RM):
         for snid in (sys.argv[4].split(',') if len(sys.argv)>4 else SN):
-            w,h=gera(k,snid,sc,ss); a=np.fromfile(f'opin/{k}-{snid}-0.raw',np.uint8).reshape(h,w,4); Image.fromarray(a[...,:3]).save(f'opin/{k}-{snid}.png'); m=np.fromfile(f'opin/{k}-{snid}-m.raw',np.uint8).reshape(h,w); Image.fromarray(m).save(f'opin/{k}-{snid}-m.png'); print(k,snid,w,h,flush=True)
+            w,h=gera(k,snid,sc,ss); a=lesa(k,snid,h,w); Image.fromarray(a).save(f'opin/{k}-{snid}.png'); m=np.fromfile(f'opin/{k}-{snid}-m.raw',np.uint8).reshape(h,w); Image.fromarray(m).save(f'opin/{k}-{snid}-m.png'); print(k,snid,w,h,flush=True)
             if k!='kvold': continue
             # the fire again in other frames of its own, cut out where it burns
-            A=[a[...,:3].copy()]
-            for n in (2,4,6): bal(n); gera(k,snid,sc,max(2,ss-1)); A.append(np.fromfile(f'opin/{k}-{snid}-0.raw',np.uint8).reshape(h,w,4)[...,:3].copy())
+            A=[a]
+            for n in (2,4,6): bal(n); gera(k,snid,sc,max(2,ss-1)); A.append(lesa(k,snid,h,w))
             bal(0); c=SN[snid]; q=h/c['V']; mx=w/2+(3.75*Z/(Z-3.1) if snid=='breitt' else 0)*q; x0,x1=int(mx-1.15*q),int(mx+1.15*q); y1=int(h-.35*q); y0=int(y1-2.45*q)
             Image.fromarray(np.concatenate([i[y0:y1,x0:x1] for i in A],1)).save(f'opin/bal-{snid}.png'); print('bal',snid,[round(v,4) for v in ((x0-w/2)/q,(h-y1)/q,(x1-x0)/q,(y1-y0)/q)],flush=True)

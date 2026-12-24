@@ -66,21 +66,35 @@ export function rumMynd(id: RumId): string {
   const dense = window.devicePixelRatio > 1, tall = window.matchMedia('(max-aspect-ratio: 13 / 20)').matches;
   return `/sneid/rum/${id}-${tall ? (dense ? 'h2' : 'h1') : dense || window.innerHeight >= 1100 ? 'b2' : 'b1'}.avif${TEIKNING}`;
 }
-interface Mal { x: number; z: number; w: number; d: number; ex: number; oy: number; pw: number; ph: number; widths: number[]; fall: number; rooms: Record<string, number[]>; tiles: number[] }
+type Thrir = readonly number[];
+/** What the lava on the block's west face is drawn from (src/effects/hraun.ts). */
+export interface HraunGogn {
+  /** how many points of lava across and down, and where the corners of that piece of the face fall in the picture */
+  w: number; h: number; q: number[];
+  /** the part of the picture the lava is seen in: its upper left corner, width and height */
+  m: number[];
+  /** where it runs: from and to across, from and to down */
+  foss: number[][];
+  /** its colours from the coolest to the hottest, for each of the three lights */
+  litir: string[];
+}
+interface Mal {
+  x: number; z: number; w: number; d: number; ex: number; pw: number; ph: number; widths: number[]; fall: number; rooms: Record<string, number[]>; tiles: number[];
+  /** where the camera stands in the world, the way it looks, its right and its up, and how long its lens is (scripts/sneid/myndavel.py) */
+  cam: { e: Thrir; f: Thrir; r: Thrir; u: Thrir; k: number };
+  /** the picture of the clouds behind it: its size in the same units, about the same middle */
+  haf: { w: number; h: number; widths: number[] };
+  hraun: HraunGogn;
+}
 export const mal = (s: Snid): Mal => geo[s];
-
-const YAW = Math.PI / 4, PITCH = (33 * Math.PI) / 180;
-const C = Math.cos(YAW), UX = Math.sin(YAW) * Math.sin(PITCH), UY = Math.cos(PITCH);
-/** Sea level, and the renderer's own middle of the block, in its own heights (scripts/sneid/sneid.c). */
-const FLOOR = -64, MID = 126;
 
 export interface Punktur { x: number; y: number; z: number }
 /** Where a point of the world falls in a cut's picture, in the picture's own
-    units (a block seen straight on is one), from its upper left corner. */
-export function varpa(s: Snid, p: Punktur): { u: number; v: number } {
-  const g = mal(s);
-  const x = p.x - g.x - (g.w + g.ex) / 2, y = p.y - FLOOR - MID, z = p.z - g.z - g.d / 2;
-  return { u: g.pw / 2 + C * (x + z), v: g.ph / 2 - (UX * (x - z) + UY * y + g.oy) };
+    units from its upper left corner, and how many of them a block is there. */
+export function varpa(s: Snid, p: Punktur): { u: number; v: number; b: number } {
+  const { cam, pw, ph } = mal(s), x = p.x - cam.e[0], y = p.y - cam.e[1], z = p.z - cam.e[2];
+  const along = (a: Thrir) => a[0] * x + a[1] * y + a[2] * z, b = cam.k / along(cam.f);
+  return { u: pw / 2 + along(cam.r) * b, v: ph / 2 - along(cam.u) * b, b };
 }
 /** Whether a point stands on the cut's own ground. West of it is a strip of air where only the balloons hang. */
 export function innan(s: Snid, p: { x: number; z: number }): boolean {
@@ -88,13 +102,22 @@ export function innan(s: Snid, p: { x: number; z: number }): boolean {
   return x >= g.ex && x < g.w && z >= 0 && z < g.d;
 }
 
-/** A room's mouth in the picture: its lower left corner, how far it runs, how tall it stands, and which face it is in. */
-export interface Op { u: number; v: number; w: number; h: number; right: boolean }
-export const op = (s: Snid, id: RumId | 'gatt'): Op => { const [u, v, w, h, f] = mal(s).rooms[id]; return { u, v, w, h, right: f === 1 }; };
-/** How much a face's lines fall over their run: the slope of every floor in the block. */
-export const HALLI = UX / C;
-/** The middle of a room's mouth. */
-export const midja = (o: Op): { u: number; v: number } => ({ u: o.u + o.w / 2, v: o.v + (o.right ? -1 : 1) * (HALLI * o.w) / 2 - o.h / 2 });
+type Horn = { u: number; v: number };
+/** Four corners in the picture: lower left, lower right, upper right, upper left. */
+export type Flotur = readonly [Horn, Horn, Horn, Horn];
+const flotur = (n: readonly number[]): Flotur => [0, 2, 4, 6].map(i => ({ u: n[i], v: n[i + 1] })) as unknown as Flotur;
+/** A room's mouth, and its door: the mouth with the board its name is on. */
+export function op(s: Snid, id: RumId | 'gatt'): { mouth: Flotur; door: Flotur } {
+  const n = mal(s).rooms[id];
+  return { mouth: flotur(n), door: flotur(n.length > 8 ? n.slice(8) : n) };
+}
+/** The square of the picture four corners stand in. */
+export function kassi(f: Flotur): { u: number; v: number; w: number; h: number } {
+  const u = Math.min(...f.map(c => c.u)), v = Math.min(...f.map(c => c.v));
+  return { u, v, w: Math.max(...f.map(c => c.u)) - u, h: Math.max(...f.map(c => c.v)) - v };
+}
+/** The middle of four corners. */
+export const midja = (f: Flotur): Horn => ({ u: f.reduce((n, c) => n + c.u, 0) / 4, v: f.reduce((n, c) => n + c.v, 0) / 4 });
 
 /* ── the places ────────────────────────────────────────────────────────── */
 export interface Stadur {
@@ -135,18 +158,12 @@ export function birta(t: number): { solsetur: number; nott: number } {
   if (t < 12) return { solsetur: 1 - ramp(t, 7.5, 9), nott: 1 - ramp(t, 5.5, 7) };
   return { solsetur: ramp(t, 16, 18), nott: ramp(t, 19, 21) };
 }
-/* The sky's colour through the day. It goes from blue to the sunset by way of
-   pale gold, and into the night by way of violet, as a sky does: straight
-   from the one to the other it would be grey halfway. */
-const LITIR: readonly (readonly [number, number, number, number])[] = [
-  [5.5, 16, 18, 44], [6.5, 72, 58, 116], [7.4, 236, 150, 104], [8.2, 243, 208, 160], [9.2, 150, 196, 232],
-  [15.8, 150, 196, 232], [16.8, 243, 208, 160], [17.8, 236, 150, 104], [19, 186, 92, 118], [20, 72, 58, 116], [21, 16, 18, 44],
-];
+/* What the sky and its clouds come to in each light, taken together: what is
+   behind the block before its picture has come, and what the ink is chosen by. */
+const HIMNAR: Record<Ljos, readonly [number, number, number]> = { dagur: [166, 188, 214], solsetur: [176, 146, 164], nott: [14, 22, 54] };
 function litur(t: number): [number, number, number] {
-  const i = LITIR.findIndex(k => k[0] > t);
-  if (i <= 0) return [16, 18, 44];
-  const [a, ...c] = LITIR[i - 1], [b, ...d] = LITIR[i], p = (t - a) / (b - a);
-  return [0, 1, 2].map(n => Math.round(c[n] + (d[n] - c[n]) * p)) as [number, number, number];
+  const { solsetur, nott } = birta(t);
+  return [0, 1, 2].map(i => { const c = HIMNAR.dagur[i] + (HIMNAR.solsetur[i] - HIMNAR.dagur[i]) * solsetur; return Math.round(c + (HIMNAR.nott[i] - c) * nott); }) as [number, number, number];
 }
 export const himinn = (t: number): string => `rgb(${litur(t).join(' ')})`;
 /** Whether the sky is so dark at this hour that what is written on it is white. */
@@ -167,11 +184,6 @@ export function klukka(t: number): string {
   return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 }
 
-/* ── the clouds ────────────────────────────────────────────────────────── */
-/** The clouds round the block, drawn at its own scale (scripts/sneid/sky.py):
-    where each one's upper left corner is in either cut, and how large it is, in the picture's units. */
-export const SKY = geo.sky as { n: number; u: number; v: number; mu: number; mv: number; w: number; h: number }[];
-
 /* ── the names over the roofs ──────────────────────────────────────────── */
 export interface Nafn {
   id: number;
@@ -185,7 +197,7 @@ export interface Nafn {
 /* how wide a letter is and how tall a line, in blocks, on the screens each cut is laid out for, and the sky it may reach into */
 const LINA: Record<Snid, { letter: number; pad: number; tall: number; sky: number }> = { breid: { letter: 4.4, pad: 6, tall: 10, sky: 2 }, mjo: { letter: 6.2, pad: 9, tall: 14, sky: -20 } };
 /** How far over a place's foot its roofs reach in the picture. */
-const upp = (p: Stadur & { world: Punktur }): number => Math.max(5, ((p.roof ?? p.world.y) - p.world.y) * UY + 3);
+const upp = (s: Snid, p: Stadur & { world: Punktur }): number => Math.max(5, varpa(s, p.world).v - varpa(s, { ...p.world, y: p.roof ?? p.world.y }).v + 3);
 const aBlokkinni = (s: Snid, places: readonly Stadur[]) => places.filter((p): p is Stadur & { world: Punktur } => !!p.world && innan(s, p.world));
 
 /** Where the names stand: each right over the roofs of its place, a step
@@ -193,7 +205,7 @@ const aBlokkinni = (s: Snid, places: readonly Stadur[]) => places.filter((p): p 
 export function nofn(s: Snid, places: readonly Stadur[]): Nafn[] {
   const { letter, pad, tall, sky } = LINA[s], g = mal(s), out: Nafn[] = [], put: { a: number; b: number; t: number }[] = [];
   for (const p of [...aBlokkinni(s, places)].sort((a, b) => a.id - b.id)) {
-    const foot = varpa(s, p.world), up = upp(p);
+    const foot = varpa(s, p.world), up = upp(s, p);
     const half = (p.name.length * letter + pad) / 2, mid = Math.min(g.pw - half - 3, Math.max(half + 3, foot.u));
     const clear = (l: number) => put.every(o => mid + half < o.a || mid - half > o.b || Math.abs(foot.v - l - o.t) > tall);
     const lift = [up, up + 7].find(l => foot.v - l > tall + sky && clear(l));
@@ -208,7 +220,7 @@ export function nofn(s: Snid, places: readonly Stadur[]): Nafn[] {
 export function hittir(s: Snid, places: readonly Stadur[], at: { u: number; v: number }): number | null {
   let best: number | null = null, least = s === 'breid' ? 24 : 20;
   for (const p of aBlokkinni(s, places)) {
-    const foot = varpa(s, p.world), top = foot.v - upp(p), v = Math.min(foot.v, Math.max(top, at.v)), d = Math.hypot(at.u - foot.u, at.v - v);
+    const foot = varpa(s, p.world), top = foot.v - upp(s, p), v = Math.min(foot.v, Math.max(top, at.v)), d = Math.hypot(at.u - foot.u, at.v - v);
     if (d < least) { least = d; best = places.indexOf(p); }
   }
   return best;

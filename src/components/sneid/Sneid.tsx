@@ -19,12 +19,11 @@ import AdvancementToasts from '@/components/badlands/AdvancementToasts';
 import NightTitle from '@/components/badlands/NightTitle';
 import ToastHost, { toast } from '@/components/badlands/Toast';
 import { useBoardNews } from '@/components/board/news';
-import Himinn from './Himinn';
 import Jardlag from './Jardlag';
 import Kubbur, { NARROW } from './Kubbur';
 import Stada, { useNightLine } from './Stada';
 import Timi from './Timi';
-import { LJOS, RUM, birta, dimmt, innan, isRumId, ljosin, mal, midja, namedIn, op, opensAt, rumMynd, varpa, way, type Ljos, type OpnId, type RumId, type Snid, type Stadur } from './rum';
+import { LJOS, RUM, birta, dimmt, himinn, innan, kassi, isRumId, ljosin, mal, midja, namedIn, op, opensAt, rumMynd, TEIKNING, varpa, way, type Ljos, type OpnId, type RumId, type Snid, type Stadur } from './rum';
 
 /* Each room is a file of its own, fetched when it is gone into, or a moment
    before, when the pointer comes to its door. */
@@ -123,9 +122,9 @@ export default function Sneid({ bases, initial, place }: SneidProps) {
   const lita = useCallback((s: Stadur | undefined, ms?: number) => {
     const cut = cutNow(), g = mal(cut);
     if (!s?.world || !innan(cut, s.world)) { view.current?.heim(ms); return; }
-    const p = varpa(cut, s.world), w = window.innerWidth, h = window.innerHeight, up = Math.min(40, Math.max(0, (s.roof ?? s.world.y) - s.world.y)) * 0.42;
+    const p = varpa(cut, s.world), w = window.innerWidth, h = window.innerHeight, up = Math.min(40, Math.max(0, (s.roof ?? s.world.y) - s.world.y)) * 0.42 * p.b;
     const plane = document.querySelector<HTMLElement>('.sn-kubbur')?.offsetWidth ?? w;
-    view.current?.fara({ u: p.u / g.pw, v: (p.v - up) / g.ph, k: (NEAR[cut] * g.pw) / plane }, cut === 'mjo' ? { x: w / 2, y: h * 0.3 } : { x: w > 1000 ? w * 0.4 : w * 0.32, y: h * 0.5 }, ms);
+    view.current?.fara({ u: p.u / g.pw, v: (p.v - up) / g.ph, k: (NEAR[cut] * g.pw) / (plane * p.b) }, cut === 'mjo' ? { x: w / 2, y: h * 0.3 } : { x: w > 1000 ? w * 0.4 : w * 0.32, y: h * 0.5 }, ms);
   }, []);
   const velja = useCallback((i: number | null) => {
     setChosen(i);
@@ -153,9 +152,9 @@ export default function Sneid({ bases, initial, place }: SneidProps) {
   }, [show]);
   /** Into the rock: the view closes in on the mouth, and `then` opens. */
   const inn = useCallback((mouth: RumId | 'gatt', then: () => void) => {
-    const cut = cutNow(), g = mal(cut), o = op(cut, mouth), m = midja(o), w = window.innerWidth;
+    const cut = cutNow(), g = mal(cut), { mouth: o } = op(cut, mouth), m = midja(o), w = window.innerWidth;
     const plane = document.querySelector<HTMLElement>('.sn-kubbur')?.offsetWidth ?? w;
-    view.current?.fara({ u: m.u / g.pw, v: m.v / g.ph, k: Math.min(26, (w * 1.05) / o.w) * (g.pw / plane) }, undefined, IN_MS);
+    view.current?.fara({ u: m.u / g.pw, v: m.v / g.ph, k: Math.min(26, (w * 1.05) / kassi(o).w) * (g.pw / plane) }, undefined, IN_MS);
     clearTimeout(entering.current);
     entering.current = setTimeout(then, OPEN_AT_MS);
   }, []);
@@ -257,13 +256,12 @@ export default function Sneid({ bases, initial, place }: SneidProps) {
   const under = open !== null && isRumId(open);
   const covered = under || open === 'flug';
   return (
-    <div className={`sn${under ? ' er-nidri' : ''}${covered ? ' er-hulid' : ''}${here ? ' er-a-stad' : ''}${away ? ' er-naer' : ''}${night ? ' er-kvold' : ''}${dark ? ' er-nott' : ''}`} style={{ '--no': birta(hour).nott } as React.CSSProperties}>
-      <Himinn hour={hour} />
+    <div className={`sn${under ? ' er-nidri' : ''}${covered ? ' er-hulid' : ''}${here ? ' er-a-stad' : ''}${away ? ' er-naer' : ''}${night ? ' er-kvold' : ''}${dark ? ' er-nott' : ''}`} style={{ '--himinn': himinn(hour) } as React.CSSProperties}>
       <main id="efni" onClick={e => { if (chosen !== null && !(e.target as Element).closest('button, a, .sn-spjald, .sn-fotur, .sn-horn')) velja(null); }}>
         <Kubbur places={places} chosen={chosen} lights={asked} weight={weight} onLight={onLight} online={!!server.online && !covered} onReady={onReady}
-          onPlace={velja} onRoom={opna} onPortal={gatt} onNear={warm} onAway={setAway} news={count ?? 0} lines={says}>
-          {/* the day's Yule Lad hides in one of three spots: up in the wood, by the fire, or on the letters */}
-          {awake && !covered && (['mesa', 'fire', 'hero'] as const).map(spot => <YuleLad key={spot} season={season} spot={spot} />)}
+          onPlace={velja} onRoom={opna} onPortal={gatt} onNear={warm} onAway={setAway} news={count ?? 0} lines={says} alive={effects && !calm && awake && !covered}>
+          {/* the day's Yule Lad hides in one of three spots: up by the lighthouse, by the fire, or on the block's front corner */}
+          {awake && !covered && (['mesa', 'fire', 'hero'] as const).map(spot => <YuleLad key={spot} season={season} spot={spot} mynd={`/sneid/lad-${weight.nott > 0.5 ? 'nott' : weight.solsetur > 0.5 ? 'solsetur' : 'dagur'}.webp${TEIKNING}`} />)}
         </Kubbur>
         {effects && !calm && awake && !covered && <Vedrid nights={nights} snow={season.snow} fireworks={season.fireworks} list={server.online ? server.list : []} />}
 

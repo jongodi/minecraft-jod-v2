@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_CONFIG } from '@/lib/map-types';
 import { PLATES } from '@/components/badlands/data';
 import { hourIn, roofAt } from '@/lib/home-data';
-import { birta, dimmt, himinn, hittir, innan, klukka, LJOS, ljosin, mal, midja, namedIn, nofn, op, opensAt, RUM, type Snid, stadir, TILE, varpa, way, SKY } from '../rum';
+import { birta, dimmt, himinn, hittir, innan, kassi, klukka, LJOS, ljosin, mal, midja, namedIn, nofn, op, opensAt, RUM, type Snid, stadir, TILE, varpa, way } from '../rum';
 
 const CUTS: Snid[] = ['breid', 'mjo'];
 /* the town's own places, as the map's editor has them */
@@ -59,14 +59,18 @@ describe('the place an address names', () => {
 });
 
 describe('the rooms in the block', () => {
-  it('has a mouth inside the picture for every room and the portal, in both cuts, and no two of them overlap', () => {
+  /* whether a point is inside four corners that go round one way */
+  const inside = (f: readonly { u: number; v: number }[], p: { u: number; v: number }) => f.every((c, i) => { const n = f[(i + 1) % 4]; return (n.u - c.u) * (p.v - c.v) - (n.v - c.v) * (p.u - c.u) <= 0; });
+  it('has a door inside the picture for every room and the portal, in both cuts, and no two of them overlap', () => {
     for (const s of CUTS) {
-      const g = mal(s), mouths = [...RUM.map(r => r.id), 'gatt' as const].map(id => ({ id, o: op(s, id), m: midja(op(s, id)) }));
-      for (const { m } of mouths) { expect(m.u).toBeGreaterThan(0); expect(m.u).toBeLessThan(g.pw); expect(m.v).toBeGreaterThan(0); expect(m.v).toBeLessThan(g.ph); }
-      for (const a of mouths) for (const b of mouths) {
-        if (a.id === b.id) continue;
-        expect(Math.abs(a.m.u - b.m.u) >= (a.o.w + b.o.w) / 2 || Math.abs(a.m.v - b.m.v) >= (a.o.h + b.o.h) / 2, `${s}: ${a.id} and ${b.id}`).toBe(true);
+      const g = mal(s), doors = [...RUM.map(r => r.id), 'gatt' as const].map(id => ({ id, ...op(s, id) }));
+      for (const { id, door, mouth } of doors) {
+        const k = kassi(door);
+        expect(k.u, id).toBeGreaterThan(0); expect(k.v, id).toBeGreaterThan(0); expect(k.u + k.w, id).toBeLessThan(g.pw); expect(k.v + k.h, id).toBeLessThan(g.ph);
+        expect(k.w, id).toBeGreaterThan(8); expect(k.h, id).toBeGreaterThan(8);
+        expect(inside(door, midja(mouth)), id).toBe(true);
       }
+      for (const a of doors) for (const b of doors) if (a.id !== b.id) for (const c of [...b.door, midja(b.door)]) expect(inside(a.door, c), `${s}: ${a.id} and ${b.id}`).toBe(false);
     }
   });
   it('knows which way each lies from another', () => {
@@ -90,10 +94,14 @@ describe('where a point of the world falls in the picture', () => {
       expect(right.u).toBeLessThanOrEqual(g.pw);
     }
   });
-  it('rises straight up with height', () => {
+  it('rises with height, and is larger the nearer it is', () => {
     const low = varpa('breid', { x: -6800, y: 62, z: -8900 }), high = varpa('breid', { x: -6800, y: 162, z: -8900 });
-    expect(high.u).toBe(low.u);
-    expect(low.v - high.v).toBeCloseTo(83.9, 0);
+    expect(Math.abs(high.u - low.u)).toBeLessThan(8);
+    expect(low.v - high.v).toBeGreaterThan(80);
+    for (const s of CUTS) { const g = mal(s), at = (x: number, z: number) => varpa(s, { x: g.x + x, y: 62, z: g.z + z }).b; expect(at(g.ex, g.d)).toBeGreaterThan(1); expect(at(g.w, 0)).toBeLessThan(1); }
+  });
+  it('is where the camera says the doors are: the front corner of the block lies between the west face and the south', () => {
+    for (const s of CUTS) { const g = mal(s), { u } = varpa(s, { x: g.x + g.ex, y: 0, z: g.z + g.d }); expect(Math.max(...op(s, 'gatt').door.map(c => c.u))).toBeLessThan(u); expect(Math.min(...RUM.flatMap(r => op(s, r.id).door.map(c => c.u)))).toBeGreaterThan(u); }
   });
   it('leaves out what is off the block', () => {
     expect(innan('breid', { x: 9607, z: 4364 })).toBe(false);
@@ -181,9 +189,11 @@ describe('the pictures', () => {
     for (const s of CUTS) for (const l of LJOS) {
       for (const w of mal(s).widths) want(`${s}-${l}-${w}.avif`);
       want(`${s}-${l}-${mal(s).fall}.webp`);
+      for (const w of mal(s).haf.widths) want(`haf-${s}-${l}-${w}.avif`);
+      want(`haf-${s}-${l}-${mal(s).haf.widths[0]}.webp`);
+      want(`${s}-hraun.webp`);
       for (const n of mal(s).tiles) want(`${s}/${l}/${Math.floor(n / 100)}-${n % 100}.avif`);
     }
-    for (const c of SKY) want(`sky-${c.n}.webp`);
     expect(missing).toEqual([]);
     expect(TILE).toBeGreaterThan(0);
   });

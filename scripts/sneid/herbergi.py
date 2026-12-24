@@ -102,7 +102,7 @@ def taflan(b,w,h,d):
         b.beam((i,h-.75,0),(i+.8,h,d))
     n=max(2,round(w/6.5)); 
     for q in range(n): b.lantern((q+.5)*w/n,h-1.95 if h<6.5 else h-2.4,d*.42,0 if h<6.5 else 1,24)
-    b.box((w*.25,0,d*.2),(w*.75,.06,d*.72),'red_wool','fulr'); b.box((w*.25+.25,.0,d*.2+.25),(w*.75-.25,.075,d*.72-.25),'red_wool','u',col=(215,150,140))
+    b.box((w*.25,0,d*.2),(w*.75,.06,d*.72),'red_wool','fulr',col=(150,120,112)); b.box((w*.25+.25,.0,d*.2+.25),(w*.75-.25,.075,d*.72-.25),'red_wool','u',col=(122,96,90))
     b.box((.2,0,d-1.2),(1.2,1,d-.2),{'f':'barrel_top','u':'barrel_side','l':'barrel_side','r':'barrel_side'},'fulr'); b.box((1.25,0,d-1.15),(2.25,1,d-.15),{'f':'barrel_side_2','u':'barrel_top','l':'barrel_side','r':'barrel_side'},'fulr'); b.model('pot',1.25,1,d-1.15); b.model('candle',.2,1,d-1.2); b.lamp(.7,1.5,d-.75,3)
     b.model('bench',w-1.3,0,d-1.2,2); b.model('pot2',w-1.3,1,d-1.2); b.box((w-2.4,0,d-1.1),(w-1.4,1,d-.1),{'f':'bookshelf','s':'oak_planks','u':'oak_planks'},'fulr'); b.model('candle',w-2.4,1,d-1.1,1); b.lamp(w-1.9,1.5,d-.6,3)
     if b.full:
@@ -141,7 +141,7 @@ def hillan(b,w,h,d):
 def myndir(b,w,h,d):
     b.shell(w,h,d,[('warped_planks',1)],[('dark_oak_planks',1)],[('spruce_planks',1)],[('warped_planks',1)])
     b.box((0,0,d-.14),(w,1.0,d),'dark_oak_planks','fu'); b.box((0,1.0,d-.22),(w,1.13,d),'stripped_dark_oak_log','fud',rot=1); b.box((0,h-.35,d-.3),(w,h,d),'stripped_dark_oak_log','fd',rot=1)
-    b.box((0,0,d*.18),(w,.06,d*.62),'red_wool','fu')
+    b.box((0,0,d*.18),(w,.06,d*.62),'red_wool','fu',col=(138,110,104))
     for i in np.linspace(0,w-.6,max(3,round(w/7)+1)): b.beam((i,h-.6,0),(i+.6,h,d))
     if b.full:
         n=max(2,int((w-1)//6.6)); s=w/n; hh=min(h-2.2,3.2); ww=min(hh*16/9,s-1.0); hh=ww*9/16
@@ -185,17 +185,29 @@ def kvold(b,w,h,d):
     for sg in (-1,1): 
         b.beam((c+sg*2.9-.5,0,z-1.1),(c+sg*2.9+.5,.8,z+1.1),'spruce_log','spruce_log_top'); b.beam((c+sg*5.2-.9 if sg>0 else c+sg*5.2-.9,0,z+.5),(c+sg*5.2+.9,.8,z+1.35),'spruce_log','spruce_log_top')
     b.stand(c+6.6 if w>15 else c+4.2,0,z-.6,6); b.model('bench',c-7.6 if w>17 else c-5.2,0,z+.4,1)
+def stigi(b,w,h,d):
+    """the shaft: timbered, from under the grass down to the lowest rooms, a ladder in it and a floor where the rooms are"""
+    b.shell(w,h,d,[('stone',5),('andesite',2),('cobblestone',2),('mossy_cobblestone',1)],[('dark_oak_planks',1)],[('dark_oak_planks',1)]); e=.42
+    for x in (0,w-e): b.box((x,0,0),(x+e,h,e),'stripped_dark_oak_log','flr'); b.box((x,0,d-e),(x+e,h,d),'stripped_dark_oak_log','flr')
+    for j in np.arange(3.6,h-1,3.75): b.box((0,j,.02),(w,j+.4,.34),'stripped_dark_oak_log','fud',rot=1)
+    c=w*.5; 
+    for j in range(int(h)): b.box((c-.5,j,d-.1),(c+.5,j+1,d-.09),'ladder','f')
+    fl=[0.,round(h*.54,2)]
+    for q,j in enumerate(fl):
+        if q: b.box((0,j-.2,0),(c-.7,j,d),'dark_oak_planks','fudr'); b.box((c+.7,j-.2,0),(w,j,d),'dark_oak_planks','fudl')
+        b.box((.45,j,d-1.3),(1.45,j+1,d-.3),{'f':'barrel_side_2','u':'barrel_top','l':'barrel_side','r':'barrel_side'},'fulr'); b.model('candle',.45,j+1,d-1.3); b.lamp(.95,j+1.5,d-.85,4)
+    for j in np.arange(6.2,h,7.4): b.lantern(w*.5,j,.5,1,5)
 def gatt(b,w,h,d):
     cave(b,w,h,d,[('deepslate',8),('tuff',2),('blackstone',2),('crying_obsidian',.35)],[('netherrack',5),('blackstone',3),('magma',.7),('deepslate',3)],.4,23); c=w/2; z=d*.62; fw,fh=4,min(5,int(h-.6)); x0=c-fw/2
     for i in range(fw):
         for j in range(fh):
             if i in (0,fw-1) or j in (0,fh-1): b.box((x0+i,j,z),(x0+i+1,j+1,z+1),'crying_obsidian' if (i*5+j*3)%7==0 else 'obsidian','fudlr')
     b.box((x0+1,1,z+.38),(x0+fw-1,fh-1,z+.62),'gatt','f'); b.lamp(c,fh/2,z-.55,46,(.62,.20,1.),.8); b.lamp(c-w*.32,.4,z-.8,5,(1,.4,.12))
-ROOMS=dict(taflan=taflan,eftirlyst=eftirlyst,hillan=hillan,myndir=myndir,einvigi=einvigi,kvold=kvold,gatt=gatt)
+ROOMS=dict(taflan=taflan,eftirlyst=eftirlyst,hillan=hillan,myndir=myndir,einvigi=einvigi,kvold=kvold,gatt=gatt,stigi=stigi)
 def i_berg(s,k,face,a,c,holes,plain,todo,sel):
     """the same room, dug into the block at four times its size"""
     if not svid.EXTRA.get('mid0'): papers()
-    u0,rw,ry,rh,_=a; cv=k in('kvold','gatt'); S=4. if c['pw']>300 else 3.4; S=S*(1 if not cv else .95); w,h=rw/S,rh/S; d=3. if not cv else (4. if k=='kvold' else 3.4)
+    u0,rw,ry,rh,_=a; cv=k in('kvold','gatt'); S=3. if c['pw']>300 else 2.6; w,h=rw/S,rh/S; d={'stigi':3.}.get(k,3.6 if not cv else 5.2 if k=='kvold' else 4.4)
     f=Fr(face,u0,ry,S); f.D=c['D']
     if cv:
         def dig(v): # a hole somewhat bigger than the hollow; its own blocks line it

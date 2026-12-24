@@ -1,5 +1,5 @@
-# 8. The four small things on the front page that are not blocks of the map: the portal's swirl in the flight, the
-# arrow that has struck, the ladder in the strip at the foot, and the stars.
+# 8. The three small things on the site that are not blocks of the map: the portal's swirl in the flight, the
+# arrow that has struck, and the ladder in the strip at the foot.
 import numpy as np
 import os, shutil
 HERE=os.path.dirname(os.path.abspath(__file__)); R=os.path.join(HERE,'../../')
@@ -30,9 +30,3 @@ st=np.zeros((16,16,3)); al=np.zeros((16,16),np.uint8)
 for x in (2,3,12,13): st[:,x]=hexc('8a6236' if x in(2,12) else '5a3b20'); al[:,x]=255
 for y in (2,3,7,8,12,13): st[y,1:15]=hexc('a87a45' if y in(2,7,12) else '6d4a28'); al[y,1:15]=255
 save('stigi',st,al)
-# the night sky
-a=np.zeros((256,256,3)); al=np.zeros((256,256),np.uint8)
-r2=np.random.default_rng(7)
-for _ in range(150):
-    y,x=r2.integers(256,size=2); a[y,x]=(255,255,255) if r2.random()<.7 else (190,210,255); al[y,x]=int(r2.choice([90,140,200,255]))
-save('stjornur',a,al)

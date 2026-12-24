@@ -13,6 +13,7 @@ def table():
         if h>w and h%w==0 and 'entity' not in n and 'item/' not in n: a=a[:w]; h=w   # the first picture of one that moves
         al=a[...,3]; holes=(al<100).any(); half=((al>8)&(al<247)).mean()>.02
         if 'water_' in n and 'cauldron' not in n: k=3
+        elif re.search(r'/lava_(still|flow)$',n): k=7
         elif t['halfTransparent'] and re.search(r'glass|ice|honey|slime|portal|bottle',n): k=2
         elif holes and LEAFY.search(n): k=4
         elif holes: k=1
@@ -20,7 +21,7 @@ def table():
         elif MET.search(n) and 'oxid' not in n: k=6
         else: k=4 if 'leaves' in n else 0
         e=255 if FULLE.search(n) else 150 if PARTE.search(n) and 'unlit' not in n and not n.endswith('_off') else 0
-        Tx[i]=(off,w,h,k,e,(0,0)); tx.append(a.reshape(-1,4)); off+=w*h
+        Tx[i]=(off,w,h,k,e,(1 if re.search(r'grass_block_(top|side_overlay)',n) else 0,0)); tx.append(a.reshape(-1,4)); off+=w*h
         m=al.reshape(-1)>100; mean[i,:3]=a.reshape(-1,4)[m,:3].mean(0) if m.any() else 0; mean[i,3]=m.mean()
     return Tx,np.concatenate(tx).copy(),mean
 def tid(n):

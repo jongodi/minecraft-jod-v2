@@ -2,7 +2,7 @@
 import numpy as np, ctypes, os, re
 from svid import *
 import svid
-GO=40; EX=16; YB=-64; DEYFT=206   # the rock a shade darker than the game's, so the words stand clear of it at sunset too
+GO=40; EX=16; UT=3; YB=-112; DEYFT=222   # where the block starts, the air left in front of the cut (for what stands out of it), the lowest height there is, and the rock a shade darker than the game's, so the words stand clear of it
 def setex(v):
     global EX
     EX=v
@@ -51,9 +51,9 @@ def rocks(x,y,z,g):
     o=vn(x*.30+9,wy*.30,z*.30+5,6); on=(o>.855)&(hsh(x,y+9,z)>.18); w=vn(x*.05,9,z*.05+wy*.05,7)
     for lo,hi,a,dn in ((0,.36,'coal_ore','deepslate_redstone_ore'),(.36,.48,'iron_ore','deepslate_gold_ore'),(.48,.58,'copper_ore','deepslate_diamond_ore'),(.58,.70,'lapis_ore','deepslate_lapis_ore'),(.70,1.1,'gold_ore','deepslate_diamond_ore')): m=on&(w>=lo)&(w<hi); t[m&~deep]=tid(a); t[m&deep]=tid(dn)
     t[wy<=-61+np.floor(4*hsh(x,7,z)).astype(int)]=tid('bedrock'); t[d<3+np.floor(2.5*vn(x*.12,3,z*.12,8))]=tid('dirt'); return t
-def ground(s,z,cx,W,D,holes,plain,voids=()):
-    """x cx.. of the town (as the page counts), W wide with the strip of air, D deep; holes: boxes and caves dug out; plain: where no ore may lie"""
-    y0,tops,col,up=wholes(z); HY=230; X=np.arange(EX,W); Z=np.arange(D); ax=X+62+cx[0]; az=Z+48+cx[1]; lo=y0-YB
+def ground(s,z,cx,W,D,idur,plain,voids=()):
+    """x cx.. of the town (as the page counts), W wide with the strip of air, D deep; idur: what is dug in it and runs through it (idur.py); plain: where no ore may lie; voids: the rooms"""
+    y0,tops,col,up=wholes(z); HY=230-64-YB; X=np.arange(EX,W); Z=np.arange(D); ax=X+62+cx[0]; az=Z+48+cx[1]; lo=y0-YB
     # the ground in each column: the highest whole block at or just over the ground the first survey found
     f=open('town.bin','rb'); np.fromfile(f,np.int32,2); tH,tG,tB=[np.fromfile(f,np.int32,396*286).reshape(286,396) for _ in range(3)]; tK=np.fromfile(f,np.uint8,396*286).reshape(286,396)
     ref=np.where(tK==1,61,np.minimum(tG,tH)+2)[np.ix_(np.clip(Z+cx[1],0,285),np.clip(X+14+cx[0],0,395))]; u=up[np.ix_(az,ax)]; ys=np.arange(u.shape[2])+y0; nat=np.array([bool(re.search(r'(^|/)(grass_block|dirt|coarse_dirt|podzol|rooted_dirt|moss_block|sand|gravel|stone|clay)[^/]*$',k)) and 'bricks' not in k for k in NAME]+[False])[tops[np.ix_(az,ax)].astype(int)-1]
@@ -62,18 +62,17 @@ def ground(s,z,cx,W,D,holes,plain,voids=()):
     for e_ in (gt[-1],gt[:,0]):   # and a hollow one block wide in the cut itself is filled, or the sky would show through it
         for w_ in (1,2): lo_=np.minimum(np.roll(e_,1),np.roll(e_,-w_)); lo_[[0,-1,-2]]=0; e_[:]=np.maximum(e_,lo_)
     if cx[0]==0: hill=np.zeros((D,W-EX),bool); hill[:30,:47-EX]=True; gt=np.where(hill,np.minimum(gt,54),gt)
-    gt=np.pad(gt,((0,0),(EX,0)))-YB; sol=np.arange(HY)[None,None]<=gt[...,None]; sol[:,:EX]=False
-    dug=np.zeros_like(sol)
-    for f_ in holes: f_(dug)
-    pl=np.zeros((D,W,HY),bool)
+    gt=np.pad(np.pad(gt,((0,UT),(0,0)),mode='edge'),((0,0),(EX,0)),mode='edge')-YB; B0=-64-YB; yy_=np.arange(HY)[None,None]; sol=(yy_<=gt[...,None])&(yy_>=B0); sol[:,:EX]=False; sol[D:]=False
+    pl=np.zeros((D+UT,W,HY),bool)
     for f_ in plain: f_(pl)
     void=np.zeros_like(sol)
     for f_ in voids: f_(void)
-    sol&=~dug; sol&=~void
-    tt=np.concatenate([np.zeros((D,W,lo),np.uint16),np.pad(tops[np.ix_(az,ax)],((0,0),(EX,0),(0,0)))],2)[...,:HY]; cc=np.pad(col[np.ix_(az,ax)],((0,0),(EX,0),(lo,0),(0,0)))[:,:,:HY]
+    sol&=~void; dug=idur.grafa(sol,gt,void,W,D); sol&=~dug; idur._sol=sol
+    open_=dug.copy(); open_[:,EX-UT:EX]=True; open_[D:,EX:]=True; open_&=~sol
+    tt=np.concatenate([np.zeros((D,W,lo),np.uint16),np.pad(tops[np.ix_(az,ax)],((0,0),(EX,0),(0,0)))],2)[...,:HY]; cc=np.pad(col[np.ix_(az,ax)],((0,0),(EX,0),(lo,0),(0,0)))[:,:,:HY]; tt=np.pad(tt,((0,UT),(0,0),(0,0))); cc=np.pad(cc,((0,UT),(0,0),(0,0),(0,0)))
     def put(zz,xx,yy,ax_,sg):
-        n=len(zz); t=tt[zz,xx,yy].astype(int)-1; g_=gt[zz,xx]; r=rocks(xx,yy,zz,g_); near=(yy>g_-7)&(t>=0); m=np.where(near,t,r); c=np.where(near[:,None],cc[zz,xx,yy],DEYFT).astype(np.uint8)
-        ore=np.char.find(np.array(NAME)[m].astype(str),'_ore')>=0; q=pl[zz,xx,yy]; m[ore&q]=np.where(yy[ore&q]+YB>0,tid('stone'),tid('deepslate')); c[ore&q]=DEYFT
+        n=len(zz); t=tt[zz,xx,yy].astype(int)-1; g_=gt[zz,xx]; r=rocks(xx,yy,zz,g_); o_=idur.mat[zz,xx,yy].astype(int)-1; near=(yy>g_-7)&(t>=0)&(o_<0); m=np.where(near,t,np.where(o_>=0,o_,r)); c=np.where(near[:,None],cc[zz,xx,yy],DEYFT).astype(np.uint8)
+        ore=np.char.find(np.array(NAME)[m].astype(str),'_ore')>=0; q=pl[zz,xx,yy]; m[ore&q]=np.where(yy[ore&q]+YB>0,tid('stone'),tid('deepslate')); c[ore&q]=DEYFT; c[o_>=0]=255
         o=np.stack([xx+GO,yy,zz],-1).astype(np.float32); grass=np.isin(m,[tid('grass_block_top')]+[i for i,k in enumerate(NAME) if 'grass_block_top' in k]); path=np.isin(m,[i for i,k in enumerate(NAME) if 'dirt_path_top' in k]); m[path]=tid('dirt')
         if ax_==0: O=o+[0,1,0] if sg<0 else o+[1,1,1]; e1=[0,-1,0]; e2=[0,0,1] if sg<0 else [0,0,-1]
         elif ax_==2: O=o+[0,1,1] if sg>0 else o+[1,1,0]; e1=[0,-1,0]; e2=[1,0,0] if sg>0 else [-1,0,0]
@@ -86,14 +85,13 @@ def ground(s,z,cx,W,D,holes,plain,voids=()):
         else:
             # turned four ways, so the rock does not repeat
             s.add(PP,UU,m,c)
-    zz,yy=np.nonzero(sol[:,EX]); put(zz,np.full(len(zz),EX),yy,0,-1); xx,yy=np.nonzero(sol[D-1]); put(np.full(len(xx),D-1),xx,yy,2,1)
     # and a house the cut goes through: the map leaves out a face with a block against it, so what stands over the ground is
     # closed there with its own picture, a hair behind any face it does have
     for sl,ax_ in ((np.s_[D-1,:,:],2),(np.s_[:,EX,:],0)):
         a_,yy=np.nonzero((tt[sl]>0)&~sol[sl]&(np.arange(HY)>gt[sl[:2]][:,None])); xx,zz=(a_,np.full(len(a_),D-1)) if ax_==2 else (np.full(len(a_),EX),a_); ok=(xx>=EX)&~((cx[0]==0)&(xx<47)&(zz<30)); xx,zz,yy=xx[ok],zz[ok],yy[ok]; o=np.stack([xx+GO,yy,zz],-1).astype(np.float32); n_=len(o)
         O,e2=(o+np.float32([0,1,.997]),[1,0,0]) if ax_==2 else (o+np.float32([.003,1,0]),[0,0,1]); s.add(np.stack([O,np.broadcast_to(np.float32([0,-1,0]),O.shape),np.broadcast_to(np.float32(e2),O.shape)],1),np.broadcast_to(np.float32([[0,0],[0,1],[1,0]]),(n_,3,2)),tt[zz,xx,yy].astype(int)-1,cc[zz,xx,yy])
     for ax_,sg in ((0,-1),(0,1),(2,-1),(2,1),(1,1),(1,-1)):
-        sh={0:(1,sg),1:(2,sg),2:(0,sg)}[ax_]; nb=np.roll(dug,-sh[1],sh[0]); e=sol&nb; k=[slice(None)]*3; k[sh[0]]=-1 if sg>0 else 0; e[tuple(k)]=False
+        sh={0:(1,sg),1:(2,sg),2:(0,sg)}[ax_]; nb=np.roll(open_,-sh[1],sh[0]); e=sol&nb; k=[slice(None)]*3; k[sh[0]]=-1 if sg>0 else 0; e[tuple(k)]=False
         zz,xx,yy=np.nonzero(e); 
         if len(zz): put(zz,xx,yy,ax_,sg)
     # the lake, seen from the side
@@ -105,4 +103,4 @@ def ground(s,z,cx,W,D,holes,plain,voids=()):
         h_=wy[i]-b
         if wx[i]==EX: s.add([[[GO+EX,wy[i],wz[i]],[0,-h_,0],[0,0,1]]],[[[0,0],[0,h_],[1,0]]],tid('water_still'),tint[i])
         if wz[i]==D-1: s.add([[[wx[i]+GO,wy[i],D],[0,-h_,0],[1,0,0]]],[[[0,0],[0,h_],[1,0]]],tid('water_still'),tint[i])
-    return sol,gt
+    idur.vlit=tint[0]; idur.skreyta(s,sol,open_); return sol,gt

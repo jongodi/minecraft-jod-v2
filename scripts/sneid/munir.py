@@ -9,7 +9,7 @@ from herbergi import Smidur
 from PIL import Image
 def skot(name,build,w,h,px,ss=6,far=60.,light=30.,lx=-1.6,ly=2.4,lz=-4.):
     """something w by h blocks seen straight on from far off, on nothing"""
-    berg.setex(16); s=Svid(70,int(h)+30,40,1); f=Fr(1,-GO-16+35,-64+12,1); f.D=20; b=Smidur(s,f,False,3); b.reg=((-60,-40,-900),(90,h+60,30)); build(b); b.lamp(w/2+lx*w/2,h*.5+ly,lz,light,(1,.93,.84),.7); b.lamp(w/2-lx*w,h*.4,lz*1.6,light*.35,(.8,.88,1),1.)
+    berg.setex(16); s=Svid(70,int(h)+30,40,1); f=Fr(1,-GO-16+35,berg.YB+12,1); f.D=20; b=Smidur(s,f,False,3); b.reg=((-60,-40,-900),(90,h+60,30)); build(b); b.lamp(w/2+lx*w/2,h*.5+ly,lz,light,(1,.93,.84),.7); b.lamp(w/2-lx*w,h*.4,lz*1.6,light*.35,(.8,.88,1),1.)
     s.write('munir.bin'); e=f((w/2,h/2,-far)); t=f((w/2,h/2,0)); W=int(w*px); HH=int(h*px); fov=2*np.degrees(np.arctan(h/2/far)); subprocess.run(['./ljos','munir.bin','munir',str(W),str(HH),str(-fov),*[str(v) for v in (*e,*t)],str(ss)],check=True,stderr=subprocess.DEVNULL)
     return Image.fromarray(np.fromfile('munir-0.raw',np.uint8).reshape(HH,W,4),'RGBA')
 def target(b):
@@ -37,7 +37,7 @@ def jord(b,n=32,top=6):
 GR=(121,192,90)
 if __name__=='__main__':
     os.makedirs('opin',exist_ok=True)
-    skot('m',target,2,2,144).save('opin/skotmark.png'); skot('r',rammi,8,6,64,light=120,ly=5,lz=-7).save('opin/rammi.png'); skot('j',jord,32,32,48,ss=4,far=300,light=330000,lx=-25,ly=330,lz=-420).convert('RGB').save('opin/jord.png')
+    skot('m',target,2,2,144).save('opin/skotmark.png'); skot('r',rammi,8,6,64,light=120,ly=5,lz=-7).save('opin/rammi.png'); skot('j',jord,32,32,48,ss=4,far=300,light=450000,lx=-25,ly=330,lz=-420).convert('RGB').save('opin/jord.png')
     r=np.random.default_rng(8)
     for n,c,a,k in (('bladid',(238,226,198),5,9),('skinn',(224,199,146),7,14)):   # paper, and the hide the posters are on
         z=np.zeros((128,128)); 

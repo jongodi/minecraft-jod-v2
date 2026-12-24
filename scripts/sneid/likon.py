@@ -16,4 +16,6 @@ WANT={'lantern':('^lantern$',3),'campfire':('^campfire_fire',1),'candle':('candl
 R={}
 for k,(rx,m) in WANT.items():
     r=[x for x in find(rx) if len(x[2][0])>1]; r.sort(key=lambda x:(-min(len(x[2][0]),160)-min(x[0],30)*2)); R[k]=[x[2] for x in r[:m]]
+# the one in town has flowers standing about it: only what is the fire's own comes along
+R['campfire']=[tuple(a[np.array(['campfire' in nm[t] or nm[t].endswith('_log') or nm[t].endswith('_log_top') for t in c[2]])] for a in c[:5])+tuple(c[5:]) for c in R['campfire']]
 pickle.dump(R,open('likon.pkl','wb')); print({k:len(v) for k,v in R.items()})

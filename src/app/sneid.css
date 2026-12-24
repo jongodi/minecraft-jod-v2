@@ -11,7 +11,7 @@
    rooms are in herbergi.css, the portal in flug.css. */
 
 .sn {
-  --bh: 384; --bb: 480;                                   /* the picture, in blocks */
+  --bh: 384; --bb: 480; --hh: 720; --hb: 1240;            /* the block's picture, and the clouds', in units: a block in the middle of it is one */
   --e: min(100vw / 484, 100svh / 388);
   --vx: calc((100vw - var(--bb) * var(--e)) / 2);
   --vy: calc((100svh - var(--bh) * var(--e)) / 2);
@@ -23,14 +23,14 @@
   position: fixed;
   inset: 0;
   overflow: hidden;
-  background: #96c4e8;
+  background: var(--himinn);                              /* till the clouds have come */
   color: #fff;
   font: 400 1rem/1.25 var(--font-jod);
   -webkit-font-smoothing: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
-.sn.er-nott { --blek: #fff; background: #10122c; }
+.sn.er-nott { --blek: #fff; }
 .sn :where(h1, h2, h3, h4, p, ul, ol, figure) { margin: 0; padding: 0; font: inherit; }
 .sn :where(ul, ol) { list-style: none; }
 .sn :where(button) { font: inherit; color: inherit; text-shadow: inherit; border: 0; padding: 0; background: none; cursor: pointer; border-radius: 0; text-align: left; }
@@ -56,15 +56,6 @@
 /* one of the sixteen pixel pictures */
 .sn-ic { --i: 2px; display: block; width: calc(16 * var(--i)); height: calc(16 * var(--i)); flex: none; background: url('/sneid/hlutir.png') calc(var(--n) * -16 * var(--i)) 0 / auto calc(16 * var(--i)) no-repeat; image-rendering: pixelated; }
 
-/* ── the sky ───────────────────────────────────────────────────────────── */
-.sn-himinn { position: absolute; inset: 0; }
-.sn-himinn i { position: absolute; display: block; }
-.sn-stjornur { inset: 0; background: url('/sneid/flisar/stjornur.webp') 0 0 / 1024px; image-rendering: pixelated; opacity: calc(var(--no) * 0.8); }
-/* square, as the game has them: they rise on the right, which is east, and set on the left */
-.sn-sol, .sn-tungl { width: 5rem; height: 5rem; margin: -2.5rem; left: 0; top: 0; transform: translate(calc(var(--ax) * 100vw), calc(var(--ay) * 100svh)); }
-.sn-sol { background: #fff4c2; }
-.sn-tungl { background: linear-gradient(#c3cbe0, #c3cbe0) 1.25rem 1rem / 1.25rem 1.25rem no-repeat, linear-gradient(#c3cbe0, #c3cbe0) 3rem 2.75rem / 0.75rem 0.75rem no-repeat, #e8ecf8; }
-
 /* ── the block ─────────────────────────────────────────────────────────── */
 .sn-svid { position: absolute; inset: 0; touch-action: none; cursor: grab; }
 .sn-svid.er-yfir { cursor: pointer; }
@@ -75,23 +66,25 @@
 .sn-nofn { pointer-events: none; }
 .sn-ljos { pointer-events: none; }
 .sn-ljos, .sn-ljos img { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* the sea of clouds the block hangs over: the same camera saw it, so it is the same distance about the same middle */
+.sn-ljos .sn-haf { inset: 50% auto auto 50%; width: max(calc(var(--hb) * var(--e)), 104vw); height: auto; aspect-ratio: var(--hb) / var(--hh); transform: translate(-50%, -50%); }
+/* the lava that moves (src/effects/Hraun.tsx) */
+.sn-hraun { position: absolute; left: calc(var(--u) * var(--e)); top: calc(var(--v) * var(--e)); width: calc(var(--w) * var(--e)); height: calc(var(--h) * var(--e)); overflow: hidden; pointer-events: none; -webkit-mask: 0 0 / 100% 100% no-repeat; mask: 0 0 / 100% 100% no-repeat; }
+.sn-hraun canvas { transform-origin: 0 0; image-rendering: pixelated; opacity: 0; transition: opacity 1.6s linear; } .sn-hraun canvas.is-in { opacity: 1; }
 .sn-ljos + .sn-ljos { transition: opacity 0.25s linear; }
 .sn-ljos img { -webkit-user-drag: none; }
 .sn .sn-flis { inset: auto; opacity: 0; } .sn .sn-flis.is-in { opacity: 1; }
-.sn-svid :is(.sn-op, .sn-nafn, .sn-inni, .sn-sky) { --u: var(--bu); --v: var(--bv); --l: var(--bl, 0); --o: var(--bo, 0); }
-.sn-svid .sn-op { --w: var(--bw); }
+.sn-svid :is(.sn-op, .sn-nytt, .sn-nafn, .sn-inni) { --u: var(--bu); --v: var(--bv); --l: var(--bl, 0); --o: var(--bo, 0); }
+.sn-svid .sn-op { --w: var(--bw); --h: var(--bh); --p: var(--bp); }
 
-/* the clouds: twelve blocks to a square, off to the west as the game's are, along the way the block lies */
-.sn-sky { position: absolute; left: calc(var(--u) * var(--e)); top: calc(var(--v) * var(--e)); width: calc(var(--w) * var(--e)); height: calc(var(--h) * var(--e)); background: 0 0 / 100% 100% no-repeat; pointer-events: none; opacity: calc(1 - var(--no) * 0.93); animation: sn-reka 240s linear infinite alternate; }
-@keyframes sn-reka { from { transform: translate(calc(14 * var(--e)), calc(-7.6 * var(--e))); } to { transform: translate(calc(-14 * var(--e)), calc(7.6 * var(--e))); } }
-
-/* a room's door: its mouth and the name built over it, leaning as its face of the block does */
-.sn .sn-op { --h: var(--bh); position: absolute; left: calc(var(--u) * var(--e)); top: calc((var(--v) - var(--h)) * var(--e)); width: calc(var(--w) * var(--e)); height: calc(var(--h) * var(--e)); transform-origin: 0 100%; transform: matrix(1, var(--s), 0, 1, 0, 0); }
-.sn .sn-op:not(.sn-op--gatt)::before { content: ''; position: absolute; inset: calc(-21 * var(--e)) 0 100%; }
-.sn .sn-op:focus-visible { outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #000; }
-@media (hover: hover) { .sn .sn-op:hover { box-shadow: 0 0 0 2px #fff; background: rgb(255 236 190 / 0.14); } }
-/* what is unread, on a note stuck by the door */
-.sn-op em { position: absolute; right: calc(-3 * var(--e)); top: calc(-5 * var(--e)); min-width: 1.25rem; padding: 0.25rem 0.25rem 0.125rem; background: var(--blad); color: var(--blad-blek); text-align: center; line-height: 1rem; }
+/* a room's door: its mouth and the board its name is on, as the camera sees them */
+.sn .sn-op { position: absolute; left: calc(var(--u) * var(--e)); top: calc(var(--v) * var(--e)); width: calc(var(--w) * var(--e)); height: calc(var(--h) * var(--e)); clip-path: var(--p); }
+.sn-op svg { position: absolute; inset: 0; width: 100%; height: 100%; } .sn-op polygon { fill: transparent; stroke: none; stroke-width: 6px; vector-effect: non-scaling-stroke; } .sn-op .a-mjo { display: none; }
+.sn .sn-op:focus-visible { outline: none; box-shadow: none; } .sn-op:focus-visible polygon { stroke: #fff; }
+@media (hover: hover) { .sn-op:hover polygon { stroke: #fff; fill: rgb(255 236 190 / 0.14); } }
+.er-nar .sn-op polygon { stroke-width: 2.5px; }   /* the line grows with the view */
+/* what is unread, on a note stuck to the board's sign */
+.sn-nytt { position: absolute; left: calc(var(--u) * var(--e)); top: calc(var(--v) * var(--e)); translate: -60% -30%; min-width: 1.25rem; padding: 0.25rem 0.25rem 0.125rem; background: var(--blad); color: var(--blad-blek); text-align: center; line-height: 1rem; pointer-events: none; }
 
 /* the names over the roofs: only letters, with the dark edge that keeps them off the town */
 .sn-nofn > * { position: absolute; left: 0; top: 0; }
@@ -165,8 +158,7 @@
 
 /* ── underground (herbergi.css has the rooms) ──────────────────────────── */
 .er-nidri { background: #1c1613; }
-.er-hulid :is(.sn-himinn, .sn-svid, .sn-hud, .sn-vedur) { visibility: hidden; transition: visibility 0s 0.3s; }
-.er-hulid .sn-sky { animation-play-state: paused; }
+.er-hulid :is(.sn-svid, .sn-hud, .sn-vedur) { visibility: hidden; transition: visibility 0s 0.3s; }
 .sn-undir { position: absolute; inset: 0; z-index: 5; }
 .kemur-inn { animation: sn-opnast 0.28s steps(7); } @keyframes sn-opnast { from { clip-path: inset(38% 30%); } to { clip-path: inset(0); } }
 .kemur-h { animation: sn-fra-h 0.32s cubic-bezier(0.2, 0.7, 0.3, 1); } @keyframes sn-fra-h { from { transform: translateX(100%); } }
@@ -187,8 +179,8 @@
 
 /* ── the chat (Chat.tsx), printed as the game prints it, up where there is only sky behind it ── */
 .sn-spjallid { left: var(--kantur); top: calc(1.75rem + var(--safe-top)); }
-/* as wide as the sky is there, up to the house that floats in it */
-.sn .b-chat { width: min(19rem, calc(var(--vx) + 55 * var(--e) - var(--kantur) - 0.5rem)); display: flex; flex-direction: column; align-items: flex-start; }
+/* as wide as the sky is there, up to the house that floats in it, but never so narrow that words break */
+.sn .b-chat { width: clamp(11rem, calc(var(--vx) + 73 * var(--e) - var(--kantur) - 0.5rem), 19rem); display: flex; flex-direction: column; align-items: flex-start; }
 .sn .b-chat__line { box-sizing: border-box; width: 100%; padding: 0.25rem 0.5rem 0.125rem; background: var(--lina); text-align: left; overflow-wrap: anywhere; animation: sn-lina 0.12s linear backwards, sn-fara 1s linear forwards; }
 .sn .b-chat.is-open .b-chat__line { animation: none; background: rgb(12 12 18 / 0.86); }
 .sn .b-chat.is-open { max-height: 60svh; overflow: auto; }
@@ -207,11 +199,11 @@
 .b-toast__text { display: grid; min-width: 0; } .b-toast__title { font-weight: 400; color: #ffff55; } .b-toast__data { overflow-wrap: anywhere; }
 .sn .b-toasts { position: absolute; }
 
-/* the day's Yule Lad: in the wood on the hill, by the fire, or up on the letters */
-.sn .b-lad { --u: 268; --v: 60; z-index: 1; line-height: 0; pointer-events: auto; }
-.sn .b-lad--fire { --u: 446; --v: 213; } .sn .b-lad--hero { --u: 104; --v: 238; }
-.sn .b-lad__who { width: 2.75rem; height: 3.75rem; display: grid; place-items: end center; --tc-red: #b8301c; --tc-brown: #5a3a22; --tc-yellow: #e8b52c; --ink: #26140c; }
-.sn .b-lad__who svg { width: 1.875rem; height: 2.625rem; }
+/* the day's Yule Lad: up by the lighthouse, by the fire, or on the block's front corner */
+.sn .b-lad { --u: 397; --v: 152; z-index: 1; line-height: 0; pointer-events: auto; }
+.sn .b-lad--fire { --u: 414; --v: 203; } .sn .b-lad--hero { --u: 233; --v: 243; }
+.sn .b-lad__who { width: max(2.75rem, calc(13 * var(--e))); height: max(2.75rem, calc(20 * var(--e))); display: grid; place-items: end center; }
+.sn .b-lad__who img { width: auto; height: calc(20 * var(--e)); }
 .sn .b-lad__note { position: absolute; left: 50%; bottom: calc(100% + 0.5rem); translate: -50%; width: min(18rem, 70vw); display: grid; gap: 0.25rem; padding: 0.875rem 1rem 0.75rem; background: var(--blad); color: var(--blad-blek); box-shadow: inset 0 -4px 0 var(--blad-skuggi), 0 0 0 2px #000; line-height: 1.5; text-shadow: none; }
 .sn .b-lad__note b { color: var(--rautt); } .sn .b-lad__note small { font-size: 1rem; color: #6b5230; }
 .sn .b-lad--hero .b-lad__note { left: 0; translate: -20%; } .sn .b-lad--fire .b-lad__note { translate: -85%; }
@@ -247,12 +239,12 @@
       under the block as a list of words. */
 @media (max-aspect-ratio: 4/5) {
   .sn {
-    --bh: 240; --bb: 240; --ofan: calc(3.75rem + var(--safe-top)); --nedan: calc(17.25rem + var(--safe-bottom)); --kantur: 1rem; --haegri: 1rem;
+    --bh: 240; --bb: 240; --hh: 780; --hb: 360; --ofan: calc(3.75rem + var(--safe-top)); --nedan: calc(17.25rem + var(--safe-bottom)); --kantur: 1rem; --haegri: 1rem;
     --e: min(100vw / 236, (100svh - var(--ofan) - var(--nedan)) / 238);
     --vx: calc((100vw - var(--bb) * var(--e)) / 2);
     --vy: calc(var(--ofan) + (100svh - var(--ofan) - var(--nedan) - var(--bh) * var(--e)) / 2);
   }
-  .sn-svid :is(.sn-op, .sn-nafn, .sn-inni, .sn-sky) { --u: var(--mu); --v: var(--mv); --l: var(--ml, 0); --o: var(--mo, 0); } .sn-svid .sn-op { --w: var(--mw); } .sn .sn-op { --h: var(--mh); } .sn .sn-op:not(.sn-op--gatt)::before, .sn-op em { display: none; }
+  .sn-svid :is(.sn-op, .sn-nafn, .sn-inni) { --u: var(--mu); --v: var(--mv); --l: var(--ml, 0); --o: var(--mo, 0); } .sn-svid .sn-op { --w: var(--mw); --h: var(--mh); --p: var(--mp); } .sn-op .a-breid, .sn-nytt { display: none; } .sn-op .a-mjo { display: block; }
   .sn .sn-nafn { padding-top: 0.75rem; }
   .er-bara-breid { display: none !important; } .er-bara-mjo { display: block !important; }
   .er-seint-breid { display: block; } .er-seint-mjo { display: none !important; } .er-nar .er-seint-mjo { display: block !important; }
@@ -274,8 +266,7 @@
   .sn-spjald { left: 1rem; right: 1rem; top: auto; bottom: calc(1rem + var(--safe-bottom)); width: auto; transform: none; } .sn-spjald > img { aspect-ratio: auto; height: min(12rem, 24svh); } .sn-spjald > .sn-rod { gap: 0.5rem; } .sn .sn-spjald .sn-hnappur:not(.sn-hnappur--or) { padding-inline: 0.375rem; } .sn-spjald .sn-rod--thett { gap: 0; }
   .er-a-stad .sn-fotur { visibility: hidden; }
   /* the block fills the sky here, and the line below has the sun on it */
-  .sn-himinn :is(.sn-sol, .sn-tungl) { display: none; }
-  .sn .b-lad { --u: 120; --v: 62; } .sn .b-lad--fire { --u: 158; --v: 176; } .sn .b-lad--hero { --u: 32; --v: 112; } .sn .b-lad__who svg { width: 1.25rem; height: 1.75rem; }
+  .sn .b-lad { --u: 150; --v: 74; } .sn .b-lad--fire { --u: 150; --v: 171; } .sn .b-lad--hero { --u: 119; --v: 107; }
   .sn-jardlag { justify-content: space-between; gap: 0; padding-inline: 0.25rem; } .sn .sn-jardlag > * { flex: 1; justify-content: center; padding: 0; gap: 0; } .sn .sn-jardlag > [aria-current] span:not(.sn-ic) { display: none; } .sn .sn-jardlag > [aria-current]::before { left: 0.5rem; right: 0.5rem; } .sn-jardlag em { position: absolute; right: 0; top: 0.375rem; }
   .sn-dauda h1 { font-size: 3rem; text-shadow: 6px 6px 0 #2a0606; } .sn-dauda { background-size: auto, 220vw auto; background-position: 0 0, 50% 6svh; }
 }
@@ -284,7 +275,7 @@
 /* a phone on its side */
 @media (max-height: 540px) and (min-aspect-ratio: 4/5) {
   .sn-nofn .sn-nafn { display: none; } .er-nar .sn-nofn .sn-nafn { display: block; }
-  .sn-dyr { display: grid; position: absolute; right: 0; bottom: 4.5rem; justify-items: end; } .sn .sn-dyr a { display: flex; align-items: center; gap: 0.5rem; min-height: 2.25rem; } .sn-naerni, .sn .b-chat:not(.is-open) { display: none; } .sn-fotur__timi { width: 11rem; }
+  .sn-dyr { display: grid; position: absolute; right: 0; bottom: 4.5rem; justify-items: end; } .sn .sn-dyr a { display: flex; align-items: center; gap: 0.5rem; min-height: 2.25rem; } .sn-naerni, .sn .b-chat:not(.is-open) { display: none; } .sn-fotur__timi { width: 14rem; }
   .er-naer .sn-dyr { display: none; }
   .sn-spjald { top: 0.75rem; bottom: 0.75rem; transform: none; width: 19rem; overflow: auto; } .sn-spjald > img { height: 7rem; }
   .sn-meira { place-items: start center; } .sn-meira h2 { font-size: 2rem; line-height: 2.5rem; text-shadow: 4px 4px 0 #4a3310; }
@@ -292,6 +283,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .sn *, .sn *::before { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
-  .sn-sky { animation: none; }
   .sn .b-chat__line { animation-duration: 0.01ms, 0.01ms !important; }
 }
