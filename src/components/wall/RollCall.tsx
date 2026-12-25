@@ -192,7 +192,7 @@ export default function RollCall({ initialPlayers, initialCrew = null, initialNi
                       {/* when they were last in the game, under the record, for one who is not in now: the lantern says the rest */}
                       {m.lastSeen && !isIn(m.username) && <div key={mounted ? 'own' : 'drawn'} className="b-poster__seen" suppressHydrationWarning>{`síðast inni ${sinceAt(m.lastSeen)}`}</div>}
                       {/* a bare wall says so once, in the line above; its two zeros keep their height so the board's rows stay level */}
-                      <div className="b-poster__meta" aria-hidden={m.entryCount + m.photoCount === 0 || undefined} style={m.entryCount + m.photoCount === 0 ? { visibility: 'hidden' } : undefined}><span className="b-nowrap">{m.entryCount} {plural(m.entryCount, 'færsla', 'færslur')}</span> · <span className="b-nowrap">{m.photoCount} {plural(m.photoCount, 'mynd', 'myndir')}</span></div>
+                      <div className="b-poster__meta" aria-hidden={m.entryCount + m.photoCount === 0 || undefined} style={m.entryCount + m.photoCount === 0 ? { visibility: 'hidden' } : undefined}><span className="b-nowrap">{m.entryCount} {plural(m.entryCount, 'færsla', 'færslur')}</span>{m.photoCount > 0 && <> · <span className="b-nowrap">{m.photoCount} {plural(m.photoCount, 'mynd', 'myndir')}</span></>}</div>
                     </>)}
                   </div>
                 </Link>

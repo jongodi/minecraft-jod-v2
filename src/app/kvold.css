@@ -8,8 +8,9 @@
 .sn-kvold .b-nights { display: grid; gap: calc(3 * var(--u)); justify-items: start; }
 .sn-kvold .b-night { width: 100%; box-sizing: border-box; background: var(--panell); box-shadow: var(--inn); padding: 1rem; }
 .sn-kvold .b-night.is-picked { box-shadow: var(--inn), 0 0 0 var(--u) #ffff77; }
-.sn-kvold .b-night--none { grid-template-columns: auto 1fr; align-items: center; }
-.sn-kvold .b-night--none > .b-btn { grid-column: 1 / -1; justify-self: start; }
+.sn-kvold .b-night--none { grid-template-columns: minmax(0, 1fr); max-width: 27rem; }
+.sn-kvold .b-night--none > .b-btn { justify-self: start; }
+.sn-kvold .b-night--none .b-note + .b-note { margin-top: 0.5rem; }
 .sn-kvold .b-night__kicker { color: #7a2413; }
 .sn-kvold .b-night__title { font-size: 1.5rem; line-height: 1.25; color: #000; }
 .sn-kvold .b-note { color: #5a4022; }

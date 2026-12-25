@@ -339,7 +339,7 @@ function Board({ room = false, open = true, initial = null, initialFilter = 'all
           <Composer username={me} places={places} onPinned={onPinned} active={open} compact ask={ask} />
         ) : me === null ? (
           <div className="t-join">
-            <p className="t-join__text">Allir sjá töfluna; félagarnir festa upp miða, myndir, óskir og spurningar. Ertu í hópnum? Ýttu á hausinn þinn og skráðu þig inn.</p>
+            <p className="t-join__text">Ertu í hópnum? Ýttu á hausinn þinn til að festa eitthvað upp.</p>
             <ul className="t-join__heads" aria-label="Skrá inn sem">
               {/* not fetched ahead: one of the eight is pressed now and then, and
                   each was asked for twice on every look, a wall drawn on demand each time */}

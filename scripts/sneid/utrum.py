@@ -19,6 +19,9 @@ for k in ('taflan','eftirlyst','hillan','myndir','einvigi','kvold'):
         a=Image.open(f'opin/{k}-{s}.png').convert('RGB'); m=Image.open(f'opin/{k}-{s}-m.png').convert('L')
         for i,h in enumerate(H): small(a,h).save(f'{OUT}{k}-{n}{i+1}.avif',quality=[58,50][i],speed=4)
         h=900; w=round(m.width*h/m.height); m=heil(m.resize((w,h),Image.LANCZOS)); z=Image.new('L',m.size,0); Image.merge('RGBA',(z,z,z,m)).save(f'{OUT}{k}-{n}m.webp',quality=1,alpha_quality=100,method=6)
+# the cave with its fire out: the room as it is with no play night ahead. What stands before its wall is the same, so it has no mask of its own
+for s,(n,H) in S.items():
+    for i,h in enumerate(H): small(Image.open(f'opin/slokkt-{s}.png').convert('RGB'),h).save(f'{OUT}slokkt-{n}{i+1}.avif',quality=[58,50][i],speed=4)
 for s,(n,H) in S.items():
     if os.path.exists(f'opin/bal-{s}.png'): logar(Image.open(f'opin/bal-{s}.png')).save(f'{OUT}bal-{n}.avif',quality=60,speed=4)
 Image.open('opin/skotmark.png').save(OUT+'skotmark.webp',quality=88,method=6)

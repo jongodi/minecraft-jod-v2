@@ -40,12 +40,12 @@
    (they were 36 px), all eight in a row where they fit, and four and four on
    a phone, as the crew's room stands its portraits. */
 .t-join__heads { list-style: none; display: grid; grid-template-columns: repeat(8, var(--tap)); gap: var(--px); justify-content: start; }
-@media (max-width: 479.98px) { .t-join__heads { grid-template-columns: repeat(4, var(--tap)); } }
+@media (max-width: 479.98px) { .t-join__heads { grid-template-columns: repeat(8, minmax(0, 1fr)); } }
 .t-join__head {
   position: relative;
   display: grid;
   place-items: center;
-  width: var(--tap);
+  width: min(100%, var(--tap));
   height: var(--tap);
   background: #8b8b8b;
   box-shadow: inset 2px 2px 0 #373737, inset -2px -2px 0 #fff;

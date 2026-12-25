@@ -126,6 +126,12 @@
 /* the flames alone (utrum.py): what hangs on the wall behind them is seen */
 .sn-bal { background: var(--bal) 0 0 / 400% 100%; animation: sn-bal 0.48s steps(4) infinite; } @keyframes sn-bal { to { background-position: 133.333% 0; } }
 .sn-bjarmi { transform: scale(5.4, 3.6); background: radial-gradient(closest-side, rgb(255 150 50 / 0.34), rgb(255 120 30 / 0.12) 55%, transparent); mix-blend-mode: screen; animation: sn-flokt 0.9s steps(3) infinite alternate; } @keyframes sn-flokt { from { opacity: 0.45; } }
+/* and when it is out: what glows in the coals yet, slower, and a wisp of smoke in the game's own squares */
+.sn-bjarmi--glod { transform: scale(1.7, 1.05) translateY(24%); animation: sn-flokt 2.6s steps(6) infinite alternate; }
+.sn-reykur { position: absolute; left: calc(50% + (var(--bx) + var(--bb) / 2) * var(--k)); bottom: calc(1.02 * var(--k)); --p: calc(0.13 * var(--k)); }
+.sn-reykur i { position: absolute; bottom: 0; left: calc(var(--p) * var(--x, 0)); width: var(--p); height: var(--p); background: #b9b4ad; opacity: 0; animation: sn-reykur 5.6s steps(28) infinite; }
+.sn-reykur i:nth-child(2) { --x: -2; --r: 2.2; animation-delay: -1.4s; } .sn-reykur i:nth-child(3) { --x: 1.5; --r: -1.6; animation-delay: -2.8s; } .sn-reykur i:nth-child(4) { --x: -0.5; --r: 1; animation-delay: -4.2s; }
+@keyframes sn-reykur { 0% { opacity: 0; transform: none; } 12% { opacity: 0.42; } 100% { opacity: 0; transform: translate(calc(var(--p) * 2 * var(--r, -1.2)), calc(-3.4 * var(--k))) scale(1.9); } }
 /* the crew round it. Where their feet or their seat are is given in the wall's blocks as the fire is, and --s is a pixel of
    their skin; the picture is as much larger than they are as src/lib/figura.ts makes it. Nothing of them can be pressed */
 .sn-folk { position: absolute; inset: 0; } .sn-rum__veggur > .sn-folk { display: none; }

@@ -40,15 +40,15 @@ export const plainClick = (e: { button: number; metaKey: boolean; ctrlKey: boole
    address bar. Passing it in the link beats webapp.conf's start-location, which
    has to survive the server, the sync and whatever the viewer remembered. */
 export const MAP_START_VIEW = 'world:-6890:57:-8919:65:2.03:1.08:0:0:perspective';
-/* Where the visitor comes out of the portal: on the grass of Höfðasetur's
-   courtyard, a step in front of the portal that stands there, at the height of
-   the eye, by the cut of the block the screen has (rum.ts). The height is three
-   blocks over the ground, less the further the camera is from what it looks at
-   (public/bluemap-jod/jod.js reads it back). */
+/* Where the visitor comes out of the portal: the big one at -7049 69 -8962, in
+   the hollow mountain, three blocks in front of it on the way down to the dock,
+   looking out over the harbour to the village. By the cut of the block the
+   screen has (rum.ts): one on its end sees a third as much across, so it is
+   turned a little more to the pier and looks lower. The height is held until
+   the visitor walks off (public/bluemap-jod/jod.js reads it back). */
 export const GATT_URL = {
-  breid: '/bluemap/index.html#world:-6799.91:64.35:-9036.19:5:-1.67:1.5697:0:0:perspective',
-  /* a screen on its end sees a third as much across, so it looks along the path and up the tower */
-  mjo: '/bluemap/index.html#world:-6800.87:64.22:-9033.63:6:-2.25:1.5357:0:0:perspective',
+  breid: '/bluemap/index.html#world:-7041.54:72.7:-8960.16:5:1.64:1.47:0:0:perspective',
+  mjo: '/bluemap/index.html#world:-7041.57:72.6:-8959.76:5:1.72:1.44:0:0:perspective',
 } as const;
 /** The map looking at one block from close by, at the start view's angle: where a
     Myndavél photo was taken. /heimskort keeps the part after # through its redirect. */

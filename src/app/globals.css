@@ -83,6 +83,8 @@ img, video { max-width: 100%; height: auto; }
 ::selection { background: var(--tc-red); color: var(--paper); }   /* 5.4:1; the orange was 4.1 */
 /* in the lantern's light, or the lantern's ink on paper and wood (--focus, tokens.css) */
 :focus-visible { outline: var(--px) solid var(--focus); outline-offset: 3px; }
+/* focus the page gave, not the keys: no ring until a key is pressed (useDialogFocus) */
+[data-hljott]:focus-visible { outline: none !important; }
 
 /* ─── the skip link ─────────────────────────────────────────────
    The first thing in the tab order on every page: a lit tag that drops in

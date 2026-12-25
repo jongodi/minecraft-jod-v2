@@ -22,7 +22,7 @@ export default function BoardPage({ initial, session, initialFilter, drawn, nigh
           <div>
             {/* named as the door that leads here */}
             <h1 className="b-title">Taflan</h1>
-            <p className="b-lede">Það sem gerist á JOÐ, nýjast efst: myndir og miðar hópsins, óskir og spurningar, bálin og kvöldin, afrekin og það sem bættist við kortið.</p>
+            <p className="b-lede">Það sem gerist á JOÐ, nýjast efst.</p>
           </div>
         </div>
         <Board initial={initial} initialFilter={initialFilter} session={session} drawn={drawn} nights={nights} />

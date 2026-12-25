@@ -284,12 +284,14 @@
      faces (BlueMap's rotation, 0 facing north), seven degrees over the
      horizon: in the strip of sky over the water as the map opens, where the
      town's towers stand to the right, and higher as the camera levels out.
-     One evening, one moon: it does not move. */
-  const moonBasis = (start) => {
+     To someone who comes out of the portal it stands ten degrees left of the
+     way he faces and eleven up, over the village at the mouth of the
+     harbour. One evening, one moon: it does not move. */
+  const moonBasis = (start, left = 16, high = 7) => {
     const rotation = Number(String(start ?? '').split(':')[5]) || 0;
     const h = [Math.sin(rotation), -Math.cos(rotation)];
     const right = [-h[1], h[0]];
-    const az = (-16 * Math.PI) / 180, el = (7 * Math.PI) / 180;
+    const az = (-left * Math.PI) / 180, el = (high * Math.PI) / 180;
     const xz = [Math.cos(az) * h[0] + Math.sin(az) * right[0], Math.cos(az) * h[1] + Math.sin(az) * right[1]];
     const dir = [xz[0] * Math.cos(el), Math.sin(el), xz[1] * Math.cos(el)];
     /* the camera's right as it looks at the moon (right of facing north is east), and its up */
@@ -435,7 +437,8 @@ void main() {
     try {
       const mesh = viewer.skyboxScene?.children?.find((c) => c.isMesh && c.material && typeof c.material.fragmentShader === 'string');
       if (!mesh || !mesh.material.uniforms) return false;
-      const basis = moonBasis(facts.start);
+      const way = opening.split(':');
+      const basis = way.length === 10 && Number(way[4]) < 20 ? moonBasis(opening, 10, 11) : moonBasis(facts.start);
       SKY.jodMoonDir.value = basis.dir;
       SKY.jodMoonRight.value = basis.right;
       SKY.jodMoonUp.value = basis.up;
@@ -484,15 +487,103 @@ void main() {
          further from nought than BlueMap draws at one go */
       if (viewer.map.raycaster) viewer.map.raycaster.intersectObjects = () => [];
       const at = opening.split(':');
-      let floor = at.length === 10 && at[9] === 'perspective' ? Number(at[2]) / (1 - Math.min(Number(at[4]) / 500, 0.9)) - 3 : NaN;
+      let ground = at.length === 10 && at[9] === 'perspective' ? Number(at[2]) / (1 - Math.min(Number(at[4]) / 500, 0.9)) - 3 : NaN;
+      /* where the address stands one: held there to begin with, for BlueMap takes the height off the ground
+         five blocks ahead (from the portal's top step, the dock below), and let go over the first steps */
+      const stood = Number.isFinite(ground) && Number(at[4]) < 40 && Number(at[6]) > 1.2 ? { x: Number(at[1]), z: Number(at[3]), h: ground } : null;
       const feet = cm.controls?.mapHeight;
-      if (feet && Number.isFinite(floor)) { feet.targetHeight = floor + 3; feet.cameraHeight = floor; }
+      if (feet && Number.isFinite(ground)) { feet.targetHeight = ground + 3; feet.cameraHeight = ground; }
+      /* The low-detail tiles know a place by its highest block. To someone
+         standing on the ground and looking along it, one far overhead is a
+         roof and not a floor: the big portal stands inside a hollow mountain,
+         whose top is eighty blocks up. From further off, or looking down, the
+         camera goes over things as BlueMap has it. */
+      const ROOF = 12, afoot = () => cm.distance < 40 && (cm.angle ?? 0) > 1.2;
       viewer.map.terrainHeightAt = (x, z) => {
         const h = read(x, z);
-        if (typeof h === 'number' && Number.isFinite(h)) floor = h;
-        return Number.isFinite(floor) ? floor : false;
+        /* nought is a tile that is not in yet */
+        if (typeof h === 'number' && h > 0 && !(afoot() && h > ground + ROOF)) ground = h;
+        if (stood && afoot()) return stood.h + (ground - stood.h) * Math.min(1, Math.max(0, Math.hypot(cm.position.x - stood.x, cm.position.z - stood.z) - 1) / 12);
+        return Number.isFinite(ground) ? ground : false;
       };
     }
+
+    /* The detailed tiles lie in a square round the point the camera holds, so
+       to someone looking along the ground half of them were behind his back
+       while what he looked at was drawn in low detail. The square is moved
+       ahead of him instead, by how level he looks, and what he sees is asked
+       for first, from the nearest out. As many tiles as before. */
+    const tiles = viewer.map?.hiresTileManager, grid = viewer.map?.data?.hires;
+    if (tiles && grid?.tileSize && typeof tiles.loadAroundTile === 'function' && typeof tiles.tryLoadTile === 'function') {
+      const around = tiles.loadAroundTile.bind(tiles);
+      const way = () => ({ x: Math.sin(cm.rotation), z: -Math.cos(cm.rotation) });
+      const lead = (n) => {
+        const level = cm.distance < 80 ? Math.min(1, Math.max(0, ((cm.angle ?? 0) - 1) / 0.35)) : 0, f = way();
+        return { x: Math.round(f.x * level * (n - 1)), z: Math.round(f.z * level * (n - 1)) };
+      };
+      let asked = null, led = null;
+      tiles.loadAroundTile = (x, z, dx, dz) => {
+        asked = [x, z, dx, dz];
+        led = lead(dx);
+        around(x + led.x, z + led.z, dx, dz);
+      };
+      tiles.loadNextTile = () => {
+        if (tiles.unloaded) return false;
+        const f = way(), eye = viewer.camera?.position ?? cm.position, level = (cm.angle ?? 0) > 1 ? 1 : 0;
+        const ex = (eye.x - (grid.translate?.x ?? 0)) / grid.tileSize.x - 0.5, ez = (eye.z - (grid.translate?.z ?? 0)) / grid.tileSize.z - 0.5;
+        const have = new Set();
+        tiles.tiles.forEach((t) => have.add(`${t.x},${t.z}`));
+        let best = null, least = Infinity;
+        for (let i = -tiles.viewDistanceX; i <= tiles.viewDistanceX; i++) for (let j = -tiles.viewDistanceZ; j <= tiles.viewDistanceZ; j++) {
+          const x = tiles.centerTile.x + i, z = tiles.centerTile.y + j, dx = x - ex, dz = z - ez, far = Math.hypot(dx, dz);
+          /* beside and behind him a tile counts as further off than it is */
+          const cost = far + (far > 1 && level ? Math.max(0, 0.5 - (dx * f.x + dz * f.z) / far) * 5 : 0);
+          if (cost < least && !have.has(`${x},${z}`)) { least = cost; best = [x, z]; }
+        }
+        return best ? tiles.tryLoadTile(best[0], best[1]) : false;
+      };
+      /* he turned: once he stops, the square follows */
+      let turned = 0;
+      (viewer.events ?? app.events)?.addEventListener('bluemapCameraMoved', () => {
+        clearTimeout(turned);
+        turned = setTimeout(() => {
+          if (!asked || !led || jod.paused) return;
+          const to = lead(asked[2]);
+          if (to.x !== led.x || to.z !== led.z) tiles.loadAroundTile(...asked);
+        }, 260);
+      });
+      viewer.updateLoadedMapArea?.();
+    }
+
+    /* From the ground a village across the water is all in one spot, and its
+       names lay on top of each other. The nearest is written, and one that
+       would cover it steps back until there is room or it is pointed at; its
+       lantern stands where it is. */
+    let names = 0;
+    /* by the place's number, in a rule: BlueMap makes the lanterns anew each time it reads the places, and a mark on one was gone in seconds */
+    const back = document.head.appendChild(document.createElement('style'));
+    let backs = '';
+    const spread = () => {
+      names = 0;
+      if (jod.paused) return;
+      const pins = [...document.querySelectorAll('.jod-pin')].map((pin) => {
+        const mark = pin.closest('.bm-marker-html') ?? pin, name = pin.querySelector('.jod-pin__label')?.getBoundingClientRect();
+        return { id: Number(pin.dataset.stadur), name, near: (pin.classList.contains('is-chosen') ? 1e9 : 0) + (Number(mark.parentElement?.style.zIndex || mark.style.zIndex) || 0) };
+      }).filter((p) => p.name?.width).sort((a, b) => b.near - a.near);
+      const written = [], covered = [];
+      for (const { id, name } of pins) {
+        const covers = written.some((w) => name.left < w.right + 4 && name.right > w.left - 4 && name.top < w.bottom && name.bottom > w.top);
+        if (covers) covered.push(id); else written.push(name);
+      }
+      const now = covered.sort((a, b) => a - b).map((id) => `.jod-pin[data-stadur="${id}"]:not(.is-chosen, :hover, :focus-visible) .jod-pin__label`).join(',');
+      if (now !== backs) { backs = now; back.textContent = now && `${now}{opacity:0}`; }
+    };
+    const respread = () => { if (!names) names = setTimeout(spread, 140); };
+    (viewer.events ?? app.events)?.addEventListener('bluemapCameraMoved', respread);
+    window.addEventListener('resize', respread);
+    /* the places come in a file of their own, after the map, and in the frame the map is first seen when it is taken up */
+    const spreadSoon = () => { for (const ms of [0, 400, 1500, 4000, 9000]) setTimeout(respread, ms); };
+    spreadSoon();
 
     /* A tile that arrives draws one frame. BlueMap draws at the screen's full
        rate for a whole second after every tile, which is over in a moment when
@@ -533,23 +624,26 @@ void main() {
       }
       if (!on) {
         viewer.redraw();
+        spreadSoon();
         if (starsWait) { starsWait = false; starsOut(); }
       }
     };
 
     /* The detailed tiles round where the camera stands and just ahead of it:
-       what is seen on coming out of the portal, within the walls of a
-       courtyard. The rest of the town comes after. */
-    const near = () => {
+       what one stands among on coming out of the portal. The rest of the
+       town comes after; with `sight`, all that is in view as far as houses
+       are told apart is counted, a village over the water as well. */
+    const near = (sight) => {
       const m = viewer.map, size = m?.data?.hires?.tileSize, shift = m?.data?.hires?.translate;
       if (!m?.hiresTileManager || !size) return { in: 0, of: 0 };
       const m4 = viewer.camera?.matrixWorld?.elements, eye = viewer.camera?.position ?? cm.position;
       const fx = m4 ? -m4[8] : 0, fz = m4 ? -m4[10] : 0, l = Math.hypot(fx, fz) || 1;
+      const lens = viewer.camera, wide = Math.cos(Math.atan(Math.tan(((lens?.fov ?? 75) * Math.PI) / 360) * (lens?.aspect ?? 1)));
       let got = 0, of = 0;
       m.hiresTileManager.tiles?.forEach((t) => {
         const dx = (t.x + 0.5) * size.x + (shift?.x ?? 0) - eye.x, dz = (t.z + 0.5) * size.z + (shift?.z ?? 0) - eye.z;
         const far = Math.hypot(dx, dz), ahead = (dx * fx + dz * fz) / l;
-        if (far > 24 && (far > 62 || ahead < far * 0.35)) return;
+        if (far > 24 && (far > (sight ? 170 : 62) || ahead < far * (sight ? wide : 0.35))) return;
         of++;
         /* one that could not be had is not waited for */
         if (t.model || (t.unloaded && !t.loading)) got++;
@@ -559,7 +653,8 @@ void main() {
     jod.near = near;
     /* Behind the portal's swirl the map draws until it does so without a
        hitch: what is near is in and on the GPU, and frames come at an even
-       pace. Three seconds of that at the most, then it is shown as it is. */
+       pace. Three seconds of that at the most, then it is shown as it is; and
+       for what is in view further off, half of that. */
     jod.settled = () => new Promise((done) => {
       const from = performance.now();
       let last = from;
@@ -567,7 +662,7 @@ void main() {
       const step = (now) => {
         even = now - last < 40 ? even + 1 : 0;
         last = now;
-        const n = near();
+        const n = near(now - from < 1600);
         if ((even >= 8 && n.of > 0 && n.in >= n.of) || now - from > 3000) { done(); return; }
         viewer.redraw();
         requestAnimationFrame(step);

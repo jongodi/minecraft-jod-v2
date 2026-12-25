@@ -154,14 +154,16 @@ export function boardItems({ walls, map, gallery, nights, past, advancements, ne
 
   /* The server's own news. The shelf of one day is one slip: a pack changed
      twice that day is told once, from where it stood that morning to where it
-     ended, and one put up and updated the same day is simply new. */
+     ended, and one put up and updated the same day is simply new. So is the
+     version: one tried and taken back the same day is no news. */
+  const versions = new Map<string, { at: string; from: string; to: string }>();
   const shelves = new Map<string, { at: string; packs: Map<number, ShelfPack> }>();
   for (const n of [...server].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))) {
     if (!recent(n.at)) continue;
     if (n.kind === 'version') {
       /* told before builds were set aside, a new build of the same version is no news */
       const from = gameVersion(n.from), to = gameVersion(n.to);
-      if (from !== to) items.push({ kind: 'version', id: `v-${n.at}`, at: n.at, who: null, from, to });
+      if (from !== to) versions.set(n.at.slice(0, 10), { at: n.at, from: versions.get(n.at.slice(0, 10))?.from ?? from, to });
       continue;
     }
     const day = n.at.slice(0, 10);
@@ -176,6 +178,7 @@ export function boardItems({ walls, map, gallery, nights, past, advancements, ne
     if (n.at > d.at) d.at = n.at;
     shelves.set(day, d);
   }
+  for (const v of versions.values()) if (v.from !== v.to) items.push({ kind: 'version', id: `v-${v.at}`, who: null, ...v });
   for (const [day, d] of shelves) {
     /* the new ones first, then the updated, each in the order the shelf would name them */
     const packs = [...d.packs.values()].filter(p => p.added || p.was !== p.version).sort((a, b) => Number(b.added) - Number(a.added) || a.name.localeCompare(b.name, 'is'));

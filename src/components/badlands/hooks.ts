@@ -367,6 +367,13 @@ export function landFocus(to: HTMLElement | null): void {
   heading.focus({ preventScroll: true });
 }
 
+/* whether the visitor goes about by the keys: the last thing touched was one */
+let onKeys = false;
+if (typeof window !== 'undefined') {
+  window.addEventListener('keydown', () => { onKeys = true; }, true);
+  window.addEventListener('pointerdown', () => { onKeys = false; }, true);
+}
+
 /** A dialog takes the keyboard with it: focus moves to `ref` when it opens
     (unless a field inside already took it with autoFocus), Tab goes round
     inside it, and focus goes back to whatever opened it when it closes, so a
@@ -379,7 +386,18 @@ export function useDialogFocus<T extends HTMLElement>(ref: React.RefObject<T | n
     const el = ref.current;
     const box = el?.closest<HTMLElement>('[role="dialog"]') ?? el;
     if (!box) return;
-    if (!box.contains(document.activeElement)) el?.focus({ preventScroll: true });
+    if (el && !box.contains(document.activeElement)) {
+      /* A room opened from a link takes focus before the visitor has touched
+         anything, and the browser rings the button as if the keys had gone to
+         it. The ring waits for a key (globals.css). */
+      if (!onKeys) {
+        el.setAttribute('data-hljott', '');
+        const show = () => { el.removeAttribute('data-hljott'); window.removeEventListener('keydown', show, true); };
+        window.addEventListener('keydown', show, true);
+        el.addEventListener('blur', show, { once: true });
+      }
+      el.focus({ preventScroll: true });
+    }
     traps.push(box);
     if (traps.length === 1) document.addEventListener('keydown', keepTab);
     return () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { himinnAf, hold, milli, synAf } from '../svif';
+import { aftur, himinnAf, hold, milli, synAf } from '../svif';
 
 const r = { x: 100, y: 50, w: 1000, h: 800, sw: 1200, sh: 900 };
 /** where a point of the picture is on the screen */
@@ -55,5 +55,16 @@ describe('the sky behind it', () => {
     const s = himinnAf(synAf({ u: 0.9, v: 0.5, k: 4 }, { x: 600, y: 450 }, r), r, h);
     /* what stood in the middle of the screen at home is now to the left */
     expect(r.x + s.x + (600 - r.x) * s.k).toBeLessThan(600);
+  });
+
+  it('finds the same spot on another size of screen, as large and in the same part of it', () => {
+    const phone = { x: -4, y: 90, w: 397, h: 500, sw: 390, sh: 760 }, to = { u: 0.74, v: 0.31, k: 4.4 }, at = { x: 195, y: 228 };
+    const m = { u: to.u, v: to.v, wide: to.k * phone.w, ax: at.x / phone.sw, ay: at.y / phone.sh };
+    expect(aftur(m, phone, 20)).toEqual(synAf(to, at, phone));
+    /* the address bar folded away, and the picture grew with the screen */
+    const taller = { ...phone, x: -14, y: 100, w: 417, h: 525, sh: 844 }, s = aftur(m, taller, 20);
+    expect(s.k * taller.w).toBeCloseTo(m.wide, 6);
+    expect(taller.x + s.x + to.u * taller.w * s.k).toBeCloseTo(195, 6);
+    expect(taller.y + s.y + to.v * taller.h * s.k).toBeCloseTo(0.3 * 844, 6);
   });
 });

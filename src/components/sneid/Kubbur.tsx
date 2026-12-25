@@ -6,6 +6,7 @@ import PlayerHead from '@/components/badlands/PlayerHead';
 import { CREW } from '@/components/badlands/data';
 import { lostEffect } from '@/components/badlands/lost';
 import { useLivePlayers } from '@/components/badlands/livePlayers';
+import { dypt } from '@/effects/dypt';
 import { svif, type Syn, type Svif } from '@/effects/svif';
 import Himinn from './Himinn';
 import { LJOS, RUM, TEIKNING, TILE, gattin, hittir, innan, kassi, mal, nofn, op, varpa, type Flotur, type Ljos, type RumId, type Snid, type Stadur } from './rum';
@@ -146,6 +147,8 @@ function Kubbur({ places, chosen, lights, weight, onLight, online, onPlace, onRo
     onReady(s);
     return () => { q.removeEventListener('change', read); s.stop(); onReady(null); };
   }, [onReady]);
+
+  useEffect(() => dypt(stage.current!), []);
 
   /* a light has come when both its pictures have, the sky's and the block's */
   const come = useRef(new Set<string>());

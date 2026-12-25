@@ -111,10 +111,10 @@ export function NightBoard({ server }: { server: ServerState }) {
     if (lighting && me) return lightFire;
     return (
       <section className="b-night b-night--none" data-blad aria-label="Næsta spilakvöld">
-        <div className="b-night__camp"><Fire count={0} embers /></div>
         <div className="b-night__body">
-          <h3 className="b-night__title">Næsta spilakvöld</h3>
-          {!lost && <p className="b-note">{me ? 'Ekkert bál logar. Kveiktu eitt og sjáðu hver kemur.' : 'Ekkert kvöld á dagskrá.'}</p>}
+          <h3 className="b-night__title">{lost ? 'Næsta spilakvöld' : 'Ekkert bál logar'}</h3>
+          {!lost && <p className="b-note">{me ? 'Kveiktu eitt, veldu kvöld og sjáðu hver kemur.' : 'Þegar einhver í hópnum kveikir í því stendur hér hvenær á að spila og hver kemur.'}</p>}
+          {!lost && state.habit && <p className="b-note">{usualLine(state.habit)}</p>}
           <Unanswered lost={lost} onRetry={refresh} />
           {me && !lost && <Subscribe />}
         </div>
@@ -156,6 +156,9 @@ export function NightBoard({ server }: { server: ServerState }) {
     </div>
   );
 }
+
+/** When the crew is used to playing, read off the nights that were held. */
+const usualLine = (h: NightHabit) => `Oftast er spilað á ${DAYS_PLURAL[h.weekday]} kl. ${h.hour} (${h.of} af ${h.total} kvöldum).`;
 
 /** Every night in the phone's own calendar: one calendar it subscribes to
     (/kvold/dagatal.ics, src/lib/night-ics.ts), which then carries each new
@@ -447,7 +450,7 @@ function LightFire({ busy, err, habit, onLight, onCancel }: { busy: boolean; err
       <header className="b-night__top">
         <h3 className="b-night__title">Kveikja bál</h3>
         <p className="b-note">Stingdu upp á einum til þremur tímum. Hópurinn merkir við þá sem henta og tíminn er valinn sjálfkrafa þremur klukkustundum fyrir þann fyrsta, nema þú veljir hann fyrr.</p>
-        {habit && usual && <p className="b-note">Oftast er spilað á {DAYS_PLURAL[habit.weekday]} kl. {habit.hour} ({habit.of} af {habit.total} kvöldum).</p>}
+        {habit && usual && <p className="b-note">{usualLine(habit)}</p>}
       </header>
       {rows.map((r, i) => (
         <div key={r.key} className="b-inline b-night__row">

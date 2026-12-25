@@ -21,6 +21,7 @@ import ToastHost, { toast } from '@/components/badlands/Toast';
 import { useBoardNews } from '@/components/board/news';
 import Jardlag from './Jardlag';
 import Kubbur, { NARROW } from './Kubbur';
+import Mynd from './Mynd';
 import Stada, { useNightLine } from './Stada';
 import Timi from './Timi';
 import type { Heim, Hvar } from './Gatt';
@@ -43,9 +44,11 @@ const Meira = dynamic(() => load.meira().catch(lostLayer), { ssr: false });
 const Stadarspjald = dynamic(() => load.stadur().catch(lostLayer), { ssr: false });
 const Chat = dynamic(() => import('@/components/badlands/Chat').catch(lostEffect), { ssr: false });
 const Vedur = dynamic(() => import('@/effects/Vedur').catch(lostEffect), { ssr: false });
+/* whether the fire in the cave is out (Kvold.tsx), for its picture to be the right one when it is asked for ahead */
+let slokkt = false;
 const warm = (id: string) => {
   if (id in load) load[id as keyof typeof load]().catch(() => { /* asked again when it is gone into */ });
-  if (isRumId(id)) new Image().src = rumMynd(id);
+  if (isRumId(id)) new Image().src = rumMynd(id === 'kvold' && slokkt ? 'slokkt' : id);
 };
 
 /* The 3D map is a few megabytes, so it is not asked for by a pointer that only
@@ -82,6 +85,7 @@ export default function Sneid({ bases, initial, place }: SneidProps) {
   useTabLantern(server);
   const { nights, plates, places, lines, facts } = initial;
   const night = useNightLine(nights, server);
+  useEffect(() => { slokkt = !night && !(server.online && server.list.length > 0); });
   const says = useMemo(() => (night ? { ...lines, kvold: `${night.when}, ${night.who}` } : lines), [lines, night?.when, night?.who]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [open, setOpen] = useState<OpnId | null>(null);
@@ -171,6 +175,12 @@ export default function Sneid({ bases, initial, place }: SneidProps) {
     window.addEventListener('popstate', moved);
     return () => { clearTimeout(entering.current); window.removeEventListener('popstate', moved); };
   }, [read]);
+  /* A phone turned on its side is shown the other cut of the block, in which nothing is where it was: the place one is at is found on it, and anything else is the whole again. */
+  useEffect(() => {
+    const q = window.matchMedia(NARROW), turned = () => { if (openNow.current === null) lita(chosen === null ? undefined : places[chosen], 0); };
+    q.addEventListener('change', turned);
+    return () => q.removeEventListener('change', turned);
+  }, [chosen, places, lita]);
   /** To a place, or up from it to the whole world. */
   const velja = useCallback((i: number | null) => {
     if (i === null) { setChosen(null); lita(undefined); stiga(null); return; }
@@ -311,7 +321,7 @@ export default function Sneid({ bases, initial, place }: SneidProps) {
         <div className="sn-hud sn-fotur">
           <p className="sn-vistfang"><button type="button" onClick={afrita} aria-label={`Afrita ${SERVER_IP}`}>{SERVER_IP}</button><button type="button" className="sn-hnappur" onClick={afrita} aria-hidden="true" tabIndex={-1}>Afrita</button></p>
           <nav className="sn-dyr" aria-label="Herbergin">
-            {RUM.map(r => <a key={r.id} href={`#${r.id}`} onPointerEnter={() => warm(r.id)} onFocus={() => warm(r.id)}>{r.name}{r.id === 'taflan' && !!count && <em aria-label={`${count} ólesið`}>{count}</em>}</a>)}
+            {RUM.map(r => <a key={r.id} href={`#${r.id}`} onPointerEnter={() => warm(r.id)} onFocus={() => warm(r.id)}><Mynd n={r.icon} />{r.name}{r.id === 'taflan' && !!count && <em aria-label={`${count} ólesið`}>{count}</em>}</a>)}
           </nav>
           <div className="sn-fotur__timi">
             <Timi hour={hour} own={set !== null} night={dark} onHour={moveHour} onNear={askAll} onNow={() => setSet(null)} />

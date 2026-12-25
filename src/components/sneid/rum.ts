@@ -89,8 +89,10 @@ export type Snid = 'breid' | 'mjo';
 export const TILE = geo.tile;
 /** Which drawing of the block this is, in the address of every picture of it, so a browser may keep them for good. */
 export const TEIKNING = `?v=${geo.v}`;
+/** What a room's picture is of: the room, or the cave with its fire out, which is what it is when no play night is ahead. */
+export type Utlit = RumId | 'slokkt';
 /** The picture of a room this screen will stand in, the one herbergi.css picks, so it can be fetched on the way there. */
-export function rumMynd(id: RumId): string {
+export function rumMynd(id: Utlit): string {
   const dense = window.devicePixelRatio > 1, tall = window.matchMedia('(max-aspect-ratio: 13 / 20)').matches;
   return `/sneid/rum/${id}-${tall ? (dense ? 'h2' : 'h1') : dense || window.innerHeight >= 1100 ? 'b2' : 'b1'}.avif${TEIKNING}`;
 }

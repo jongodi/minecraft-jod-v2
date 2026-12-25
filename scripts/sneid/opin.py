@@ -124,7 +124,7 @@ def kvold(b,c,wide,logar=True):
     for i,k,l in L: b.beam((i,0,k-l),(i+.85,.75,k+l),'spruce_log','spruce_log_top')
     if wide: b.stand(fx-6.2,0,D-2.2,6); b.model('bench',fx+3.6,0,D-2.4,1); b.model('candle',fx+3.6,1,D-2.4)
 RM=dict(taflan=taflan,eftirlyst=eftirlyst,hillan=hillan,myndir=myndir,einvigi=einvigi,kvold=kvold)
-RM_BREF=dict(slokkt=lambda b,c,wide: kvold(b,c,wide,False))   # rooms only the letters show (src/lib/mail-scene.ts)
+RM_BREF=dict(slokkt=lambda b,c,wide: kvold(b,c,wide,False))   # the cave when no night is planned, on the page and in the letters (src/lib/mail-scene.ts)
 def bal(n):
     """one of the fire's eight frames"""
     import json,base64,io

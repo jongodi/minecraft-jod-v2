@@ -73,6 +73,10 @@ export function himinnAf(s: Syn, r: Rammi, h: Himinn): Syn {
   };
   return { k, x: part(r.x, s.x, r.sw, h.l, h.r), y: part(r.y, s.y, r.sh, h.t, h.b) };
 }
+/** A spot of the picture and where on the screen it was put, in parts of the screen, with how many pixels wide the picture is there. */
+export interface Mid { u: number; v: number; wide: number; ax: number; ay: number }
+/** The view of a spot on another size of screen: put in the same part of it, and drawn as large. */
+export const aftur = (m: Mid, r: Rammi, most: number): Syn => synAf({ u: m.u, v: m.v, k: clamp(m.wide / r.w, 1, most) }, { x: m.ax * r.sw, y: m.ay * r.sh }, r);
 const ease = (p: number) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
 
 export function svif(stage: HTMLElement, { onView, blocks }: { onView: (s: Syn, r: Rammi) => void; /** how many blocks wide the picture is */ blocks: () => number }): Svif {
@@ -82,6 +86,8 @@ export function svif(stage: HTMLElement, { onView, blocks }: { onView: (s: Syn, 
   let h: Himinn = { l: 0, t: 0, r: 1, b: 1 };
   let now: Syn = { x: 0, y: 0, k: 1 }, goal = now;
   let journey: { from: Syn; to: Syn; t0: number; ms: number } | null = null;
+  /* the spot the page sent the view to, until a hand takes it: in parts of the screen, so it is found again on another size of it */
+  let aim: Mid | null = null;
   let raf = 0, last = 0, told = 0;
 
   const measure = () => {
@@ -140,7 +146,7 @@ export function svif(stage: HTMLElement, { onView, blocks }: { onView: (s: Syn, 
     const is = spot(e);
     if (!dragged) {
       if (hands.size < 2 && Math.hypot(is.x - began.x, is.y - began.y) < SLOP) return;
-      dragged = true; journey = null; goal = now;
+      dragged = true; journey = null; aim = null; goal = now;
       stage.classList.add('er-dregid');
       for (const id of hands.keys()) try { stage.setPointerCapture(id); } catch { /* let go already */ }
     }
@@ -174,12 +180,12 @@ export function svif(stage: HTMLElement, { onView, blocks }: { onView: (s: Syn, 
   const wheel = (e: WheelEvent) => {
     e.preventDefault();
     if (!raf) measure();
-    journey = null;
+    journey = null; aim = null;
     const by = Math.exp(-(e.deltaMode === 0 ? e.deltaY : e.deltaY * 30) * (e.ctrlKey ? 0.012 : 0.0018));
     goal = hold(about(goal, by, spot(e)), r);
     go();
   };
-  const twice = (e: MouseEvent) => { if (!(e.target as Element).closest('button, a')) { measure(); travel(hold(about(now, 2, spot(e)), r), 320); } };
+  const twice = (e: MouseEvent) => { if (!(e.target as Element).closest('button, a')) { measure(); aim = null; travel(hold(about(now, 2, spot(e)), r), 320); } };
 
   stage.addEventListener('pointerdown', down);
   stage.addEventListener('pointermove', move);
@@ -188,11 +194,17 @@ export function svif(stage: HTMLElement, { onView, blocks }: { onView: (s: Syn, 
   stage.addEventListener('click', click, true);
   stage.addEventListener('wheel', wheel, { passive: false });
   stage.addEventListener('dblclick', twice);
-  /* another size of screen: at home the page lays the picture out by itself; elsewhere the same spot stays in the middle */
+  /* Another size of screen: a phone turned, or its address bar folding away
+     while the view is on its way somewhere. At home the page lays the picture
+     out by itself; a place the page went to is gone to again, on the way as
+     well as there; elsewhere the same spot stays in the middle. */
   const ro = new ResizeObserver(() => {
     const was = r;
     measure();
-    if (was.w > 1 && !(now.k === 1 && now.x === 0 && now.y === 0)) {
+    if (aim) {
+      const to = aftur(aim, r, most() * 1.4);
+      if (journey) { journey.to = goal = to; go(); } else { now = goal = to; draw(); }
+    } else if (was.w > 1 && !(now.k === 1 && now.x === 0 && now.y === 0) && !(journey && journey.to.k === 1)) {
       const mid = { u: (was.sw / 2 - was.x - now.x) / (was.w * now.k), v: (was.sh / 2 - was.y - now.y) / (was.h * now.k), k: clamp(now.k, 1, most()) };
       journey = null; now = goal = hold(synAf(mid, { x: r.sw / 2, y: r.sh / 2 }, r), r); draw();
     }
@@ -201,15 +213,20 @@ export function svif(stage: HTMLElement, { onView, blocks }: { onView: (s: Syn, 
   ro.observe(stage);
 
   return {
-    fara: (to, at, ms = 900) => { measure(); travel(synAf({ ...to, k: clamp(to.k, 1, most() * 1.4) }, at ?? { x: r.sw / 2, y: r.sh / 2 }, r), ms); },
-    heim: (ms = 700) => travel({ x: 0, y: 0, k: 1 }, ms),
-    nalgast: by => { measure(); travel(hold(about(goal, by, { x: r.sw / 2, y: r.sh / 2 }), r), 260); },
+    fara: (to, at, ms = 900) => {
+      measure();
+      const k = clamp(to.k, 1, most() * 1.4), on = at ?? { x: r.sw / 2, y: r.sh / 2 };
+      aim = { u: to.u, v: to.v, wide: k * r.w, ax: on.x / r.sw, ay: on.y / r.sh };
+      travel(synAf({ ...to, k }, on, r), ms);
+    },
+    heim: (ms = 700) => { aim = null; travel({ x: 0, y: 0, k: 1 }, ms); },
+    nalgast: by => { measure(); aim = null; travel(hold(about(goal, by, { x: r.sw / 2, y: r.sh / 2 }), r), 260); },
     hvar: (to, at) => {
       measure();
       return { syn: to === undefined ? now : to === 'heim' ? { x: 0, y: 0, k: 1 } : synAf({ ...to, k: clamp(to.k, 1, most() * 1.4) }, at ?? { x: r.sw / 2, y: r.sh / 2 }, r), r, himinn: h };
     },
     leika: (block, skies, ms, end) => {
-      cancelAnimationFrame(raf); raf = 0; journey = null;
+      cancelAnimationFrame(raf); raf = 0; journey = null; aim = null;
       const was = now, how: KeyframeAnimationOptions = { duration: ms, easing: 'linear', fill: 'both' }, both = [plane.animate(block, how), sky.animate(skies, how)];
       stage.classList.add('er-a-ferd');
       let back = false;
@@ -225,7 +242,7 @@ export function svif(stage: HTMLElement, { onView, blocks }: { onView: (s: Syn, 
         snua: () => { back = !back; for (const a of both) a.reverse(); },
       };
     },
-    stiga: (dx, dy) => { measure(); journey = null; goal = hold({ k: goal.k, x: goal.x - dx * r.sw, y: goal.y - dy * r.sh }, r); go(); },
+    stiga: (dx, dy) => { measure(); journey = null; aim = null; goal = hold({ k: goal.k, x: goal.x - dx * r.sw, y: goal.y - dy * r.sh }, r); go(); },
     stop: () => {
       cancelAnimationFrame(raf); ro.disconnect();
       stage.removeEventListener('pointerdown', down); stage.removeEventListener('pointermove', move); stage.removeEventListener('pointerup', up); stage.removeEventListener('pointercancel', up);

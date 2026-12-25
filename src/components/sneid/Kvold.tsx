@@ -28,14 +28,18 @@ export function vidEldinn(nights: readonly PublicNight[], online: readonly strin
     them as in the game. */
 export default function Kvold({ server, onClose }: { server: ServerState; onClose: () => void }) {
   const { state } = usePlayNight();
+  /* The fire is the evening: lit when one is ahead or the crew is in the game
+     now, and otherwise burnt out, with its coals glowing. Whoever lights one
+     here sees the cave light up. */
+  const slokkt = !!state && !state.nights.some(n => n.phase !== 'over') && !(server.online && server.list.length > 0);
   /* the cave first: figures not drawn before are slow to come, and four of them could hold the room itself back */
   const [hellir, setHellir] = useState(false);
   useEffect(() => {
     const img = new Image();
     img.onload = img.onerror = () => setHellir(true);
-    img.src = rumMynd('kvold');
+    img.src = rumMynd(slokkt ? 'slokkt' : 'kvold');
     return () => { img.onload = img.onerror = null; };
-  }, []);
+  }, [slokkt]);
   const folk = hellir && state ? vidEldinn(state.nights, server.online ? server.list : []) : [];
   const hopur = (
     <div className="sn-folk">
@@ -50,7 +54,8 @@ export default function Kvold({ server, onClose }: { server: ServerState; onClos
   );
   /* there is no wall beside them on a phone: there they stand behind the paper, with only their feet drawn before it (herbergi.css) */
   return (
-    <Herbergi id="kvold" onClose={onClose} back={hopur} front={<><b className="sn-bjarmi" />{hopur}<b className="sn-bal" /></>}>
+    <Herbergi id="kvold" utlit={slokkt ? 'slokkt' : undefined} onClose={onClose} back={hopur}
+      front={slokkt ? <><b className="sn-bjarmi sn-bjarmi--glod" /><b className="sn-reykur"><i /><i /><i /><i /></b></> : <><b className="sn-bjarmi" />{hopur}<b className="sn-bal" /></>}>
       <div className="sn-kvold">
         <NightBoard server={server} />
         <Annall />

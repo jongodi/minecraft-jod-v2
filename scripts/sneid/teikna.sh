@@ -38,6 +38,6 @@ done
 [ "$P" = 16 ] || { python3 "$H/ut.py"; exit 0; }
 python3 "$H/himinn.py"
 python3 "$H/opin.py" allt 1 4
-python3 "$H/opin.py" slokkt 1 4 breitt
+python3 "$H/opin.py" slokkt 1 4
 for s in munir utrum jolasveinn ut gatt flisar taekn efnid bref; do python3 "$H/$s.py"; done
 rm -f sn/*.raw opin/*.raw breid.bin mjo.bin
