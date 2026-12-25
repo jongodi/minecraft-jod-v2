@@ -79,8 +79,8 @@ function Fokus({ on }: { on: React.RefObject<HTMLButtonElement | null> }) { useD
 /** The way through the portal and the 3D world on the other side of it. The
     page closes in on the portal until its swirl is all there is; the map has
     been loading behind it since the pointer came near, and when what is
-    nearest is in and draws evenly the swirl opens onto a courtyard in the
-    town, in the page's own hour. The way out is the same way back. */
+    nearest is in and draws evenly the swirl opens onto the harbour by the
+    village, in the page's own hour. The way out is the same way back. */
 export default function Gatt({ server, bases, inside, view, cut, straight, hour, calm, to, follow, home, onHvar, onPlace, onClose }: Props) {
   const root = useRef<HTMLElement>(null), frame = useRef<HTMLIFrameElement>(null), close = useRef<HTMLButtonElement>(null);
   const place = useRef<HTMLDivElement>(null), near = useRef<HTMLDivElement>(null), ida = useRef<Gluggi>(undefined);

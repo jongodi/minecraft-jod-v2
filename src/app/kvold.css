@@ -11,6 +11,8 @@
 .sn-kvold .b-night--none { grid-template-columns: minmax(0, 1fr); max-width: 27rem; }
 .sn-kvold .b-night--none > .b-btn { justify-self: start; }
 .sn-kvold .b-night--none .b-note + .b-note { margin-top: 0.5rem; }
+/* on a phone lying down the button is beside the words, so the paper is no taller than the wall */
+@media (max-height: 540px) { .sn-kvold .b-night--none { max-width: none; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 1rem; padding: 0.75rem 1rem; } }
 .sn-kvold .b-night__kicker { color: #7a2413; }
 .sn-kvold .b-night__title { font-size: 1.5rem; line-height: 1.25; color: #000; }
 .sn-kvold .b-note { color: #5a4022; }

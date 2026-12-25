@@ -93,7 +93,7 @@ export const TEIKNING = `?v=${geo.v}`;
 export type Utlit = RumId | 'slokkt';
 /** The picture of a room this screen will stand in, the one herbergi.css picks, so it can be fetched on the way there. */
 export function rumMynd(id: Utlit): string {
-  const dense = window.devicePixelRatio > 1, tall = window.matchMedia('(max-aspect-ratio: 13 / 20)').matches;
+  const dense = window.devicePixelRatio > 1, tall = window.matchMedia('(max-aspect-ratio: 7 / 10)').matches;
   return `/sneid/rum/${id}-${tall ? (dense ? 'h2' : 'h1') : dense || window.innerHeight >= 1100 ? 'b2' : 'b1'}.avif${TEIKNING}`;
 }
 type Thrir = readonly number[];

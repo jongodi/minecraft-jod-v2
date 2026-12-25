@@ -31,15 +31,17 @@ export default function Kvold({ server, onClose }: { server: ServerState; onClos
   /* The fire is the evening: lit when one is ahead or the crew is in the game
      now, and otherwise burnt out, with its coals glowing. Whoever lights one
      here sees the cave light up. */
-  const slokkt = !!state && !state.nights.some(n => n.phase !== 'over') && !(server.online && server.list.length > 0);
+  const kulnad = !!state && !state.nights.some(n => n.phase !== 'over') && !(server.online && server.list.length > 0);
+  /* it is seen to be lit, or to have gone out, when the picture of it has come: until then the cave stays as it was */
+  const [slokkt, setSlokkt] = useState(kulnad);
   /* the cave first: figures not drawn before are slow to come, and four of them could hold the room itself back */
   const [hellir, setHellir] = useState(false);
   useEffect(() => {
     const img = new Image();
-    img.onload = img.onerror = () => setHellir(true);
-    img.src = rumMynd(slokkt ? 'slokkt' : 'kvold');
+    img.onload = img.onerror = () => { setSlokkt(kulnad); setHellir(true); };
+    img.src = rumMynd(kulnad ? 'slokkt' : 'kvold');
     return () => { img.onload = img.onerror = null; };
-  }, [slokkt]);
+  }, [kulnad]);
   const folk = hellir && state ? vidEldinn(state.nights, server.online ? server.list : []) : [];
   const hopur = (
     <div className="sn-folk">

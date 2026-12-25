@@ -287,7 +287,7 @@
   .sn-vistfang { flex-direction: row; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 3.5rem; } .sn .sn-vistfang > button:first-child { background: none; text-shadow: var(--brun); padding: 0.25rem 0 0; min-height: 3rem; font-size: 1.5rem; line-height: 2rem; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; } .sn-vistfang > .sn-hnappur { display: none; }
   /* the rooms' signs are too small to read on the block here, so the same boards hang under it */
   .sn-dyr { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-block: 0.25rem 0.75rem; }
-  .sn .sn-dyr a { display: flex; align-items: center; gap: 0.5rem; box-sizing: border-box; min-height: 2.75rem; padding: 0 0.625rem 0 0.5rem; line-height: 1; } .sn-dyr em { margin-left: auto; }
+  .sn .sn-dyr a { display: flex; align-items: center; gap: 0.5rem; box-sizing: border-box; min-height: 2.75rem; padding: 0 0.625rem 0 0.5rem; line-height: 1; } .sn-dyr em { margin-left: auto; font-size: 1rem; }
   @media (max-width: 379px) { .sn .sn-dyr a { gap: 0.25rem; padding-inline: 0.25rem; } }
   @media (min-width: 740px) { .sn-dyr { grid-template-columns: repeat(3, 1fr); } .sn .sn-dyr a { min-height: 3.5rem; font-size: 1.5rem; } }
   .sn-fotur__timi { width: auto; }

@@ -11,9 +11,9 @@ import { isChanging } from '@/lib/server-state';
 import { DAYS_PLURAL, DECIDE_MS, LAST_DAY_AHEAD, SOON_MS, TIME_CHOICES, WhenAt, dayLabel, dayLong, dayNum, dayOf, dayValue, isLate, letterAnswer, usePlayNight, whenAt, type LetterAnswer } from './night';
 import type { NightHabit } from '@/lib/play-night-view';
 import { Fire, Heads, chosenOf, lower } from './NightLine';
-import { NB, plural } from '@/lib/format';
+import { NB, andList, plural } from '@/lib/format';
 import { toast } from './Toast';
-import { SITE_NAME } from './data';
+import { CREW, SITE_NAME } from './data';
 import NightNumbers from './NightNumbers';
 
 /* Spilakvöld (src/lib/play-night.ts). The crew's room holds the fires
@@ -109,11 +109,14 @@ export function NightBoard({ server }: { server: ServerState }) {
 
   if (nights.length === 0) {
     if (lighting && me) return lightFire;
+    /* the crew in the game now: they sit round the fire (Kvold.tsx), so it is not said to be out */
+    const inni = server.online ? CREW.filter(n => server.list.some(l => l.toLowerCase() === n.toLowerCase())) : [];
     return (
       <section className="b-night b-night--none" data-blad aria-label="Næsta spilakvöld">
         <div className="b-night__body">
-          <h3 className="b-night__title">{lost ? 'Næsta spilakvöld' : 'Ekkert bál logar'}</h3>
-          {!lost && <p className="b-note">{me ? 'Kveiktu eitt, veldu kvöld og sjáðu hver kemur.' : 'Þegar einhver í hópnum kveikir í því stendur hér hvenær á að spila og hver kemur.'}</p>}
+          <h3 className="b-night__title">{lost ? 'Næsta spilakvöld' : inni.length ? 'Ekkert kvöld á dagskrá' : 'Ekkert bál logar'}</h3>
+          {!lost && inni.length > 0 && <p className="b-note">{inni.length > 3 ? `${inni.length} eru í leiknum núna.` : `${andList(inni)} ${plural(inni.length, 'er', 'eru')} í leiknum núna.`}</p>}
+          {!lost && <p className="b-note">{me ? 'Kveiktu bál, veldu kvöld og sjáðu hver kemur.' : inni.length ? 'Þegar kvöld er ákveðið stendur hér hvenær það er og hver kemur.' : 'Þegar einhver í hópnum kveikir í því stendur hér hvenær á að spila og hver kemur.'}</p>}
           {!lost && state.habit && <p className="b-note">{usualLine(state.habit)}</p>}
           <Unanswered lost={lost} onRetry={refresh} />
           {me && !lost && <Subscribe />}
