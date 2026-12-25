@@ -103,7 +103,7 @@ export function boardItems({ walls, map, gallery, nights, past, advancements, ne
       /* the challenges first, then the goals, then in the order they were done */
       const rank = { challenge: 0, goal: 1, task: 2 } as const;
       const list = d.list.sort((a, b) => rank[a.frame] - rank[b.frame] || a.at.localeCompare(b.at)).map(({ title, frame }) => ({ title, frame }));
-      items.push({ kind: 'advancement', id: `a-${who}-${day}`, at: d.at, who, list, ...(d.arrived > d.at ? { arrived: d.arrived } : {}) });
+      items.push({ kind: 'advancement', id: `a-${who}-${day}`, at: d.at, who: canonicalUsername(who), list, ...(d.arrived > d.at ? { arrived: d.arrived } : {}) });
     }
   }
 

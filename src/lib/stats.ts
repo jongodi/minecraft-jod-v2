@@ -2,6 +2,7 @@
    (world/players/stats/<uuid>.json). Shared by /api/stats, which the wanted
    board reads, and /api/cron/daily, which keeps a copy of each day's counters. */
 import { CREW_USERNAMES, bountyCounts, readAllProfiles } from '@/lib/crew';
+import { canonicalUsername } from '@/lib/crew-types';
 import { getExarotonServerId } from '@/lib/exaroton';
 
 export interface PlayerStat {
@@ -76,7 +77,8 @@ export async function readWeek(now = new Date()): Promise<WeekStats | null> {
   if (!hasKV()) return null;
   try {
     const { readRecentDays, weekOf } = await import('@/lib/daily-stats');
-    return weekOf(await readRecentDays(now));
+    const week = weekOf(await readRecentDays(now));
+    return week && { ...week, players: week.players.map(asInTheCrew) };
   } catch {
     return null;
   }
@@ -207,12 +209,17 @@ export async function crewUuids(): Promise<Record<string, string>> {
   return map;
 }
 
+/** The game may spell a name otherwise than the crew list does, and then the
+    same friend stood under two names on one wall. What is stored keeps the
+    game's spelling; what is shown has the crew's. */
+const asInTheCrew = <P extends { username: string }>(p: P): P => ({ ...p, username: canonicalUsername(p.username) });
+
 /** The charges not in the stats files: the quickest hit at the range (Taka mið), posted
     from each member's wall; the play nights someone said they would come to
     and didn't (src/lib/play-night.ts); and the advancements each was first
     of the crew to, from the daily copy (src/lib/advancements.ts). */
 export async function withCharges(players: PlayerStat[]): Promise<PlayerStat[]> {
-  let out = players;
+  let out = players.map(asInTheCrew);
   try {
     const walls = await readAllProfiles();
     const best = new Map(walls.map(p => [p.username.toLowerCase(), p.bestAimMs ?? 0]));
