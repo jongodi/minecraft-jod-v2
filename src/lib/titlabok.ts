@@ -30,10 +30,30 @@ export async function readHolders(serverId: string, headers: Record<string, stri
     if (!res.ok) { console.info(`titlabók leiksins: svar ${res.status}`); return null; }
     const file = new Uint8Array(await res.arrayBuffer());
     const holders = holdersIn(file);
+    if (!holders) await logCounts(serverId, headers);
     if (!holders) console.info('titlabók leiksins er úr eldri útgáfu pakkans:', JSON.stringify(inside(inside(inside(readNbt(file), 'data'), 'contents'), 'handhafi') ?? null).slice(0, 400));
     return holders;
   } catch (err) {
     console.info('titlabók leiksins var ekki lesin:', err instanceof Error ? err.message : err);
     return null;
   }
+}
+
+/* Once, for the pack's move to the site's rule: its scoreboard has counted only since the pack was put in, so the
+   difference from the real numbers is carried over into it. Taken out again once the numbers are read. */
+async function logCounts(serverId: string, headers: Record<string, string>): Promise<void> {
+  const get = (path: string) => fetch(`https://api.exaroton.com/v1/servers/${serverId}/files/${path}`, { headers, cache: 'no-store', signal: AbortSignal.timeout(BOOK_TIMEOUT_MS) });
+  try {
+    const res = await get('data/world/data/minecraft/scoreboard.dat');
+    if (!res.ok) { console.info(`stigataflan: svar ${res.status}`); return; }
+    const scores = inside(inside(readNbt(new Uint8Array(await res.arrayBuffer())), 'data'), 'PlayerScores');
+    const mine: Record<string, Record<string, Nbt>> = {};
+    for (const row of Array.isArray(scores) ? scores : []) {
+      const [name, objective, score] = [inside(row, 'Name'), inside(row, 'Objective'), inside(row, 'Score')];
+      if (typeof name === 'string' && typeof objective === 'string' && objective.startsWith('t.') && score !== undefined) (mine[objective] ??= {})[name] = score;
+    }
+    for (const [objective, rows] of Object.entries(mine)) console.info('stig', objective, JSON.stringify(rows));
+    const packs = await get('info/world/datapacks').then(r => r.json()) as { data?: { children?: { name: string }[] } };
+    console.info('pakkar', JSON.stringify((packs.data?.children ?? []).map(c => c.name)));
+  } catch (err) { console.info('stigataflan var ekki lesin:', err instanceof Error ? err.message : err); }
 }
