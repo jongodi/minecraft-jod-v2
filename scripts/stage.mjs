@@ -56,7 +56,7 @@ function stat(name, i) {
     username: name, deaths: 129 + (h % 1100), mobKills: 8437 + (h % 111000), playerKills: h % 5,
     playTimeTicks: (366 + (h % 11000)) * 72000, playTimeHours: 366 + (h % 11000), distanceWalked: (h % 900) * 100000,
     itemsCrafted: h % 5000, timeSinceRest: (h % 9) * 24000 + 4000, timeSinceDeath: (h % 600) * 72000,
-    travelCm: (200 + (h % 9000)) * 100000, damageRatio: 0.4 + (h % 120) / 10, raidWins: h % 130,
+    travelCm: (200 + (h % 9000)) * 100000, bedNights: 10 + (h % 3400), damageRatio: 0.4 + (h % 120) / 10, hitRatio: 0.3 + (h % 170) / 10, raidWins: h % 130,
     recordsPlayed: h % 1200, drawMs: i % 3 === 0 ? 240 + (h % 1200) : 0, noShows: i === 5 ? 12 : 0, attended: h % 41, firsts: h % 142, bounties: h % 24,
   };
 }
@@ -71,6 +71,7 @@ export async function stage(page) {
   await page.route('**/api/server-status', r => r.fulfill({ json: status }));
   await page.route('**/api/stats', r => r.fulfill({ json: {
     players: CREW.map(stat), source: 'cached', cachedAt: new Date(now - 3600_000).toISOString(),
+    titles: { raidWins: CREW[0], bedNights: CREW[1], timeSinceDeath: CREW[2], hitRatio: CREW[3], damageRatio: CREW[4] },
     week: { from: '2026-09-28', to: '2026-10-05', players: CREW.map((n, i) => ({ username: n, playTimeHours: 12 + i * 11.5, deaths: i % 4, mobKills: 420 + i * 1313, travelCm: (5 + i) * 100000, raidWins: i % 2, recordsPlayed: i % 3, damageRatio: 1 + i / 4 })) },
   } }));
   /* STAGE_NIGHT=1: a night fixed for two days from now, four coming.

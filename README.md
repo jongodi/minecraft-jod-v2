@@ -17,7 +17,7 @@ Letrið er Joðletur, ein skrá sem er 3 kB, teiknuð á átta pixla rist með �
 | Herbergi | Lykill | Það sem er þar |
 |---|---|---|
 | Taflan | 1, `/#taflan` | Það nýjasta af töflunni, hver miði og mynd á veggnum. Það nýjasta sem einhver í hópnum gerði er stærst, og hitt í kringum það; það sem þjónninn segir sjálfur, eins og uppfærður pakki, tekur aldrei það pláss. Fjöldinn við dyrnar er það sem þú hefur ekki séð. Að skrifa, svara og lesa eldra er á `/taflan`. |
-| Harðhausar | 2, `/#eftirlyst` | Hópurinn (hausarnir leiða á veggina, þau sem eru inni eru græn) og haus á platta fyrir hvert met í leiknum: sá sem á metið, og á fjölinni við hliðina talan stór, viðurnefnið, þau tvö sem koma næst og sá sem bætti mestu við sig í vikunni. |
+| Harðhausar | 2, `/#eftirlyst` | Hópurinn (hausarnir leiða á veggina, þau sem eru inni eru græn) og haus á platta fyrir hvert met í leiknum: sá sem á metið, og á fjölinni við hliðina talan stór, viðurnefnið, þau tvö sem koma næst og sá sem bætti mestu við sig í vikunni. Fimm þeirra eru titlarnir úr leiknum (sjá **Titlarnir**). |
 | Spilakvöld | 3, `/#kvold` | Hellirinn með bálinu: kveikja, svara, velja tíma, kveikja á þjóninum, setja í dagatalið. Við eldinn sitja þau sem komast á næsta kvöld, eða þau sem eru inni núna sé ekkert framundan (`src/lib/felagi.ts`). Innar er annállinn. |
 | Á hillunni | 4, `/#hillan` | Kista með gagnapökkunum, einum í hólfi, hver með sinn hlut (`packGlyphs.ts`; hlutirnir eru teiknaðir í `scripts/sneid/hlutir.py`), og textareitur leiksins um hvern. |
 | Myndir | 5, `/#myndir` | Skjámyndirnar á vegg, og listi yfir staðina í heiminum sem leiðir út að hverjum. |
@@ -47,6 +47,18 @@ Opni sími eða tölva vefinn án netsambands birtist skjár leiksins um rofna t
 Áhrifin (`src/effects/`) eru hvert um sig sjálfstæð eining og slökkva á sér undir `prefers-reduced-motion`: myndavélin yfir kubbnum (`svif.ts`), hraunið (`hraun.ts`), veðrið og umhverfishljóðið, sem kveikt er á í *Meira*.
 
 Á `/crew` er félagalistinn, með því nýjasta af veggjunum neðst og leið á töfluna. Þar hangir haus hvers félaga á platta, og á fjölinni undir stendur fyrir hvað hann er þekktur, eftir sömu tölum og í herberginu: viðurnefnið þar sem hann á metið, annars sætið þar sem hann stendur hæst, og talan. Sá sem á flest metin hangir fremst, tvöfaldur að stærð: *Harðasti hausinn á JOÐ*. Síðan les síðasta afritið af tölunum á þjóninum á fimm mínútna fresti (`src/components/badlands/outlaws.ts`). Á `/crew/<name>` er veggur hvers félaga: hausinn á platta efst og blaðið undir honum (kynning, met, tölfræði, afrek og það sem viðkomandi byggði), og þar undir allt sem félaginn hefur fest upp, nýjast efst. Afrekin eru afrek leiksins sjálfs, með íslensku heiti sínu úr leiknum, rammanum sem leikurinn teiknar (verkefni, markmið eða áskorun) og deginum sem þau unnust, nýjast fyrst, og merkt þar sem félaginn varð fyrstur hópsins. Daglega verkið les þau af þjóninum (`world/players/advancements`, `src/lib/advancements.ts`); afrek gagnapakka eru ekki talin, því vefurinn á ekkert heiti á þeim. Hausar og skinn koma frá minotar.net, með mc-heads.net til vara. Sjá **Veggirnir** hér að neðan.
+
+**Titlarnir.** Gagnapakkinn JOÐ Titlar (`datapacks/JOD Titlar` í `jongodi/jodcraft`) gengur með fimm titla á milli manna í leiknum, og Harðhausar hafa þá undir sama heiti, eftir sömu reglu (`src/lib/titlar.ts`). Allur hópurinn er borinn saman, líka þau sem eru ekki inni, frá upphafi heimsins; hæsta talan á titilinn og handhafinn heldur honum á jöfnu.
+
+| Titill | Fyrir | Þarf að minnsta kosti |
+|---|---|---|
+| Verndarinn | Árásir hraktar | eina |
+| Þyrnirós | Nætur í rúmi | tíu |
+| Ódauðlegi | Lifað samfleytt | einn sólarhring í leiknum |
+| Berserkurinn | Skaði veittur á móti teknum | 1000 af hvorum |
+| Boxpúðinn | Skaði tekinn á móti veittum | 1000 af hvorum |
+
+Vefurinn les hver ber hvaða titil úr bók leiksins, `world/data/jodtitlar/command_storage.dat` (`src/lib/titlabok.ts`), um leið og tölurnar. Náist hún ekki, eða séu tölurnar komnar langt fram úr henni, ráða tölurnar. Breytist reglan þarf að breyta henni á báðum stöðum.
 
 **Félagarnir í þrívídd.** `/api/felagi/<nafn>/<staða>` teiknar félaga úr skinninu hans, byggðan úr kubbunum tólf og lýstan af því sem er á staðnum: við eldinn (`eldur-1` til `eldur-4`), hausinn einn á platta (`haus`: í Harðhausum, á `/crew`, efst á veggnum hans og á tengilmyndunum) og í heild (`spjald`). Myndirnar í bréfunum nota sömu teikningu (`src/lib/figura.ts`). CDN geymir hverja mynd í sólarhring, svo nýtt skinn sést daginn eftir.
 
