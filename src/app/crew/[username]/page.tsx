@@ -76,7 +76,7 @@ export default async function CrewWallPage({ params, searchParams }: Props) {
   const mine = charged?.find(p => sameUser(p.username, profile.username));
   /* their quickest hit is on the wall just read, which is newer than any copy */
   const stats = mine ? { ...mine, drawMs: profile.bestAimMs ?? 0 } : null;
-  const standing = charged ? standingOf(charged, profile.username) : undefined;
+  const standing = charged ? standingOf(charged, profile.username, snapshot?.titles) : undefined;
   /* only this member's, with their names: the list of every advancement stays on the server */
   const advancements = crewAdvancements ? { list: wallAdvancements(profile.username, crewAdvancements), of: ADVANCEMENT_COUNT, missing: missingAdvancements(profile.username, crewAdvancements) } : null;
   const places: WallPlace[] = (map?.locations ?? []).map(l => ({ id: l.id, label: l.label, sublabel: l.sublabel, builders: l.builders ?? [], wood: woodOf(l) }));

@@ -4,7 +4,8 @@ import '@/app/herbergi.css';
 
 import Link from 'next/link';
 import PlayerHead from '@/components/badlands/PlayerHead';
-import { CREW, STAT_TABS, isLowerBetter, type StatKey } from '@/components/badlands/data';
+import { CREW, STAT_TABS, type StatKey } from '@/components/badlands/data';
+import { orderOn } from '@/components/badlands/outlaws';
 import { useStats, type ServerState } from '@/components/badlands/hooks';
 import { sinceAt } from '@/components/badlands/night';
 import { formatDaySpan } from '@/lib/format';
@@ -32,8 +33,7 @@ export default function Eftirlyst({ server, onClose }: { server: ServerState; on
   const stats = useStats();
   const lower = server.online ? server.list.map(n => n.toLowerCase()) : [];
   const rows = STAT_TABS.flatMap(tab => {
-    const top = stats.players.map(p => ({ name: p.username, val: p[tab.id] ?? 0 })).filter(r => r.val > 0)
-      .sort((a, b) => (isLowerBetter(tab.id) ? a.val - b.val : b.val - a.val)).slice(0, 3);
+    const top = orderOn(tab.id, stats.players, stats.titles).slice(0, 3);
     const key = WEEK_OF[tab.id];
     const week = key && stats.week ? stats.week.players.map(p => ({ name: p.username, val: p[key] as number })).filter(r => r.val > 0).sort((a, b) => b.val - a.val)[0] ?? null : null;
     return top.length ? [{ tab, first: top[0], rest: top.slice(1), week }] : [];
@@ -54,13 +54,13 @@ export default function Eftirlyst({ server, onClose }: { server: ServerState; on
             <li key={tab.id} className="sn-hardhaus">
               <Link href={`/crew/${first.name}`}>
                 <PlayerHead name={first.name} size={85} platti alt="" />
-                <strong><Tala>{tab.unit(first.val)}</Tala></strong>
+                <strong><Tala>{tab.unit(first.value)}</Tala></strong>
                 <span className="sn-hardhaus__nafn">{first.name}, <span>„{tab.nick}“</span></span>
                 <b>{tab.label}</b>
               </Link>
               {(rest.length > 0 || week) && (
                 <p>
-                  {rest.map((r, i) => <span key={r.name}><span>{i + 2}. {r.name}</span> <i>{tab.unit(r.val)}</i></span>)}
+                  {rest.map((r, i) => <span key={r.name}><span>{i + 2}. {r.name}</span> <i>{tab.unit(r.value)}</i></span>)}
                   {week && <span><span>Í vikunni: {week.name}</span> <i>{tab.unit(week.val)}</i></span>}
                 </p>
               )}
@@ -68,6 +68,7 @@ export default function Eftirlyst({ server, onClose }: { server: ServerState; on
           ))}
         </ol>
       )}
+      {stats.titles && <p className="sn-smatt">Verndarinn, Þyrnirós, Ódauðlegi, Berserkurinn og Boxpúðinn eru titlarnir úr leiknum: þau sem bera þá þar eiga þá hér.</p>}
       {stats.source && rows.length > 0 && <p className="sn-smatt">{stats.source === 'live' ? 'Beint frá þjóninum' : 'Úr síðasta afriti'}{stats.cachedAt ? `, sótt ${sinceAt(stats.cachedAt)}` : ''}.{stats.week && ` Vikan er ${formatDaySpan(stats.week.from, stats.week.to).replace(/\.$/, '')}.`}</p>}
     </Herbergi>
   );

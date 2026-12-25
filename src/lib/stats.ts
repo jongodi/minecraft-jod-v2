@@ -4,6 +4,8 @@
 import { CREW_USERNAMES, bountyCounts, readAllProfiles } from '@/lib/crew';
 import { canonicalUsername } from '@/lib/crew-types';
 import { getExarotonServerId } from '@/lib/exaroton';
+import { damageOver, type Holders } from '@/lib/titlar';
+import { readHolders } from '@/lib/titlabok';
 
 export interface PlayerStat {
   username:      string;
@@ -20,8 +22,15 @@ export interface PlayerStat {
   timeSinceDeath: number;
   /** cm moved under one's own power: walk, sprint, crouch, climb and swim, averaged over the five */
   travelCm:       number;
-  /** damage taken over damage dealt, both in tenths of a heart: the higher, the more of a punching bag */
+  /** nights begun in a bed */
+  bedNights:      number;
+  /** in tenths of a heart */
+  damageDealt:    number;
+  damageTaken:    number;
+  /** damage taken over damage dealt, once there is enough of both: the higher, the more of a punching bag */
   damageRatio:    number;
+  /** and the other way: dealt over taken */
+  hitRatio:       number;
   raidWins:       number;
   recordsPlayed:  number;
   /** the fastest draw at the campfire, in milliseconds; 0 until one is posted. Lower is better. */
@@ -38,7 +47,7 @@ export interface PlayerStat {
 
 export const EMPTY: Omit<PlayerStat, 'username'> = {
   deaths: 0, mobKills: 0, playerKills: 0, playTimeTicks: 0, playTimeHours: 0, distanceWalked: 0, itemsCrafted: 0,
-  timeSinceRest: 0, timeSinceDeath: 0, travelCm: 0, damageRatio: 0, raidWins: 0, recordsPlayed: 0, drawMs: 0, noShows: 0, attended: 0, firsts: 0, bounties: 0,
+  timeSinceRest: 0, timeSinceDeath: 0, travelCm: 0, bedNights: 0, damageDealt: 0, damageTaken: 0, damageRatio: 0, hitRatio: 0, raidWins: 0, recordsPlayed: 0, drawMs: 0, noShows: 0, attended: 0, firsts: 0, bounties: 0,
 };
 
 export interface StatsResponse {
@@ -47,6 +56,8 @@ export interface StatsResponse {
   cachedAt: string | null;
   /** the week's numbers, from the daily copies; null until there are two */
   week:     WeekStats | null;
+  /** who holds the game's own titles, by the game's book; null when only the numbers can say */
+  titles:   Holders | null;
 }
 
 /** A member's week: how much each counter rose between two daily copies. */
@@ -93,21 +104,23 @@ export function hasKV(): boolean {
   return !!process.env.REDIS_URL;
 }
 
-export async function getCachedStats(): Promise<{ players: PlayerStat[]; cachedAt: string } | null> {
+export interface StatsSnapshot { players: PlayerStat[]; cachedAt: string; /** missing from a copy kept before the site read them */ titles?: Holders | null }
+
+export async function getCachedStats(): Promise<StatsSnapshot | null> {
   if (!hasKV()) return null;
   try {
     const { rGet } = await import('@/lib/redis');
-    return await rGet<{ players: PlayerStat[]; cachedAt: string }>(KV_KEY);
+    return await rGet<StatsSnapshot>(KV_KEY);
   } catch {
     return null;
   }
 }
 
-export async function setCachedStats(players: PlayerStat[]): Promise<void> {
+export async function setCachedStats(players: PlayerStat[], titles: Holders | null = null): Promise<void> {
   if (!hasKV()) return;
   try {
     const { rSet } = await import('@/lib/redis');
-    await rSet(KV_KEY, { players, cachedAt: new Date().toISOString() });
+    await rSet(KV_KEY, { players, cachedAt: new Date().toISOString(), titles } satisfies StatsSnapshot);
   } catch { /* non-fatal */ }
 }
 
@@ -142,7 +155,11 @@ export function extractStats(statsJson: MinecraftStatsJson): Omit<PlayerStat, 'u
     timeSinceRest:  custom['minecraft:time_since_rest']  ?? 0,
     timeSinceDeath: custom['minecraft:time_since_death'] ?? 0,
     travelCm,
-    damageRatio:    dealt > 0 ? taken / dealt : taken > 0 ? taken : 0,
+    bedNights:      custom['minecraft:sleep_in_bed'] ?? 0,
+    damageDealt:    dealt,
+    damageTaken:    taken,
+    damageRatio:    damageOver(taken, dealt),
+    hitRatio:       damageOver(dealt, taken),
     raidWins:       custom['minecraft:raid_win']    ?? 0,
     recordsPlayed:  custom['minecraft:play_record'] ?? 0,
     drawMs:         0,
@@ -267,7 +284,6 @@ export interface Counters {
 }
 
 export function countersOf(statsJson: MinecraftStatsJson): Counters {
-  const custom = statsJson?.stats?.['minecraft:custom'] ?? {};
   const s = extractStats(statsJson);
   return {
     playTimeTicks: s.playTimeTicks,
@@ -275,8 +291,8 @@ export function countersOf(statsJson: MinecraftStatsJson): Counters {
     mobKills:      s.mobKills,
     playerKills:   s.playerKills,
     travelCm:      s.travelCm,
-    damageTaken:   custom['minecraft:damage_taken'] ?? 0,
-    damageDealt:   custom['minecraft:damage_dealt'] ?? 0,
+    damageTaken:   s.damageTaken,
+    damageDealt:   s.damageDealt,
     raidWins:      s.raidWins,
     recordsPlayed: s.recordsPlayed,
   };
@@ -289,6 +305,8 @@ export interface GameStats {
   counters: Record<string, Counters>;
   /** crew whose stats file is there but could not be read */
   failed:   string[];
+  /** who holds the game's own titles (src/lib/titlabok.ts), or null when its book says nothing */
+  titles:   Holders | null;
 }
 
 const STATS_TIMEOUT_MS = 8000;
@@ -311,6 +329,7 @@ export async function readGameStats(token: string): Promise<GameStats> {
   const uuidOf = new Map(Object.entries(await crewUuids()).map(([uuid, name]) => [name.toLowerCase(), { uuid, name }]));
   const counters: Record<string, Counters> = {};
   const failed: string[] = [];
+  const book = readHolders(id, headers);   // beside the files, and it never throws
   const players = await Promise.all(
     CREW_USERNAMES.map(async (member): Promise<PlayerStat> => {
       const known = uuidOf.get(member.toLowerCase());
@@ -330,5 +349,5 @@ export async function readGameStats(token: string): Promise<GameStats> {
       }
     })
   );
-  return { players, counters, failed };
+  return { players, counters, failed, titles: await book };
 }

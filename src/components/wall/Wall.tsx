@@ -353,7 +353,7 @@ export default function Wall({ initial, places, initialStats = null, initialLed 
         setStats(s => data.players.find(p => sameUser(p.username, username)) ?? s);
         setStatsMeta({ source: data.source, cachedAt: data.cachedAt });
         if (data.players.length) {
-          const standing = standingOf(data.players, username);
+          const standing = standingOf(data.players, username, data.titles);
           setLed(standing?.led ?? []);
           setBest(standing?.best ?? null);
         }

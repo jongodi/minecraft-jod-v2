@@ -100,10 +100,13 @@ const span = (ticks: number) => {
 };
 
 const ms = (v: number) => `${num(v)}${NB}ms`;
+const times = (v: number) => `${formatNumber(v, { max: 1, min: 1 })}×`;
 
 /* The hard heads. Every category is a record of the game's, and whoever
    holds it hangs on the wall as a head on a plaque, under a nickname.
    `low` marks the one where less is more: the quickest shot at the range.
+   Verndarinn, Þyrnirós, Ódauðlegi, Berserkurinn and Boxpúðinn are the game's
+   own titles, and whoever holds them there holds them here (src/lib/titlar.ts).
    Every nickname longer than ten letters carries a soft hyphen at the join
    of its compound, so a member's sign on a 320 px phone and a phone's
    two-column stat list break it there instead of overflowing: ten letters
@@ -114,9 +117,11 @@ export const STAT_TABS = [
   { id: 'deaths',         nick: 'Draugurinn',     label: 'Dauðsföll',                  unit: num },
   { id: 'timeSinceDeath', nick: 'Ódauðlegi',      label: 'Lifað samfleytt', unit: span },
   { id: 'timeSinceRest',  nick: 'Vöku\u00ADstaurinn',   label: 'Vakað samfleytt', unit: span },
+  { id: 'bedNights',      nick: 'Þyrnirós',       label: 'Nætur í rúmi', unit: (v: number) => `${num(v)}${NB}${plural(v, 'nótt', 'nætur')}` },
   { id: 'travelCm',       nick: 'Flakkarinn',     label: 'Vegalengd á eigin fótum', unit: km },
-  { id: 'damageRatio',    nick: 'Boxpúðinn',      label: 'Skaði tekinn á móti veittum', unit: (v: number) => `${formatNumber(v, { max: 1, min: 1 })}×` },
-  { id: 'raidWins',       nick: 'Járn\u00ADþjarkinn', label: 'Árásir hraktar',             unit: num },
+  { id: 'hitRatio',       nick: 'Berserk\u00ADurinn', label: 'Skaði veittur á móti teknum', unit: times },
+  { id: 'damageRatio',    nick: 'Boxpúðinn',      label: 'Skaði tekinn á móti veittum', unit: times },
+  { id: 'raidWins',       nick: 'Verndarinn',     label: 'Árásir hraktar',             unit: num },
   { id: 'recordsPlayed',  nick: 'Plötu\u00ADsnúðurinn', label: 'Plötur spilaðar',            unit: num },
   { id: 'firsts',         nick: 'Braut\u00ADryðjandinn', label: 'Afrek unnin fyrst allra',    unit: (v: number) => `${num(v)}${NB}afrek` },
   { id: 'bounties',       nick: 'Hjálparinn', label: 'Óskir uppfylltar fyrir verðlaun', unit: (v: number) => `${num(v)}${NB}${plural(v, 'ósk', 'óskir')}` },

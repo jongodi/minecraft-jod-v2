@@ -20,6 +20,7 @@ import { toast } from '@/components/badlands/Toast';
 import { outlaws, type Outlaw, type StatRow } from '@/components/badlands/outlaws';
 import { photoProps, PHOTO_SIZES } from '@/components/badlands/photo';
 import { woodClass } from '@/lib/sign-wood';
+import type { Holders } from '@/lib/titlar';
 import { posted, tabOf } from './bounty';
 import PosterCharge from './PosterCharge';
 
@@ -57,7 +58,7 @@ function Charge({ outlaw, waiting }: { outlaw: Outlaw | undefined; waiting: bool
     (the rest is on the board, /taflan). `initialPlayers` is the
     last snapshot of the game's numbers, read on the server (page.tsx), so
     the board is whole at first paint. */
-export default function RollCall({ initialPlayers, initialCrew = null, initialNights }: { initialPlayers: StatRow[] | null; initialCrew?: CrewSummary[] | null; initialNights?: PlayNightResponse }) {
+export default function RollCall({ initialPlayers, titles = null, initialCrew = null, initialNights }: { initialPlayers: StatRow[] | null; /** who holds the game's own titles, from the same snapshot */ titles?: Holders | null; initialCrew?: CrewSummary[] | null; initialNights?: PlayNightResponse }) {
   /* the nights the page was drawn with are the store's first value in the browser, as on the home page */
   if (initialNights) seedNights(initialNights);
   /* the lines as the page was drawn with them (page.tsx), then the browser's
@@ -113,15 +114,16 @@ export default function RollCall({ initialPlayers, initialCrew = null, initialNi
   /* the game's numbers: the server's snapshot, or asked for here when the
      page was drawn without one (no store, or it did not answer) */
   const [players, setPlayers] = useState<StatRow[] | null>(initialPlayers);
+  const [holders, setHolders] = useState<Holders | null>(titles);
   useEffect(() => {
     if (initialPlayers) return;
     /* capped, and a lost answer ends the wait: every sign kept its "sæki" for good */
     fetch('/api/stats', { signal: AbortSignal.timeout(25_000) })
       .then(r => (r.ok ? r.json() : null))
-      .then((d: { players?: StatRow[] } | null) => { setPlayers(d?.players?.length ? d.players : []); })
+      .then((d: { players?: StatRow[]; titles?: Holders | null } | null) => { setHolders(d?.titles ?? null); setPlayers(d?.players?.length ? d.players : []); })
       .catch(() => setPlayers(p => p ?? []));
   }, [initialPlayers]);
-  const { byName, mostWanted } = useMemo(() => outlaws(players ?? []), [players]);
+  const { byName, mostWanted } = useMemo(() => outlaws(players ?? [], holders), [players, holders]);
   /* The hardest head hangs large only on a page drawn with the numbers: one
      drawn without them (the store did not answer) fills in each sign's
      record when they come, but never rearranges itself under the visitor. */

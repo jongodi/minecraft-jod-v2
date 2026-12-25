@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { PlayerStat, StatsResponse, WeekStats } from '@/app/api/stats/route';
 import type { StatusResponse } from '@/lib/server-status';
+import type { Holders } from '@/lib/titlar';
 import { NO_STATUS, STARTING_MS, isChanging, toServerState, type ServerState } from '@/lib/server-state';
 import { toast } from './Toast';
 import { playSound } from '@/effects/ambience';
@@ -139,10 +140,10 @@ export function useServerStatus(initial?: ServerState): ServerState {
 
 /** `source` is null while the first answer is in flight; `failed` says the
     answer never came, so the board can say so instead of waiting forever. */
-export interface StatsState { players: PlayerStat[]; source: StatsResponse['source'] | null; cachedAt: string | null; week: WeekStats | null; failed: boolean }
+export interface StatsState { players: PlayerStat[]; source: StatsResponse['source'] | null; cachedAt: string | null; week: WeekStats | null; titles: Holders | null; failed: boolean }
 
 export function useStats(): StatsState {
-  const [state, setState] = useState<StatsState>({ players: [], source: null, cachedAt: null, week: null, failed: false });
+  const [state, setState] = useState<StatsState>({ players: [], source: null, cachedAt: null, week: null, titles: null, failed: false });
   useEffect(() => {
     let alive = true;
     /* capped, so a hung answer says so on the board instead of "sæki tölurnar" for good */
@@ -150,7 +151,7 @@ export function useStats(): StatsState {
       .then(r => (r.ok ? r.json() : null))
       .then((data: StatsResponse | null) => {
         if (!alive) return;
-        if (data && Array.isArray(data.players)) setState({ players: data.players, source: data.source, cachedAt: data.cachedAt, week: data.week ?? null, failed: false });
+        if (data && Array.isArray(data.players)) setState({ players: data.players, source: data.source, cachedAt: data.cachedAt, week: data.week ?? null, titles: data.titles ?? null, failed: false });
         else setState(s => ({ ...s, failed: true }));
       })
       .catch(() => { if (alive) setState(s => ({ ...s, failed: true })); });

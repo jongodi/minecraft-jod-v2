@@ -24,5 +24,5 @@ export default async function CrewPage() {
     username: p.username,
     ...Object.fromEntries(STAT_TABS.map(t => [t.id, Number(p[t.id as keyof typeof p]) || 0])),
   })) ?? null;
-  return <RollCall initialPlayers={rows} initialCrew={crew} initialNights={nights} />;
+  return <RollCall initialPlayers={rows} titles={snapshot?.titles ?? null} initialCrew={crew} initialNights={nights} />;
 }

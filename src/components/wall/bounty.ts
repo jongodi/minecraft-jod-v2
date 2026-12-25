@@ -7,6 +7,7 @@
    the same standing (outlaws.ts) through here, so they cannot drift again. */
 import { STAT_TABS, type StatKey } from '@/components/badlands/data';
 import { outlaws, type Charge, type Outlaw, type StatRow } from '@/components/badlands/outlaws';
+import type { Holders } from '@/lib/titlar';
 
 export const tabOf = (id: StatKey) => STAT_TABS.find(t => t.id === id)!;
 
@@ -34,8 +35,8 @@ export function posted(best: Charge): Posted {
     a wall's first paint already posts the bounty the roll call posts (even
     for one who leads nothing, whose standing only the others' numbers can
     say), and the wall reads it again from the live numbers when they come. */
-export function standingOf(players: StatRow[], username: string): Outlaw | undefined {
-  return outlaws(players).byName.get(username.toLowerCase());
+export function standingOf(players: StatRow[], username: string, holders?: Holders | null): Outlaw | undefined {
+  return outlaws(players, holders).byName.get(username.toLowerCase());
 }
 
 /** What a member's own poster posts under their name: the roll call's lines,
