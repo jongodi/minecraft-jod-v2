@@ -103,6 +103,12 @@ Labels are written as words are: no capitals, no letters set apart.
 
 **The fire is the evening.** Spilakvöld burns when a night is planned or the crew is in the game, with those who are there round it. Otherwise the fire is out: the same cave in cold light, coals glowing and a wisp of smoke (`slokkt-*` in `public/sneid/rum`). An empty state is a state of the room, never an empty room.
 
+**The largest is a friend's.** On the board the big spot belongs to the newest thing one of the crew did, and the rest hang round it from the top of the wall. What the server says by itself (a pack updated, a round number reached) is news, never the headline.
+
+**A thing for each pack.** Every datapack has an item of its own in the chest, drawn at sixteen by sixteen (`scripts/sneid/hlutir.py`). Two packs with the same picture is a drawing that is missing. Its words are Icelandic, whatever its maker wrote.
+
+**Weather.** In the darkest weeks it snows, in three depths with a slow wind. On gamlárskvöld, nýársdagur and þrettándinn, and when all who said they would come are in, the game's own rockets go up from the town: balls, large balls and stars, in two colours each. One small canvas on the game's own tick (`src/effects/Vedur.tsx`), off under reduced motion and on weak machines.
+
 **Letters.** A letter is written in the place it is about, and its picture is that place: the citizen's letter before the town by day, a key at sunset, the half hour before a night in the dark under tonight's moon, a fire and a night agreed on in the cave with the crew sat round it, a call from the board in the board's room, and a night called off in the same cave with nobody in it and the fire burnt out (`src/lib/mail-scene.tsx`). The crew are built in three dimensions out of their own skins and lit by what is there (`src/lib/figura.ts`), never a flat front view laid on. Under the picture is the rock, and on it hang what one of the crew said on a board of oak, the letter on paper or on spruce boards, the verse on a sign in chains, and the small print on a dark strip. What a mail app cannot do, it does without: no picture lies behind words where the app would turn the words' colour and leave the picture.
 
 ## Speed

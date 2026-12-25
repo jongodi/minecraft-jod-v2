@@ -194,16 +194,3 @@ export const DATAPACKS: DatapackMeta[] = [
     serverFile:     'myndav',                   // "myndavel" or "myndavél", however the folder is spelt
   },
 ];
-
-export const CATEGORY_COLORS: Record<string, string> = {
-  BUILD:     '#00ff41',
-  SURVIVAL:  '#ff6b35',
-  QOL:       '#4ecdc4',
-  LOOT:      '#f7dc6f',
-  WORLD:     '#95e1d3',
-  TRADE:     '#c9b1ff',
-  CRAFT:     '#ff9ff3',
-  COMBAT:    '#ff4466',
-  SOCIAL:    '#c9b1ff',
-  STRUCTURE: '#f0a500',
-};

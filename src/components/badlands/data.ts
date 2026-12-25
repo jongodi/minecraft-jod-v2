@@ -28,19 +28,13 @@ export const headUrl = (name: string, size = 512) => `https://minotar.net/helm/$
 export const headFallback = (name: string, size = 512) => `https://mc-heads.net/head/${name}/${size}`;
 /* The whole skin, front on, for the profile page. `size` is the width; the picture is twice as tall. */
 export const bodyUrl = (name: string, size = 256) => `https://minotar.net/armor/body/${name}/${size}.png`;
-export const bodyFallback = (name: string, size = 256) => `https://mc-heads.net/body/${name}/${size}`;
 
 /** A plain click: one with a modifier keeps the link's own meaning (a new tab, a new window), so the doors open in place only on this. */
 export const plainClick = (e: { button: number; metaKey: boolean; ctrlKey: boolean; shiftKey: boolean; altKey: boolean }) =>
   e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey;
 
-/* The view the 3D map opens on, in BlueMap's own link format:
-   map:x:y:z:distance:rotation:angle:tilt:ortho:mode. To change it, open the map
-   full screen, frame the view you want and copy everything after the # in the
-   address bar. Passing it in the link beats webapp.conf's start-location, which
-   has to survive the server, the sync and whatever the viewer remembered. */
-export const MAP_START_VIEW = 'world:-6890:57:-8919:65:2.03:1.08:0:0:perspective';
-/* Where the visitor comes out of the portal: the big one at -7049 69 -8962, in
+/* Where the visitor comes out of the portal, in BlueMap's own link format
+   (map:x:y:z:distance:rotation:angle:tilt:ortho:mode): the big one at -7049 69 -8962, in
    the hollow mountain, three blocks in front of it on the way down to the dock,
    looking out over the harbour to the village. By the cut of the block the
    screen has (rum.ts): one on its end sees a third as much across, so it is

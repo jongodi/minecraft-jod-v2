@@ -78,6 +78,3 @@ export const synCss = (s: { x: number; y: number; k: number }) => `translate3d($
 export const idaCss = (m: Ferd['ida'][number]) => `matrix(${m.map(v => n(v, 5)).join(', ')})`;
 /** The run of pictures as the browser takes it, the other way round when it is the way out. */
 export const myndir = (css: readonly string[], back: boolean): Keyframe[] => (back ? [...css].reverse() : css).map(transform => ({ transform }));
-
-/** Texels in the swirl's canvas to a pixel of the page, for its size in the stylesheet. */
-export const TEXEL = { w: DALKAR, h: RADIR };

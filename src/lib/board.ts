@@ -10,6 +10,7 @@ import type { GalleryPhoto } from '@/lib/gallery';
 import type { Night, PastNight } from '@/lib/play-night';
 import type { MapNews, Painted } from '@/lib/map-news';
 import { gameVersion, type ServerNews } from '@/lib/server-news';
+import { localizeContent, versionLabel } from '@/lib/icelandic';
 import { milestoneId, type Milestone } from '@/lib/milestones';
 import type { BoardItem, BoardPlace, BoardResponse, ShelfPack } from '@/lib/board-types';
 import { advancementOf, type CrewAdvancements } from '@/lib/advancements';
@@ -170,8 +171,8 @@ export function boardItems({ walls, map, gallery, nights, past, advancements, ne
     const d = shelves.get(day) ?? { at: n.at, packs: new Map<number, ShelfPack>() };
     const before = d.packs.get(n.packId);
     d.packs.set(n.packId, {
-      id: n.packId, name: n.name, version: n.version,
-      was: before ? before.was : n.was,
+      id: n.packId, name: localizeContent(n.name), version: n.version && versionLabel(n.version),
+      was: before ? before.was : n.was && versionLabel(n.was),
       added: before ? before.added : n.added,
       glyph: glyphFor({ name: n.name, glyph: n.glyph, category: n.category }),
     });

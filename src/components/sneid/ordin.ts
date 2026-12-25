@@ -43,7 +43,7 @@ const NAMED = new Set<BoardItem['kind']>(['post', 'fire', 'advancement', 'milest
 export function lina(i: BoardItem): Lina {
   const photo = i.kind === 'post' ? i.entry.photos[0]?.filename ?? null : i.kind === 'photo' || i.kind === 'place' ? i.photo : null;
   const href = i.kind === 'place' ? `/stadur/${i.placeId}` : i.kind === 'photo' && i.placeId !== null ? `/stadur/${i.placeId}` : i.kind === 'shelf' ? '#hillan'
-    : i.kind === 'post' ? `/crew/${i.who}` : '/taflan';
+    : i.kind === 'post' ? `/crew/${i.who}#${i.entry.id}` : '/taflan';
   return { id: i.id, who: NAMED.has(i.kind) ? i.who : null, text: ordin(i), when: formatDate(i.at), href, photo };
 }
 
@@ -51,10 +51,22 @@ export function lina(i: BoardItem): Lina {
     the date, and the words at some 26 letters to a line, four lines at most. */
 const haed = (l: Lina) => (l.photo ? 8.5 : 0) + 3.5 + Math.min(4, Math.ceil(((l.who?.length ?? 0) + l.text.length + 1) / 26));
 
+/* what the server says by itself: news, but nobody made it */
+const SJALFKRAFA = new Set<BoardItem['kind']>(['shelf', 'version', 'synced', 'painted', 'advancement', 'milestone']);
+
+/** Which of them hangs largest: the newest that one of the crew did, or a
+    place in the world. A pack that was updated never takes that room from a
+    friend's picture; with nothing else on the board, it is the newest. */
+export const fremst = (items: readonly BoardItem[]): number => Math.max(0, items.findIndex(i => !SJALFKRAFA.has(i.kind)));
+
+/** How far down the largest reaches, over the two columns it has. */
+export const haedFremst = (l: Lina) => (l.photo ? 14.5 : 0) + 5 + 1.6 * Math.min(6, Math.ceil(((l.who?.length ?? 0) + l.text.length + 1) / 38));
+
 /** The notes in `n` columns, newest first: each goes up where there is most
-    room, so the newest are along the top of the wall whatever they hold. */
-export function dalkar(lines: readonly Lina[], n: number): Lina[][] {
-  const cols: Lina[][] = Array.from({ length: n }, () => []), down = cols.map(() => 0);
+    room, so the newest are along the top of the wall whatever they hold.
+    `from` is what hangs in the first columns already. */
+export function dalkar(lines: readonly Lina[], n: number, from: readonly number[] = []): Lina[][] {
+  const cols: Lina[][] = Array.from({ length: n }, () => []), down = cols.map((_, i) => from[i] ?? 0);
   for (const l of lines) { const i = down.indexOf(Math.min(...down)); cols[i].push(l); down[i] += haed(l); }
   return cols;
 }

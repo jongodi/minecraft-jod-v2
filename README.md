@@ -16,7 +16,7 @@ Letrið er Joðletur, ein skrá sem er 3 kB, teiknuð á átta pixla rist með �
 
 | Herbergi | Lykill | Það sem er þar |
 |---|---|---|
-| Taflan | 1, `/#taflan` | Það nýjasta af töflunni, hver miði og mynd á veggnum. Það nýjasta er stærst. Fjöldinn við dyrnar er það sem þú hefur ekki séð. Að skrifa, svara og lesa eldra er á `/taflan`. |
+| Taflan | 1, `/#taflan` | Það nýjasta af töflunni, hver miði og mynd á veggnum. Það nýjasta sem einhver í hópnum gerði er stærst, og hitt í kringum það; það sem þjónninn segir sjálfur, eins og uppfærður pakki, tekur aldrei það pláss. Fjöldinn við dyrnar er það sem þú hefur ekki séð. Að skrifa, svara og lesa eldra er á `/taflan`. |
 | Harðhausar | 2, `/#eftirlyst` | Hópurinn (hausarnir leiða á veggina, þau sem eru inni eru græn) og haus á platta fyrir hvert met í leiknum: sá sem á metið, og á fjölinni við hliðina talan stór, viðurnefnið, þau tvö sem koma næst og sá sem bætti mestu við sig í vikunni. |
 | Spilakvöld | 3, `/#kvold` | Hellirinn með bálinu: kveikja, svara, velja tíma, kveikja á þjóninum, setja í dagatalið. Við eldinn sitja þau sem komast á næsta kvöld, eða þau sem eru inni núna sé ekkert framundan (`src/lib/felagi.ts`). Innar er annállinn. |
 | Á hillunni | 4, `/#hillan` | Kista með gagnapökkunum, einum í hólfi, hver með sinn hlut (`packGlyphs.ts`; hlutirnir eru teiknaðir í `scripts/sneid/hlutir.py`), og textareitur leiksins um hvern. |

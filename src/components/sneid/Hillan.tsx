@@ -6,13 +6,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { DATAPACKS } from '@/data/datapacks';
 import type { PublicPack } from '@/lib/datapacks-store';
 import { glyphFor } from '@/components/badlands/packGlyphs';
+import { categoryLabel } from '@/lib/icelandic';
 import Herbergi from './Herbergi';
 import Mynd from './Mynd';
 
 /* shown until /api/datapacks answers, and if it never does */
 const SEED: PublicPack[] = DATAPACKS.map((p, i) => ({ id: p.id, name: p.name, description: p.description, category: p.category, currentVersion: p.currentVersion, gameVersion: p.gameVersion, hidden: false, glyph: null, order: i + 1, isCustom: false }));
-
-const KIND: Record<string, string> = { BUILD: 'Byggingar', COMBAT: 'Bardagar', QOL: 'Þægindi', SOCIAL: 'Samspil', STRUCTURE: 'Mannvirki', SURVIVAL: 'Lífsbarátta' };
 
 /** a chest's rows of nine, and never fewer than three of them */
 const HOLF = 9;
@@ -55,7 +54,7 @@ export default function Hillan({ version, onClose }: { version: string | null; o
       </div>
       <div className={`sn-midill${shown ? ' is-valinn' : ''}`} aria-live="polite">
         {shown ? (
-          <><b>{shown.name}</b><i>{KIND[shown.category] ?? shown.category}{shown.currentVersion && `, útg. ${shown.currentVersion}`}</i><p>{shown.description}</p></>
+          <><b>{shown.name}</b><i>{categoryLabel(shown.category)}{shown.currentVersion && `, útg. ${shown.currentVersion}`}</i><p>{shown.description}</p></>
         ) : (
           <><b>{packs.length} gagnapakkar{version ? ` á Minecraft ${version.replace(/\s*\([^)]*\)\s*$/, '')}` : ''}</b><p>Þú þarft ekkert að setja upp. Útlitspakkinn sækist sjálfkrafa þegar þú tengist. Veldu hlut í kistunni til að lesa um hann.</p></>
         )}
