@@ -51,7 +51,7 @@ export default function Myndir({ plates, places, onPlace, onClose }: { plates: r
           <li key={p.id}>
             <button type="button" onClick={() => setBig(i)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img {...photoProps(p.src, i === 0 ? '(min-width: 1001px) min(60vw, 1100px), (min-width: 640px) 45vw, 92vw' : '(min-width: 1000px) 400px, (min-width: 640px) 45vw, 92vw')} alt="" loading="lazy" />
+              <img {...photoProps(p.src, i === 0 ? '(min-width: 1200px) min(76vw, 1200px), (min-width: 1001px) 92vw, (min-width: 640px) 45vw, 92vw' : '(min-width: 1000px) 400px, (min-width: 640px) 45vw, 92vw')} alt="" loading="lazy" />
               <span>{p.title}</span>
             </button>
           </li>
