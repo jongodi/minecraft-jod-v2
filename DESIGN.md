@@ -177,3 +177,4 @@ A phone's first load is 375 to 425 kB in all, by how sharp its screen is: one pi
 - 2026-12-26 | JOÐcraft | approved | "Harðasti hausinn á JOÐ" back, first and largest on the wall of Harðhausar | it went with the page at /crew, and he wanted it in the room
 - 2026-12-26 | JOÐcraft | asked for | the admin panel in sync with the site, in the same design | it had the site's stone and letters but was still a row of tabs over dark boxes; it has rooms now
 - 2026-12-26 | JOÐcraft | rejected | the Ð in the mark (tab, home screen, admin sign, the wax seal) | "should not show Ð but show J"; the block is turned so the J faces us and reads at 16 px
+- 2026-12-26 | JOÐcraft | rejected | letters in Gmail with the words in Verdana on a plain ground | "look like they do here (not like they do in gmail view)": the whole letter is drawn now, the same in every mail app

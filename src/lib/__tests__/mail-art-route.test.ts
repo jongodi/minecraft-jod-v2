@@ -2,7 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { NextRequest } from 'next/server';
 import sharp from 'sharp';
 import { MAIL_KINDS } from '@/lib/email-copy';
-import { ART, THEMES, VERSE_ART, artUrl, textUrl, verseUrl } from '@/lib/email-design';
+import { ART, THEMES, VERSE_ART, artUrl, renderLetter, textUrl } from '@/lib/email-design';
+import { sampleLetter } from '@/lib/email-samples';
 import { drawnWidth, DRAWN } from '@/lib/mail-text';
 
 const { GET } = await import('../../app/api/mail-art/route');
@@ -30,8 +31,18 @@ describe('the pictures in the letters', () => {
     }
   }, 60_000);
 
-  it('draws the verse on its sign, and signed words as wide as they were measured', async () => {
-    for (const theme of THEMES) expect(await size(await get(verseUrl(SITE, theme, 'lit')))).toEqual({ width: VERSE_ART.width * 2, height: VERSE_ART.height * 2, format: 'png' });
+  it('draws every strip of a letter as large as the letter says, twice over for a computer and three times for a phone', async () => {
+    const { html } = renderLetter(sampleLetter('welcome', SITE), 'sunset', SITE);
+    for (const [, src, w, h] of html.matchAll(/<img src="([^"]*d=sheet[^"]*)" width="(\d+)" height="(\d+)"/g)) {
+      const res = await get(src.replace(/&amp;/g, '&')), scale = src && html.indexOf(src) > html.indexOf('jod-form-m" style') ? 3 : 2;
+      expect(res.headers.get('cache-control')).toContain('immutable');
+      expect(await size(res)).toEqual({ width: Number(w) * scale, height: Number(h) * scale, format: 'jpeg' });
+    }
+    expect((await get(`${SITE}/api/mail-art?d=sheet&x=abc&s=def`)).status).toBe(404);
+  }, 60_000);
+
+  it('still draws the verse on its sign and signed words, for letters sent before', async () => {
+    for (const theme of THEMES) expect(await size(await get(`${SITE}/api/mail-art?d=verse&t=${theme}&k=lit&v=x`))).toEqual({ width: VERSE_ART.width * 2, height: VERSE_ART.height * 2, format: 'png' });
     const res = await get(textUrl(SITE, 'campfire', 'button', 'stone', 'Ég mæti')!);
     expect(await size(res)).toEqual({ width: drawnWidth('button', 'Ég mæti') * 2, height: DRAWN.button.height * 2, format: 'png' });
   }, 30_000);
