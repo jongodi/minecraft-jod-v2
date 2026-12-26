@@ -267,8 +267,7 @@ function Board({ room = false, open = true, initial = null, initialFilter = 'all
       if (!el) return;
       const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
       /* Over the world only the room scrolls, as it does to a fire:
-         scrollIntoView moved the page as well, and without the flight's
-         hold the room's plank and its ✕ went up under the bar. */
+         scrollIntoView moved the page as well. */
       const body = room ? el.closest<HTMLElement>('.b-room__body') : null;
       if (body) body.scrollTo({ top: el.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - parseFloat(getComputedStyle(el).scrollMarginTop || '0'), behavior });
       else el.scrollIntoView({ block: 'start', behavior });
@@ -324,7 +323,7 @@ function Board({ room = false, open = true, initial = null, initialFilter = 'all
           <div className="t-filters" role="group" aria-label="Sýna">
             {FILTERS.map(f => (
               <button key={f.id} type="button" className={`t-filter${filter === f.id ? ' is-on' : ''}`} aria-pressed={filter === f.id} onClick={() => choose(f.id)}>
-                {f.label}{data && f.id !== 'allt' && <span className="t-filter__n">{counts[f.id]}</span>}
+                {f.label}{data && f.id !== 'allt' && counts[f.id] > 0 && <span className="t-filter__n">{counts[f.id]}</span>}
               </button>
             ))}
             {/* kept while it is the filter in hand, so a board that stops calling you never leaves it stranded */}
@@ -340,7 +339,7 @@ function Board({ room = false, open = true, initial = null, initialFilter = 'all
           <Composer username={me} places={places} onPinned={onPinned} active={open} compact ask={ask} />
         ) : me === null ? (
           <div className="t-join">
-            <p className="t-join__text">Allir sjá töfluna; félagarnir festa upp miða, myndir, óskir og spurningar. Ertu í hópnum? Ýttu á hausinn þinn og skráðu þig inn.</p>
+            <p className="t-join__text">Ertu í hópnum? Ýttu á hausinn þinn til að festa eitthvað upp.</p>
             <ul className="t-join__heads" aria-label="Skrá inn sem">
               {/* not fetched ahead: one of the eight is pressed now and then, and
                   each was asked for twice on every look, a wall drawn on demand each time */}
@@ -434,7 +433,7 @@ function Board({ room = false, open = true, initial = null, initialFilter = 'all
             <button type="button" className="b-btn b-btn--small" onClick={() => setReveal(r => r + STEP)}>Sýna eldra · {total - reveal} í viðbót</button>
           </div>
         )}
-        {data !== null && total > 0 && reveal >= total && <p className="b-note t-board__end">Eldra hangir á veggjum hvers og eins. <Link href="/crew" className="b-link">Veggir hópsins</Link></p>}
+        {data !== null && total > 0 && reveal >= total && <p className="b-note t-board__end">Eldra hangir á veggjum hvers og eins. <Link href="/#eftirlyst" className="b-link">Veggir hópsins</Link></p>}
       </div>
 
       {/* Á döfinni: what is asking something of the crew right now, pinned beside the board */}
@@ -455,7 +454,7 @@ function Board({ room = false, open = true, initial = null, initialFilter = 'all
                   <button type="button" className="t-side__item" onClick={() => show(c.entry.id)}>
                     <PlayerHead name={c.who} size={16} alt="" />
                     <span className="t-side__what">{c.entry.text.split('\n')[0]}</span>
-                    <span className="t-side__pay">{c.entry.bounty!.reward}{c.entry.bounty!.takenBy && <> · {me && sameUser(c.entry.bounty!.takenBy, me) ? 'þú ert' : `${c.entry.bounty!.takenBy} er`} á slóðinni</>}</span>
+                    <span className="t-side__pay">{c.entry.bounty!.reward}{c.entry.bounty!.takenBy && <> · {me && sameUser(c.entry.bounty!.takenBy, me) ? 'þú ert' : `${c.entry.bounty!.takenBy} er`} í málinu</>}</span>
                   </button>
                 </li>
               ))}

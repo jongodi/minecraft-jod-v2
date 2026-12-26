@@ -61,7 +61,8 @@ describe('who was first', () => {
   });
 
   it('names every advancement the version ships, roots and recipes left out', () => {
-    expect(adv.ADVANCEMENT_COUNT).toBe(121);
+    expect(adv.ADVANCEMENT_COUNT).toBe(122);
+    expect(adv.advancementOf('minecraft:adventure/what_goes_around_comes_around')).toMatchObject({ title: 'Þar kom vel á vondan' });
     expect(adv.advancementOf('minecraft:nether/all_effects')).toMatchObject({ frame: 'challenge', hidden: true });
     expect(adv.advancementOf('minecraft:story/root')).toBeNull();
   });

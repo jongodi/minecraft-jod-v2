@@ -9,7 +9,7 @@ import PlayerHead from './PlayerHead';
 import Rail, { revealRailItem } from './Rail';
 import { dayOf, sinceAt } from './night';
 import { photoProps, PHOTO_SIZES } from './photo';
-import { plural } from '@/lib/format';
+import { NB, plural } from '@/lib/format';
 import { noShowsLine } from '@/components/board/held';
 import { woodClass } from '@/lib/sign-wood';
 
@@ -58,7 +58,7 @@ export default function Annall() {
     revealRailItem(picked, box.current);
     /* only the room scrolls, as it does to a fire opened from its link (PlayNight.tsx) */
     const el = box.current.querySelector<HTMLElement>('.b-annall__evening');
-    const room = box.current.closest<HTMLElement>('.b-room__body');
+    const room = box.current.closest<HTMLElement>('.sn-rum');
     if (!el || !room) return;
     const top = el.getBoundingClientRect().top - room.getBoundingClientRect().top + room.scrollTop - parseFloat(getComputedStyle(el).scrollMarginTop || '0');
     room.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
@@ -106,7 +106,7 @@ function Evening({ night }: { night: AnnalNight }) {
         {/* the day as the fire's own heading names it (PlayNight), in the nominative; the hour goes in the line under */}
         <h4 className="b-night__title">{dayOf(night.at)}</h4>
         <p className="b-note">
-          {cap(sinceAt(night.at)).replace(/^.*?(kl\. [\d:]+).*$/, '$1')} · {night.note && <><q>{night.note}</q> · </>}{night.by} kveikti bálið
+          {cap(sinceAt(night.at)).replace(/^.*?(kl\.\s[\d:]+).*$/, '$1')} · {night.note && <><q>{night.note}</q>{NB}· </>}{night.by} kveikti bálið
           {night.startedBy && `, ${night.startedBy} kveikti á þjóninum`}
         </p>
       </header>

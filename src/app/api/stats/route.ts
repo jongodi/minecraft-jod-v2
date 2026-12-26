@@ -5,6 +5,7 @@ import { NextResponse } from 'next/server';
 import { CREW_USERNAMES } from '@/lib/crew';
 import { EMPTY, getCachedStats, readGameStats, readWeek, withCharges, type PlayerStat, type StatsResponse } from '@/lib/stats';
 import { keepSnapshot } from '@/lib/stats-snapshot';
+import type { Holders } from '@/lib/titlar';
 
 export type { PlayerStat, StatsResponse, WeekPlayer, WeekStats } from '@/lib/stats';
 
@@ -14,7 +15,7 @@ const hasCharge = (p: PlayerStat) => p.drawMs > 0 || p.firsts > 0 || p.bounties 
 export const dynamic = 'force-dynamic';
 
 /* A fallback answer is kept a minute at the CDN: while exaroton is failing,
-   every view of the home page, a wall or the roll call asked it again. */
+   every view of the home page, or a wall asked it again. */
 const FALLBACK = { headers: { 'Cache-Control': 's-maxage=60, stale-while-revalidate=60' } };
 
 /* The game's files as last read, kept a minute in this instance. The CDN
@@ -23,16 +24,17 @@ const FALLBACK = { headers: { 'Cache-Control': 's-maxage=60, stale-while-revalid
    exaroton again, on the key the lantern and the map share. A read that
    fails is not kept. */
 const READ_KEEP_MS = 60_000;
-let lastRead: { at: number; players: Promise<PlayerStat[]> } | null = null;
-function gameStats(token: string): Promise<PlayerStat[]> {
+interface Read { players: PlayerStat[]; titles: Holders | null }
+let lastRead: { at: number; read: Promise<Read> } | null = null;
+function gameStats(token: string): Promise<Read> {
   const now = Date.now();
-  if (lastRead && now - lastRead.at < READ_KEEP_MS) return lastRead.players;
+  if (lastRead && now - lastRead.at < READ_KEEP_MS) return lastRead.read;
   /* a file that could not be read this time is not a member who never played: they keep their last numbers */
-  const players = readGameStats(token).then(keepSnapshot);
-  const mine = { at: now, players };
+  const read = readGameStats(token).then(async r => ({ players: await keepSnapshot(r), titles: r.titles }));
+  const mine = { at: now, read };
   lastRead = mine;
-  players.catch(() => { if (lastRead === mine) lastRead = null; });
-  return players;
+  read.catch(() => { if (lastRead === mine) lastRead = null; });
+  return read;
 }
 
 export async function GET() {
@@ -47,20 +49,20 @@ export async function GET() {
     const cached = await getCachedStats();
     if (cached) {
       return NextResponse.json({
-        players: await withCharges(cached.players), source: 'cached', cachedAt: cached.cachedAt, week,
+        players: await withCharges(cached.players), source: 'cached', cachedAt: cached.cachedAt, week, titles: cached.titles ?? null,
       } satisfies StatsResponse, FALLBACK);
     }
     /* no game stats at all, but the board still has the charges kept beside them */
     const draws = await withCharges(CREW_USERNAMES.map(username => ({ username, ...EMPTY })));
-    return NextResponse.json({ players: draws.some(hasCharge) ? draws : [], source: 'unavailable', cachedAt: null, week } satisfies StatsResponse, FALLBACK);
+    return NextResponse.json({ players: draws.some(hasCharge) ? draws : [], source: 'unavailable', cachedAt: null, week, titles: null } satisfies StatsResponse, FALLBACK);
   }
 
   try {
-    const [players, week] = await Promise.all([gameStats(token), weekRead]);
+    const [{ players, titles }, week] = await Promise.all([gameStats(token), weekRead]);
     const now = new Date().toISOString();
 
     return NextResponse.json({
-      players: await withCharges(players), source: 'live', cachedAt: now, week,
+      players: await withCharges(players), source: 'live', cachedAt: now, week, titles,
     } satisfies StatsResponse, {
       headers: { 'Cache-Control': 's-maxage=300, stale-while-revalidate=60' },
     });
@@ -73,11 +75,11 @@ export async function GET() {
     const cached = await getCachedStats();
     if (cached && cached.players.some(p => p.playTimeTicks > 0 || p.deaths > 0 || p.mobKills > 0)) {
       return NextResponse.json({
-        players: await withCharges(cached.players), source: 'cached', cachedAt: cached.cachedAt, week,
+        players: await withCharges(cached.players), source: 'cached', cachedAt: cached.cachedAt, week, titles: cached.titles ?? null,
       } satisfies StatsResponse, FALLBACK);
     }
 
     const draws = await withCharges(CREW_USERNAMES.map(username => ({ username, ...EMPTY })));
-    return NextResponse.json({ players: draws.some(hasCharge) ? draws : [], source: 'unavailable', cachedAt: null, week } satisfies StatsResponse, FALLBACK);
+    return NextResponse.json({ players: draws.some(hasCharge) ? draws : [], source: 'unavailable', cachedAt: null, week, titles: null } satisfies StatsResponse, FALLBACK);
   }
 }

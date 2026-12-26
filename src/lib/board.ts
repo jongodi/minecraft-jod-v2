@@ -10,6 +10,7 @@ import type { GalleryPhoto } from '@/lib/gallery';
 import type { Night, PastNight } from '@/lib/play-night';
 import type { MapNews, Painted } from '@/lib/map-news';
 import { gameVersion, type ServerNews } from '@/lib/server-news';
+import { localizeContent, versionLabel } from '@/lib/icelandic';
 import { milestoneId, type Milestone } from '@/lib/milestones';
 import type { BoardItem, BoardPlace, BoardResponse, ShelfPack } from '@/lib/board-types';
 import { advancementOf, type CrewAdvancements } from '@/lib/advancements';
@@ -103,7 +104,7 @@ export function boardItems({ walls, map, gallery, nights, past, advancements, ne
       /* the challenges first, then the goals, then in the order they were done */
       const rank = { challenge: 0, goal: 1, task: 2 } as const;
       const list = d.list.sort((a, b) => rank[a.frame] - rank[b.frame] || a.at.localeCompare(b.at)).map(({ title, frame }) => ({ title, frame }));
-      items.push({ kind: 'advancement', id: `a-${who}-${day}`, at: d.at, who, list, ...(d.arrived > d.at ? { arrived: d.arrived } : {}) });
+      items.push({ kind: 'advancement', id: `a-${who}-${day}`, at: d.at, who: canonicalUsername(who), list, ...(d.arrived > d.at ? { arrived: d.arrived } : {}) });
     }
   }
 
@@ -154,28 +155,31 @@ export function boardItems({ walls, map, gallery, nights, past, advancements, ne
 
   /* The server's own news. The shelf of one day is one slip: a pack changed
      twice that day is told once, from where it stood that morning to where it
-     ended, and one put up and updated the same day is simply new. */
+     ended, and one put up and updated the same day is simply new. So is the
+     version: one tried and taken back the same day is no news. */
+  const versions = new Map<string, { at: string; from: string; to: string }>();
   const shelves = new Map<string, { at: string; packs: Map<number, ShelfPack> }>();
   for (const n of [...server].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))) {
     if (!recent(n.at)) continue;
     if (n.kind === 'version') {
       /* told before builds were set aside, a new build of the same version is no news */
       const from = gameVersion(n.from), to = gameVersion(n.to);
-      if (from !== to) items.push({ kind: 'version', id: `v-${n.at}`, at: n.at, who: null, from, to });
+      if (from !== to) versions.set(n.at.slice(0, 10), { at: n.at, from: versions.get(n.at.slice(0, 10))?.from ?? from, to });
       continue;
     }
     const day = n.at.slice(0, 10);
     const d = shelves.get(day) ?? { at: n.at, packs: new Map<number, ShelfPack>() };
     const before = d.packs.get(n.packId);
     d.packs.set(n.packId, {
-      id: n.packId, name: n.name, version: n.version,
-      was: before ? before.was : n.was,
+      id: n.packId, name: localizeContent(n.name), version: n.version && versionLabel(n.version),
+      was: before ? before.was : n.was && versionLabel(n.was),
       added: before ? before.added : n.added,
       glyph: glyphFor({ name: n.name, glyph: n.glyph, category: n.category }),
     });
     if (n.at > d.at) d.at = n.at;
     shelves.set(day, d);
   }
+  for (const v of versions.values()) if (v.from !== v.to) items.push({ kind: 'version', id: `v-${v.at}`, who: null, ...v });
   for (const [day, d] of shelves) {
     /* the new ones first, then the updated, each in the order the shelf would name them */
     const packs = [...d.packs.values()].filter(p => p.added || p.was !== p.version).sort((a, b) => Number(b.added) - Number(a.added) || a.name.localeCompare(b.name, 'is'));

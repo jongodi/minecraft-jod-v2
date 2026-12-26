@@ -15,7 +15,7 @@ import { ADVANCEMENT_COUNT, missingAdvancements, readStoredAdvancements, wallAdv
 import { sameUser } from '@/lib/crew-types';
 import Wall, { type WallCorner, type WallPlace } from '@/components/wall/Wall';
 import { layoutCorner } from '@/lib/corner-layout';
-import { FLIGHT, flightFrame, frameFor } from '@/lib/map-flight';
+import { AIR, airStill, frameFor } from '@/lib/map-air';
 import { onMap, type MapBounds } from '@/lib/base-links';
 import viewerFiles from '@/lib/bluemap-viewer.json';
 import type { CrewSessionSeed } from '@/components/badlands/hooks';
@@ -50,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: profile.username,
     description,
-    openGraph: { title: `${profile.username}, eftirlýst`, description, type: 'profile', locale: 'is_IS', siteName: SITE_NAME },
+    openGraph: { title: `${profile.username} á JOÐ`, description, type: 'profile', locale: 'is_IS', siteName: SITE_NAME },
   };
 }
 
@@ -70,13 +70,13 @@ export default async function CrewWallPage({ params, searchParams }: Props) {
      home, the no-shows, the firsts), read once for the poster and for where
      they stand on the board: which charges they are the outlaw of, so an
      alias on their poster is one the board gives them, and the charge they
-     stand highest on, so its bounty is the roll call's from the first paint,
+     stand highest on, so it says what the room does from the first paint,
      not their play time swapped for it when the live numbers come. */
   const charged = snapshot ? await withCharges(snapshot.players).catch(() => snapshot.players) : null;
   const mine = charged?.find(p => sameUser(p.username, profile.username));
-  /* their best draw is on the wall just read, which is newer than any copy */
-  const stats = mine ? { ...mine, drawMs: profile.bestDrawMs ?? 0 } : null;
-  const standing = charged ? standingOf(charged, profile.username) : undefined;
+  /* their quickest hit is on the wall just read, which is newer than any copy */
+  const stats = mine ? { ...mine, drawMs: profile.bestAimMs ?? 0 } : null;
+  const standing = charged ? standingOf(charged, profile.username, snapshot?.titles) : undefined;
   /* only this member's, with their names: the list of every advancement stays on the server */
   const advancements = crewAdvancements ? { list: wallAdvancements(profile.username, crewAdvancements), of: ADVANCEMENT_COUNT, missing: missingAdvancements(profile.username, crewAdvancements) } : null;
   const places: WallPlace[] = (map?.locations ?? []).map(l => ({ id: l.id, label: l.label, sublabel: l.sublabel, builders: l.builders ?? [], wood: woodOf(l) }));
@@ -88,15 +88,15 @@ export default async function CrewWallPage({ params, searchParams }: Props) {
 const BOUNDS = (viewerFiles as { bounds?: MapBounds | null }).bounds ?? null;
 
 /** What a member built that stands on the main map's ground, on the still of
-    the flight that shows it best, and where each place stands in it. */
+    the town from the air that shows it best, and where each place stands in it. */
 function cornerOf(locations: { id: number; label: string; builders?: string[]; world?: { x: number; y: number; z: number } | null }[], username: string): WallCorner | null {
-  if (!FLIGHT) return null;
+  if (!AIR) return null;
   const built = locations.flatMap(l =>
     l.world && (l.builders ?? []).some(b => sameUser(b, username)) && (!BOUNDS || onMap(BOUNDS, l.world)) ? [{ ...l, world: l.world }] : []);
   /* a place's lantern stands in the middle of its block, a block up */
-  const pick = frameFor(FLIGHT.wide, built.map(l => [l.world.x + 0.5, l.world.y + 1, l.world.z + 0.5]));
+  const pick = frameFor(AIR, built.map(l => [l.world.x + 0.5, l.world.y + 1, l.world.z + 0.5]));
   if (!pick) return null;
   const pins = built.flatMap((l, i) => { const at = pick.at[i]; return at ? [{ id: l.id, label: l.label, x: at.x, y: at.y }] : []; });
   /* numbered and parted at the poster's narrowest picture, so no two marks touch at any width (src/lib/corner-layout.ts) */
-  return { src: flightFrame(FLIGHT, 'wide', pick.k), pins: layoutCorner(pins) };
+  return { src: airStill(AIR, pick.k), pins: layoutCorner(pins) };
 }

@@ -1,10 +1,9 @@
 /* The time of year on the site, by the calendar in Iceland (which keeps UTC):
 
-   - Hrekkjavaka, 25–31 October: jack-o'-lanterns on the mesas, a darker sunset.
-   - Snow, 1 December to 6 January: on the mesas, the ridge and the ground, and
-     falling over the sunset instead of the dust.
+   - Hrekkjavaka, 25–31 October: known here, but the block does not dress up for it yet.
+   - Snow, 1 December to 6 January: falling over the world (src/effects/Vedur.tsx).
    - Gamlárskvöld, nýársdagur and þrettándinn, 31 December, 1 and 6 January:
-     fireworks over the campfire all day.
+     the game's rockets over the town all day (src/effects/flugeldar.ts).
    - The Yule Lads, 12–24 December: the one who came to town that day hides
      somewhere on the page, in the order of the old verses.
 

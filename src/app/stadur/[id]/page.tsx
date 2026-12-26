@@ -1,8 +1,7 @@
 import { cache } from 'react';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
-import BadlandsHome from '@/components/badlands/BadlandsHome';
-import { syncedOn } from '@/lib/bluemap-snapshot';
+import Sneid from '@/components/sneid/Sneid';
 import { baseLinks } from '@/lib/bluemap-bases';
 import { loadHomeData } from '@/lib/home-data';
 import { sharedPlace } from '@/lib/place-share';
@@ -46,5 +45,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function Place({ params }: Props) {
   const [shared, initial] = await Promise.all([placeOf((await params).id), loadHomeData()]);
   if (!shared) redirect('/#heimur');
-  return <BadlandsHome syncedOn={syncedOn} bases={baseLinks()} initial={initial} />;
+  return <Sneid bases={baseLinks()} initial={initial} place={shared.place.id} />;
 }

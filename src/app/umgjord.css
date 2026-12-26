@@ -1,0 +1,54 @@
+/* The frame round every page beside the front page (Umgjord.tsx): the ground
+   under the town, grass at the top and rock below, and the strip of rooms at
+   the foot. What the crew pinned keeps its wood and its paper; what is the
+   site's own is plain words and the same stone buttons as on the front page. */
+
+.u { --himinn: clamp(10rem, 13vw, 21rem); --bar: 0rem; --doorbar: 6.5rem; min-height: 100svh; position: relative; padding-bottom: calc(8rem + var(--safe-bottom)); --lantern: #ffd76a; --lantern-deep: #ffd76a; --text-soft: #dcd8cf; }
+
+/* ── the town, seen from the south over the edge of the ground one has gone
+      down into (scripts/sneid/utsyni.py), in the light of the hour. The page
+      says which light it is before it is painted (Umgjord.tsx) ── */
+.u-utsyni { position: absolute; z-index: -1; inset: 0 0 auto; height: calc(var(--himinn) + var(--safe-top) + 2px); background: #8fb2cc center bottom / max(100vw, 1150px) auto no-repeat; }
+.u[data-ljos='dagur'] { --ut: #8fb2cc; --b1: url('/sneid/utsyni/dagur-b1.avif'); --b2: url('/sneid/utsyni/dagur-b2.avif'); --b3: url('/sneid/utsyni/dagur-b3.avif'); --b4: url('/sneid/utsyni/dagur-b4.avif'); --h: url('/sneid/utsyni/dagur-h.avif'); --h2: url('/sneid/utsyni/dagur-h2.avif'); }
+.u[data-ljos='solsetur'] { --ut: #b87f88; --b1: url('/sneid/utsyni/solsetur-b1.avif'); --b2: url('/sneid/utsyni/solsetur-b2.avif'); --b3: url('/sneid/utsyni/solsetur-b3.avif'); --b4: url('/sneid/utsyni/solsetur-b4.avif'); --h: url('/sneid/utsyni/solsetur-h.avif'); --h2: url('/sneid/utsyni/solsetur-h2.avif'); }
+.u[data-ljos='nott'] { --ut: #1d3a7c; --b1: url('/sneid/utsyni/nott-b1.avif'); --b2: url('/sneid/utsyni/nott-b2.avif'); --b3: url('/sneid/utsyni/nott-b3.avif'); --b4: url('/sneid/utsyni/nott-b4.avif'); --h: url('/sneid/utsyni/nott-h.avif'); --h2: url('/sneid/utsyni/nott-h2.avif'); }
+/* as large as the screen shows it, never larger than it is; the script in Umgjord.tsx (LJOS_STRAX) asks for the same one */
+.u[data-ljos] .u-utsyni { background-color: var(--ut); background-image: image-set(var(--b1) 1x, var(--b2) 2x); }
+@media (min-width: 1281px) { .u[data-ljos] .u-utsyni { background-image: image-set(var(--b1) 1x, var(--b3) 2x); } }
+@media (min-width: 1441px) { .u[data-ljos] .u-utsyni { background-image: image-set(var(--b2) 1x, var(--b3) 2x); } }
+@media (min-width: 1921px) { .u[data-ljos] .u-utsyni { background-image: image-set(var(--b2) 1x, var(--b4) 2x); } }
+@media (min-width: 2561px) { .u[data-ljos] .u-utsyni { background-image: image-set(var(--b3) 1x, var(--b4) 2x); } }
+/* a phone sees the middle of the town, near enough to know it */
+@media (max-width: 700px) { .u .u-utsyni { background-size: max(100%, 400px) auto; } .u[data-ljos] .u-utsyni { background-image: var(--h2); } }
+@media (max-width: 480px) { .u[data-ljos] .u-utsyni { background-image: image-set(var(--h) 2x, var(--h2) 3x); } }
+/* what grows on the edge, near the eye, and by night in its own shade */
+.u-utsyni::after { content: ''; position: absolute; inset: auto 0 0; height: 40px; background: url('/sneid/efni/toppar.webp') center bottom / 1280px 40px repeat-x; }
+.u[data-ljos='nott'] .u-utsyni::after { filter: brightness(0.42) saturate(0.8); }
+.u[data-ljos='solsetur'] .u-utsyni::after { filter: brightness(0.86) sepia(0.25); }
+
+/* the ground itself: grass, soil, and rock that darkens as it goes down */
+.u-jord { --y: calc(var(--himinn) + var(--safe-top)); position: absolute; z-index: -1; inset: var(--y) 0 0; background: linear-gradient(transparent, rgb(14 12 12 / 0.4) 9rem), url('/sneid/rum/gras.avif') center 0 / 1280px 320px repeat-x, url('/sneid/rum/berg.avif') center 320px / 1280px 960px #4a4a4a; }
+.u[data-ljos='nott'] .u-jord::before { content: ''; position: absolute; inset: 0 0 auto; height: 12rem; background: linear-gradient(rgb(8 12 34 / 0.55), transparent); }
+
+/* a phone sees 440 of the ground's 1280, so that is what it fetches */
+@media (max-width: 440px) { .u-jord { background-image: linear-gradient(transparent, rgb(14 12 12 / 0.4) 9rem), url('/sneid/rum/gras-h.avif'), url('/sneid/rum/berg-h.avif'); background-size: auto, 440px 320px, 440px 960px; } }
+
+/* the words over the town are the game's: white, with a black edge of a pixel all round, so they read on a roof as on the sky */
+.u-haus { position: relative; z-index: 2; display: flex; align-items: flex-start; gap: 1.5rem; height: calc(var(--himinn) + var(--safe-top)); max-width: var(--wrap); margin-inline: auto; padding: calc(var(--safe-top) + 0.75rem) var(--gutter) 0; font: 400 1rem/1 var(--font-jod); color: #fff; text-shadow: 2px 0 #17171b, -2px 0 #17171b, 0 2px #17171b, 0 -2px #17171b, 2px 2px #17171b, -2px 2px #17171b, 2px -2px #17171b, -2px -2px #17171b, 0 4px #17171b; }
+.u-haus a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+.u-haus > a:first-child { font-size: 1.5rem; margin-right: auto; }
+.u-haus__eg img { width: 32px; height: 32px; image-rendering: pixelated; }
+@media (hover: hover) { .u-haus a:hover { text-decoration: underline; text-underline-offset: 0.3em; text-decoration-thickness: 2px; } }
+
+/* the strip of ground stands on the foot of the screen, over the page */
+.sn.sn--ramma { inset: auto 0 0; height: 0; overflow: visible; background: none; z-index: 30; }
+
+/* the site's own words on these pages stand on the rock, with the shadow that keeps them off it */
+.u .b-page { padding-block: 3rem 0; }
+.u .b-title, .u .b-page__head p, .u .b-note, .u .b-lede, .u .t-board__news, .u .t-join__text, .u .t-side__title, .u .t-frame__line { text-shadow: 2px 2px 0 rgb(0 0 0 / 0.7); }
+.u .b-title { color: #fff; font-size: 3rem; line-height: 3rem; text-shadow: 6px 6px 0 #26262a; }
+.u .b-lede { color: #f2efe8; }
+.u :is(.b-paper, .w-sign, .w-pin, [role='dialog']) :is(.b-title, .b-note, .b-lede, p) { text-shadow: none; }
+@media (max-width: 760px) { .u .b-page { padding-top: 2.25rem; } .u .b-title { font-size: 2.5rem; line-height: 2.5rem; } }
+.u .b-page__head > div { display: grid; gap: 0.75rem; }
+.u .t-side__title { font-size: 1.5rem; line-height: 2rem; color: #fff; }

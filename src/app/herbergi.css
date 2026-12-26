@@ -1,0 +1,236 @@
+/* The rooms in the rock, stood in (src/components/sneid/Herbergi.tsx). Each is
+   one picture of a room built of the town's own blocks (scripts/sneid/opin.py):
+   a beam along the top, which bears the room's name, a wall that is left bare,
+   and a floor. What hangs on the wall is the page's, and it goes in under the
+   beam and down behind what stands on the floor.
+
+   Everything is measured in the wall's own blocks (--k), so what is hung on it
+   fits the picture whatever the screen: a wide picture shows 10.5 of them from
+   top to bottom and a tall one 13. Loaded with the first room gone into. */
+
+.sn-rum {
+  --rh: calc(100svh - 3.5rem - var(--safe-bottom)); --mh: max(var(--rh), 100vw / 2.5); --k: calc(var(--mh) / 10.5);
+  --bjalki: calc(1.32 * var(--k)); --undir: calc(1.72 * var(--k)); --listi: calc(1.9 * var(--k)); --golf: calc(2.05 * var(--k));   /* the beam's edge, its underside, the top of the skirting, and a little above it */
+  --mynd: image-set(var(--b1) 1x, var(--b2) 1.5x); --bgrima: var(--bm);
+  position: absolute; inset: 0 0 calc(3.5rem + var(--safe-bottom)); overflow: hidden auto; overscroll-behavior: contain;
+  scroll-padding: calc(var(--undir) + 1rem) 0 calc(var(--golf) + 1rem);
+  background: #160d08; user-select: text; scrollbar-color: #6a5a4a #160d08; line-height: 1.5rem;
+}
+.sn-rum :is(.sn-hausar, .b-night, .b-annall) img { image-rendering: pixelated; }
+.sn-rum__salur { position: relative; min-height: 100%; display: flow-root; isolation: isolate; }
+.sn-rum__veggur, .sn-rum__framan { position: sticky; top: 0; height: var(--rh); margin-bottom: calc(-1 * var(--rh)); pointer-events: none; overflow: hidden; }
+.sn-rum__veggur, .sn-rum__framan > i { background: var(--mynd) 50% 100% / auto var(--mh) no-repeat; }
+.sn-rum__veggur { z-index: -1; }
+.sn-rum__framan { z-index: 1; }
+.sn-rum__framan > i { position: absolute; inset: 0; -webkit-mask: var(--bgrima) 50% 100% / auto var(--mh) no-repeat; mask: var(--bgrima) 50% 100% / auto var(--mh) no-repeat; }
+/* the wall that is seen between the beam and the ledge, for hengja.ts to measure, and what stands before it on the
+   left and on the right: how far in from the middle it comes, and how high it is, in the wall's blocks */
+.sn-rum__milli { position: absolute; top: calc(var(--undir) - var(--mh) + var(--rh)); height: calc(var(--mh) - var(--undir) - var(--listi)); width: 0; visibility: hidden; }
+/* measured as soon as it is moved: under reduced motion every change is a transition of an instant, and would be a frame late */
+.sn-rum :is([data-hengt] > *, [data-hengir]) { transition-property: none !important; }
+/* the name, on the beam */
+.sn-rum__haus { position: sticky; top: 0; z-index: 2; box-sizing: border-box; height: calc(var(--bjalki) - var(--mh) + var(--rh)); min-height: 3rem; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem 2rem; pointer-events: none; } .sn-rum__haus > * { pointer-events: auto; }
+.sn-rum :is(.sn-rum__haus, .sn-rum__innihald) { width: min(96rem, 15.4 * var(--k), 100% - 5rem); margin-inline: auto; }
+.sn-rum__haus h2 { font-size: 4rem; line-height: 1; padding-top: 0.125em; color: #f6ead0; text-shadow: 0 4px 0 #1a0d06, 0 8px 12px rgb(0 0 0 / 0.55); }
+.sn-rum__innihald { position: relative; box-sizing: border-box; padding: calc(var(--undir) - var(--bjalki) + 1.75rem) 0 calc(var(--golf) + 2rem); }
+@media (max-height: 820px) and (min-width: 761px) { .sn-rum__haus h2 { font-size: 3rem; } }
+@media (max-height: 560px) { .sn-rum__haus h2 { font-size: 2rem !important; } }
+@media (min-height: 1100px) { .sn-rum { --mynd: var(--b2); } }
+/* the biggest screens: more of the wall is hung, and what is on it is as much larger */
+@media (min-width: 2200px) and (min-height: 1100px) { .sn-rum :is(.sn-rum__haus, .sn-rum__innihald) { width: min(122rem, 15.4 * var(--k), 100% - 5rem); } .sn-rum__haus h2 { font-size: 5rem; } }
+/* a phone held upright, or a page as narrow: the tall picture */
+@media (max-aspect-ratio: 7 / 10) {
+  .sn-rum { --mh: max(var(--rh), 100vw / 0.7); --k: calc(var(--mh) / 13); --bjalki: calc(1.75 * var(--k)); --undir: calc(2.12 * var(--k)); --listi: calc(2.12 * var(--k)); --golf: calc(2.3 * var(--k)); --mynd: image-set(var(--h1) 1x, var(--h2) 2.5x); --bgrima: var(--hm); }
+}
+/* and what stands there */
+.sn-rum { --inn-v: 0; --upp-v: 0; --inn-h: 0; --upp-h: 0; }
+.sn-rum__fyrir { position: absolute; bottom: 0; visibility: hidden; left: 0; right: calc(50% + var(--inn-v) * var(--k)); height: calc(var(--upp-v) * var(--k)); } .sn-rum__fyrir + .sn-rum__fyrir { left: calc(50% + var(--inn-h) * var(--k)); right: 0; height: calc(var(--upp-h) * var(--k)); }
+.sn-rum--eftirlyst { --inn-v: 5.6; --upp-v: 2.2; --inn-h: 7.1; --upp-h: 2.2; }
+@media (max-aspect-ratio: 7 / 10) { .sn-rum--eftirlyst { --inn-v: 2.2; --upp-v: 2.8; --inn-h: 2.1; --upp-h: 2.5; } }
+/* the gallery's skirting is the highest */
+.sn-rum--myndir { --listi: calc(2.11 * var(--k)); } @media (max-aspect-ratio: 7 / 10) { .sn-rum--myndir { --listi: calc(2.33 * var(--k)); } }
+/* what hangs there: paper, and the hide the posters are on, each with the shadow the lanterns give it */
+.sn-rum { --skuggi: 0 1px 1px rgb(0 0 0 / 0.35), 0 4px 6px rgb(0 0 0 / 0.32), 0 14px 22px -6px rgb(0 0 0 / 0.5); --bladid: #ecdfc0 url('/sneid/rum/bladid.webp') 0 0 / 512px; --skinn: #e0c792 url('/sneid/rum/skinn.webp') 0 0 / 512px; }
+/* the slip a sign-in link opens, on the wall before anything else: its words and the one press side by side, the press under them on a phone */
+.sn-tengill { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.5rem; width: fit-content; max-width: 46rem; margin-bottom: 1.75rem !important; padding: 1.375rem 1.25rem 0.875rem !important; background: var(--bladid); color: var(--blad-blek); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -3px 5px -2px rgb(110 80 40 / 0.4), var(--skuggi); }
+.sn-tengill::before { content: ''; position: absolute; left: 50%; top: 4px; width: 8px; height: 8px; margin-left: -4px; background: #b8301c; box-shadow: inset 2px 2px 0 #ef7a5a, inset -2px -2px 0 #7a1a0e, 2px 5px 4px rgb(0 0 0 / 0.5); }
+.sn-tengill p { flex: 1 1 16rem; } .sn-tengill b { color: var(--rautt); }
+.sn-tomt, .sn-smatt { background: rgb(18 12 8 / 0.78); padding: 0.375rem 0.75rem 0.125rem !important; width: fit-content; } .sn-smatt { margin-top: 2.5rem !important; }
+
+/* ── Harðhausar: the crew, and the heads on their plaques ─────────────────── */
+.sn-hausar { display: flex; flex-wrap: wrap; gap: 1.25rem clamp(0.75rem, 1.7vw, 2rem); margin-bottom: 1.25rem !important; }
+.sn-hausar a { display: grid; justify-items: center; gap: 0.625rem; text-shadow: 2px 2px 0 #18181b, 0 0 6px #18181b, 0 0 12px rgb(24 24 27 / 0.8); line-height: 1.25rem; } .sn-hausar img { width: 64px; height: 64px; box-shadow: var(--skuggi); }
+.sn-hausar em { color: #7dff6a; margin-top: -0.5rem; } .sn-hausar .is-inni span { color: #7dff6a; }
+@media (hover: hover) { .sn-hausar a:hover span { color: var(--gult); } }
+/* an upright tablet has no room for eight abreast: two rows of four, each name beside its head */
+@media (min-width: 640px) and (max-width: 940px) { .sn-hausar { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 0.75rem 0.5rem; } .sn-hausar a { grid-template-columns: 40px auto; justify-items: start; align-items: center; column-gap: 0.625rem; row-gap: 0; } .sn-hausar img { width: 40px; height: 40px; grid-row: 1 / span 2; } .sn-hausar span:last-child { grid-row: 1 / span 2; } .sn-hausar em { margin-top: 0; } }
+/* a lower wall: the crew stands closer, so two plaques hang beside the big one and not one over bare stone */
+@media (min-width: 64rem) and (max-height: 60rem) { .sn-hausar { margin-bottom: 0.875rem !important; } .sn-hausar a { gap: 0.5rem; } .sn-hausar img { width: 56px; height: 56px; } }
+.sn-spjold { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1rem 1.75rem; align-items: start; }
+/* a head on its plaque (/api/felagi/<name>/haus), and beside it, half behind it, the board that says whose it is and for
+   what. The board is as tall as what is written on it and never less than most of the plaque, and nothing on it is placed
+   over anything else, so it holds the longest name and number there is. */
+.sn-hardhaus { --haus: 7.5rem; --undir-haus: calc(var(--haus) * 0.26); position: relative; box-sizing: border-box; min-height: calc(var(--haus) * 1.147); margin-left: calc(var(--haus) - var(--undir-haus)); padding: 0.875rem 1rem 0.75rem calc(var(--undir-haus) + 0.875rem); align-content: center;
+  background: #5c422a url('/sneid/efni/fjol-spruce.webp') 0 0 / 512px 384px; color: #f6ead2; box-shadow: inset 0 2px 0 rgb(255 226 178 / 0.24), inset 0 -3px 0 rgb(0 0 0 / 0.34), inset -2px 0 0 rgb(0 0 0 / 0.2), var(--skuggi); text-shadow: 2px 2px 0 rgb(24 12 4 / 0.7); }
+.sn-hardhaus a { display: grid; justify-items: start; line-height: 1.375rem; }
+.sn-hardhaus img { position: absolute; left: calc(var(--undir-haus) - var(--haus)); top: 50%; width: var(--haus); height: auto; aspect-ratio: 34 / 39; object-fit: contain; translate: 0 -50%; image-rendering: auto; background: url('/sneid/rum/platti.webp') 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 3px 2px rgb(0 0 0 / 0.4)) drop-shadow(0 12px 12px rgb(0 0 0 / 0.42)); }
+.sn-hardhaus strong { color: #fff; font-size: 2rem; line-height: 2.25rem; margin-bottom: 0.125rem; } .sn-hardhaus strong small { font-size: 1rem; line-height: 1; } .sn-hardhaus :is(strong, .sn-hardhaus__nafn) > span { display: inline-block; max-width: 100%; }
+.sn-hardhaus strong > span:not(:last-child) { margin-right: 0.5rem; }
+.sn-hardhaus__nafn { color: #ffd76a; overflow-wrap: anywhere; }
+.sn-hardhaus > p { display: grid; margin-top: 0.5rem; color: #d9c4a0; line-height: 1.375rem; }
+.sn-hardhaus > p > span { display: flex; flex-wrap: wrap; column-gap: 0.75rem; } .sn-hardhaus > p i { margin-left: auto; color: #f6ead2; white-space: nowrap; }
+@media (hover: hover) { .sn-hardhaus a:hover strong { color: var(--gult); } }
+/* the hardest head: words where the others have a number, so a step smaller, and smaller still where the board is narrow */
+.sn-hardhaus--mestur strong { text-wrap: balance; }
+@container (min-width: 41rem) { .sn-hardhaus--mestur:first-child strong { font-size: 2.5rem; line-height: 2.75rem; margin-bottom: 0.375rem; } }
+@container (max-width: 41rem) { .sn-hardhaus--mestur strong { font-size: 1.5rem; line-height: 1.75rem; margin-bottom: 0.25rem; } }
+/* and on a phone with the browser's bars up it is only who it is, so all of it is read over the ledge; the records hang right below */
+@media (max-width: 640px) and (max-height: 820px) { .sn-hardhaus--mestur > p { display: none; } }
+/* where two fit side by side, the first of them hangs large */
+.sn-rum--eftirlyst .sn-rum__innihald { container-type: inline-size; }
+/* on a phone the plaque is a little smaller, so that a name and its number stay on one line */
+@container (max-width: 26rem) { .sn-hardhaus { --haus: 6rem; padding: 0.75rem 0.75rem 0.625rem calc(var(--undir-haus) + 0.625rem); } }
+@container (min-width: 41rem) {
+  .sn-hardhaus:first-child { --haus: 15rem; grid-column: span 2; padding-block: 1.25rem; }
+  .sn-hardhaus:first-child > p { max-width: 22rem; margin-top: 0.75rem; }
+  .sn-hardhaus:first-child strong { font-size: 3rem; line-height: 3.25rem; } .sn-hardhaus:first-child strong small { font-size: 1.5rem; } .sn-hardhaus:first-child :is(.sn-hardhaus__nafn, b) { font-size: 1.5rem; line-height: 1.75rem; }
+}
+/* and where there are three, two of the others hang beside it, one over the other */
+@container (min-width: 63.5rem) { .sn-hardhaus:first-child { --haus: 18.5rem; grid-row: span 2; } }
+/* the biggest screens: four abreast, each with room for its name and its number on one line */
+@media (min-width: 2200px) and (min-height: 1100px) {
+  .sn-spjold:has(> .sn-hardhaus) { grid-template-columns: repeat(4, 1fr); gap: 1.75rem 2rem; } .sn-hardhaus { --haus: 9.5rem; } .sn-hausar img { width: 80px; height: 80px; }
+  @container (min-width: 63.5rem) { .sn-hardhaus:first-child { --haus: 23rem; } }
+}
+/* on a narrower wall the big one gives those two some of its wood, so that a name and its number stay on one line on them too */
+@media (min-height: 56.01rem) { @container (min-width: 63.5rem) and (max-width: 75rem) {
+  .sn-spjold:has(> .sn-hardhaus) { grid-template-columns: repeat(12, 1fr); column-gap: 1.25rem; } .sn-hardhaus { grid-column: span 4; --haus: 6.5rem; }
+  .sn-hardhaus:first-child { --haus: 16rem; grid-column: span 7; } .sn-hardhaus:is(:nth-child(2), :nth-child(3)) { grid-column: span 5; --haus: 7.5rem; }
+} }
+/* and where the wall is too low for two, one hangs beside it and the rest go in pairs */
+@media (max-height: 56rem) { @container (min-width: 63.5rem) {
+  .sn-spjold:has(> .sn-hardhaus) { grid-template-columns: repeat(12, 1fr); column-gap: 1.25rem; } .sn-hardhaus { grid-column: span 6; }
+  .sn-hardhaus:first-child { --haus: 16rem; grid-column: span 7; grid-row: auto; } .sn-hardhaus:nth-child(2) { grid-column: span 5; }
+} }
+/* a laptop's window: the whole crew in one row, and the first plaque under it */
+@media (min-width: 64rem) and (max-height: 46rem) {
+  .sn-hausar { flex-wrap: nowrap; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.625rem !important; } .sn-hausar a { gap: 0.25rem; } .sn-hausar img { width: 40px; height: 40px; } .sn-hausar em { margin-top: -0.25rem; }
+  @container (min-width: 41rem) { .sn-hardhaus:first-child { --haus: 12rem; padding-block: 0.75rem; } .sn-hardhaus:first-child > p { margin-top: 0.375rem; } }
+}
+
+/* ── Spilakvöld: the cave, lit by the fire on its floor ────────────────── */
+.sn-kvold { max-width: min(54rem, 50% + 1rem); }
+/* the fire burns on in frames of its own (bal-b, bal-h), cut out of the same picture, and its light with it. Its place is
+   given in the wall's blocks: along from the middle of the picture, and up from its foot */
+.sn-rum--kvold { --bx: 3.774; --by: 0.35; --bb: 2.3; --bh: 2.45; --bal: url('/sneid/rum/bal-b.avif'); }
+.sn-bal, .sn-bjarmi { position: absolute; left: calc(50% + (var(--bx) - var(--hl, 0)) * var(--k)); bottom: calc(var(--by) * var(--k)); width: calc(var(--bb) * var(--k)); height: calc(var(--bh) * var(--k)); }
+/* the flames alone (utrum.py): what hangs on the wall behind them is seen */
+.sn-bal { background: var(--bal) 0 0 / 400% 100%; animation: sn-bal 0.48s steps(4) infinite; } @keyframes sn-bal { to { background-position: 133.333% 0; } }
+.sn-bjarmi { transform: scale(5.4, 3.6); background: radial-gradient(closest-side, rgb(255 150 50 / 0.34), rgb(255 120 30 / 0.12) 55%, transparent); mix-blend-mode: screen; animation: sn-flokt 0.9s steps(3) infinite alternate; } @keyframes sn-flokt { from { opacity: 0.45; } }
+/* and when it is out: what glows in the coals yet, slower, and a wisp of smoke in the game's own squares */
+.sn-bjarmi--glod { transform: scale(1.7, 1.05) translateY(24%); animation: sn-flokt 2.6s steps(6) infinite alternate; }
+.sn-reykur { position: absolute; left: calc(50% + (var(--bx) - var(--hl, 0) + var(--bb) / 2) * var(--k)); bottom: calc(1.02 * var(--k)); --p: calc(0.13 * var(--k)); }
+.sn-reykur i { position: absolute; bottom: 0; left: calc(var(--p) * var(--x, 0)); width: var(--p); height: var(--p); background: #b9b4ad; opacity: 0; animation: sn-reykur 5.6s steps(28) infinite; }
+.sn-reykur i:nth-child(2) { --x: -2; --r: 2.2; animation-delay: -1.4s; } .sn-reykur i:nth-child(3) { --x: 1.5; --r: -1.6; animation-delay: -2.8s; } .sn-reykur i:nth-child(4) { --x: -0.5; --r: 1; animation-delay: -4.2s; }
+@keyframes sn-reykur { 0% { opacity: 0; transform: none; } 12% { opacity: 0.42; } 100% { opacity: 0; transform: translate(calc(var(--p) * 2 * var(--r, -1.2)), calc(-3.4 * var(--k))) scale(1.9); } }
+/* a page near square sees only the middle of the wide picture, and the fire is to the right of it: they look a little that way */
+@media (min-aspect-ratio: 7 / 10) and (max-aspect-ratio: 11 / 10) {
+  .sn-rum--kvold { --hl: 1.9; } .sn-rum--kvold :is(.sn-rum__veggur, .sn-rum__framan > i) { background-position-x: calc(50% - var(--hl) * var(--k)); }
+  .sn-rum--kvold .sn-rum__framan > i { -webkit-mask-position-x: calc(50% - var(--hl) * var(--k)); mask-position: calc(50% - var(--hl) * var(--k)) 100%; }
+}
+/* the crew round it. Where their feet or their seat are is given in the wall's blocks as the fire is, and --s is a pixel of
+   their skin; the picture is as much larger than they are as src/lib/figura.ts makes it. Nothing of them can be pressed */
+.sn-folk { position: absolute; inset: 0; } .sn-rum__veggur > .sn-folk { display: none; }
+.sn-felagi { --s: calc(0.104 * var(--k)); position: absolute; left: calc(50% + ((var(--fx) - var(--hl, 0)) * var(--k)) - (var(--fw) / 2 * var(--s))); bottom: calc(1.12 * var(--k) - var(--fn) * var(--s)); width: calc(var(--fw) * var(--s)); opacity: 0; }
+.sn-felagi.er-kominn { opacity: 1; transition: opacity 0.3s linear; }
+.sn-felagi img { display: block; width: 100%; height: auto; }
+.sn-felagi i { position: absolute; left: 50%; bottom: calc(var(--fh) * var(--s) + 0.375rem); transform: translateX(-50%); padding: 0.25rem 0.375rem 0.125rem; background: rgb(0 0 0 / 0.5); color: #fff; line-height: 1rem; white-space: nowrap; }
+.sn-felagi:is(.sn-felagi--1, .sn-felagi--2) { --fw: 30; --fn: 11; --fh: 32; } .sn-felagi:is(.sn-felagi--3, .sn-felagi--4) { --s: calc(0.097 * var(--k)); --fw: 34; --fn: 6; --fh: 39; }
+.sn-felagi--1 { --fx: 1.47; } .sn-felagi--2 { --fx: 7.75; } .sn-felagi--3 { --fx: 3.05; } .sn-felagi--4 { --fx: 6.64; }
+@media (max-aspect-ratio: 7 / 10) {
+  .sn-rum__veggur > .sn-folk { display: block; } .sn-rum__framan > .sn-folk { top: auto; height: calc(1.99 * var(--k)); overflow: hidden; }
+  .sn-rum--kvold { --bx: -1.15; --bal: url('/sneid/rum/bal-h.avif'); } .sn-kvold { max-width: none; }
+  .sn-felagi--1 { --fx: -2.5; } .sn-felagi--2 { --fx: 2.5; } .sn-felagi--1 i { transform: translateX(-34%); } .sn-felagi--2 i { transform: translateX(-66%); } .sn-felagi--3 { --fx: -1.2; } .sn-felagi--4 { --fx: 1.2; }
+  .sn-felagi:is(.sn-felagi--3, .sn-felagi--4) { bottom: calc(1.6 * var(--k) - var(--fn) * var(--s)); }
+  /* the last of what is on the wall comes up clear of their heads */
+  .sn-rum--kvold:has(.sn-felagi) .sn-rum__innihald { padding-bottom: calc(5.4 * var(--k)); }
+}
+
+/* a window too narrow for those on the far side of the fire */
+@media (min-aspect-ratio: 7 / 10) and (max-aspect-ratio: 3 / 2) { .sn-felagi--2 { display: none; } }
+@media (min-aspect-ratio: 7 / 10) and (max-aspect-ratio: 13 / 10) { .sn-felagi--4 { display: none; } }
+
+/* ── Á hillunni: a chest stood open, and the game's tooltip ────────────── */
+.sn-rum--hillan .sn-rum__innihald { display: grid; grid-template-columns: auto minmax(16rem, 22rem); justify-content: start; gap: 2rem; align-items: start; }
+.sn-kista { --holf: 72px; width: fit-content; box-sizing: border-box; padding: 0.75rem 1rem 1rem; background: #c6c6c6; box-shadow: 0 0 0 4px #000, inset 4px 4px 0 #fff, inset -4px -4px 0 #555, 0 6px 12px 4px rgb(0 0 0 / 0.45), 0 26px 44px rgb(0 0 0 / 0.6); }
+.sn-kista h3 { color: #3f3f3f; line-height: 2rem; padding-top: 0.25rem; }
+.sn-kista ul { display: grid; grid-template-columns: repeat(9, var(--holf)); }
+.sn-kista li { height: var(--holf); background: #8b8b8b; box-shadow: inset 4px 4px 0 #373737, inset -4px -4px 0 #fff; }
+.sn .sn-kista button { width: 100%; height: 100%; display: grid; place-items: center; outline-offset: -4px; }
+.sn-kista .sn-ic { --i: 4px; }
+@media (min-width: 2200px) and (min-height: 1100px) { .sn-kista { --holf: 108px; } .sn-kista .sn-ic { --i: 6px; } }
+.sn .sn-kista button[aria-pressed='true'] { background: rgb(255 255 255 / 0.45) content-box; padding: 4px; }
+@media (hover: hover) { .sn .sn-kista button:hover { background: rgb(255 255 255 / 0.45) content-box; padding: 4px; } }
+/* the tooltip lies over everything in the room, as in the game: no barrel hides what it says */
+.sn-rum--hillan .sn-rum__haus { z-index: 3; }
+.sn .sn-midill { position: sticky; z-index: 2; top: calc(var(--undir) + 1rem); padding: 0.875rem 1rem 0.625rem; text-shadow: 2px 2px 0 #1c1c1c; }
+.sn-midill b { display: block; } .sn-midill i { display: block; color: #7a7aff; } .sn-midill p { color: #b4b4b4; }
+
+/* ── Myndir: the gallery ───────────────────────────────────────────────── */
+.sn-rammar { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: 2.25rem 2rem; }
+.sn .sn-rammar button { display: block; width: 100%; } .sn-rammar img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; box-sizing: border-box; background: #2a2018; border: 1.25rem solid #2a1a0e; border-image: url('/sneid/rum/rammi.webp') 28 / 1.25rem stretch; filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.4)) drop-shadow(0 12px 14px rgb(0 0 0 / 0.5)); }
+.sn-rammar span { display: block; margin-top: 0.625rem; text-shadow: 2px 2px 0 #06231f, 0 0 8px rgb(4 26 24 / 0.9); }
+@media (hover: hover) { .sn-rammar button:hover img { filter: brightness(1.12) drop-shadow(0 3px 3px rgb(0 0 0 / 0.4)) drop-shadow(0 12px 14px rgb(0 0 0 / 0.5)); } .sn-rammar button:hover span { color: var(--gult); } }
+/* the first is large, but never so tall that its name goes behind the ledge */
+@media (min-width: 1001px) { .sn-rammar li:first-child { grid-column: span 2; grid-row: span 2; } .sn-rammar li:first-child img { max-height: calc(5.3 * var(--k)); } .sn-rammar li:first-child span { font-size: 1.5rem; line-height: 2rem; } }
+.sn-stadir__heiti { font-size: 2rem !important; line-height: 2.5rem !important; margin: 4rem 0 1.25rem !important; text-shadow: 4px 4px 0 rgb(4 26 24 / 0.75); }
+.sn-stadir { columns: 17rem; column-gap: 2rem; }
+.sn-stadir li { break-inside: avoid; } .sn .sn-stadir button { display: block; min-height: 3.5rem; padding: 0.375rem 0; text-shadow: 2px 2px 0 #06231f, 0 0 8px rgb(4 26 24 / 0.9); line-height: 1.375rem; } .sn-stadir :is(b, span) { display: block; } .sn-stadir span { color: #cfe3dc; }
+@media (hover: hover) { .sn-stadir button:hover b { color: var(--gult); } }
+.sn-staerri { position: fixed; inset: 0; z-index: 9; background: rgb(8 8 14 / 0.96); display: grid; grid-template-rows: minmax(0, 1fr) auto; image-rendering: auto; }
+/* it has the whole window: the bar with the rooms' names would lie over its own name and buttons */
+.sn:has(.sn-staerri) .sn-jardlag { visibility: hidden; }
+.sn-staerri > img { width: 100%; height: 100%; object-fit: contain; animation: sn-lina 0.2s linear; }
+.sn-staerri__fotur { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 2rem; padding: 1rem 1.5rem calc(1rem + var(--safe-bottom)); } .sn-staerri__fotur p :is(b, span) { display: block; } .sn-staerri__fotur p b { font-size: 1.5rem; line-height: 2rem; } .sn-staerri__fotur p span { color: #c8c8d4; }
+
+/* ── Taka mið: the range ────────────────────────────────────────────────── */
+.sn-rum.sn-rum--einvigi .sn-rum__innihald { position: absolute; inset: 0; width: 100%; padding: var(--undir) 0 var(--golf); display: flex; }
+.sn-einvigi { position: relative; flex: 1; display: flex; flex-direction: column; }
+.sn .sn-einvigi__vollur { position: relative; flex: 1; overflow: hidden; touch-action: none; cursor: crosshair; user-select: none; outline-offset: -8px !important; }
+.sn-einvigi__kall { position: absolute; left: 1rem; right: 1rem; top: 11%; display: grid; gap: 0.75rem; justify-items: center; text-align: center; } .sn-einvigi__kall b { font-size: 3rem; line-height: 1; text-shadow: 6px 6px 0 #1e0e0a; } .sn-einvigi__kall span { background: rgb(12 14 24 / 0.72); padding: 0.125rem 0.625rem 0; } .sn-einvigi__kall span:empty { display: none; }
+.is-draw .sn-einvigi__kall b { color: #ffff55; } .is-ogilt .sn-einvigi__kall b { color: #ff8a7a; } .is-hitt .sn-einvigi__kall b { color: #7dff6a; }
+.sn-rum--einvigi { --m: max(1.5 * var(--k), 5.5rem); }
+.sn-skotmark { position: absolute; width: var(--m); height: var(--m); margin: calc(var(--m) / -2); background: url('/sneid/rum/skotmark.webp') 0 0 / 100% 100%; box-shadow: 0 3px 4px rgb(0 0 0 / 0.5), 0 16px 20px -2px rgb(0 0 0 / 0.55); }
+/* it swings into place in two frames, so there is something to catch the eye; hit, it is knocked back; left hanging, it drops */
+.is-draw .sn-skotmark { animation: sn-birtist 0.1s steps(2); } @keyframes sn-birtist { from { transform: scale(0.6); } }
+.is-hitt .sn-skotmark { animation: sn-hitt 0.24s steps(4); } @keyframes sn-hitt { 40% { transform: scale(0.86) rotate(-6deg); } }
+.is-late .sn-skotmark { animation: sn-datt 0.5s steps(8) forwards; } @keyframes sn-datt { to { transform: translateY(60svh) rotate(24deg); } }
+/* the arrow, end on, where it stands */
+.sn-or { position: absolute; width: 28px; height: 28px; margin: -14px; background: url('/sneid/flisar/or.webp') 0 0 / 100% 100%; image-rendering: pixelated; pointer-events: none; animation: sn-or 0.16s steps(3); } @keyframes sn-or { from { transform: scale(2.4); } }
+.sn-einvigi__stig { position: absolute; z-index: 2; left: 0; right: 0; top: 100%; height: var(--golf); box-sizing: border-box; padding-top: 0.5rem; display: flex; align-items: center; justify-content: center; gap: 0.75rem; } .sn-holf { width: 4.5rem; height: 3.5rem; display: grid; place-items: center; background: rgb(16 11 8 / 0.86); box-shadow: inset 2px 2px 0 #0b0705, inset -2px -2px 0 #6a5044, 0 4px 8px rgb(0 0 0 / 0.4); } .sn-holf .sn-ic { opacity: 0.4; } .sn-holf.is-ogilt { color: #ff8a7a; } .sn-einvigi__best { margin-left: 0.75rem; background: rgb(16 11 8 / 0.86); padding: 0.375rem 0.75rem 0.125rem; white-space: nowrap; }
+.sn-einvigi__skrad { position: absolute; left: 1rem; right: 1rem; top: 45%; text-align: center; }
+
+
+/* narrower than two columns: the tooltip lies under the chest */
+/* the chest is as wide as the room leaves it, on a phone lying down too, where the room is narrower than the screen */
+@media (max-width: 1100px), (max-height: 540px) { .sn-kista { --holf: min(72px, (100cqw - 2rem) / 9); } .sn-kista .sn-ic { --i: 3px; } .sn-rum--hillan .sn-rum__innihald { display: block; container-type: inline-size; } .sn .sn-midill { position: relative; top: auto; margin-top: 1.5rem; max-width: 44rem; } .sn .sn-midill.is-valinn { position: sticky; bottom: 0.5rem; } }
+
+@media (max-width: 760px), (max-height: 540px) {
+  .sn-rum :is(.sn-rum__haus, .sn-rum__innihald) { width: min(15.4 * var(--k), 100% - 2rem); }
+  .sn-rum__haus { gap: 0.75rem; } .sn-rum__haus h2 { font-size: 2rem; text-shadow: 0 3px 0 #1a0d06, 0 6px 8px rgb(0 0 0 / 0.55); } .sn-rum__haus > .sn-rod { flex-wrap: nowrap; gap: 0.5rem; } .sn-rum__haus .sn-hnappur { padding-inline: 0.625rem; }
+  .sn-hausar { display: grid; grid-template-columns: repeat(2, auto); justify-content: space-between; gap: 0.375rem 0.5rem; margin-bottom: 1.5rem !important; }
+  .sn-hausar a { grid-template-columns: 40px auto; justify-items: start; align-items: center; align-content: center; column-gap: 0.625rem; row-gap: 0; min-height: 40px; } .sn-hausar img { width: 40px; height: 40px; grid-row: 1 / span 2; } .sn-hausar span:last-child { grid-row: 1 / span 2; } .sn-hausar em { margin-top: 0; }
+  .sn-spjold { gap: 1.25rem 1rem; }
+  .sn-kista { --holf: calc((100cqw - 1.25rem) / 9); padding: 0.375rem 0.625rem 0.625rem; box-shadow: 0 0 0 3px #000, inset 3px 3px 0 #fff, inset -3px -3px 0 #555; } .sn-kista li { box-shadow: inset 2px 2px 0 #373737, inset -2px -2px 0 #fff; } .sn-kista .sn-ic { --i: 2px; }
+  .sn-rammar { gap: 1.5rem; } .sn-rammar img { border-width: 0.875rem; border-image-width: 0.875rem; } .sn-stadir { columns: 2; column-gap: 1rem; }
+  .sn-einvigi__kall b { font-size: 2rem; text-shadow: 4px 4px 0 #1e0e0a; } .sn-holf { width: 3.75rem; }
+}
+/* a phone lying down: the crew by their heads alone, in one row, and the first plaque under them; the names are for those who are read to */
+@media (max-height: 540px) {
+  .sn-hausar { display: flex; flex-wrap: nowrap; justify-content: flex-start; gap: 0.75rem; margin-bottom: 0.75rem !important; } .sn-hausar a { display: block; min-height: 0; } .sn-hausar img { width: 40px; height: 40px; }
+  .sn-hausar img ~ :is(span, em) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .sn-hausar .is-inni img { box-shadow: 0 0 0 3px #7dff6a; }
+  .sn-felagi i { display: none; } .sn-kvold { max-width: none; }
+  .sn-rum__innihald { padding-top: calc(var(--undir) - var(--bjalki) + 1rem); }
+  /* the first plaque with its number and whose it is, so that it is seen whole */
+  .sn-hardhaus:first-child { --haus: 6rem !important; padding-block: 0.625rem 0.5rem !important; } .sn-hardhaus:first-child > p { display: none; }
+}

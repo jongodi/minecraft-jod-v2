@@ -3,6 +3,8 @@
    Redis; per-pack settings (installed version, hidden, glyph, order) live in
    Redis too and apply to both kinds. */
 import { DATAPACKS, type DatapackMeta } from '@/data/datapacks';
+import { PACK_GLYPHS } from '@/components/badlands/packGlyphs';
+import { localizeContent, versionLabel } from '@/lib/icelandic';
 
 const SETTINGS_KEY = 'datapacks:settings';
 const LEGACY_VERSIONS_KEY = 'datapacks:versions';
@@ -158,9 +160,17 @@ export async function getPublicPacks(strict = false): Promise<PackView[]> {
   return (await getPacksView(strict)).filter(p => !p.hidden);
 }
 
-/** The fields of a pack that visitors need, with nothing about how it was stored. */
+/** The fields of a pack that visitors need, with nothing about how it was
+    stored, in the words a visitor reads. Its picture goes by the stored name,
+    so it is looked up before the name is put in Icelandic. */
 export function toPublicPack(p: PackView) {
   const { source: _s, modrinthSlug: _m, githubRepo: _g, serverFile: _f, isOverridden: _o, ...rest } = p;
-  return rest;
+  return {
+    ...rest,
+    glyph: rest.glyph ?? (rest.name in PACK_GLYPHS ? rest.name : null),
+    name: localizeContent(rest.name),
+    description: localizeContent(rest.description),
+    ...(rest.currentVersion ? { currentVersion: versionLabel(rest.currentVersion) } : {}),
+  };
 }
 export type PublicPack = ReturnType<typeof toPublicPack>;

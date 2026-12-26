@@ -1,12 +1,12 @@
 'use client';
 
-import './admin.css';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import { lostRoom } from '@/components/badlands/lost';
-import { Mark } from '@/components/badlands/Bits';
+import Mynd from '@/components/sneid/Mynd';
+import Klefi, { type Klefamynd } from '@/components/admin/Klefi';
 import { Button } from '@/components/admin/ui';
 import ServerPanel from '@/components/admin/ServerPanel';
 import FramkollunPanel from '@/components/admin/FramkollunPanel';
@@ -20,14 +20,15 @@ import { confirmLeave, hasUnsaved } from '@/components/admin/unsaved';
 
 const MapPanel = dynamic(() => import('@/components/admin/MapPanel').catch(lostRoom), { ssr: false });
 
+/* the panel's parts: the name on the beam, the item in the bar, and the room each is worked in */
 const TABS = [
-  { id: 'server',    label: 'Þjónn' },
-  { id: 'datapacks', label: 'Gagnapakkar' },
-  { id: 'gallery',   label: 'Myndasafn' },
-  { id: 'map',       label: 'Landakort' },
-  { id: 'crew',      label: 'Hópurinn' },
-  { id: 'mail',      label: 'Póstur' },
-] as const;
+  { id: 'server',    label: 'Þjónninn',    icon: 60, room: 'velar' },
+  { id: 'datapacks', label: 'Gagnapakkar', icon: 30, room: 'hillan' },
+  { id: 'gallery',   label: 'Myndir',      icon: 7,  room: 'myndir' },
+  { id: 'map',       label: 'Landakort',   icon: 22, room: 'kort' },
+  { id: 'crew',      label: 'Hópurinn',    icon: 51, room: 'eftirlyst' },
+  { id: 'mail',      label: 'Póstur',      icon: 61, room: 'taflan' },
+] as const satisfies readonly { id: string; label: string; icon: number; room: Klefamynd }[];
 type Tab = typeof TABS[number]['id'];
 
 const isTab = (v: string): v is Tab => TABS.some(t => t.id === v);
@@ -80,40 +81,38 @@ export default function AdminPage() {
   }
   const guardLeave = (e: React.MouseEvent) => { if (!confirmLeave()) e.preventDefault(); };
 
+  /* a room is come into under its beam, however far down the last one was read */
+  const room = useRef<HTMLElement>(null);
+  useEffect(() => { room.current?.scrollTo(0, 0); }, [tab]);
+  /* one press looks at everything on the server's wall again */
+  const [look, setLook] = useState(0);
+  const here = TABS.find(t => t.id === tab)!;
+
+  const bar = (
+    <nav className="sn-jardlag" aria-label="Hlutar stjórnborðs">
+      <Link href="/" className="sn-jardlag__upp" aria-label="Upp á forsíðuna" onClick={guardLeave}><i className="sn-stigi" aria-hidden="true" /><span>Upp</span></Link>
+      {TABS.map(t => (
+        <a key={t.id} href={`#${t.id}`} aria-label={t.label} aria-current={tab === t.id ? 'page' : undefined} onClick={e => {
+            e.preventDefault();
+            /* every panel but the map's goes away with its tab, and its unsaved work with it */
+            if (t.id !== tab && tab !== 'map' && !confirmLeave([tab])) return;
+            setTab(t.id);
+          }}>
+          <Mynd n={t.icon} /><span>{t.label}</span>
+        </a>
+      ))}
+    </nav>
+  );
+
   return (
-    <div className="a">
-      <header className="a-bar">
-        <div className="a-wrap a-bar__inner">
-          <Link href="/" className="a-bar__mark" onClick={guardLeave}><Mark />JOÐ</Link>
-          <h1 className="a-bar__title">Stjórnborð</h1>
-          <div className="a-bar__actions">
-            <Link href="/" className="a-btn a-btn--ghost a-btn--small" onClick={guardLeave}>Forsíðan</Link>
-            <Button tone="ghost" small onClick={logout}>Skrá út</Button>
-          </div>
-        </div>
-      </header>
-
-      <main id="efni" className="a-wrap a-main">
-        <nav className="a-tabs" aria-label="Hlutar stjórnborðs">
-          {TABS.map(t => (
-            <a key={t.id} href={`#${t.id}`} className={`a-tab${tab === t.id ? ' is-active' : ''}`} aria-current={tab === t.id ? 'page' : undefined} onClick={e => {
-                e.preventDefault();
-                /* every panel but the map's goes away with its tab, and its unsaved work with it */
-                if (t.id !== tab && tab !== 'map' && !confirmLeave([tab])) return;
-                setTab(t.id);
-              }}>
-              {t.label}
-            </a>
-          ))}
-        </nav>
-
-        {tab === 'server'    && <><ServerPanel /><FramkollunPanel /><MapSyncPanel /><MapBasesPanel /></>}
-        {tab === 'datapacks' && <DatapacksPanel />}
-        {tab === 'gallery'   && <GalleryPanel />}
-        {mapOpened && <div hidden={tab !== 'map'}><MapPanel key={mapKey} /></div>}
-        {tab === 'crew'      && <CrewPanel />}
-        {tab === 'mail'      && <EmailPanel />}
-      </main>
-    </div>
+    <Klefi id={here.room} name={here.label} room={room} bar={bar} aside={<Button onClick={logout}>Skrá út</Button>}>
+      <h1 className="a-sr">Stjórnborð</h1>
+      {tab === 'server'    && <div className="a-saman"><ServerPanel onLook={() => setLook(n => n + 1)} /><FramkollunPanel look={look} /><MapSyncPanel look={look} /><MapBasesPanel look={look} /></div>}
+      {tab === 'datapacks' && <DatapacksPanel />}
+      {tab === 'gallery'   && <GalleryPanel />}
+      {mapOpened && <div hidden={tab !== 'map'}><MapPanel key={mapKey} /></div>}
+      {tab === 'crew'      && <CrewPanel />}
+      {tab === 'mail'      && <EmailPanel />}
+    </Klefi>
   );
 }

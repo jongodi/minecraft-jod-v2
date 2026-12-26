@@ -143,7 +143,7 @@ describe('the letters', () => {
     expect(lit.text).toContain('Kveikt er bál og creeper eytt,');
     expect(lit.text).toContain('STEFÁN KALLAR HÓPINN SAMAN');
     const soon = nightLetter('soon', night({ chosen: 'a' }), { stebbias: ['a'], AmmaGaur: ['a'], ingunnbirta: ['a'], joenana: ['a'] }, reader, 'campfire', named);
-    expect(soon.text).toContain('SÖÐLAÐU HESTINN, JÓNA');
+    expect(soon.text).toContain('GRÍPTU HAKANN, JÓNA');
     expect(soon.text).toContain('3 ætla að mæta: Amma, ingunnbirta og Stefán.');
     expect(soon.text).toContain('https://jodcraft.world/crew/joenana');
   });
@@ -157,7 +157,7 @@ describe('the letters', () => {
   it('a fire put out says which evening falls through', () => {
     const m = nightLetter('out', night({ chosen: 'a', note: 'Brúin' }), {}, reader);
     expect(m.subject).toBe('Bálið slokknaði: Brúin');
-    expect(m.text).toContain('Ekkert verður af kvöldinu á mánudag 5. jan. kl. 04:00. Hvílum hestana, það kemur annað kvöld.');
+    expect(m.text).toContain('Ekkert verður af kvöldinu á mánudag 5. jan. kl. 04:00. Leggjum frá okkur hakana, það kemur annað kvöld.');
     expect(m.text).toContain('(aflýst) Mánudag 5. jan. kl. 04:00');
   });
 });

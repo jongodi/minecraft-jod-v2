@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { plural } from '@/lib/format';
 import type { GalleryPhoto } from '@/lib/gallery';
 import type { MapConfig, MapLocation } from '@/lib/map-types';
+import { photoProps } from '@/components/badlands/photo';
 import GalleryUploader from './GalleryUploader';
 import ScreenshotFormat from './ScreenshotFormat';
 import { Button, Field, Notice, Panel, api, errText } from './ui';
@@ -134,96 +135,88 @@ export default function GalleryPanel() {
   const counts = { shown: photos.filter(p => p.active).length, linked: photos.filter(p => p.locationId !== null).length };
 
   return (
-    <Panel
-      title="Myndasafn"
-      sub={`${counts.shown} af ${photos.length} ${plural(counts.shown, 'sýnileg', 'sýnilegar')} á vefnum, ${counts.linked} ${plural(counts.linked, 'tengd', 'tengdar')} stað á kortinu. Röðin hér er röðin í albúminu á vefnum: dragðu mynd, notaðu örvarnar eða skrifaðu sæti í reitinn efst á myndinni og ýttu á Enter.`}
-      tools={(['all', 'shown', 'hidden', 'unlinked'] as Filter[]).map(f => (
-        <Button key={f} tone="ghost" small on={filter === f} onClick={() => setFilter(f)}>{{ all: 'Allar', shown: 'Sýndar', hidden: 'Faldar', unlinked: 'Án staðar' }[f]}</Button>
-      ))}
-    >
-      <div className="a-stack">
-        <ScreenshotFormat onChanged={load} />
-        <GalleryUploader onUploaded={onUploaded} />
-        <Notice text={msg} />
-        {loading ? <p className="a-muted">Sæki myndir</p> : shown.length === 0 ? <p className="a-muted">Engin mynd passar við síuna.</p> : (
-          <div className="a-cards">
-            {shown.map(photo => {
-              const loc = locById(photo.locationId);
-              const isEdit = editing === photo.id;
-              return (
-                <article
-                  key={photo.id}
-                  className={`a-card${photo.active ? '' : ' is-off'}${overId === photo.id ? ' is-target' : ''}`}
-                  draggable={!isEdit}
-                  onDragStart={() => setDragId(photo.id)}
-                  onDragOver={e => { e.preventDefault(); setOverId(photo.id); }}
-                  onDragLeave={() => setOverId(null)}
-                  onDrop={e => { e.preventDefault(); drop(photo.id); }}
-                  onDragEnd={() => { setDragId(null); setOverId(null); }}
-                >
-                  <div className="a-card__img">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={photo.filename} alt={photo.title} loading="lazy" />
-                    <label className="a-card__pos" title="Sláðu inn nýtt sæti og ýttu á Enter">
-                      <span className="a-sr">Sæti myndarinnar</span>
-                      <input
-                        className="a-card__posinput"
-                        type="number"
-                        min={1}
-                        max={sorted.length}
-                        defaultValue={placeOf(photo)}
-                        key={`pos-${photo.id}-${placeOf(photo)}`}
-                        onClick={e => e.stopPropagation()}
-                        onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); placeAt(photo, e.currentTarget); } }}
-                        onBlur={e => placeAt(photo, e.currentTarget)}
-                      />
-                    </label>
-                    {!photo.active && <span className="a-card__badge a-card__badge--r">falin</span>}
+    <>
+      <Panel
+        title={loading ? 'Sæki myndirnar' : `${counts.shown} af ${photos.length} ${plural(photos.length, 'mynd', 'myndum')} á veggnum`}
+        sub={loading ? undefined : `${counts.linked} ${plural(counts.linked, 'er tengd', 'eru tengdar')} stað á kortinu. Þær hanga hér í sömu röð og á vefnum: dragðu mynd, ýttu á ör eða skrifaðu sæti í hornið og ýttu á Enter.`}
+        tools={(['all', 'shown', 'hidden', 'unlinked'] as Filter[]).map(f => (
+          <Button key={f} on={filter === f} onClick={() => setFilter(f)}>{{ all: 'Allar', shown: 'Sýndar', hidden: 'Faldar', unlinked: 'Án staðar' }[f]}</Button>
+        ))}
+      >
+        <div className="a-stack">
+          <GalleryUploader onUploaded={onUploaded} />
+          <ScreenshotFormat onChanged={load} />
+        </div>
+      </Panel>
+      <Notice text={msg} />
+      {!loading && shown.length === 0 && <p className="a-lina">Engin mynd passar við síuna.</p>}
+      <ul className="a-myndir">
+        {shown.map(photo => {
+          const loc = locById(photo.locationId);
+          const isEdit = editing === photo.id;
+          const at = placeOf(photo);
+          return (
+            <li
+              key={photo.id}
+              className={`${photo.active ? '' : 'er-falin'}${overId === photo.id ? ' er-undir' : ''}`}
+              draggable={!isEdit}
+              onDragStart={() => setDragId(photo.id)}
+              onDragOver={e => { e.preventDefault(); setOverId(photo.id); }}
+              onDragLeave={() => setOverId(null)}
+              onDrop={e => { e.preventDefault(); drop(photo.id); }}
+              onDragEnd={() => { setDragId(null); setOverId(null); }}
+            >
+              <div className="a-rammi">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img {...photoProps(photo.filename, '(min-width: 1000px) 400px, (min-width: 640px) 45vw, 92vw')} alt={photo.title} loading="lazy" />
+                <input
+                  type="number"
+                  min={1}
+                  max={sorted.length}
+                  defaultValue={at}
+                  key={`pos-${photo.id}-${at}`}
+                  aria-label={`Sæti myndarinnar ${photo.title}`}
+                  title="Skrifaðu nýtt sæti og ýttu á Enter"
+                  onClick={e => e.stopPropagation()}
+                  onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); placeAt(photo, e.currentTarget); } }}
+                  onBlur={e => placeAt(photo, e.currentTarget)}
+                />
+              </div>
+              {isEdit ? (
+                <div className="a-midi a-blad a-stack">
+                  <Field label="Titill"><input className="a-input" value={draft.title} onChange={e => setDraft(d => ({ ...d, title: e.target.value }))} maxLength={100} autoFocus /></Field>
+                  <Field label="Undirtitill"><input className="a-input" value={draft.sublabel} onChange={e => setDraft(d => ({ ...d, sublabel: e.target.value }))} maxLength={100} placeholder="t.d. Nýja byggðin" /></Field>
+                  <Field label="Staður á kortinu">
+                    <select className="a-select" value={draft.locationId === null ? '' : String(draft.locationId)} onChange={e => setDraft(d => ({ ...d, locationId: e.target.value === '' ? null : Number(e.target.value) }))}>
+                      <option value="">Enginn</option>
+                      {locations.map(l => {
+                        const holder = photos.find(p => p.locationId === l.id && p.id !== photo.id);
+                        return <option key={l.id} value={String(l.id)}>{l.id}. {l.label}{holder ? ` (nú: ${holder.title})` : ''}</option>;
+                      })}
+                    </select>
+                  </Field>
+                  <div className="a-inline">
+                    <Button onClick={() => saveEdit(photo)} disabled={saving}>{saving ? 'Vista…' : 'Vista'}</Button>
+                    <Button onClick={() => setEditing(null)} disabled={saving}>Hætta við</Button>
+                    <Button onClick={() => remove(photo)}>Eyða</Button>
                   </div>
-                  <div className="a-card__body">
-                    {isEdit ? (
-                      <>
-                        <Field label="Titill"><input className="a-input" value={draft.title} onChange={e => setDraft(d => ({ ...d, title: e.target.value }))} maxLength={100} autoFocus /></Field>
-                        <Field label="Undirtitill"><input className="a-input" value={draft.sublabel} onChange={e => setDraft(d => ({ ...d, sublabel: e.target.value }))} maxLength={100} placeholder="t.d. Nýja byggðin" /></Field>
-                        <Field label="Staður á kortinu">
-                          <select className="a-select" value={draft.locationId === null ? '' : String(draft.locationId)} onChange={e => setDraft(d => ({ ...d, locationId: e.target.value === '' ? null : Number(e.target.value) }))}>
-                            <option value="">Enginn</option>
-                            {locations.map(l => {
-                              const holder = photos.find(p => p.locationId === l.id && p.id !== photo.id);
-                              return <option key={l.id} value={String(l.id)}>{l.id}. {l.label}{holder ? ` (nú: ${holder.title})` : ''}</option>;
-                            })}
-                          </select>
-                        </Field>
-                        <div className="a-card__actions">
-                          <Button tone="primary" small onClick={() => saveEdit(photo)} disabled={saving}>{saving ? 'Vista' : 'Vista'}</Button>
-                          <Button tone="ghost" small onClick={() => setEditing(null)} disabled={saving}>Hætta við</Button>
-                        </div>
-                      </>
-                    ) : (
-                      <>
-                        <p className="a-card__title" title={photo.title}>{photo.title}</p>
-                        <p className="a-muted">{photo.sublabel || 'enginn undirtitill'}</p>
-                        <p className={`a-card__pin${loc ? ' is-linked' : ''}`}>{loc ? `Staður ${loc.id}, ${loc.label}` : 'Ekki á kortinu'}</p>
-                        <div className="a-card__actions">
-                          <Button tone="ghost" small onClick={() => startEdit(photo)}>Breyta</Button>
-                          <Button tone="ghost" small onClick={() => patch(photo, { active: !photo.active }, photo.active ? '✓ Myndin er falin á vefnum og á kortinu.' : '✓ Myndin er sýnd á vefnum.')}>{photo.active ? 'Fela' : 'Sýna'}</Button>
-                          <span className="a-card__order">
-                            <Button tone="ghost" small icon onClick={() => moveTo(photo, 1)} disabled={placeOf(photo) === 1} aria-label="Fremst" title="Fremst">⇤</Button>
-                            <Button tone="ghost" small icon onClick={() => moveBy(photo, -1)} disabled={placeOf(photo) === 1} aria-label="Færa framar" title="Færa framar">←</Button>
-                            <Button tone="ghost" small icon onClick={() => moveBy(photo, 1)} disabled={placeOf(photo) === sorted.length} aria-label="Færa aftar" title="Færa aftar">→</Button>
-                            <Button tone="ghost" small icon onClick={() => moveTo(photo, sorted.length)} disabled={placeOf(photo) === sorted.length} aria-label="Aftast" title="Aftast">⇥</Button>
-                          </span>
-                          <Button tone="danger" small onClick={() => remove(photo)}>Eyða</Button>
-                        </div>
-                      </>
-                    )}
+                </div>
+              ) : (
+                <>
+                  <p className="a-myndir__heiti"><b>{photo.title}</b>{!photo.active && ', falin'}</p>
+                  <p>{photo.sublabel || 'enginn undirtitill'}{loc ? `, staður ${loc.id}` : ', ekki á kortinu'}</p>
+                  <div className="a-inline">
+                    <Button onClick={() => startEdit(photo)} aria-label={`Breyta ${photo.title}`}>Breyta</Button>
+                    <Button onClick={() => patch(photo, { active: !photo.active }, photo.active ? '✓ Myndin er falin á vefnum og á kortinu.' : '✓ Myndin er sýnd á vefnum.')} aria-label={`${photo.active ? 'Fela' : 'Sýna'} ${photo.title}`}>{photo.active ? 'Fela' : 'Sýna'}</Button>
+                    <Button icon onClick={() => moveBy(photo, -1)} disabled={at === 1} aria-label={`Færa ${photo.title} framar`} title="Færa framar">←</Button>
+                    <Button icon onClick={() => moveBy(photo, 1)} disabled={at === sorted.length} aria-label={`Færa ${photo.title} aftar`} title="Færa aftar">→</Button>
                   </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
-      </div>
-    </Panel>
+                </>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </>
   );
 }

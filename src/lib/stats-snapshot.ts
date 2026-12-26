@@ -13,6 +13,6 @@ export async function keepSnapshot(read: GameStats): Promise<PlayerStat[]> {
     players = players.map(p => (read.failed.includes(p.username) && last.get(p.username)) || p);
   }
   const anyRead = Object.keys(read.counters).length > 0;
-  if (anyRead && players.some(p => p.playTimeTicks > 0 || p.deaths > 0 || p.mobKills > 0)) await setCachedStats(players);
+  if (anyRead && players.some(p => p.playTimeTicks > 0 || p.deaths > 0 || p.mobKills > 0)) await setCachedStats(players, read.titles);
   return players;
 }

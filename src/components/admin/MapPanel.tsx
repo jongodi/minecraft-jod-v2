@@ -5,17 +5,13 @@ import type { MapConfig } from '@/lib/map-types';
 import type { MapVersionInfo } from '@/lib/map-history';
 import MapEditor from './MapEditor';
 import { Button, Modal, Notice, Panel, api, errText } from './ui';
+import { formatMoment } from '@/lib/format';
 import { hasUnsaved } from './unsaved';
 
 const when = (iso: string) => {
-  const d = new Date(iso);
-  const day = new Date(d); day.setHours(0, 0, 0, 0);
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const days = Math.round((today.getTime() - day.getTime()) / 86400000);
-  const time = d.toLocaleTimeString('is-IS', { hour: '2-digit', minute: '2-digit' });
-  if (days === 0) return `í dag kl. ${time}`;
-  if (days === 1) return `í gær kl. ${time}`;
-  return `${d.toLocaleDateString('is-IS', { day: 'numeric', month: 'short' })} kl. ${time}`;
+  const day = (t: number) => Math.floor(t / 86400000), days = day(Date.now()) - day(new Date(iso).getTime()), moment = formatMoment(iso);
+  if (days > 1) return moment;
+  return moment.replace(/^.*(?= kl\.)/, days === 1 ? 'í gær' : 'í dag');
 };
 
 export default function MapPanel() {
@@ -36,12 +32,8 @@ export default function MapPanel() {
   }, []);
 
   return (
-    <Panel
-      title="Landakort"
-      sub="Það sem þú sérð hér er það sem gestir sjá. Dragðu staði og svæði til, smelltu til að breyta þeim, og vistaðu þegar þú ert sátt."
-      tools={<Button tone="ghost" small onClick={() => setHistory(true)}>Saga</Button>}
-    >
-      {error ? <Notice text={error} /> : config ? <MapEditor key={editorKey} initialConfig={config} /> : <p className="a-muted">Sæki kortið</p>}
+    <Panel>
+      {error ? <Notice text={error} /> : config ? <MapEditor key={editorKey} initialConfig={config} onHistory={() => setHistory(true)} /> : <p className="a-muted">Sæki kortið</p>}
       {history && <MapHistory onClose={() => setHistory(false)} onRestored={restored} />}
     </Panel>
   );
@@ -81,19 +73,19 @@ function MapHistory({ onClose, onRestored }: { onClose: () => void; onRestored: 
       {!versions && !error && <p className="a-muted">Sæki söguna</p>}
       {versions && versions.length === 0 && <p className="a-muted">Engin saga enn. Hún byrjar við næstu vistun.</p>}
       {versions && versions.length > 0 && (
-        <div className="a-rows">
+        <ul className="a-radir">
           {versions.map((v, i) => (
-            <div key={v.id} className="a-row a-row--history">
-              <span className="a-row__meta">{when(v.at)}</span>
-              <span className="a-row__name a-row__name--wrap">{v.summary}</span>
-              <span className="a-row__actions">
+            <li key={v.id} className="a-saga">
+              <span className="a-muted">{when(v.at)}</span>
+              <span>{v.summary}</span>
+              <span>
                 {i === 0
                   ? <span className="a-muted">Núna</span>
-                  : <Button small tone="ghost" disabled={busy !== null} onClick={() => restore(v)}>{busy === v.id ? 'Endurheimti' : 'Endurheimta'}</Button>}
+                  : <Button disabled={busy !== null} onClick={() => restore(v)}>{busy === v.id ? 'Endurheimti' : 'Endurheimta'}</Button>}
               </span>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </Modal>
   );

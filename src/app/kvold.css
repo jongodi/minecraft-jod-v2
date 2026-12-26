@@ -1,0 +1,106 @@
+/* The fires and the annals in the cave (Kvold.tsx): the play night's own
+   parts (PlayNight, Calendar, NightNumbers, Annall), written on paper by the
+   light of the fire. Loaded with the room and not before. */
+
+.sn-kvold { --u: 3px; color: #35281a; text-shadow: none; --panell: var(--bladid); --inn: inset 0 1px 0 rgb(255 255 255 / 0.5), inset 0 -3px 5px -2px rgb(110 80 40 / 0.4), var(--skuggi); --ink: #26140c; --tc-brown: #6b4526; --tc-red: #c8401c; --tc-yellow: #ffc13a; --tc-orange: #f08030; --lantern: #ffb23a; --sun: #ffe49a; --stone: #6d6d74; }
+.sn-kvold .b-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sn-kvold :is(.b-night, .b-annall) { display: grid; gap: 1rem; }
+.sn-kvold .b-nights { display: grid; gap: calc(3 * var(--u)); justify-items: start; }
+.sn-kvold .b-night { width: 100%; box-sizing: border-box; background: var(--panell); box-shadow: var(--inn); padding: 1rem; }
+.sn-kvold .b-night.is-picked { box-shadow: var(--inn), 0 0 0 var(--u) #ffff77; }
+.sn-kvold .b-night--none { grid-template-columns: minmax(0, 1fr); max-width: 27rem; }
+.sn-kvold .b-night--none > .b-btn { justify-self: start; }
+.sn-kvold .b-night--none .b-note + .b-note { margin-top: 0.5rem; }
+/* on a phone lying down the button is beside the words, so the paper is no taller than the wall */
+@media (max-height: 540px) { .sn-kvold .b-night--none { max-width: none; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 1rem; padding: 0.75rem 1rem; } }
+.sn-kvold .b-night__kicker { color: #7a2413; }
+.sn-kvold .b-night__title { font-size: 1.5rem; line-height: 1.25; color: #000; }
+.sn-kvold .b-note { color: #5a4022; }
+.sn-kvold q { quotes: '„' '“'; }
+.sn-kvold .b-link { text-decoration: underline; text-underline-offset: 0.25em; color: #35281a; padding-block: 0.25rem; }
+.sn-kvold .b-err { color: #9c1c0c; }
+.sn-kvold .b-inline { display: flex; flex-wrap: wrap; gap: calc(3 * var(--u)); align-items: center; }
+
+/* the fire on its ground, and who is by it */
+.sn-kvold .b-night__camp { display: flex; align-items: flex-end; gap: 0.75rem; }
+.sn-kvold .b-night__fire { display: block; width: var(--fire); flex: none; }
+.sn-kvold .b-night__fire svg { display: block; width: 100%; height: auto; overflow: visible; }
+.sn-kvold .b-night__heads { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.sn-kvold .b-night__head img { width: 24px; height: 24px; image-rendering: pixelated; }
+.sn-kvold .b-night__head.is-in img { box-shadow: 0 0 0 2px #3f7d2c; }
+/* the times to choose between, one under another as on a list: the fire, the hour, and who can come */
+.sn-kvold .b-night__options { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; container-type: inline-size; }
+.sn-kvold .b-night__option { display: grid; grid-template-columns: 2.5rem auto minmax(0, 1fr); gap: 0 0.625rem; align-items: center; padding: 0.375rem 0.75rem; background: #f7eed6; box-shadow: inset 0 0 0 1px rgb(110 80 40 / 0.22); }
+.sn-kvold .b-night__option .b-night__camp { display: contents; }
+.sn-kvold .b-night__option .b-night__fire { grid-area: 1 / 1 / 3 / 2; width: calc(0.7 * var(--fire)); height: auto; margin: 0; justify-self: center; align-self: end; }
+.sn-kvold .b-night__option .b-night__heads { grid-area: 2 / 3; padding: 0; gap: 0.25rem; } .sn-kvold .b-night__option .b-night__when { grid-area: 1 / 2 / 2 / 4; } .sn-kvold .b-night__option > .b-note { grid-area: 2 / 2; }
+.sn-kvold .b-night__option > .b-inline { grid-area: 3 / 2 / 4 / 4; margin-top: 0.375rem; }
+@container (max-width: 20rem) { .sn-kvold .b-night__option { grid-template-columns: 2rem auto minmax(0, 1fr); padding: 0.375rem 0.5rem; column-gap: 0.5rem; } }
+/* room for the answer beside it, and then for everything on one line */
+@container (min-width: 28rem) {
+  .sn-kvold .b-night__option:has(> .b-inline) { grid-template-columns: 2.5rem auto minmax(0, 1fr) auto; }
+  .sn-kvold .b-night__option > .b-inline { grid-area: 1 / 4 / 3 / 5; flex-direction: column; align-items: stretch; margin: 0; }
+}
+@container (min-width: 38rem) {
+  .sn-kvold .b-night__option:not(:has(> .b-inline)) { grid-template-columns: 2.5rem auto auto minmax(0, 1fr); }
+  .sn-kvold .b-night__option:not(:has(> .b-inline)) :is(.b-night__fire, .b-night__when) { grid-row: 1; } .sn-kvold .b-night__option:not(:has(> .b-inline)) .b-night__when { grid-column: 2; }
+  .sn-kvold .b-night__option:not(:has(> .b-inline)) > .b-note { grid-area: 1 / 3; } .sn-kvold .b-night__option:not(:has(> .b-inline)) .b-night__heads { grid-area: 1 / 4; justify-content: flex-end; }
+}
+.sn-kvold .b-night__option.is-on { background: #dfe8c4; }
+.sn-kvold .b-night__when, .sn-kvold .b-night__count { color: #000; }
+.sn-kvold .b-night__one { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem 1.5rem; }
+.sn-kvold .b-nights__feed { display: flex; gap: 0.75rem; align-items: flex-start; margin-top: 0.5rem; }
+.sn-kvold :is(.b-nights__feedicon, .b-btn__icon) { width: 1.5rem; height: 1.5rem; flex: none; }
+
+.sn .sn-kvold .b-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 2.75rem; padding: 0 1rem; background: #6e6e6e; color: #fff; text-shadow: 2px 2px 0 #373737; line-height: 1; box-shadow: 0 0 0 2px #000, inset 2px 2px 0 #a9a9a9, inset -2px -4px 0 #4c4c4c; margin: 2px; }
+.sn .sn-kvold .b-btn[aria-pressed='true'] { background: #575757; color: #ffff55; box-shadow: 0 0 0 2px #000, inset 2px 4px 0 #3c3c3c, inset -2px -2px 0 #7f7f7f; }
+.sn .sn-kvold .b-btn:disabled { opacity: 0.6; cursor: default; }
+@media (hover: hover) { .sn .sn-kvold .b-btn:hover:not(:disabled) { color: #ffffa0; box-shadow: 0 0 0 2px #fff, inset 2px 2px 0 #a9a9a9, inset -2px -4px 0 #4c4c4c; } }
+
+/* a letter's answer, on the paper it came on */
+.sn-kvold .b-paper { background: #efe2c4; color: #3b2d1c; padding: 1rem; display: grid; gap: 0.75rem; box-shadow: inset 0 0 0 var(--u) #d8c59b; }
+.sn-kvold .b-paper__kicker { color: #7a2413; } .sn-kvold .b-paper__nail { display: none; }
+.sn-kvold .b-paper b { font-weight: 400; color: #7a2413; }
+
+/* lighting a fire: the days, the hour, what it is for */
+.sn-kvold :is(.b-input, .b-night__select) { box-sizing: border-box; min-height: 2.75rem; padding: 0 0.75rem; background: #000; color: #fff; border: var(--u) solid #a0a0a0; border-radius: 0; font: 400 1rem/1.5 var(--font-jod); max-width: 100%; }
+.sn-kvold input.b-input { width: 100%; }
+.sn-kvold .b-input::placeholder { color: #9a9aa2; }
+.sn-kvold .b-night__row { align-items: flex-start; }
+.sn-kvold :is(.b-night__dayicon, .b-night__daycaret) { width: 1rem; height: 1rem; flex: none; }
+.sn-kvold button.b-input, .sn .sn-kvold .b-night__day { display: inline-flex; align-items: center; gap: 0.5rem; background: #000; color: #fff; padding: 0 0.75rem; border: var(--u) solid #a0a0a0; min-height: 2.75rem; }
+.sn-kvold .b-cal { background: #17081f; color: #fff; padding: 0.75rem; box-shadow: inset 0 0 0 var(--u) #4a21a0; width: min(22rem, 100%); box-sizing: border-box; z-index: 2; }
+.sn-kvold .b-cal__head { display: flex; align-items: center; justify-content: space-between; }
+.sn-kvold .b-cal__grid { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; }
+.sn .sn-kvold :is(.b-cal__day, .b-cal__turn) { min-height: 2.5rem; min-width: 2.5rem; color: #fff; display: grid; place-items: center; }
+.sn-kvold .b-cal__turn svg { width: 1rem; height: 1rem; }
+.sn .sn-kvold .b-cal__day:disabled { color: #77707e; cursor: default; }
+.sn .sn-kvold .b-cal__day.is-on { background: #4d7a38; }
+.sn-kvold .b-cal__wd { color: #b0b0ff; }
+
+/* the annals: the embers of every night that was */
+.sn-kvold .b-annall { margin-top: 1.25rem; }
+.sn-kvold .w-strip__head { display: flex; align-items: baseline; justify-content: space-between; }
+.sn-kvold .w-strip__title { font-size: 1.5rem; }
+.sn-kvold .b-railwrap { min-width: 0; }
+.sn-kvold .b-rail { display: flex; gap: calc(2 * var(--u)); overflow-x: auto; scrollbar-width: thin; padding: var(--u) var(--u) 0.75rem; }
+.sn-kvold .b-railwrap__arrow { display: none; }
+.sn .sn-kvold .b-annall__fire { flex: 0 0 8.5rem; display: grid; justify-items: center; align-content: end; gap: 0.25rem; padding: 0.75rem 0.5rem; background: var(--panell); box-shadow: var(--inn); text-align: center; }
+.sn .sn-kvold .b-annall__fire.is-on { background: #fff6dc; }
+.sn-kvold .b-annall__sub { color: #5a4022; }
+.sn-kvold .w-note-card { flex: 0 0 12rem; background: #f7eed6; padding: 0.5rem; display: grid; gap: 0.5rem; }
+.sn-kvold .w-note-card img { width: 100%; height: 6.5rem; object-fit: cover; }
+.sn-kvold .w-note-card__who { display: flex; align-items: center; gap: 0.5rem; } .sn-kvold .w-note-card__who img { width: 16px; height: 16px; } .sn-kvold .w-note-card__who b { font-weight: 400; }
+
+/* what the game counted of an evening */
+.sn-kvold .b-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: var(--u); }
+.sn-kvold .b-stat { display: grid; background: #f7eed6; box-shadow: inset 0 0 0 1px rgb(110 80 40 / 0.22); padding: 0.625rem; } .sn-kvold .b-stat__v { font-size: 1.5rem; line-height: 1.25; color: #000; } .sn-kvold .b-stat__met { color: #7a2413; }
+.sn-kvold .w-adv__list { display: grid; gap: 0.25rem; }
+
+/* the line about the calendar: a slip of its own under the fires, since the rock is lit too bright for words, and plain on the slip that says no fire is lit */
+.sn-kvold .b-nights__feed { width: fit-content; max-width: 44rem; padding: 0.75rem 1rem; background: var(--bladid); box-shadow: var(--inn); color: #6b4a22; } .sn-kvold .b-nights__feed .b-link { color: #8a2a16; }
+.sn-kvold .b-night--none .b-nights__feed { padding: 0; background: none; box-shadow: none; }
+/* what stands on the rock itself, not on paper */
+.sn-kvold .b-annall { color: #fff; } .sn-kvold .b-annall__fire, .sn-kvold .b-annall :is(.b-stats, .w-note-card, .w-adv__list) { color: #35281a; }
+.sn-kvold .w-strip__title { text-shadow: 2px 2px 0 #1a1a1e; }
+.sn-kvold .b-annall .w-strip__head .b-note { color: #d8d2c4; }

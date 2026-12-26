@@ -10,9 +10,4 @@ export function project(velocity: number, decelerationRate = 0.998): number {
   return ((velocity / 1000) * decelerationRate) / (1 - decelerationRate);
 }
 
-/** Resistance past a boundary: the further past, the less it follows. */
-export function rubberband(overshoot: number, dimension: number, constant = 0.55): number {
-  return (overshoot * dimension * constant) / (dimension + constant * Math.abs(overshoot));
-}
-
 export const clamp = (n: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, n));

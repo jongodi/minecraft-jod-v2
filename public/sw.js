@@ -1,6 +1,6 @@
 /* JOÐcraft's service worker: it keeps one page, the lost-connection screen
-   (/offline), with the stylesheets and the faces it is drawn in, and hands
-   it out when a page cannot be fetched. Nothing else is kept here; the site
+   (/offline), with the stylesheets, the faces and the picture it is drawn
+   in, and hands it out when a page cannot be fetched. Nothing else is kept here; the site
    is read live, as it always was. */
 
 /* Each deploy registers the worker at an address of its own (Offline.tsx,
@@ -12,6 +12,8 @@
 const VERSION = new URL(self.location.href).searchParams.get('v') || 'local';
 const CACHE = `jod-offline-${VERSION}`;
 const OFFLINE = '/offline';
+/* the world by night, which the screen is drawn over: its stylesheet names it, not its page */
+const PICTURE = '/sneid/breid-nott-1200.webp';
 /* the screen's own files as its page names them: stylesheets and faces, hashed by the build */
 const ASSETS = /\/_next\/static\/[\w./-]+?\.(?:css|woff2)(?:\?dpl=[\w-]+)?/g;
 const ASSET_PATH = /^\/_next\/static\/[\w./-]+?\.(?:css|woff2)$/;
@@ -36,7 +38,9 @@ self.addEventListener('install', (e) => {
     /* all or nothing: a screen without its stylesheet is the thing this is here to prevent, so a failed file fails the install and the worker before it stays */
     await cache.addAll(assets);
     await cache.put(OFFLINE, res);
-    kept = new Set(assets.map(pathOf));
+    /* the screen reads without its picture, so a lost one does not stop the rest */
+    await cache.add(PICTURE).catch(() => { /* the red alone */ });
+    kept = new Set([...assets.map(pathOf), PICTURE]);
     await self.skipWaiting();
   })());
 });

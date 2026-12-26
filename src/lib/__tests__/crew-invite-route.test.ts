@@ -47,7 +47,7 @@ describe('a sign-in link', () => {
     expect(invites.get('key-for-joenana-00000000')!.uses).toBe(1);
   });
 
-  it('spent or unknown, says so on the roll call and to a press', async () => {
+  it('spent or unknown, says so where the link leads and to a press', async () => {
     await press('key-for-joenana-00000000');
     const again = await open('key-for-joenana-00000000');
     expect(new URL(again.headers.get('location')!).searchParams.get('lykill')).toBe('utrunninn');

@@ -1,18 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { Seal } from './Bits';
 
 /* A confirmation in the shape every Minecraft player knows: the advancement
-   toast that drops in from the top of the screen when something was done.
-   Here it is a slip of paper nailed under the plank, for the address copied
-   from the bar and a link copied. Where the game shows the item, the slip
-   carries JOÐ's seal: what was copied is made good. It says what
-   was done and to what, and nothing more. One at a time; a new one takes the
-   place of the one showing. Screen readers hear it once, from a live region
-   that is on the page before anything is written to it. The hero's own copy
-   button answers with its stamp instead (CopyAddress), and only a copy that
-   failed is put on a slip from there, with the address to copy by hand. */
+   toast that comes in at the top right when something was done (sneid.css). It
+   says what was done and to what, and nothing more. One at a time; a new one
+   takes the place of the one showing. Screen readers hear it once, from a
+   live region that is on the page before anything is written to it. */
 
 export interface ToastMessage {
   id: number;
@@ -61,7 +55,6 @@ function Slip({ message, leaving, onLeft }: { message: ToastMessage; leaving: bo
   return (
     <div ref={slip} popover="manual" className={`b-toast b-paper${leaving ? ' is-leaving' : ''}`} onAnimationEnd={e => { if (leaving && e.target === e.currentTarget) onLeft(); }}>
       <span className="b-paper__nail" aria-hidden="true" />
-      <Seal />
       <span className="b-toast__text">
         <b className="b-toast__title">{message.title}</b>
         {message.data && <span className="b-toast__data">{message.data}</span>}

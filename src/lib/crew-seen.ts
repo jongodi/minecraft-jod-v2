@@ -1,7 +1,6 @@
 /* When each member was last in the game: noted by the status check while
-   the server burns (src/lib/server-status.ts), read by the roll call and the
-   crew's room, which say "síðast inni í gær kl. 21:40" under a head that is
-   not in. One hash in the store, a member's name to the moment they were
+   the server burns (src/lib/server-status.ts), read by
+   /api/crew (src/lib/crew-summary.ts). One hash in the store, a member's name to the moment they were
    last seen. Nothing without the store. Server only. */
 import { CREW_USERNAMES, canonicalUsername, isCrewUsername } from '@/lib/crew-types';
 

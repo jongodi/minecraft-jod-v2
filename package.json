@@ -12,8 +12,7 @@
     "map:brand": "node scripts/bluemap-brand.mjs",
     "map:warm": "node scripts/map-warm.mjs",
     "map:poster": "node scripts/map-poster.mjs",
-    "map:lights": "node scripts/map-lights.mjs",
-    "map:flight": "node scripts/map-flight.mjs",
+    "map:air": "node scripts/map-air.mjs",
     "map:bases": "node scripts/map-bases.mjs",
     "server:size": "node scripts/server-size.mjs",
     "advancements": "node scripts/advancements.mjs",
@@ -21,9 +20,6 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@fontsource/alfa-slab-one": "^5.3.0",
-    "@fontsource/pixelify-sans": "^5.3.0",
-    "@fontsource/silkscreen": "^5.3.0",
     "@vercel/blob": "^2.3.3",
     "ioredis": "^5.10.1",
     "motion": "^15.0.3",

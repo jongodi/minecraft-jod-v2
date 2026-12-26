@@ -6,9 +6,6 @@ import { getExarotonServerId } from '@/lib/exaroton';
 const KEY = 'myndavel:status';
 const hasKV = () => !!process.env.REDIS_URL;
 
-/** Heard from within this long, Framköllun is taken to be running. */
-export const STATUS_FRESH_MS = 12 * 60_000;
-
 /** stuck: a photo has been developing too long; blind: the server's queue cannot be read; waiting: a photo has waited hours for the site */
 export const TROUBLES = ['stuck', 'blind', 'waiting'] as const;
 export type TroubleCode = typeof TROUBLES[number];

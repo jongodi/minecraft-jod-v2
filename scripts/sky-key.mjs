@@ -1,4 +1,4 @@
-// The sky cut out of a still of the flight (scripts/map-flight.mjs). Each
+// The sky cut out of a still from the air (scripts/map-air.mjs). Each
 // still is drawn twice, the sky and the void past the world's edge painted
 // #FF00FF the first time and #00FF00 the second, and what changed between the
 // two is how much of each pixel is sky: land is drawn the same both times,

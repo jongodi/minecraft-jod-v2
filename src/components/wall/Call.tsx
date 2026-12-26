@@ -47,7 +47,7 @@ export default function Call({ username, entryId, bounty, me, isOwner, onChange 
       <p className="b-poster__mast w-call__mast">Óskast</p>
       <p className="w-call__reward"><span className="b-poster__reward">Verðlaun</span> <span className="w-call__pay">{bounty.reward}</span></p>
       <p className="w-call__state" aria-live="polite">
-        {state === 'open' && 'Enginn kominn á slóðina enn.'}
+        {state === 'open' && 'Enginn kominn í málið enn.'}
         {state === 'taken' && <><Link href={`/crew/${bounty.takenBy}`} className="w-call__who"><PlayerHead name={bounty.takenBy!} size={16} alt="" />{bounty.takenBy}</Link> tók þetta að sér.</>}
         {state === 'done' && (bounty.takenBy
           ? <><Link href={`/crew/${bounty.takenBy}`} className="w-call__who"><PlayerHead name={bounty.takenBy} size={16} alt="" />{bounty.takenBy}</Link> sótti verðlaunin.</>
@@ -57,10 +57,10 @@ export default function Call({ username, entryId, bounty, me, isOwner, onChange 
       {state === 'done' && <span className="w-call__stamp" aria-hidden="true">{bounty.takenBy ? 'Í höfn' : 'Lokað'}</span>}
       {me && (
         <div className="w-call__acts">
-          {state === 'open' && !isOwner && <button type="button" className="b-btn b-btn--solid b-btn--small" onClick={() => act('take')} disabled={busy}>Ég tek þetta að mér</button>}
+          {state === 'open' && !isOwner && <button type="button" className="b-btn b-btn--small" onClick={() => act('take')} disabled={busy}>Ég tek þetta að mér</button>}
           {state === 'taken' && mine && <button type="button" className="b-btn b-btn--small" onClick={() => act('drop')} disabled={busy}>Hætta við</button>}
           {isOwner && state !== 'done' && (
-            <button type="button" className={`b-btn b-btn--small${state === 'taken' ? ' b-btn--solid' : ''}`} onClick={() => act('done')} disabled={busy}>
+            <button type="button" className="b-btn b-btn--small" onClick={() => act('done')} disabled={busy}>
               {state === 'taken' ? 'Komið í höfn' : 'Loka óskinni'}
             </button>
           )}

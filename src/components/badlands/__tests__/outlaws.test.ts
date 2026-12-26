@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { outlaws } from '../outlaws';
+import { hardest, outlaws } from '../outlaws';
 
 describe('what each of the crew is wanted for', () => {
   const players = [
@@ -10,29 +10,29 @@ describe('what each of the crew is wanted for', () => {
   ];
 
   it('makes the one on top of a charge its outlaw, lower first where lower is better', () => {
-    const { byName } = outlaws(players);
+    const byName = outlaws(players);
     expect(byName.get('stebbias')!.led).toEqual(['playTimeHours', 'mobKills']);
     expect(byName.get('joenana')!.led).toEqual(['deaths', 'drawMs']);
     expect(byName.get('eikibleiki')!.led).toEqual([]);
   });
 
   it('gives everyone the charge they stand highest on, and nothing to one with no numbers', () => {
-    const { byName } = outlaws(players);
+    const byName = outlaws(players);
     expect(byName.get('stebbias')!.best).toEqual({ id: 'playTimeHours', rank: 1, value: 446 });
     expect(byName.get('eikibleiki')!.best).toEqual({ id: 'deaths', rank: 2, value: 25 });
     expect(byName.get('gamla123')!.best).toBeNull();
   });
 
-  it('names as most wanted the outlaw of the most charges, then the most top-three places', () => {
-    expect(outlaws(players).mostWanted).toBe('stebbias');
+  it('has as the hardest head whoever holds the most records, then the most places in a top three', () => {
+    expect(hardest(outlaws(players))?.name).toBe('stebbias');
     const even = [
       { username: 'a', mobKills: 10, deaths: 1 },
       { username: 'b', mobKills: 5, deaths: 9, playTimeHours: 1 },
     ];
-    expect(outlaws(even).mostWanted).toBe('b');
+    expect(hardest(outlaws(even))?.name).toBe('b');
   });
 
-  it('has nobody most wanted on an empty board', () => {
-    expect(outlaws([{ username: 'a' }, { username: 'b' }]).mostWanted).toBeNull();
+  it('has no hardest head while nobody holds a record', () => {
+    expect(hardest(outlaws([{ username: 'a' }, { username: 'b' }]))).toBeNull();
   });
 });

@@ -369,7 +369,7 @@ export default function Composer({ username, places, onPinned, active = true, co
           </select>
         </label>
         <span className="w-pin__note">{storageNote}</span>
-        <button type="submit" className="b-btn b-btn--solid b-btn--small w-pin__go" disabled={!canPin}>
+        <button type="submit" className="b-btn b-btn--small w-pin__go" disabled={!canPin}>
           {pinning ? 'Festi upp…' : uploading ? 'Hleð upp…' : failed ? 'Mynd mistókst' : 'Festa upp'}
         </button>
       </div>

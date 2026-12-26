@@ -28,32 +28,32 @@ const nextConfig = {
      is hundreds of MB. */
   outputFileTracingExcludes: {
     '*': ['**/public/bluemap/**', '**/public/bluemap-data/**'],
-    /* the card seen from the air reads the flight's wide stills only; the tracer takes the whole folder */
-    '/stadur/[id]/opengraph-image': ['./public/map-flight/tall-*.webp'],
   },
 
-  /* The link cards (and the pictures atop the letters) read their fonts and pictures by paths built at run time,
-     which the tracer cannot follow, so without these they were missing from
-     the functions and every card answered 500. Only the latin woff files the
-     renderer reads (it takes woff, not woff2), the map's still, the
-     flight's stills and the screenshots the bundled gallery points at. */
+  /* The link cards (src/lib/card.tsx) and the pictures atop the letters read
+     their pictures and fonts by paths built at run time, which the tracer
+     cannot follow, so without these they were missing from the functions and
+     every card answered 500. The letters' renderer takes woff, not woff2. */
   outputFileTracingIncludes: {
-    '/crew/[username]/opengraph-image': [
-      './node_modules/@fontsource/{alfa-slab-one,silkscreen,pixelify-sans}/files/*-latin-400-normal.woff',
+    ...Object.fromEntries(['/opengraph-image', '/taflan/opengraph-image', '/crew/opengraph-image', '/crew/[username]/opengraph-image', '/skilti/[id]/opengraph-image', '/kvold/card', '/stadur/[id]/opengraph-image'].map(r => [r, [
+      './src/app/fonts/jodletur.ttf',
+      './public/sneid/deiling.jpg',
+      './public/sneid/rum/{taflan,eftirlyst,kvold}-b2.avif',
+      './public/sneid/rum/{bladid,rammi,platti}.webp',
+      './public/sneid/efni/fjol-{oak,spruce}.webp',
+      './public/sneid/utsyni/dagur-b2.avif',
       './public/screenshots/*.webp',
-    ],
-    '/kvold/card': [
-      './node_modules/@fontsource/{alfa-slab-one,silkscreen,pixelify-sans}/files/*-latin-400-normal.woff',
-    ],
+      /* a place without a photo is seen from the air (about 1.5 MB) */
+      ...(r.startsWith('/stadur') ? ['./public/map-poster.webp', './public/map-air/*.webp'] : []),
+    ]])),
+    /* a head's plaque (src/lib/felagi.ts) */
+    '/api/felagi/[name]/[stada]': ['./public/sneid/rum/platti.webp'],
     '/api/mail-art': [
-      './node_modules/@fontsource/{alfa-slab-one,silkscreen,pixelify-sans}/files/*-latin-400-normal.woff',
-    ],
-    '/stadur/[id]/opengraph-image': [
-      './node_modules/@fontsource/{alfa-slab-one,silkscreen,pixelify-sans}/files/*-latin-400-normal.woff',
-      './public/screenshots/*.webp',
-      './public/map-poster.webp',
-      /* a place without a photo is seen from the air, on the flight's wide stills (about 4 MB) */
-      './public/map-flight/wide-*.webp',
+      './src/app/fonts/jodletur.ttf',
+      './public/email/*.png',
+      './public/sneid/bref/*',
+      './public/sneid/rum/{taflan,kvold}-b2.avif',
+      './public/sneid/efni/{biti,kedja,fjol-oak,fjol-spruce}.webp',
     ],
   },
 
@@ -130,7 +130,7 @@ const nextConfig = {
       "img-src 'self' blob: data: https:",
       // The admin panel uploads photos straight to Vercel Blob from the browser
       "connect-src 'self' https://vercel.com https://blob.vercel-storage.com https://*.blob.vercel-storage.com",
-      // the three faces are self-hosted (@fontsource through next/font/local)
+      // Joðletur is self-hosted (next/font/local)
       "font-src 'self'",
       "frame-ancestors 'none'",
     ].join('; ');
@@ -161,7 +161,7 @@ const nextConfig = {
     return [
       ...store,
       {
-        // the letters' fonts are fetched from mail apps on other sites (and the admin's preview frame)
+        // the letters' font is fetched from mail apps on other sites (and the admin's preview frame)
         source: '/email-fonts/:path*',
         headers: [
           { key: 'Access-Control-Allow-Origin', value: '*' },
@@ -178,17 +178,26 @@ const nextConfig = {
         source: `/kort/:id(${BASE_ID})/assets/:path*`,
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       },
-      /* The flight's stills, the town's lights and the map's still are asked
-         for with the sync that made them in ?v= (map-flight.ts, data.ts), so
-         an address with a version never changes, and a return visit had sent
-         forty requests back to the server for pictures it already held. Only
+      /* The stills from the air, the map's own still and the front page's
+         block are asked for with the sync or the drawing that made them in ?v=
+         (map-air.ts, data.ts, components/sneid/rum.ts), so an address with a
+         version never changes, and a return visit had sent forty requests back
+         to the server for pictures it already held. Only
          an address that carries its version is kept for good; a bare one keeps
          the default, so a new sync is never answered with an old picture. */
-      ...['/map-flight/:file', '/map-lights-:n(\\d+).webp', '/map-poster.webp'].map(source => ({
+      ...['/map-air/:file', '/map-poster.webp', '/sneid/:path*'].map(source => ({
         source,
         has: [{ type: 'query', key: 'v' }],
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
       })),
+      /* The pictures a stylesheet names (the ground, the town, the wood and
+         the paper) carry no version: shown at once from the browser's own
+         copy for a week, which is looked after behind the page once an hour. */
+      {
+        source: '/sneid/:path*',
+        missing: [{ type: 'query', key: 'v' }],
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=3600, stale-while-revalidate=604800' }],
+      },
       {
         source: '/(.*)',
         headers: [

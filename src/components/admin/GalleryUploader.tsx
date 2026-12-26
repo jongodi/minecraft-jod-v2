@@ -142,12 +142,12 @@ export default function GalleryUploader({ onUploaded }: { onUploaded: (photo: Ad
         onDrop={onDrop}
       >
         <input ref={inputRef} type="file" accept="image/*" multiple disabled={disabled} onChange={e => run(Array.from(e.target.files ?? []))} className="a-sr" id="gallery-upload" />
-        <label htmlFor="gallery-upload" className={`a-btn a-btn--primary${disabled ? '' : ''}`} aria-disabled={disabled}>{busy ? 'Hleð upp' : 'Hlaða upp myndum'}</label>
-        <span className="a-help">
+        <label htmlFor="gallery-upload" className="a-btn" aria-disabled={disabled}>{busy ? 'Hleð upp' : 'Hlaða upp myndum'}</label>
+        <span className="a-drop__um">
           {!storage ? 'Athuga geymslu'
-            : storage.mode === 'none' ? <span className="a-update--err">{storage.error ?? 'Myndageymsla er ekki stillt. Bættu BLOB_READ_WRITE_TOKEN við á Vercel.'}</span>
-            : storage.error ? <span className="a-update--err">{storage.error}</span>
-            : <>Dragðu myndir hingað eða veldu þær. Stórar myndir eru minnkaðar í {MAX_EDGE} px og vistaðar sem WebP, hámark {formatBytes(storage.maxBytes)}.{storage.mode === 'local' ? ' Vistast í /public/screenshots.' : storage.access === 'private' ? ' Lokuð Blob-geymsla, myndir birtar um /api/blob.' : ''}</>}
+            : storage.mode === 'none' ? <span className="a-villa">{storage.error ?? 'Myndageymsla er ekki stillt. Bættu BLOB_READ_WRITE_TOKEN við á Vercel.'}</span>
+            : storage.error ? <span className="a-villa">{storage.error}</span>
+            : <>Eða dragðu þær hingað. Stórar myndir eru minnkaðar í {MAX_EDGE} px, og hver má vera {formatBytes(storage.maxBytes)}.</>}
         </span>
       </div>
 
@@ -155,17 +155,17 @@ export default function GalleryUploader({ onUploaded }: { onUploaded: (photo: Ad
         <ul className="a-jobs">
           {jobs.map(j => (
             <li key={j.key} className="a-job">
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {j.name}{j.note && <span className={j.stage === 'error' ? 'a-update--err' : 'a-muted'}> {j.note}</span>}
+              <span className="a-brjota">
+                {j.name}{j.note && <span className={j.stage === 'error' ? 'a-villa' : 'a-muted'}> {j.note}</span>}
               </span>
               <span className={`a-progress${j.stage === 'error' ? ' is-err' : ''}`} aria-hidden="true" style={{ '--p': `${j.stage === 'done' ? 100 : j.progress}%` } as React.CSSProperties}><span /></span>
-              <span className={j.stage === 'error' ? 'a-update--err' : j.stage === 'done' ? 'a-update--ok' : 'a-muted'}>
+              <span className={j.stage === 'error' ? 'a-villa' : j.stage === 'done' ? 'a-ok' : 'a-muted'}>
                 {STAGE_LABEL[j.stage]}{j.stage === 'uploading' ? ` ${Math.round(j.progress)}%` : ''}
               </span>
             </li>
           ))}
           {!busy && jobs.length > 1 && (
-            <li className={failCount ? 'a-update--err' : 'a-update--ok'}>{doneCount} af {jobs.length} {plural(jobs.length, 'mynd', 'myndum')} hlaðið upp{failCount ? `, ${failCount} ${plural(failCount, 'mistókst', 'mistókust')}` : ''}.</li>
+            <li className={failCount ? 'a-villa' : 'a-ok'}>{doneCount} af {jobs.length} {plural(jobs.length, 'mynd', 'myndum')} hlaðið upp{failCount ? `, ${failCount} ${plural(failCount, 'mistókst', 'mistókust')}` : ''}.</li>
           )}
         </ul>
       )}

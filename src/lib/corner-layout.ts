@@ -1,5 +1,5 @@
 /* The wanted poster's corner of the world (Wall.tsx): each place a member
-   built stands on the flight's still as a lantern with a small paper tag
+   built stands on a still from the air as a lantern with a small paper tag
    beside it, and the tag carries a numeral, the same numeral as in the
    poster's line of what they built. A whole name on every lantern did not
    fit: ten names in the bitmap face piled over each other, ran off the

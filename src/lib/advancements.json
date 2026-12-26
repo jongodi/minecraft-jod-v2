@@ -1,5 +1,5 @@
 {
-  "version": "26.3",
+  "version": "26.4.1",
   "list": [
     {
       "id": "minecraft:story/mine_stone",
@@ -487,6 +487,13 @@
       "description": "Notaðu verndargrip tilverunnar til að svíkja undan dauðanum"
     },
     {
+      "id": "minecraft:adventure/what_goes_around_comes_around",
+      "tab": "adventure",
+      "frame": "task",
+      "title": "Þar kom vel á vondan",
+      "description": "Dreptu kal með ískúlu"
+    },
+    {
       "id": "minecraft:adventure/blowback",
       "tab": "adventure",
       "frame": "challenge",
@@ -732,7 +739,7 @@
       "id": "minecraft:husbandry/uh_oh",
       "tab": "husbandry",
       "frame": "task",
-      "title": "Uh-Oh",
+      "title": "Obboboj",
       "description": "Láttu brennisteinskubb gleypa sprengiefni"
     },
     {

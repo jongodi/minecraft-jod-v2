@@ -216,7 +216,7 @@ export function indexHtml({ script, style, version }, map, page = {}) {
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
         <link rel="manifest" href="/manifest.webmanifest">
 ${preload.map((href) => `        <link rel="preload" href="${esc(href)}" as="fetch" crossorigin>`).join('\n')}
-        <link rel="preload" href="/bluemap-jod/fonts/silkscreen-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="/bluemap-jod/fonts/jodletur.woff2" as="font" type="font/woff2" crossorigin>
         <script>
             window.JOD_MAP = ${JSON.stringify(facts).replace(/</g, '\\u003c')};
             if (window.top !== window) document.documentElement.classList.add('jod-embed');
@@ -224,6 +224,7 @@ ${preload.map((href) => `        <link rel="preload" href="${esc(href)}" as="fet
         <script type="module" crossorigin src="${esc(script)}"></script>
         <link rel="stylesheet" crossorigin href="${esc(style)}">
         <link rel="stylesheet" href="/bluemap-jod/jod.css">
+        <script defer src="/bluemap-jod/ljos.js"></script>
         <script defer src="/bluemap-jod/jod.js"></script>
     </head>
     <body>
@@ -340,7 +341,7 @@ export function brand(root = process.cwd()) {
   const hasCopy = manifest.files.length > 0;
   const root_ = hasCopy && version ? `/bluemap-data/${version}/maps` : settings.mapDataRoot;
   const clamp = (v, min, max) => Math.min(max ?? v, Math.max(min ?? v, v));
-  const ours = new Set(['/bluemap-jod/jod.js', '/bluemap-jod/jod.css']);
+  const ours = new Set(['/bluemap-jod/ljos.js', '/bluemap-jod/jod.js', '/bluemap-jod/jod.css']);
   const next = {
     ...settings,
     maps: [mapId],
@@ -384,6 +385,7 @@ export function brand(root = process.cwd()) {
       assets.script.replace(/^\.\//, '/bluemap/'),
       assets.style.replace(/^\.\//, '/bluemap/'),
       '/bluemap-jod/jod.css',
+      '/bluemap-jod/ljos.js',
       '/bluemap-jod/jod.js',
       ...(data ? [`${data}/settings.json`, `${data}/textures.json.gz`].filter((f) => manifest.files.includes(f.replace(`${root_}/`, 'maps/'))) : []),
     ],

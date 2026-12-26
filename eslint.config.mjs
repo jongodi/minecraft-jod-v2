@@ -18,5 +18,7 @@ export default defineConfig([
       'react-hooks/preserve-manual-memoization': 'warn',
     },
   },
+  /* the link cards are drawn by next/og, which knows nothing of next/image */
+  { files: ['src/lib/card.tsx'], rules: { '@next/next/no-img-element': 'off' } },
   globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts', 'public/**']),
 ]);

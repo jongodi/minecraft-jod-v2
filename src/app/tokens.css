@@ -59,7 +59,7 @@
   --text-soft:  var(--tc-white);
   --text-faint: oklch(0.624 0.038 55.6);
   /* a hairline on the night: the soft text at a seventh, the one rule drawn
-     under the hotbar, between the hero's lines and round the admin's panels */
+     under the hotbar and between the hero's lines */
   --hairline:   color-mix(in srgb, var(--tc-white) 14%, transparent);
 
   /* ── sky ── (in sRGB: the four stops were tuned by eye for the gradient
@@ -174,43 +174,30 @@
   --snow:   oklch(0.938 0.012 84.6);
   --snow-2: oklch(0.871 0.015 84.6);   /* on the ground, in the campfire's dark */
 
-  /* ── the admin table's two rules: the only names of their own the panel reads ── */
-  --border:        oklch(0.306 0.027 57);
-  --border-strong: oklch(0.399 0.029 48);
-
   /* ── status ── */
   --online:  oklch(0.716 0.102 129.3);
   --offline: var(--tc-red);
 
   /* ── type ──
-     Three pixel-drawn families. Display is the sign painter's slab, text is
-     the one face that carries a paragraph, and data is the label face: every
-     short string on the site: navigation, buttons, captions, counts, tags,
-     and anything the server says. */
-  --font-display: var(--font-display-loaded, 'Alfa Slab One'), Georgia, serif;
-  --font-text:    var(--font-text-loaded, 'Pixelify Sans'), 'Trebuchet MS', sans-serif;
-  --font-data:    var(--font-data-loaded, 'Silkscreen'), 'Courier New', monospace;
+     One face, Joðletur, drawn on an eight pixel grid (layout.tsx), so every
+     size is a multiple of eight: 16 for what is read, 24 for a title, and
+     larger steps of the same. The three names are kept for what they are
+     used for: a title, running text, and what the server counts. */
+  --font-display: var(--font-jod), 'Courier New', monospace;
+  --font-text:    var(--font-jod), 'Courier New', monospace;
+  --font-data:    var(--font-jod), 'Courier New', monospace;
 
-  /* Nine sizes. The text face (Pixelify Sans) at three: small print, body,
-     lede. The slab at four: the lede size for a small title, then xl, 2xl
-     and the wordmark. The bitmap face (Silkscreen) is drawn on an 8 px grid,
-     so it is set only where every one of its pixels lands on whole device
-     pixels: 16 and 24 px, and 8 px for the numeral on a tag. */
-  --fs-sm:   0.875rem;  /* 14px */
-  --fs-md:   1.0625rem; /* 17px */
-  --fs-lg:   1.25rem;   /* 20px */
-  --fs-xl:   clamp(1.5rem, 1.1rem + 1.8vw, 2.2rem);
-  --fs-2xl:  clamp(2rem, 1.4rem + 3vw, 3.4rem);
-  /* the name: nine tenths of a phone's width, a little over half a desktop's
-     (it leaves the sun its own patch of sky), never more than the screen's
-     height can stand in the hero */
-  --fs-hero: clamp(6rem, min(40vw, 44svh), 22rem);
-  --fs-chip: 0.5rem;    /* 8px: the numeral on a tag */
-  --fs-data: 1rem;      /* 16px */
-  --fs-data-lg: 1.5rem; /* 24px */
+  --fs-sm:   1rem;
+  --fs-md:   1rem;
+  --fs-lg:   1rem;
+  --fs-xl:   1.5rem;
+  --fs-2xl:  2.5rem;
+  --fs-chip: 0.5rem;    /* the numeral on a tag */
+  --fs-data: 1rem;
+  --fs-data-lg: 1.5rem;
   --lh-tight: 1.05;
-  --lh-text:  1.6;
-  --lh-night: 1.7;      /* light-on-dark reads lighter, so it gets more air */
+  --lh-text:  1.5;
+  --lh-night: 1.5;
   --measure:  62ch;
 
   /* ── spacing ── */
@@ -251,6 +238,14 @@
   --press: 0 var(--px);
   /* notched corners, one pixel each */
   --notch: polygon(var(--px) 0, calc(100% - var(--px)) 0, 100% var(--px), 100% calc(100% - var(--px)), calc(100% - var(--px)) 100%, var(--px) 100%, 0 calc(100% - var(--px)), 0 var(--px));
+
+  /* ── what things are made of: the crew's paper, the posters' hide and the
+     woods, drawn from the game's own blocks (scripts/sneid), and the soft
+     shadow of a thing that hangs in a lit room ── */
+  --bladid: #ecdfc0 url('/sneid/rum/bladid.webp') 0 0 / 512px;
+  --skinn:  #e0c792 url('/sneid/rum/skinn.webp') 0 0 / 512px;
+  --fjol:   #be9d68 url('/sneid/efni/fjol-oak.webp') 0 0 / 512px 384px;
+  --skuggi: 0 1px 1px rgb(0 0 0 / 0.35), 0 4px 6px rgb(0 0 0 / 0.32), 0 14px 22px -6px rgb(0 0 0 / 0.5);
 
   /* ── elevation: what lifts off the surface casts a hard shadow straight
      down in the night's colour, one, two or four of the art's pixels deep,
@@ -294,9 +289,9 @@
    place's tag on the world's rail is tinted with it (src/lib/sign-wood.ts). The pale ones keep the dark ink; the dark ones take
    paper for their words and the lantern itself for what can be pressed, the
    way every control on the night does. Every ink is checked on its board. */
-.w-sign--birch    { --sign: oklch(0.849 0.066 93.1); --sign-2: oklch(0.788 0.074 91.8); --sign-rim: oklch(0.638 0.069 89.7); }   /* ink 11.3:1, soft 7.3:1 */
-.w-sign--cherry   { --sign: oklch(0.856 0.044 32.2); --sign-2: oklch(0.793 0.056 31.1); --sign-rim: oklch(0.668 0.064 26.5); }   /* ink 11.3:1, soft 7.4:1 */
-.w-sign--spruce, .w-sign--mangrove, .w-sign--dark-oak {
+.w-sign--birch    { --fjol: #d0be8e url('/sneid/efni/fjol-birch.webp') 0 0 / 512px 384px; --sign: oklch(0.849 0.066 93.1); --sign-2: oklch(0.788 0.074 91.8); --sign-rim: oklch(0.638 0.069 89.7); }   /* ink 11.3:1, soft 7.3:1 */
+.w-sign--cherry   { --fjol: #e4bab0 url('/sneid/efni/fjol-cherry.webp') 0 0 / 512px 384px; --sign: oklch(0.856 0.044 32.2); --sign-2: oklch(0.793 0.056 31.1); --sign-rim: oklch(0.668 0.064 26.5); }   /* ink 11.3:1, soft 7.4:1 */
+.w-sign--spruce, .w-sign--mangrove {
   --sign-ink: var(--paper);
   --sign-soft: var(--tc-white);
   --sign-lantern: var(--lantern);
@@ -304,9 +299,8 @@
   --sign-line: rgb(from var(--glint) r g b / 0.22);
   --sign-lamp: var(--tc-white);   /* a lit lantern's iron, which dark wood would swallow */
 }
-.w-sign--spruce   { --sign: oklch(0.37 0.049 64.1); --sign-2: oklch(0.432 0.054 64.5); --sign-rim: oklch(0.461 0.056 65.7); }   /* paper 7.8:1, soft 5.3:1, lantern 5.2:1 */
-.w-sign--mangrove { --sign: oklch(0.384 0.059 30.7); --sign-2: oklch(0.437 0.065 32); --sign-rim: oklch(0.47 0.069 32.2); }   /* paper 7.5:1, soft 5.1:1, lantern 5.0:1; the brown side of its red, so it never reads as a warning */
-.w-sign--dark-oak { --sign: oklch(0.301 0.043 53.5); --sign-2: oklch(0.361 0.05 53.3); --sign-rim: oklch(0.383 0.055 54.4); }   /* paper 10.1:1, soft 6.9:1, lantern 6.7:1 */
+.w-sign--spruce   { --fjol: #5c422a url('/sneid/efni/fjol-spruce.webp') 0 0 / 512px 384px; --sign: oklch(0.37 0.049 64.1); --sign-2: oklch(0.432 0.054 64.5); --sign-rim: oklch(0.461 0.056 65.7); }   /* paper 7.8:1, soft 5.3:1, lantern 5.2:1 */
+.w-sign--mangrove { --fjol: #662e2a url('/sneid/efni/fjol-mangrove.webp') 0 0 / 512px 384px; --sign: oklch(0.384 0.059 30.7); --sign-2: oklch(0.437 0.065 32); --sign-rim: oklch(0.47 0.069 32.2); }   /* paper 7.5:1, soft 5.1:1, lantern 5.0:1; the brown side of its red, so it never reads as a warning */
 /* The keyboard's ring on what is not the night. The lantern itself is 1.5:1
    on paper and 1.1:1 on oak, a ring that could hardly be seen there, so a
    sheet of paper rings in the lantern's ink (5.4:1, 4.7 on its darker

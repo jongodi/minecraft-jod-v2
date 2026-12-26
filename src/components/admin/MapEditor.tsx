@@ -101,7 +101,7 @@ const toDoc = (cfg: MapConfig): Doc => ({
 
 /* ─── the editor ────────────────────────────────────────────────────────────── */
 
-export default function MapEditor({ initialConfig }: { initialConfig: MapConfig }) {
+export default function MapEditor({ initialConfig, onHistory }: { initialConfig: MapConfig; onHistory: () => void }) {
   const h = useHistory(toDoc(initialConfig));
   const { doc, commit, replace, mark } = h;
   const [saved, setSaved] = useState(() => serialize(h.doc));
@@ -443,57 +443,65 @@ export default function MapEditor({ initialConfig }: { initialConfig: MapConfig 
 
   /* ─── tool buttons ─── */
   const pick = (label: string, active: boolean, onClick: () => void, title?: string) =>
-    <Button key={label} small tone="ghost" on={active} onClick={onClick} title={title}>{label}</Button>;
+    <Button key={label} on={active} onClick={onClick} title={title}>{label}</Button>;
   const place = (mode: Exclude<Placing, null>, label: string) =>
     pick(label, placing === mode, () => { setTool('select'); setPlacing(placing === mode ? null : mode); setDrawing(null); setDrawPoints([]); setSelected(null); });
   const draw = (mode: MapPath['kind'], label: string) =>
     pick(label, drawing === mode, () => { setTool('select'); if (drawing === mode) finishDrawing(); else { setDrawing(mode); setDrawPoints([]); setPlacing(null); setSelected(null); } });
 
+  /* what is chosen in a list is shown above it, which may be out of sight up behind the beam */
+  const side = useRef<HTMLElement>(null);
+  const chosen = (next: Selection) => {
+    setTool('select'); setSelected(next);
+    if (next && side.current && side.current.getBoundingClientRect().top < window.innerHeight * 0.2) side.current.scrollIntoView({ block: 'start' });
+  };
+
   const cursorClass = painty ? ' is-painting' : (placing || drawing) ? ' is-placing' : '';
 
   return (
     <div className="a-stack">
-      {/* ground tools */}
-      <div className="a-toolbar">
-        {pick('Velja', tool === 'select' && !placing && !drawing, () => { setTool('select'); setPlacing(null); setDrawing(null); }, 'V')}
-        {pick('Pensill', tool === 'brush', () => { setTool('brush'); setPlacing(null); setDrawing(null); setSelected(null); }, 'B')}
-        {pick('Fylla', tool === 'fill', () => { setTool('fill'); setPlacing(null); setDrawing(null); setSelected(null); }, 'F')}
-        <span className="a-toolbar__sep" />
-        <div className="a-swatches" role="radiogroup" aria-label="Landslagsefni">
-          {MATERIALS.map((m, i) => (
-            <button
-              key={m.code}
-              type="button"
-              role="radio"
-              aria-checked={material === m.code}
-              className={`a-swatch${material === m.code ? ' is-on' : ''}`}
-              title={`${m.hint} (${i + 1})`}
-              onClick={() => { setMaterial(m.code); if (tool === 'select') setTool('brush'); }}
-            >
-              <span className="a-swatch__chip" style={{ background: m.fill }} aria-hidden="true" />
-              {m.label}
-            </button>
-          ))}
+      <div className="a-ahold">
+        <div className="a-inline">
+          {pick('Velja', tool === 'select' && !placing && !drawing, () => { setTool('select'); setPlacing(null); setDrawing(null); }, 'V')}
+          {pick('Pensill', tool === 'brush', () => { setTool('brush'); setPlacing(null); setDrawing(null); setSelected(null); }, 'B')}
+          {pick('Fylla', tool === 'fill', () => { setTool('fill'); setPlacing(null); setDrawing(null); setSelected(null); }, 'F')}
         </div>
-        <span className="a-toolbar__sep" />
-        <span className="a-muted">Pensill</span>
-        {BRUSH_SIZES.map(s => pick(String(s), brush === s, () => { setBrush(s); if (tool !== 'brush') setTool('brush'); }, `${s}×${s} reitir`))}
-      </div>
-
-      {/* marks and document */}
-      <div className="a-toolbar">
-        {place('pin', '+ Staður')}{place('zone', '+ Svæði')}{place('land', '+ Land')}{place('lake', '+ Vatn')}{place('mountain', '+ Fjall')}
-        <span className="a-toolbar__sep" />
-        {draw('river', 'Teikna á')}{draw('road', 'Teikna veg')}{draw('border', 'Teikna mörk')}
-        <span className="a-toolbar__sep" />
-        {pick('Rist', showGrid, () => setShowGrid(g => !g), 'G')}
-        {pick(`Grip ${snap ? 'á' : 'af'}`, snap, () => setSnap(s => !s), 'Staðir grípa í ristina')}
-        <Button small tone="ghost" onClick={h.undo} disabled={!h.canUndo} title="Ctrl+Z">Afturkalla</Button>
-        <Button small tone="ghost" onClick={h.redo} disabled={!h.canRedo} title="Ctrl+Shift+Z">Endurtaka</Button>
-        <span className="a-toolbar__spacer" />
-        {dirty && !saving && <span className="a-update a-update--new">óvistaðar breytingar</span>}
-        <Button small tone="ghost" onClick={discard} disabled={saving || uploading || !dirty}>Henda</Button>
-        <Button small tone="primary" onClick={save} disabled={saving || uploading} title="Ctrl+S">{saving ? 'Vista' : 'Vista kort'}</Button>
+        {/* the ground there is to paint with, held as the game holds what is in the hand; the name of the one chosen beside it */}
+        <div className="a-hendi">
+          <div className="a-hendi__rod" role="radiogroup" aria-label="Landslagsefni">
+            {MATERIALS.map((m, i) => (
+              <button key={m.code} type="button" role="radio" aria-checked={material === m.code} aria-label={m.label} title={`${m.label}: ${m.hint} (${i + 1})`}
+                onClick={() => { setMaterial(m.code); if (tool === 'select') setTool('brush'); }}>
+                <i style={{ background: m.fill }} aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+          <b aria-hidden="true">{MATERIALS.find(m => m.code === material)?.label}</b>
+        </div>
+        <div className="a-inline" role="group" aria-label="Stærð pensilsins">
+          <span className="a-label">Stærð</span>
+          {BRUSH_SIZES.map(s => pick(String(s), brush === s, () => { setBrush(s); if (tool !== 'brush') setTool('brush'); }, `${s}×${s} reitir`))}
+        </div>
+        <div className="a-inline" role="group" aria-label="Setja niður">
+          <span className="a-label">Setja niður</span>
+          {place('pin', 'Stað')}{place('zone', 'Svæði')}{place('land', 'Land')}{place('lake', 'Vatn')}{place('mountain', 'Fjall')}
+        </div>
+        <div className="a-inline" role="group" aria-label="Teikna">
+          <span className="a-label">Teikna</span>
+          {draw('river', 'Á')}{draw('road', 'Veg')}{draw('border', 'Mörk')}
+        </div>
+        <div className="a-inline">
+          {pick('Rist', showGrid, () => setShowGrid(g => !g), 'G')}
+          {pick('Grip', snap, () => setSnap(s => !s), 'Staðir grípa í ristina')}
+          <Button onClick={h.undo} disabled={!h.canUndo} title="Ctrl+Z">Afturkalla</Button>
+          <Button onClick={h.redo} disabled={!h.canRedo} title="Ctrl+Shift+Z">Endurtaka</Button>
+        </div>
+        <div className="a-inline a-ahold__vista">
+          {dirty && !saving && <span className="a-vara">Óvistað</span>}
+          <Button onClick={onHistory}>Saga</Button>
+          <Button onClick={discard} disabled={saving || uploading || !dirty}>Henda</Button>
+          <Button onClick={save} disabled={saving || uploading} title="Ctrl+S">{saving ? 'Vista' : 'Vista kort'}</Button>
+        </div>
       </div>
       <Notice text={msg} />
 
@@ -574,17 +582,17 @@ export default function MapEditor({ initialConfig }: { initialConfig: MapConfig 
           )}
         </div>
 
-        <aside className="a-editor__side">
+        <aside className="a-editor__side" ref={side}>
           {painty ? (
             <div className="a-side">
-              <p className="a-side__title"><span>Landslag</span><Button tone="ghost" small onClick={resetTerrain}>Núllstilla</Button></p>
+              <p className="a-side__title"><span>Landslag</span><Button onClick={resetTerrain}>Núllstilla</Button></p>
               <p className="a-help">
                 Málaðu heiminn beint á kortið. Strönd teiknast sjálfkrafa þar sem land mætir sjó, svo hafið lítur rétt út án þess að þú málir hana.
               </p>
               <ul className="a-legend">
                 {MATERIALS.map(m => (
                   <li key={m.code}>
-                    <span className="a-swatch__chip" style={{ background: m.fill }} aria-hidden="true" />
+                    <span className="a-efni" style={{ background: m.fill }} aria-hidden="true" />
                     <span>{m.label}</span>
                     <span className="a-muted">{Math.round(((land.counts[m.code] ?? 0) / land.total) * 100)}%</span>
                   </li>
@@ -599,7 +607,7 @@ export default function MapEditor({ initialConfig }: { initialConfig: MapConfig 
             </div>
           ) : selPin ? (
             <div className="a-side">
-              <p className="a-side__title"><span>Staður {selPin.id}</span><Button tone="ghost" small onClick={() => duplicatePin(selPin)}>Afrita</Button></p>
+              <p className="a-side__title"><span>Staður {selPin.id}</span><Button onClick={() => duplicatePin(selPin)}>Afrita</Button></p>
               <Field label="Heiti"><input className="a-input" value={selPin.label} {...typing} onChange={e => typePin(selPin.id, { label: e.target.value })} maxLength={100} /></Field>
               <Field label="Undirtitill"><input className="a-input" value={selPin.sublabel} {...typing} onChange={e => typePin(selPin.id, { sublabel: e.target.value })} maxLength={100} /></Field>
               <Field label="Tegund">
@@ -635,15 +643,15 @@ export default function MapEditor({ initialConfig }: { initialConfig: MapConfig 
                   <>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <div className="a-photo"><img src={selPhoto.filename} alt={selPhoto.title} /></div>
-                    <p className="a-muted">{selPhoto.title}{!selPhoto.active && '. Falin í albúminu, birtist því ekki á kortinu fyrr en hún er sýnd aftur.'}</p>
-                    <div className="a-inline"><Button small onClick={openPicker}>Skipta um mynd</Button><Button small tone="ghost" onClick={() => linkPhoto(selPin.id, null)}>Aftengja</Button></div>
+                    <p className="a-muted">{selPhoto.title}{!selPhoto.active && '. Hún er falin undir Myndir og birtist því ekki á kortinu fyrr en hún er sýnd aftur.'}</p>
+                    <div className="a-inline"><Button onClick={openPicker}>Skipta um mynd</Button><Button onClick={() => linkPhoto(selPin.id, null)}>Aftengja</Button></div>
                   </>
                 ) : (
                   <>
                     <p className="a-muted">{selPin.photoId ? (photosError || 'Tengda myndin fannst ekki í myndasafninu.') : 'Engin mynd tengd þessum stað.'}</p>
                     <div className="a-inline">
-                      <Button small onClick={openPicker}>Velja úr myndasafni</Button>
-                      <label className="a-btn a-btn--small a-btn--ghost" style={{ cursor: uploading ? 'wait' : 'pointer' }}>
+                      <Button onClick={openPicker}>Velja úr myndasafni</Button>
+                      <label className="a-btn" style={{ cursor: uploading ? 'wait' : 'pointer' }}>
                         {uploading ? 'Hleð upp' : 'Hlaða upp nýrri'}
                         <input type="file" accept="image/*" disabled={uploading} className="a-sr" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) uploadForPin(selPin, f); }} />
                       </label>
@@ -651,7 +659,7 @@ export default function MapEditor({ initialConfig }: { initialConfig: MapConfig 
                   </>
                 )}
               </div>
-              <Button tone="danger" small onClick={deleteSelected}>Eyða stað</Button>
+              <Button onClick={deleteSelected}>Eyða stað</Button>
             </div>
           ) : selZone ? (
             <div className="a-side">
@@ -666,7 +674,7 @@ export default function MapEditor({ initialConfig }: { initialConfig: MapConfig 
                 <Field label="Hálf hæð"><NumField value={selZone.ry} min={10} max={MAP_H} onCommit={ry => updateZone(selZone.id, { ry })} /></Field>
               </div>
               <p className="a-help">Dragðu til að færa, dragðu gulu handföngin til að breyta stærð, örvatakkar færa um einn pixil (með Shift um tíu).</p>
-              <Button tone="danger" small onClick={deleteSelected}>Eyða</Button>
+              <Button onClick={deleteSelected}>Eyða</Button>
             </div>
           ) : selPath ? (
             <div className="a-side">
@@ -679,28 +687,28 @@ export default function MapEditor({ initialConfig }: { initialConfig: MapConfig 
               </Field>
               <p className="a-help">{selPath.points.length} {plural(selPath.points.length, 'punktur', 'punktar')}. Dragðu punkt til að færa hann, tvísmelltu á punkt til að fjarlægja hann.</p>
               <div className="a-inline">
-                <Button small tone="ghost" onClick={() => { const last = selPath.points[selPath.points.length - 1]; updatePath(selPath.id, { points: [...selPath.points, [clampX(last[0] + 40), clampY(last[1] + 20)]] }); }}>Bæta við punkti</Button>
-                <Button tone="danger" small onClick={deleteSelected}>Eyða</Button>
+                <Button onClick={() => { const last = selPath.points[selPath.points.length - 1]; updatePath(selPath.id, { points: [...selPath.points, [clampX(last[0] + 40), clampY(last[1] + 20)]] }); }}>Bæta við punkti</Button>
+                <Button onClick={deleteSelected}>Eyða</Button>
               </div>
             </div>
           ) : (
             <div className="a-side">
               <p className="a-side__title"><span>Ritillinn</span></p>
               <p className="a-help">Smelltu á stað, svæði eða línu til að breyta. Dragðu til að færa. Veldu <b>Pensil</b> til að mála land, sjó, gras, skóg, kletta og sand beint á kortið.</p>
-              <p className="a-help"><Kbd>Ctrl</Kbd>+<Kbd>Z</Kbd> afturkallar, <Kbd>Ctrl</Kbd>+<Kbd>S</Kbd> vistar, <Kbd>Del</Kbd> eyðir því sem er valið, örvatakkar færa það.</p>
+              <p className="a-help"><span className="a-heilt"><Kbd>Ctrl</Kbd>+<Kbd>Z</Kbd></span> afturkallar, <span className="a-heilt"><Kbd>Ctrl</Kbd>+<Kbd>S</Kbd></span> vistar, <Kbd>Del</Kbd> eyðir því sem er valið, örvatakkar færa það.</p>
             </div>
           )}
 
           <div className="a-side">
             <p className="a-side__title"><span>Staðir ({doc.locations.length})</span></p>
-            <div className="a-list">
+            <div className="a-listi a-svart">
               {doc.locations.map(loc => {
                 const ph = loc.photoId ? photoById.get(loc.photoId) : null;
                 return (
-                  <button key={loc.id} type="button" className={`a-list__item${selPin?.id === loc.id ? ' is-active' : ''}`} onClick={() => { setTool('select'); setSelected(s => s?.kind === 'pin' && s.id === loc.id ? null : { kind: 'pin', id: loc.id }); }}>
+                  <button key={loc.id} type="button" aria-pressed={selPin?.id === loc.id} onClick={() => chosen(selPin?.id === loc.id ? null : { kind: 'pin', id: loc.id })}>
                     <span>{loc.id}. {loc.label || 'án heitis'}</span>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    {ph ? <img className="a-list__thumb" src={ph.filename} alt="" /> : <span className="a-list__thumb a-list__thumb--empty" title="Engin mynd" />}
+                    {ph ? <img src={ph.filename} alt="" /> : <i title="Engin mynd" />}
                   </button>
                 );
               })}
@@ -709,14 +717,14 @@ export default function MapEditor({ initialConfig }: { initialConfig: MapConfig 
           {(doc.zones.length > 0 || doc.paths.length > 0) && (
             <div className="a-side">
               <p className="a-side__title"><span>Svæði og línur ({doc.zones.length + doc.paths.length})</span></p>
-              <div className="a-list">
+              <div className="a-listi a-svart">
                 {doc.zones.map(z => (
-                  <button key={z.id} type="button" className={`a-list__item${selZone?.id === z.id ? ' is-active' : ''}`} onClick={() => { setTool('select'); setSelected(s => s?.kind === 'zone' && s.id === z.id ? null : { kind: 'zone', id: z.id }); }}>
+                  <button key={z.id} type="button" aria-pressed={selZone?.id === z.id} onClick={() => chosen(selZone?.id === z.id ? null : { kind: 'zone', id: z.id })}>
                     <span>{z.label || 'án heitis'}</span><span className="a-muted">{mapLabel(z.kind)}</span>
                   </button>
                 ))}
                 {doc.paths.map(p => (
-                  <button key={p.id} type="button" className={`a-list__item${selPath?.id === p.id ? ' is-active' : ''}`} onClick={() => { setTool('select'); setSelected(s => s?.kind === 'path' && s.id === p.id ? null : { kind: 'path', id: p.id }); }}>
+                  <button key={p.id} type="button" aria-pressed={selPath?.id === p.id} onClick={() => chosen(selPath?.id === p.id ? null : { kind: 'path', id: p.id })}>
                     <span>{p.label || 'án heitis'}</span><span className="a-muted">{mapLabel(p.kind)}</span>
                   </button>
                 ))}
@@ -757,7 +765,7 @@ function NumField({ value, min, max, onCommit }: { value: number; min: number; m
     if (c !== value) onCommit(c);
   };
   return (
-    <input className="a-input a-input--num a-input--data" type="number" inputMode="numeric" min={min} max={max} value={text}
+    <input className="a-input a-input--num" type="number" inputMode="numeric" min={min} max={max} value={text}
       onFocus={() => { focused.current = true; }}
       onChange={e => { const t = e.target.value; setText(t); const n = Number(t); if (t.trim() !== '' && inRange(n) && n !== value) onCommit(n); }}
       onBlur={() => { focused.current = false; settle(); }}
@@ -783,8 +791,8 @@ function WorldField({ value, onChange }: { value: WorldPoint | null; onChange: (
   return (
     <Field label="Í heiminum (X Y Z)" help={bad
       ? 'Þrjár tölur, eins og F3 sýnir þær: X, Y og Z.'
-      : 'Hnitin úr F3. Staður með hnit fær lukt í þrívíddarkortinu, og flísin hans á forsíðunni flýgur þangað. Autt = ekki í þrívíddarkortinu.'}>
-      <input className="a-input a-input--data" value={text} placeholder="t.d. -6890 64 -8919" inputMode="text" spellCheck={false}
+      : 'Hnitin úr F3. Staður með hnit stendur með nafni á kubbnum og í þrívíddarkortinu. Autt: hann sést í hvorugu.'}>
+      <input className="a-input" value={text} placeholder="t.d. -6890 64 -8919" inputMode="text" spellCheck={false}
         aria-invalid={bad || undefined}
         onChange={e => setText(e.target.value)}
         onFocus={() => { focused.current = true; }}

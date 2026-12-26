@@ -2,13 +2,11 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MOON_COLUMNS, MOON_CRATERS, NEW_MOON, SYNODIC } from '@/lib/moon';
 
-/* The 3D map's sky (public/bluemap-jod/jod.js) draws the page's night over
-   the world: tonight's moon as Bits.tsx draws it, in the phase src/lib/moon.ts
-   counts, under the top of the page's sky (tokens.css). The script is plain
-   JavaScript served as it is and carries its own copies of those tables and
-   colours, so this holds them to the page's. */
+/* The 3D map's night (public/bluemap-jod/jod.js) has tonight's moon in it as
+   Bits.tsx draws it, in the phase src/lib/moon.ts counts. The script is plain
+   JavaScript served as it is and carries its own copies of those tables, so
+   this holds them to the page's. */
 const jod = readFileSync('public/bluemap-jod/jod.js', 'utf8');
-const tokens = readFileSync('src/app/tokens.css', 'utf8');
 
 /* a `const NAME = …;` statement's right-hand side, as the script writes it */
 const literal = (name: string): string => {
@@ -41,18 +39,9 @@ describe("the 3D map's sky", () => {
     expect(Date.UTC(y, mo, d, h, mi)).toBe(NEW_MOON);
   });
 
-  it("puts the top of the page's sky at the zenith", () => {
-    const top = tokens.match(/--sky-night-top:\s*#([0-9A-Fa-f]{6})/)?.[1];
-    expect(top).toBeDefined();
-    const want = [0, 2, 4].map(i => parseInt(top!.slice(i, i + 2), 16));
-    const have = jod.match(/jodZenith: \{ value: \[0x([0-9a-f]{2}) \/ 255, 0x([0-9a-f]{2}) \/ 255, 0x([0-9a-f]{2}) \/ 255\] \}/);
-    expect(have).not.toBeNull();
-    expect(have!.slice(1, 4).map(h => parseInt(h, 16))).toEqual(want);
-  });
-
   it('keeps the flat sky for a recording, which the stills key out and the poster hands over from', () => {
-    expect(jod).toMatch(/!params\.has\('upptaka'\) && nightSky\(viewer\)/);
+    expect(jod).toMatch(/const lit = !params\.has\('upptaka'\) && /);
     expect(readFileSync('scripts/map-poster.mjs', 'utf8')).toMatch(/bluemap\/index\.html\?upptaka#/);
-    expect(readFileSync('scripts/map-flight.mjs', 'utf8')).toMatch(/bluemap\/index\.html\?upptaka#/);
+    expect(readFileSync('scripts/map-air.mjs', 'utf8')).toMatch(/bluemap\/index\.html\?upptaka#/);
   });
 });

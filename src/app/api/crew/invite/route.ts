@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic';
 /** The sign-in link the admin hands a member, or the post brings them:
     /api/crew/invite?lykill=… Opening it spends nothing: mail scanners and
     chat previews open links to look at them, and each look used to spend a
-    use and sign a scanner in. The link opens the roll call with the member's
+    use and sign a scanner in. The link opens the crew's room (Tengill.tsx) with the member's
     name on a slip, and their own press there (the POST below) spends the use,
     signs this browser in for a year and sends them to their wall. */
 export async function GET(req: NextRequest) {

@@ -125,8 +125,15 @@ describe('on the board', () => {
     expect(items.map(i => i.kind)).toEqual(['version', 'shelf', 'shelf']);
     const today = items[1];
     expect(today.kind === 'shelf' && today.packs.map(x => `${x.name}:${x.added ? `new ${x.version}` : `${x.was}>${x.version}`}`)).toEqual(['Nýr:new 0.2', 'MVP:1.0>1.2']);
-    expect(today.kind === 'shelf' && today.packs[0].glyph).toHaveLength(12);
+    expect(today.kind === 'shelf' && today.packs[0].glyph).toBe(39);
     expect(items.every(i => inFilter(i, 'vidburdir') && !inFilter(i, 'kortid'))).toBe(true);
+  });
+
+  it('tells a version once a day, and says nothing of one tried and taken back', () => {
+    const told = (server: Parameters<typeof boardItems>[0]['server']) => boardItems({ ...base, server }).map(i => i.kind === 'version' && `${i.from}>${i.to}`);
+    expect(told([{ kind: 'version', at: at(1), from: '26.4', to: '26.3' }, { kind: 'version', at: at(1.1), from: '26.3', to: '26.4' }])).toEqual([]);
+    expect(told([{ kind: 'version', at: at(1), from: '26.3', to: '26.4' }, { kind: 'version', at: at(2), from: '26.2', to: '26.3' }])).toEqual(['26.2>26.4']);
+    expect(told([{ kind: 'version', at: at(1), from: '26.4', to: '26.3' }, { kind: 'version', at: at(30), from: '26.3', to: '26.4' }])).toEqual(['26.4>26.3', '26.3>26.4']);
   });
 
   it('drops a slip told before builds were set aside, when only the build moved', () => {

@@ -13,7 +13,7 @@ import { milestoneWords } from './milestone';
 import { noShowsLine } from './held';
 import { Campfire, CalendarIcon, FoldedMapIcon, PictureIcon } from '@/components/badlands/Bits';
 import PlayerHead from '@/components/badlands/PlayerHead';
-import PixelGlyph from '@/components/badlands/PixelGlyph';
+import Mynd from '@/components/sneid/Mynd';
 import { WhenAt, sinceAt } from '@/components/badlands/night';
 import { photoProps } from '@/components/badlands/photo';
 
@@ -182,7 +182,7 @@ export default function Notice({ item, room, mounted, onOpen }: { item: Notice; 
       break;
     case 'shelf': {
       const one = item.packs.length === 1 ? item.packs[0] : null;
-      icon = one ? <PixelGlyph rows={one.glyph} className="t-notice__glyph" /> : <CrateIcon />;
+      icon = one ? <Mynd n={one.glyph} className="t-notice__glyph" /> : <CrateIcon />;
       href = shelf;
       body = <>
         <span className="t-notice__line">{shelfLine(item.packs)}</span>
@@ -191,7 +191,7 @@ export default function Notice({ item, room, mounted, onOpen }: { item: Notice; 
         ) : (
           <ul className="t-notice__sub t-notice__packs">
             {item.packs.map(p => (
-              <li key={p.id}><PixelGlyph rows={p.glyph} className="t-notice__glyph" /><b>{p.name}</b> <span>{moved(p)}</span></li>
+              <li key={p.id}><Mynd n={p.glyph} className="t-notice__glyph" /><b>{p.name}</b> <span>{moved(p)}</span></li>
             ))}
           </ul>
         )}

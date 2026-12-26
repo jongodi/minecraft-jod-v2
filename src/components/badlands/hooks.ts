@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { PlayerStat, StatsResponse, WeekStats } from '@/app/api/stats/route';
 import type { StatusResponse } from '@/lib/server-status';
+import type { Holders } from '@/lib/titlar';
 import { NO_STATUS, STARTING_MS, isChanging, toServerState, type ServerState } from '@/lib/server-state';
 import { toast } from './Toast';
 import { playSound } from '@/effects/ambience';
@@ -24,8 +25,6 @@ const STATUS_WAIT_MS = 12_000;
    lantern says how old the answer it shows is from two minutes on. */
 const KEEP_ON_MISS_MS = 5 * 60_000;
 const STATS_WAIT_MS = 25_000;
-const COPIED_MS = 2400;
-
 /* ─── the server's status ──────────────────────────────────────────
    One answer shared by everything that asks (the hero's lantern, the
    world's HUD, the crew's room, the fires, the tab), refreshed every minute
@@ -141,10 +140,10 @@ export function useServerStatus(initial?: ServerState): ServerState {
 
 /** `source` is null while the first answer is in flight; `failed` says the
     answer never came, so the board can say so instead of waiting forever. */
-export interface StatsState { players: PlayerStat[]; source: StatsResponse['source'] | null; cachedAt: string | null; week: WeekStats | null; failed: boolean }
+export interface StatsState { players: PlayerStat[]; source: StatsResponse['source'] | null; cachedAt: string | null; week: WeekStats | null; titles: Holders | null; failed: boolean }
 
 export function useStats(): StatsState {
-  const [state, setState] = useState<StatsState>({ players: [], source: null, cachedAt: null, week: null, failed: false });
+  const [state, setState] = useState<StatsState>({ players: [], source: null, cachedAt: null, week: null, titles: null, failed: false });
   useEffect(() => {
     let alive = true;
     /* capped, so a hung answer says so on the board instead of "sæki tölurnar" for good */
@@ -152,7 +151,7 @@ export function useStats(): StatsState {
       .then(r => (r.ok ? r.json() : null))
       .then((data: StatsResponse | null) => {
         if (!alive) return;
-        if (data && Array.isArray(data.players)) setState({ players: data.players, source: data.source, cachedAt: data.cachedAt, week: data.week ?? null, failed: false });
+        if (data && Array.isArray(data.players)) setState({ players: data.players, source: data.source, cachedAt: data.cachedAt, week: data.week ?? null, titles: data.titles ?? null, failed: false });
         else setState(s => ({ ...s, failed: true }));
       })
       .catch(() => { if (alive) setState(s => ({ ...s, failed: true })); });
@@ -186,30 +185,6 @@ export async function copyText(text: string): Promise<boolean> {
   return legacyCopy(text);
 }
 
-/** Copy a string (copyText). The toast says it was done
-    (src/components/badlands/Toast.tsx), unless the caller says so itself
-    (`toast: false`, the hero's stamp); `copied` flips back after a couple of
-    seconds. A copy that failed is toasted whoever asked, with the text on the
-    slip to be copied by hand, and `failed` says so for as long. */
-export function useCopy(text: string, { toast: withToast = true }: { toast?: boolean } = {}): [copied: boolean, copy: () => void, failed: boolean] {
-  const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const copy = useCallback(() => {
-    copyText(text).then(ok => {
-      /* a copy that failed used to be stamped Afritað all the same, and later
-         said nothing at all where the caller had its own answer: in an in-app
-         browser that refuses both ways, a tap on the address changed nothing */
-      if (!ok) toast('Afritun tókst ekki', text);
-      else if (withToast) toast('Afritað', text);
-      setState(ok ? 'copied' : 'failed');
-      clearTimeout(timer.current);
-      timer.current = setTimeout(() => setState('idle'), COPIED_MS);
-    });
-  }, [text, withToast]);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  return [state === 'copied', copy, state === 'failed'];
-}
-
 /** true when the browser says the copy went through */
 function legacyCopy(text: string): boolean {
   const ta = document.createElement('textarea');
@@ -225,104 +200,11 @@ function legacyCopy(text: string): boolean {
   return ok;
 }
 
-/** Marks an element `is-away` while none of it is on screen, so the
-    stylesheet can hold the ambient loops in it still (the critters on the
-    ground, the fire's frames and smoke): an animation off screen still
-    invalidates style on every frame of a scroll elsewhere. The class is
-    written straight to the element, since nothing rendered reads it. */
-export function useAway<T extends HTMLElement>(ref: React.RefObject<T | null>): void {
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !('IntersectionObserver' in window)) return;
-    const io = new IntersectionObserver(([e]) => el.classList.toggle('is-away', !e.isIntersecting));
-    io.observe(el);
-    return () => { io.disconnect(); el.classList.remove('is-away'); };
-  }, [ref]);
-}
-
-/** Which of the given section ids is closest above the marker line.
-
-    The section tops are measured once and re-measured only when the page
-    resizes, so a scroll frame reads `scrollY` and nothing else. Measuring
-    inside the scroll handler instead would force a layout per section per
-    frame, and the sections do not move while you scroll. */
-export function useScrollSpy(ids: string[]): string | null {
-  const [active, setActive] = useState<string | null>(null);
-  const key = ids.join('|');
-  useEffect(() => {
-    const list = key.split('|');
-    let tops: Array<{ id: string; top: number }> = [];
-    let raf = 0;
-
-    const measure = () => {
-      const y = window.scrollY;
-      tops = list
-        .map(id => { const el = document.getElementById(id); return el ? { id, top: el.getBoundingClientRect().top + y } : null; })
-        .filter((v): v is { id: string; top: number } => v !== null);
-    };
-    const pick = () => {
-      raf = 0;
-      const marker = window.scrollY + window.innerHeight * 0.4;
-      let current: string | null = null;
-      for (const s of tops) if (s.top <= marker) current = s.id;
-      setActive(prev => (prev === current ? prev : current));
-    };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(pick); };
-    const remeasure = () => { measure(); onScroll(); };
-
-    measure();
-    pick();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', remeasure, { passive: true });
-    /* Sections grow as photos arrive and as folded sections open. */
-    const ro = new ResizeObserver(remeasure);
-    ro.observe(document.documentElement);
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', remeasure);
-      ro.disconnect();
-      cancelAnimationFrame(raf);
-    };
-  }, [key]);
-  return active;
-}
-
-/** Seconds since a timestamp, re-rendered every few seconds. Empty until the
-    page has hydrated: the server drew the page with its own clock, and the
-    home page is a cached copy that can be served minutes after it was made,
-    so the browser's first render would say a moment the markup never had.
-    A stale answer then added a line the server had not drawn, and React
-    threw the whole hero away and drew it again (error #418) on most first
-    visits to a quiet site. */
-export function useAgo(ts: number | null): string {
-  const [ticks, tick] = useState(0);
-  useEffect(() => {
-    tick(1);
-    const id = setInterval(() => tick(t => t + 1), 5000);
-    return () => clearInterval(id);
-  }, []);
-  if (!ts || ticks === 0) return '';
-  const s = Math.max(0, Math.round((Date.now() - ts) / 1000));
-  if (s < 10) return 'rétt í þessu';
-  if (s < 60) return `fyrir ${s} sek.`;
-  return `fyrir ${Math.floor(s / 60)} mín.`;
-}
-
 /** Whether the device has room for the effects: not one that asked for less
     data, or has little memory or few cores. */
 function hasRoom(): boolean {
   const nav = navigator as Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } };
   return !(nav.connection?.saveData || (nav.deviceMemory ?? 8) < 4 || (nav.hardwareConcurrency ?? 8) < 4);
-}
-
-/** Whether the device has room for the effects, known as soon as the page
-    runs: for what changes the page's length (the flight's runway, World.tsx),
-    which must not wait for an idle moment and arrive under a visitor who has
-    already scrolled. False on the server. */
-export function useRoomForEffects(): boolean {
-  const [ok, setOk] = useState(false);
-  useEffect(() => { setOk(hasRoom()); }, []);
-  return ok;
 }
 
 /** Whether the device has room for the effects (the dust and the embers,
@@ -486,6 +368,13 @@ export function landFocus(to: HTMLElement | null): void {
   heading.focus({ preventScroll: true });
 }
 
+/* whether the visitor goes about by the keys: the last thing touched was one */
+let onKeys = false;
+if (typeof window !== 'undefined') {
+  window.addEventListener('keydown', () => { onKeys = true; }, true);
+  window.addEventListener('pointerdown', () => { onKeys = false; }, true);
+}
+
 /** A dialog takes the keyboard with it: focus moves to `ref` when it opens
     (unless a field inside already took it with autoFocus), Tab goes round
     inside it, and focus goes back to whatever opened it when it closes, so a
@@ -498,7 +387,18 @@ export function useDialogFocus<T extends HTMLElement>(ref: React.RefObject<T | n
     const el = ref.current;
     const box = el?.closest<HTMLElement>('[role="dialog"]') ?? el;
     if (!box) return;
-    if (!box.contains(document.activeElement)) el?.focus({ preventScroll: true });
+    if (el && !box.contains(document.activeElement)) {
+      /* A room opened from a link takes focus before the visitor has touched
+         anything, and the browser rings the button as if the keys had gone to
+         it. The ring waits for a key (globals.css). */
+      if (!onKeys) {
+        el.setAttribute('data-hljott', '');
+        const show = () => { el.removeAttribute('data-hljott'); window.removeEventListener('keydown', show, true); };
+        window.addEventListener('keydown', show, true);
+        el.addEventListener('blur', show, { once: true });
+      }
+      el.focus({ preventScroll: true });
+    }
     traps.push(box);
     if (traps.length === 1) document.addEventListener('keydown', keepTab);
     return () => {
@@ -570,23 +470,11 @@ export function useBackCloses(open: boolean, close: () => void): void {
     and the number keys are its own then: one press closes one layer. */
 export const modalOpen = () => document.querySelector('[aria-modal="true"]') !== null;
 
-/** Brings the world into view: landed, where the camera's flight down runs
-    (the world's scroll-margin-top in badlands.css). Smooth unless the visitor
+/** Brings the world into view. Smooth unless the visitor
     asked for less motion, asked of the browser at the moment of scrolling. */
 export function showWorld(smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches): void {
-  /* 'instant', not 'auto': auto takes the stylesheet's smooth scroll, so an
-     arrival meant to land at once (a room's link, a shared place) glided
-     down from the sunset and was cut short by the runway being laid */
+  /* 'instant', not 'auto': auto takes the stylesheet's smooth scroll */
   document.getElementById('heimur')?.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'instant' });
-}
-
-export function useInert<T extends HTMLElement>(inert: boolean): React.RefObject<T | null> {
-  const ref = useRef<T>(null);
-  useEffect(() => {
-    const el = ref.current as (T & { inert: boolean }) | null;
-    if (el) el.inert = inert;
-  }, [inert]);
-  return ref;
 }
 
 /* Next keeps a page as the server first drew it and shows it again on Back
