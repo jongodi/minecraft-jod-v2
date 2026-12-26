@@ -8,8 +8,7 @@ import Board from './Board';
 import { seedNights } from '@/components/badlands/night';
 import type { PlayNightResponse } from '@/lib/play-night-view';
 
-/** The board on its own page: the book from the front page opened out, to
-    read all of it and to write in. */
+/** The board, to read all of it and to write in. */
 export default function BoardPage({ initial, session, initialFilter, drawn, nights }: { initial: BoardResponse | null; session: CrewSessionSeed; initialFilter: BoardFilter; drawn: string; nights?: PlayNightResponse }) {
   /* the nights the page was drawn with, for the line beside the board, as on the home page */
   if (nights) seedNights(nights);

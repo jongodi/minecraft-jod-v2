@@ -29,6 +29,9 @@ export const RUM: readonly Rum[] = [
   { id: 'myndir',    name: 'Myndir',     icon: 7,  at: [1, 1] },
   { id: 'einvigi',   name: 'Taka mið',   icon: 34, at: [2, 1] },
 ];
+/** The board has one place: its door on the block, its key and its old hash
+    (`#taflan`) all lead to its page, and there is no room to stand in. */
+export const SIDA: Partial<Record<RumId, string>> = { taflan: '/taflan' };
 export const isRumId = (s: string): s is RumId => RUM.some(r => r.id === s);
 export const rum = (id: RumId): Rum => RUM.find(r => r.id === id)!;
 

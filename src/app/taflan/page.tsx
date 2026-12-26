@@ -8,9 +8,8 @@ import { hasPassword } from '@/lib/crew-access';
 import BoardPage from '@/components/board/BoardPage';
 import { viewNights } from '@/lib/play-night-view';
 
-/* The board's own page: the same board that opens over the world (#taflan),
-   with the bar and the night around it, for a link to share and for the
-   board's door on every other page. Drawn on each request with the board as
+/* The board: every way to it leads here, its door on the block and its old
+   address there (/#taflan) too, with the bar and the night around it. Drawn on each request with the board as
    it stands and who is looking, so the slot to put things up is there at
    first paint for a member; the browser asks again behind it. */
 export const dynamic = 'force-dynamic';

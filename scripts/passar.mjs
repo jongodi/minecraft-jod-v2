@@ -12,7 +12,7 @@ import { restatus, stage } from './stage.mjs';
 
 const BASE = process.env.BASE ?? 'http://localhost:3000', OUT = process.env.OUT;
 const SIZES = (process.env.SIZES ?? '1886x927 1366x768 1280x720 1024x768 768x1024 390x844 360x740 1920x1080 2560x1440').split(' ').map(s => s.split('x').map(Number));
-const PAGES = ['/', '/#taflan', '/#eftirlyst', '/#kvold', '/#hillan', '/#myndir', '/#einvigi', '/taflan', '/crew', '/crew/ingunnbirta', '/stadur/1', '/offline'];
+const PAGES = ['/', '/#eftirlyst', '/#kvold', '/#hillan', '/#myndir', '/#einvigi', '/taflan', '/crew', '/crew/ingunnbirta', '/stadur/1', '/offline'];
 
 /* measured in the page: every line of writing, against what holds it and against every other line */
 const measure = () => {

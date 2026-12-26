@@ -4,6 +4,7 @@ import '@/app/sneid.css';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { useRouter } from 'next/navigation';
 import type { BaseLink } from '@/lib/base-links';
 import type { HomeData } from '@/lib/home-data';
 import type { PlayNightResponse } from '@/app/api/playnight/route';
@@ -25,15 +26,14 @@ import Mynd from './Mynd';
 import Stada, { useNightLine } from './Stada';
 import Timi from './Timi';
 import type { Heim, Hvar } from './Gatt';
-import { HREIN, LJOS, RUM, birta, dimmt, himinn, innan, kassi, isRumId, ljosNu, ljosin, mal, midja, namedIn, op, opensAt, rumMynd, skref, TEIKNING, varpa, way, type Ljos, type OpnId, type RumId, type Snid, type Stadur } from './rum';
+import { HREIN, LJOS, RUM, SIDA, birta, dimmt, himinn, innan, kassi, isRumId, ljosNu, ljosin, mal, midja, namedIn, op, opensAt, rumMynd, skref, TEIKNING, varpa, way, type Ljos, type OpnId, type RumId, type Snid, type Stadur } from './rum';
 
 /* Each room is a file of its own, fetched when it is gone into, or a moment
    before, when the pointer comes to its door. */
 const load = {
-  taflan: () => import('./Taflan'), eftirlyst: () => import('./Eftirlyst'), kvold: () => import('./Kvold'), hillan: () => import('./Hillan'),
+  eftirlyst: () => import('./Eftirlyst'), kvold: () => import('./Kvold'), hillan: () => import('./Hillan'),
   myndir: () => import('./Myndir'), einvigi: () => import('./Einvigi'), flug: () => import('./Gatt'), meira: () => import('./Meira'), stadur: () => import('./Stadarspjald'),
 };
-const Taflan = dynamic(() => load.taflan().catch(lostLayer), { ssr: false });
 const Eftirlyst = dynamic(() => load.eftirlyst().catch(lostLayer), { ssr: false });
 const Kvold = dynamic(() => load.kvold().catch(lostLayer), { ssr: false });
 const Hillan = dynamic(() => load.hillan().catch(lostLayer), { ssr: false });
@@ -77,6 +77,7 @@ export interface SneidProps { bases: BaseLink[]; initial: HomeData; /** the plac
 export default function Sneid({ bases, initial, place }: SneidProps) {
   seedStatus(initial.status);
   seedNights(initial.nights);
+  const router = useRouter();
   const server = useServerStatus(initial.status);
   const season = useSeason(initial.season);
   const effects = useEffectsAllowed();
@@ -152,14 +153,21 @@ export default function Sneid({ bases, initial, place }: SneidProps) {
     if (id === 'flug') straight.current = !seen.current || (openNow.current !== null && isRumId(openNow.current));
     setFrom(how); setOpen(id);
   }, []);
+  /** What is behind a door, made ready as the pointer or a thumb comes to it: a room's own files, or a page. */
+  const til = useCallback((id: string) => {
+    const page = isRumId(id) && SIDA[id];
+    if (page) router.prefetch(page, { kind: 'full' }); else warm(id);
+  }, [router]);
   /** The view and what is open, set by the address. */
   const read = useCallback((ms?: number) => {
     const { hash, pathname, search } = window.location, id = opensAt(hash, pathname), named = namedIn(pathname, search);
+    const page = id && isRumId(id) && SIDA[id];
+    if (page) { router.replace(page); return; }
     const i = id || named === null ? -1 : places.findIndex(s => s.id === named);
     show(id);
     setChosen(i < 0 ? null : i);
     if (i >= 0) lita(places[i], ms); else if (!id) lita(undefined);
-  }, [places, lita, show]);
+  }, [places, lita, show, router]);
   /** One step in the history (skref, rum.ts). False when it is a step back, which the address answers for when it has gone. */
   const stiga = useCallback((to: Parameters<typeof skref>[1]) => {
     const step = skref({ pathname: window.location.pathname, search: window.location.search, hash: window.location.hash, state: history.state }, to);
@@ -199,15 +207,24 @@ export default function Sneid({ bases, initial, place }: SneidProps) {
   }, []);
   const opna = useCallback((id: OpnId) => {
     const was = openNow.current;
+    til(id);
+    const page = isRumId(id) && SIDA[id];
+    if (page) {
+      /* a room, or the drawer, is one entry in the history, and the page takes its place in it */
+      const go = () => (opensAt(window.location.hash, window.location.pathname) ? router.replace(page) : router.push(page));
+      if (calm || (was && was !== 'meira')) { go(); return; }
+      setChosen(null); setOpen(null);
+      inn(id, go);
+      return;
+    }
     stiga({ room: id });
-    warm(id);
     setChosen(null);
     if (id === 'meira' || id === 'flug') { show(id); return; }
     if (was && isRumId(was) && isRumId(id)) { show(id, was === id ? null : way(was, id)); return; }
     if (calm || (was && was !== 'meira')) { show(id); return; }
     if (was === 'meira') setOpen(null);
     inn(id, () => show(id, 'inn'));
-  }, [show, inn, calm, stiga]);
+  }, [show, inn, calm, stiga, til, router]);
   /** Up from a room, to where it was gone into from. */
   const loka = useCallback(() => {
     show(null);
@@ -218,12 +235,12 @@ export default function Sneid({ bases, initial, place }: SneidProps) {
   /* the pointer at the portal: its own small files come at once, and if it stays the map begins to load */
   const bid = useRef<ReturnType<typeof setTimeout>>(undefined), left = useRef(-1e9);
   const nalaegt = useCallback((id: string) => {
-    warm(id);
+    til(id);
     /* the keyboard is put back on the portal when one is come out of it, and that is no wish to go in again */
     if (id !== 'flug' || calm || performance.now() - left.current < 600 || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
     clearTimeout(bid.current);
     bid.current = setTimeout(() => setGate(g => (g === 'nei' ? 'tilbuin' : g)), BID_MS);
-  }, [calm]);
+  }, [calm, til]);
   const fjarri = useCallback(() => clearTimeout(bid.current), []);
   useEffect(() => {
     if (gate !== 'tilbuin' || open === 'flug') return;
@@ -321,7 +338,7 @@ export default function Sneid({ bases, initial, place }: SneidProps) {
         <div className="sn-hud sn-fotur">
           <p className="sn-vistfang"><button type="button" onClick={afrita} aria-label={`Afrita ${SERVER_IP}`}>{SERVER_IP}</button><button type="button" className="sn-hnappur" onClick={afrita} aria-hidden="true" tabIndex={-1}>Afrita</button></p>
           <nav className="sn-dyr" aria-label="Herbergin">
-            {RUM.map(r => <a key={r.id} href={`#${r.id}`} onPointerEnter={() => warm(r.id)} onFocus={() => warm(r.id)}><Mynd n={r.icon} />{r.name}{r.id === 'taflan' && !!count && <em aria-label={`${count} ólesið`}>{count}</em>}</a>)}
+            {RUM.map(r => <a key={r.id} href={SIDA[r.id] ?? `#${r.id}`} onPointerEnter={() => til(r.id)} onFocus={() => til(r.id)} onClick={e => { if (plainClick(e.nativeEvent)) { e.preventDefault(); opna(r.id); } }}><Mynd n={r.icon} />{r.name}{r.id === 'taflan' && !!count && <em aria-label={`${count} ólesið`}>{count}</em>}</a>)}
           </nav>
           <div className="sn-fotur__timi">
             <Timi hour={hour} own={set !== null} night={dark} onHour={moveHour} onNear={askAll} onNow={() => setSet(null)} />
@@ -337,7 +354,6 @@ export default function Sneid({ bases, initial, place }: SneidProps) {
 
         {under && (
           <div key={open} className={`sn-undir${from ? ` kemur-${from}` : ''}`}>
-            {open === 'taflan' && <Taflan onClose={loka} />}
             {open === 'eftirlyst' && <Eftirlyst server={server} onClose={loka} />}
             {open === 'kvold' && <Kvold server={server} onClose={loka} />}
             {open === 'hillan' && <Hillan version={server.version} onClose={loka} />}
@@ -349,7 +365,7 @@ export default function Sneid({ bases, initial, place }: SneidProps) {
           home={() => stand(here)} onHvar={hvar} onClose={heimaftur} onPlace={id => { const i = places.findIndex(s => s.id === id); if (i >= 0) back.current = i; }} />}
         {open === 'meira' && <Meira inside={inside} planned={night !== null} facts={facts} onPortal={gatt} onClose={loka} />}
       </main>
-      {under && <Jardlag here={open} news={count ?? 0} onGo={opna} onUp={loka} onNear={warm} />}
+      {under && <Jardlag here={open} news={count ?? 0} onGo={opna} onUp={loka} onNear={til} />}
       <ToastHost />
       {awake && <AdvancementToasts />}
     </div>

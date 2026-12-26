@@ -14,10 +14,10 @@ import PlayerHead from '@/components/badlands/PlayerHead';
 import ToastHost from '@/components/badlands/Toast';
 import { useBoardNews } from '@/components/board/news';
 import Jardlag from './Jardlag';
-import { LJOS_STRAX, RUM, ljosNu, type RumId } from './rum';
+import { LJOS_STRAX, RUM, SIDA, ljosNu, type RumId } from './rum';
 
-/* the two rooms with a page of their own; the rest are gone into from the front page */
-const PAGE: Partial<Record<RumId, string>> = { taflan: '/taflan', eftirlyst: '/crew' };
+/* the board is a page, and the crew has one beside its room; the rest are gone into from the front page */
+const PAGE: Partial<Record<RumId, string>> = { ...SIDA, eftirlyst: '/crew' };
 const leads = (id: RumId) => PAGE[id] ?? `/#${id}`;
 
 /* where the ground is drawn from the piece of it cut for a phone (umgjord.css) */

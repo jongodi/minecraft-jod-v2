@@ -14,7 +14,9 @@ def logar(im):
 def heil(m):
     """a mask without the small holes in it: what is seen through a lantern's glass is the room behind it, and never what hangs there"""
     a=np.asarray(m).copy(); n,l,s,_=cv2.connectedComponentsWithStats((a<=100).astype(np.uint8)); g=np.isin(l,[i for i in range(1,n) if s[i,4]<a.size*.004]); a[cv2.dilate(g.astype(np.uint8),np.ones((3,3)))>0]=255; return Image.fromarray(a)
-for k in ('taflan','eftirlyst','hillan','myndir','einvigi','kvold'):
+# the board is a page of its own, and its room is only behind the words on a link's card and in a letter
+small(Image.open('opin/taflan-breitt.png').convert('RGB'),S['breitt'][1][1]).save(OUT+'taflan-b2.avif',quality=50,speed=4)
+for k in ('eftirlyst','hillan','myndir','einvigi','kvold'):
     for s,(n,H) in S.items():
         a=Image.open(f'opin/{k}-{s}.png').convert('RGB'); m=Image.open(f'opin/{k}-{s}-m.png').convert('L')
         for i,h in enumerate(H): small(a,h).save(f'{OUT}{k}-{n}{i+1}.avif',quality=[58,50][i],speed=4)
