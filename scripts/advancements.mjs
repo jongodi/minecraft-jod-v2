@@ -18,6 +18,11 @@ const MANIFEST = 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.jso
 const OUT = fileURLToPath(new URL('../src/lib/advancements.json', import.meta.url));
 /* the tabs as the game's advancement screen orders them */
 const TABS = ['story', 'nether', 'end', 'adventure', 'husbandry'];
+/* What the Icelandic file still has in English, in our own words until it is
+   translated: by the English title, so the game's own words win once they come. */
+const UNTRANSLATED = {
+  'What Goes Around Comes Around': ['Þar kom vel á vondan', 'Dreptu kal með ískúlu'],
+};
 
 const want = process.argv[2];
 const manifest = await json(MANIFEST);
@@ -61,9 +66,9 @@ for (const tab of TABS) {
     const def = defs.get(key);
     queue.push(...(children.get(key) ?? []).sort());
     if (!def.display) continue;
-    const title = is[def.display.title?.translate];
-    const description = is[def.display.description?.translate];
-    if (!title) { missing.push(key); continue; }
+    const named = is[def.display.title?.translate];
+    if (!named) { missing.push(key); continue; }
+    const [title, description] = UNTRANSLATED[named] ?? [named, is[def.display.description?.translate]];
     list.push({
       id: key,
       tab,

@@ -276,7 +276,7 @@ REDUCE=1 node scripts/shots.mjs shots-reduce /             # með prefers-reduce
 
 Til að ganga um vefinn innskráður með alvöru skilti á töflunni: ræstu Redis á vélinni og þjóninn með `REDIS_URL=redis://localhost:6379` og `CREW_TOKEN_STEBBIAS=local-stebbias`, `CREW_TOKEN_JOENANA=local-joenana`, `CREW_TOKEN_AMMAGAUR=local-ammagaur`, og keyrðu svo `npm run seed`. Skriftan skráir þrjá félaga inn og festir upp miða með svörum, luktum og hlut, ósk sem er tekin að sér og spurningu með atkvæðum, allt í gegnum API vefsins, og prentar köku hvers félaga; `COOKIE='jod_crew_session=…' node scripts/shots.mjs shots /taflan` tekur þá skjámyndirnar innskráður. Hún skrifar aðeins á `localhost` nema `SEED_ANYWHERE=1` sé sett.
 
-Þegar þjónninn fer á nýja útgáfu af Minecraft fá ný afrek heiti sitt með `npm run advancements` (eða `npm run advancements -- 26.4`): skriftan sækir þjón útgáfunnar og íslenskuna til Mojang og skrifar `src/lib/advancements.json`.
+Þegar þjónninn fer á nýja útgáfu af Minecraft fá ný afrek heiti sitt með `npm run advancements` (eða `npm run advancements -- 26.4`): skriftan sækir þjón útgáfunnar og íslenskuna til Mojang og skrifar `src/lib/advancements.json`. Afrek sem íslenska skráin í leiknum á enn á ensku fá heiti okkar úr skriftunni (`UNTRANSLATED`) þangað til þau eru þýdd.
 
 ## Bæta við félaga
 
