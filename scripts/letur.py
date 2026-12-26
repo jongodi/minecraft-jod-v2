@@ -1,17 +1,23 @@
 #!/usr/bin/env python3
-# Joðletur, one letter at a time: draws a letter again from its pixels, into the typeface's files, the map viewer's own copy as well.
+# Joðletur, one letter at a time: draws a letter again from its pixels, into the typeface's files, the map viewer's own copy and the letters' as well.
 #   pip install fonttools brotli && python3 scripts/letur.py
 # A letter is drawn on an eighth of its size, with its foot on the line. The ð it came with had its stroke filled
-# into a lump over the bowl and was read as å; here the stroke crosses an open stem.
+# into a lump over the bowl and was read as å; here the stroke crosses an open stem. The j's tail reached out under
+# the letter before it and swallowed the dot in play.jodcraft.world; here it is flat, as on g and y, and stays inside.
+# A letter's width, when it is another than it came with, goes into src/lib/jodletur.ts too.
 from pathlib import Path
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
-STAFIR = {'ð': ['.#...', '..###', '.##..', '...#.', '.####', '#...#', '#...#', '.###.']}
+# the pixels, how many rows of them hang under the line, and the width with the gap after it
+STAFIR = {
+    'ð': (['.#...', '..###', '.##..', '...#.', '.####', '#...#', '#...#', '.###.'], 0, 6),
+    'j': (['..#', '...', '..#', '..#', '..#', '..#', '..#', '..#', '##.'], 2, 4),
+}
 
-def utlina(rows):
+def utlina(rows, under=0):
     """the outline round the pixels: every edge with ink on its right hand only, walked round until it closes"""
-    on = {(x, len(rows) - 1 - y) for y, r in enumerate(rows) for x, c in enumerate(r) if c == '#'}
+    on = {(x, len(rows) - 1 - under - y) for y, r in enumerate(rows) for x, c in enumerate(r) if c == '#'}
     ways = {}
     for x, y in on:
         for a, b, beside in (((x, y), (x, y + 1), (x - 1, y)), ((x, y + 1), (x + 1, y + 1), (x, y + 1)), ((x + 1, y + 1), (x + 1, y), (x + 1, y)), ((x + 1, y), (x, y), (x, y - 1))):
@@ -33,15 +39,15 @@ def utlina(rows):
     return loops
 
 here = Path(__file__).resolve().parent.parent
-for name in ('src/app/fonts/jodletur.ttf', 'src/app/fonts/jodletur.woff2', 'public/bluemap-jod/fonts/jodletur.woff2'):
+for name in ('src/app/fonts/jodletur.ttf', 'src/app/fonts/jodletur.woff2', 'public/bluemap-jod/fonts/jodletur.woff2', 'public/email-fonts/jodletur.woff2'):
     font = TTFont(here / name); step = font['head'].unitsPerEm // 8
-    for letter, rows in STAFIR.items():
+    for letter, (rows, under, width) in STAFIR.items():
         glyph = font.getBestCmap().get(ord(letter))
         if not glyph: continue
         pen = TTGlyphPen(None)
-        for loop in utlina(rows):
+        for loop in utlina(rows, under):
             pen.moveTo((loop[0][0] * step, loop[0][1] * step))
             for x, y in loop[1:]: pen.lineTo((x * step, y * step))
             pen.closePath()
-        font['glyf'][glyph] = pen.glyph(); font['hmtx'][glyph] = (font['hmtx'][glyph][0], 0)
+        font['glyf'][glyph] = pen.glyph(); font['hmtx'][glyph] = (width * step, 0)
     font.save(here / name); print(name, (here / name).stat().st_size)

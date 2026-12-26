@@ -3,7 +3,7 @@
 // mail-scene.tsx), whose size has to be known before they are drawn.
 
 /* Joðletur's letters in eighths of their size, on the grid they are drawn on: six for all but these (src/app/fonts/jodletur.ttf). A letter is sharp at a multiple of eight, so every size on a card is one. */
-const EIGHTHS: [string, number][] = [["!',.:;i|·ı’", 2], ['líîï', 3], [' "()I[]t{}°Í“”„', 4], ['-<>fjk–', 5], ['Ð~', 7], ['Ææ', 8]];
+const EIGHTHS: [string, number][] = [["!',.:;i|·ı’", 2], ['líîï', 3], [' "()I[]jt{}°Í“”„', 4], ['-<>fk–', 5], ['Ð~', 7], ['Ææ', 8]];
 const NARROW: Record<string, number> = Object.fromEntries(EIGHTHS.flatMap(([set, n]) => [...set].map(c => [c, n])));
 /** How wide words are set at `size`. */
 export const wide = (s: string, size: number) => [...s].reduce((n, c) => n + (NARROW[c] ?? 6), 0) * (size / 8);

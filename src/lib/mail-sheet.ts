@@ -161,7 +161,14 @@ export function laidOut(letter: Letter, theme: 0 | 1, form: Form, links: { label
     letter.facts?.forEach((f, i) => block('p', `${f.label}: ${f.value}.`, () => {
       text(f.label, 'l', 'l', { gap: i ? 2 : 4 });
       if (i) return text(f.value, 'o', 'i', { gap: 24 });
-      ops.push(['f', x0, y, Math.min(column, 420)], ['t', x0 + 14, y + 12, 'o', 'v', f.value]);
+      ops.push(['f', x0, y, Math.min(column, 420)]);
+      /* an address to be typed: a pixel of the letters' own more on either side of each dot, as on the site (Vistfang.tsx) */
+      let x = x0 + 14;
+      for (const part of f.value.split(/(\.)/)) {
+        const air = part === '.' ? 2 : 0;
+        ops.push(['t', x + air, y + 12, 'o', 'v', part]);
+        x += wide(part, 16) + air * 2;
+      }
       y += 46 + 16;
     }));
     if (letter.steps) {

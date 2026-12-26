@@ -39,7 +39,7 @@ Two cuts: `breid`, 366 by 286 blocks, and `mjo`, 172 by 156, for a screen on its
 
 **Colour.** The sky is a picture and the hour gives it: deep blue under white clouds, violet under peach ones, the dark blue of the night with the lava's gold on it. `himinn` in `rum.ts` knows what each comes to, for what is behind before the picture has come. Lava is JOÐ and nothing else; nothing on the screen's own parts is orange. Yellow `#ffff55` is the game's own, for where you are and what you point at. Paper `#ecdfc0` with ink `#35281a` is what the crew wrote.
 
-**Type.** Joðletur alone, on an 8 px grid. A letter that reads as another is drawn again, from its pixels (`scripts/letur.py`), as the ð was. Sizes are multiples of 8 px and nothing else, or it goes soft. No bold, no italic. A room's name is 64 px, and a number people play for is 32 to 64.
+**Type.** Joðletur alone, on an 8 px grid. A letter that reads as another is drawn again, from its pixels (`scripts/letur.py`), as the ð and the j were. Sizes are multiples of 8 px and nothing else, or it goes soft. No bold, no italic. A room's name is 64 px, and a number people play for is 32 to 64.
 
 **Shape.** No radius. The world is lit as a thing is lit, so what hangs in it throws a soft shadow. What belongs to the screen (the buttons, the strips of words, the tooltip, the chest window) is the game's own and stays hard, a drawn pixel at a time.
 
@@ -178,3 +178,4 @@ A phone's first load is 375 to 425 kB in all, by how sharp its screen is: one pi
 - 2026-12-26 | JOÐcraft | asked for | the admin panel in sync with the site, in the same design | it had the site's stone and letters but was still a row of tabs over dark boxes; it has rooms now
 - 2026-12-26 | JOÐcraft | rejected | the Ð in the mark (tab, home screen, admin sign, the wax seal) | "should not show Ð but show J"; the block is turned so the J faces us and reads at 16 px
 - 2026-12-26 | JOÐcraft | rejected | letters in Gmail with the words in Verdana on a plain ground | "look like they do here (not like they do in gmail view)": the whole letter is drawn now, the same in every mail app
+- 2026-12-26 | JOÐcraft | rejected | the dot in play.jodcraft.world lost in the tail of the j | "blends in with the j": the j is drawn again with a flat tail that stays inside the letter, and the address has a pixel more air round its dots (`Vistfang.tsx`)

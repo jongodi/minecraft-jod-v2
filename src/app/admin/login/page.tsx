@@ -5,7 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { Mark } from '@/components/badlands/Bits';
 import Klefi from '@/components/admin/Klefi';
 import { Button, Field, Notice } from '@/components/admin/ui';
-import { SERVER_IP } from '@/components/badlands/data';
+import { Vistfang } from '@/components/Vistfang';
 import { safeNext } from '@/lib/safe-next';
 
 function LoginForm() {
@@ -41,7 +41,7 @@ function LoginForm() {
           <Mark />
           <div>
             <h1>Stjórnborð</h1>
-            <p className="a-muted">{SERVER_IP}</p>
+            <p className="a-muted"><Vistfang /></p>
           </div>
         </div>
         <div className="a-stack">

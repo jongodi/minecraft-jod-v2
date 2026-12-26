@@ -24,6 +24,7 @@ import Jardlag from './Jardlag';
 import Kubbur, { NARROW } from './Kubbur';
 import Mynd from './Mynd';
 import Stada, { useNightLine } from './Stada';
+import { Vistfang } from '@/components/Vistfang';
 import Timi from './Timi';
 import type { Heim, Hvar } from './Gatt';
 import { HREIN, LJOS, RUM, SIDA, birta, dimmt, himinn, innan, kassi, isRumId, ljosNu, ljosin, mal, midja, namedIn, op, opensAt, rumMynd, skref, TEIKNING, varpa, way, type Ljos, type OpnId, type RumId, type Snid, type Stadur } from './rum';
@@ -336,7 +337,7 @@ export default function Sneid({ bases, initial, place }: SneidProps) {
         </div>
         <div className="sn-hud sn-spjallid">{awake && <Chat active={!covered} covered={covered} server={server} />}</div>
         <div className="sn-hud sn-fotur">
-          <p className="sn-vistfang"><button type="button" onClick={afrita} aria-label={`Afrita ${SERVER_IP}`}>{SERVER_IP}</button><button type="button" className="sn-hnappur" onClick={afrita} aria-hidden="true" tabIndex={-1}>Afrita</button></p>
+          <p className="sn-vistfang"><button type="button" onClick={afrita} aria-label={`Afrita ${SERVER_IP}`}><Vistfang /></button><button type="button" className="sn-hnappur" onClick={afrita} aria-hidden="true" tabIndex={-1}>Afrita</button></p>
           <nav className="sn-dyr" aria-label="Herbergin">
             {RUM.map(r => <a key={r.id} href={SIDA[r.id] ?? `#${r.id}`} onPointerEnter={() => til(r.id)} onFocus={() => til(r.id)} onClick={e => { if (plainClick(e.nativeEvent)) { e.preventDefault(); opna(r.id); } }}><Mynd n={r.icon} />{r.name}{r.id === 'taflan' && !!count && <em aria-label={`${count} ólesið`}>{count}</em>}</a>)}
           </nav>
