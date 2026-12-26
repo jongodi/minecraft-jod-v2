@@ -8,7 +8,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AdminMailResponse } from '@/app/api/admin/email/route';
 import type { MailKind } from '@/lib/email-copy';
 import type { Theme } from '@/lib/email-design';
-import { Button, Field, Notice, Panel, Toggle, Tolur, api, errText } from './ui';
+import { Button, Field, Notice, Panel, Tolur, api, errText } from './ui';
 
 const TO_KEY = 'jod-admin-mail-test-to';
 
@@ -34,8 +34,6 @@ export default function EmailPanel() {
   const [busy, setBusy]     = useState<string | null>(null);
   /* a test's answer, said beside the button that sent it: the notice at the top of the tab was a screen or more above it */
   const [sent, setSent]     = useState<{ kind: MailKind; text: string } | null>(null);
-  /* Gmail and Outlook show no fonts of their own; this shows the letters as they do */
-  const [plain, setPlain]   = useState(false);
   /* one letter lies on the desk at a time; the rest are in the list beside it */
   const [open, setOpen]     = useState<MailKind | null>(null);
 
@@ -95,8 +93,7 @@ export default function EmailPanel() {
                 </div>
               </div>
               <div className="a-efnislina"><Tolur rows={[['Efni', m.subject], ['Forsýn', m.preheader]]} /></div>
-              <Bref key={m.kind} title={`${m.name}: ${themeName(m.theme)}`} src={`/api/admin/email?kind=${m.kind}&theme=${m.theme}${plain ? '&fonts=0' : ''}`} />
-              <Toggle checked={plain} onChange={setPlain} label="Sýna eins og í Gmail, án leturs vefsins" />
+              <Bref key={m.kind} title={`${m.name}: ${themeName(m.theme)}`} src={`/api/admin/email?kind=${m.kind}&theme=${m.theme}`} />
               <div className="a-prufa">
                 <Field label="Senda prufu á" help={data.canSend ? 'Efnislínan byrjar þá á [Prufa].' : 'Póstur er ekki tengdur hér (RESEND_API_KEY vantar); prufur fara aðeins frá vefnum sjálfum.'}>
                   <input className="a-input" type="email" value={to} onChange={e => rememberTo(e.target.value)} placeholder="nafn@dæmi.is" autoComplete="email" />

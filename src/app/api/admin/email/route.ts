@@ -2,7 +2,6 @@
 // which look it wears, and a test sent to any address.
 //   GET                      the letters, their looks and subjects
 //   GET ?kind=&theme=        one letter as HTML, for the preview frame
-//                            (&fonts=0 without the site's fonts, as Gmail shows it)
 //   PUT { kind, theme }      the look a letter wears from now on
 //   POST { kind, theme, to } a test, with made-up words, to `to`
 import { NextRequest, NextResponse } from 'next/server';
@@ -32,7 +31,7 @@ export async function GET(req: NextRequest) {
 
   if (kind !== null || theme !== null) {
     if (!isKind(kind) || !isTheme(theme)) return NextResponse.json({ error: 'Óþekkt bréf eða útlit.' }, { status: 400 });
-    const { html } = renderLetter(sampleLetter(kind, here, await getNames(), Date.now(), await lastGameVersion()), theme, here, { webFonts: req.nextUrl.searchParams.get('fonts') !== '0' });
+    const { html } = renderLetter(sampleLetter(kind, here, await getNames(), Date.now(), await lastGameVersion()), theme, here);
     return new NextResponse(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
   }
 

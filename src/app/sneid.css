@@ -287,7 +287,9 @@
   /* a night planned is a line more, and the block makes room for it */
   .er-kvold { --ofan: calc(7rem + var(--safe-top)); } .sn-stada__kvold { margin-top: 0.75rem; } .er-naer .sn-stada__kvold, .sn:has(.sn-spjald) .sn-stada { display: none; }
   .sn-fotur { bottom: calc(0.75rem + var(--safe-bottom)); flex-direction: column; align-items: stretch; gap: 0; }
-  .sn-vistfang { flex-direction: row; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 3.5rem; } .sn .sn-vistfang > button:first-child { background: none; text-shadow: var(--brun); padding: 0.25rem 0 0; min-height: 3rem; font-size: 1.5rem; line-height: 2rem; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.3em; } .sn-vistfang > .sn-hnappur { display: none; }
+  .sn-vistfang { flex-direction: row; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 3.5rem; } .sn .sn-vistfang > button:first-child { background: none; text-shadow: var(--brun); padding: 0.25rem 0 0; min-height: 3rem; font-size: 1.5rem; line-height: 2rem; white-space: nowrap; position: relative; }
+  /* the line belongs to the button: one under the letters breaks where the dark edge of the next few lies over it */
+  .sn .sn-vistfang > button:first-child::after { content: ''; position: absolute; left: 0; right: 0.125em; bottom: -2px; height: 2px; background: #fff; box-shadow: 0 0 0 2px #16202c; } .sn-vistfang > .sn-hnappur { display: none; }
   /* the rooms' signs are too small to read on the block here, so the same boards hang under it */
   .sn-dyr { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-block: 0.25rem 0.75rem; }
   .sn .sn-dyr a { display: flex; align-items: center; gap: 0.5rem; box-sizing: border-box; min-height: 2.75rem; padding: 0 0.625rem 0 0.5rem; line-height: 1; } .sn-dyr em { margin-left: auto; font-size: 1rem; }
@@ -308,7 +310,7 @@
   .sn-dauda h1 { font-size: 3rem; text-shadow: 6px 6px 0 #2a0606; } .sn-dauda { background-size: auto, 220vw auto; background-position: 0 0, 50% 6svh; }
 }
 /* a short phone: the words draw closer together, and the names wait until the view is near */
-@media (max-aspect-ratio: 4/5) and (max-height: 700px) { .sn { --nedan: calc(14rem + var(--safe-bottom)); } .sn .sn-vistfang > button:first-child { font-size: 1rem; background: var(--lina); text-shadow: none; padding: 0.25rem 0.625rem 0; min-height: 2.75rem; text-decoration: none; } .sn-dyr { gap: 0.375rem; margin-bottom: 0.5rem; } .sn .sn-dyr a { min-height: 2.375rem; } .sn-nofn .sn-nafn { display: none !important; } .er-nar .sn-nofn .sn-nafn:not(.er-bara-breid) { display: block !important; } }
+@media (max-aspect-ratio: 4/5) and (max-height: 700px) { .sn { --nedan: calc(14rem + var(--safe-bottom)); } .sn .sn-vistfang > button:first-child { font-size: 1rem; background: var(--lina); text-shadow: none; padding: 0.25rem 0.625rem 0; min-height: 2.75rem; } .sn .sn-vistfang > button:first-child::after { display: none; } .sn-dyr { gap: 0.375rem; margin-bottom: 0.5rem; } .sn .sn-dyr a { min-height: 2.375rem; } .sn-nofn .sn-nafn { display: none !important; } .er-nar .sn-nofn .sn-nafn:not(.er-bara-breid) { display: block !important; } }
 /* a phone on its side */
 @media (max-height: 540px) and (min-aspect-ratio: 4/5) {
   .sn-nofn .sn-nafn { display: none; } .er-nar .sn-nofn .sn-nafn { display: block; }

@@ -23,7 +23,7 @@ const sharpOf = async () => (await import('sharp')).default;
 /** A place to stand or sit in a picture, and how the light falls there. */
 export interface Spot { x: number; y: number; unit: number; pose: Pose; light: Light; down?: number }
 /** Where a heading may run, its size chosen to fit. */
-interface Room { left: number; top: number; width: number; most: number; /** no larger than this */ size?: number }
+interface Room { left: number; top: number; width: number; most: number; /** no larger than this */ size?: number; /** and with its foot above this, where a name floats under it */ foot?: number }
 
 /* ── the light in each place, as it is in the picture ─────────────────── */
 const LAMPS: Light = { at: [-60, 120, 90], size: 40, color: [1.5, 1.12, 0.72], sky: [0.42, 0.33, 0.24], ground: [0.22, 0.13, 0.08], shadow: 0.55 };
@@ -54,13 +54,13 @@ const hourOf = (kind: MailKind, theme: Theme): Hour => (theme === 'campfire' ? '
 export function placeOf(kind: MailKind, theme: Theme, crew: number): Place {
   if (kind === 'mention') return { picture: 'rum/taflan-b2.avif', heading: { left: 292, top: 118, width: 768, most: 3 }, spots: [AT_THE_BOARD], beam: true };
   if (kind === 'out') return { picture: 'bref/slokkt.avif', heading: { left: 60, top: 124, width: 1240, most: 2 }, spots: [], beam: true };
-  if (fromTown(kind)) { const hour = hourOf(kind, theme); return { picture: `bref/baer-${hour}.avif`, heading: { left: 404, top: 84, width: 760, most: 2, ...(crew > 1 ? { size: 64 } : {}) }, spots: ON_THE_GRASS(hour, crew), beam: false, hour }; }
-  return { picture: 'rum/kvold-b2.avif', heading: { left: 60, top: 118, width: 1240, most: 2 }, spots: BY_THE_FIRE, beam: true };
+  if (fromTown(kind)) { const hour = hourOf(kind, theme); return { picture: `bref/baer-${hour}.avif`, heading: { left: 404, top: 84, width: 760, most: 2, ...(crew > 1 ? { size: 64, foot: 212 } : {}) }, spots: ON_THE_GRASS(hour, crew), beam: false, hour }; }
+  return { picture: 'rum/kvold-b2.avif', heading: { left: 60, top: 118, width: 1240, most: 2, ...(crew ? { foot: 322 } : {}) }, spots: BY_THE_FIRE, beam: true };
 }
 
 /** The largest the heading can be in its room; every size is a whole number of the drawn pixels. */
 export function headingSize(text: string, room: Room): number {
-  return [96, 80, 64, 56, 48].find(s => s <= (room.size ?? 96) && lines(text, s, room.width) <= Math.min(room.most, s >= 80 ? 2 : room.most) && text.split(/\s+/).every(w => wide(w, s) <= room.width)) ?? 40;
+  return [96, 80, 64, 56, 48].find(s => s <= (room.size ?? 96) && lines(text, s, room.width) <= Math.min(room.most, s >= 80 ? 2 : room.most) && (!room.foot || room.top + lines(text, s, room.width) * s * 1.12 <= room.foot) && text.split(/\s+/).every(w => wide(w, s) <= room.width)) ?? 40;
 }
 /** The heading's lines, shared evenly, so no word is left alone on the last. */
 export function headingLines(text: string, size: number, width: number): string[] {

@@ -1,8 +1,7 @@
-// Words drawn as small pictures in a letter (src/lib/email-design.ts): the
-// titles, the times, the small labels and what the buttons say. Gmail and
-// Outlook load no fonts, so these few words are drawn by /api/mail-art?d=text
-// in Joðletur, as the heading in the picture at the top is; the paragraphs
-// and the server's address stay words, to be read aloud, selected and copied.
+// A few words drawn as a small picture of their own: how the titles, the times,
+// the labels and the buttons were in letters sent before the whole letter was
+// drawn (src/lib/mail-sheet.ts). Those are opened still, so /api/mail-art?d=text
+// goes on drawing them.
 //
 // A picture must be given its size before it is drawn. Joðletur's letters are
 // a whole number of eighths wide, so the size is known to the pixel (jodletur.ts).
@@ -33,20 +32,5 @@ export const DRAWN: Record<DrawnStyle, Style> = {
   button: { size: 16, height: 20 },
 };
 
-/** The widest one picture is: longer words are drawn as several, so a line breaks between them on a phone. */
-const WIDEST = 292;
-
 /** How wide the words are drawn, in the pixels they are shown at: the letters, and two for the shadow beside the last. */
 export const drawnWidth = (style: DrawnStyle, text: string) => Math.ceil(wide(text, DRAWN[style].size)) + 2;
-
-/** The words in pieces no wider than a phone has room for, broken between
-    words (and before "kl." in a time), each drawn as a picture of its own. */
-export function drawnChunks(style: DrawnStyle, text: string): string[] {
-  const out: string[] = [];
-  for (const word of text.trim().split(/\s+/)) {
-    const last = out[out.length - 1];
-    if (last !== undefined && word !== 'kl.' && drawnWidth(style, `${last} ${word}`) <= WIDEST) out[out.length - 1] = `${last} ${word}`;
-    else out.push(word);
-  }
-  return out;
-}

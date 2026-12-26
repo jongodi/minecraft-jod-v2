@@ -50,7 +50,7 @@ const nextConfig = {
     '/api/felagi/[name]/[stada]': ['./public/sneid/rum/platti.webp'],
     '/api/mail-art': [
       './src/app/fonts/jodletur.ttf',
-      './public/email/*.png',
+      './public/email/*.{jpg,png}',
       './public/sneid/bref/*',
       './public/sneid/rum/{taflan,kvold}-b2.avif',
       './public/sneid/efni/{biti,kedja,fjol-oak,fjol-spruce}.webp',
