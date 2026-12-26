@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
-import Link from 'next/link';
 import type { PublicNight } from '@/app/api/playnight/route';
 import { CalendarIcon, CheckIcon, ChevronIcon, CloseIcon } from './Bits';
 import Calendar from './Calendar';
@@ -122,7 +121,7 @@ export function NightBoard({ server }: { server: ServerState }) {
           {me && !lost && <Subscribe />}
         </div>
         {me ? <button type="button" className="b-btn b-btn--small" onClick={() => setLighting(true)}>Kveikja bál</button>
-            : !lost && <Link href="/crew" className="b-btn b-btn--small">Skrá mig inn</Link>}
+            : !lost && <a href="#eftirlyst" className="b-btn b-btn--small">Skrá mig inn</a>}
       </section>
     );
   }
@@ -324,7 +323,7 @@ function NightFire({ night, kicker, me, lost, server, busy, err, picked, letter,
           )}
         </div>
       )}
-      {!me && !lost && !letter && night.phase !== 'over' && night.phase !== 'live' && <p className="b-note" data-hengir><Link href="/crew" className="b-link">Skráðu þig inn</Link> til að svara.</p>}
+      {!me && !lost && !letter && night.phase !== 'over' && night.phase !== 'live' && <p className="b-note" data-hengir><a href="#eftirlyst" className="b-link">Skráðu þig inn</a> til að svara.</p>}
       {err && <p className="b-err" role="alert">{err}</p>}
     </section>
   );

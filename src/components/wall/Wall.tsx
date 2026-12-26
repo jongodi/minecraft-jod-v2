@@ -321,7 +321,7 @@ export default function Wall({ initial, places, initialStats = null, initialLed 
   const [statsMeta,   setStatsMeta]   = useState<{ source: string; cachedAt: string | null } | null>(null);
   const [led,         setLed]         = useState<StatKey[]>(initialLed);
   /* the charge they stand highest on, whose number is the bounty, as the
-     roll call posts it (bounty.ts): read on the server from the whole crew's
+     room has it (bounty.ts): read on the server from the whole crew's
      snapshot, so it is known at first paint for everyone, and read again
      from the live numbers when they come */
   const [best,        setBest]        = useState<Charge | null>(initialBest);
@@ -411,7 +411,7 @@ export default function Wall({ initial, places, initialStats = null, initialLed 
     onMouseEnter: () => setInHand(id), onMouseLeave: () => setInHand(h => (h === id ? null : h)),
     onFocus: () => setInHand(id), onBlur: () => setInHand(h => (h === id ? null : h)),
   });
-  /* the same lines the roll call's poster of them posts, so the poster pressed is the poster arrived at */
+  /* the same standing as the plaques in the room, so the head pressed and the wall arrived at say the same */
   const wanted = wallPosted(best, stats?.playTimeHours);
 
   const patchProfile = useCallback(async (body: { bio?: string; coverPhotoId?: string | null }) => {
@@ -488,7 +488,7 @@ export default function Wall({ initial, places, initialStats = null, initialLed 
             // eslint-disable-next-line @next/next/no-img-element
             <img className="w-poster__cover" {...photoProps(cover.filename, PHOTO_SIZES.cover)} alt="" aria-hidden="true" decoding="async" />
           )}
-          {/* their head on its plaque, nailed over the top of the paper, as it hangs in the room and in the roll call. The largest thing on the wall's first screen: fetched first, not when it scrolls near */}
+          {/* their head on its plaque, nailed over the top of the paper, as it hangs in the room. The largest thing on the wall's first screen: fetched first, not when it scrolls near */}
           <div className="w-poster__haus"><PlayerHead name={username} size={85} platti priority /></div>
           <span className="b-poster__mast w-poster__mast" aria-hidden="true">Harðhaus</span>
           <div className="w-poster__body">

@@ -37,11 +37,11 @@ export const rum = (id: RumId): Rum => RUM.find(r => r.id === id)!;
 
 /** What a hash opens. `#hopur` is from before the rooms: it was the crew's
     room, which held both the nights and the crew's records, so on a night's own
-    address it is the night and everywhere else the hard heads. `#heimur`
-    is the world itself, which nothing has to be opened for. */
+    address it is the night and everywhere else the hard heads, which `/crew`
+    opens too. `#heimur` is the world itself, which nothing has to be opened for. */
 export function opensAt(hash: string, pathname: string): OpnId | null {
   const h = hash.replace(/^#/, '');
-  if (!h) return /^\/kvold(\/|$)/.test(pathname) ? 'kvold' : null;
+  if (!h) return /^\/kvold(\/|$)/.test(pathname) ? 'kvold' : /^\/crew\/?$/.test(pathname) ? 'eftirlyst' : null;
   if (h === 'hopur') return pathname.startsWith('/kvold') ? 'kvold' : 'eftirlyst';
   if (h === 'birgdir' || h === 'meira') return 'meira';
   if (h === 'flug') return h;

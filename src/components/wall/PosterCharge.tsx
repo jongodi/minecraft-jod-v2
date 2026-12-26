@@ -2,9 +2,8 @@ import type { Posted } from './bounty';
 
 /* What is said of a member under their name: what they are called for a
    record they hold, or their place on it; what it is counted in; and the
-   number, in its own unit. One component for the signs under the heads
-   (RollCall.tsx) and the paper under the member's own on their wall
-   (Wall.tsx). */
+   number, in its own unit. It is on the paper under their own head on their
+   wall (Wall.tsx). */
 export default function PosterCharge({ p }: { p: Posted }) {
   return (
     <>

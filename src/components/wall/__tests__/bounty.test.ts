@@ -12,22 +12,22 @@ describe('what a wanted poster posts against a member', () => {
     { username: 'IMlonely',   playTimeHours: 89,  mobKills: 120,  deaths: 30 },
     { username: 'Gamla123' },
   ];
-  const { byName } = outlaws(players);
+  const byName = outlaws(players);
 
   it('prints the alias of a charge its outlaw leads, and the place of one who does not', () => {
     expect(posted({ id: 'noShows', rank: 1, value: 2 })).toEqual({ alias: 'Svikarinn', place: null, charge: 'Sagðist mæta en kom ekki', bounty: '2\u00A0kvöld' });
     expect(posted({ id: 'deaths', rank: 2, value: 25 })).toEqual({ alias: null, place: 2, charge: 'Dauðsföll', bounty: '25' });
   });
 
-  it('reads where a member stands as the roll call reads it, whatever the case of the name', () => {
+  it('reads where a member stands as the room reads it, whatever the case of the name', () => {
     for (const p of players) expect(standingOf(players, p.username)).toEqual(byName.get(p.username.toLowerCase()));
     expect(standingOf(players, 'imlonely')).toEqual(byName.get('imlonely'));
     expect(standingOf(players, 'nobody')).toBeUndefined();
   });
 
-  it('posts the same lines on a wall as on the roll call, the charge always with its bounty', () => {
+  it('says what they hold or stand highest on, the charge always with its bounty', () => {
     const fafnir = byName.get('fafnir1994')!;
-    /* the roll call's lines for him are the charge he leads, not his 94 hours */
+    /* it is the charge he leads, not his 94 hours */
     expect(wallPosted(fafnir.best, 94)).toEqual(posted(fafnir.best!));
     expect(wallPosted(standingOf(players, 'fafnir1994')!.best, 94)).toEqual({ alias: 'Svikarinn', place: null, charge: 'Sagðist mæta en kom ekki', bounty: '2\u00A0kvöld' });
     /* a bounty with no unit of its own stands under the charge it counts:

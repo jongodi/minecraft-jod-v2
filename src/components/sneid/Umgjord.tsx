@@ -16,9 +16,8 @@ import { useBoardNews } from '@/components/board/news';
 import Jardlag from './Jardlag';
 import { LJOS_STRAX, RUM, SIDA, ljosNu, type RumId } from './rum';
 
-/* the board is a page, and the crew has one beside its room; the rest are gone into from the front page */
-const PAGE: Partial<Record<RumId, string>> = { ...SIDA, eftirlyst: '/crew' };
-const leads = (id: RumId) => PAGE[id] ?? `/#${id}`;
+/* the board is a page; the rest are gone into from the front page */
+const leads = (id: RumId) => SIDA[id] ?? `/#${id}`;
 
 /* where the ground is drawn from the piece of it cut for a phone (umgjord.css) */
 const NARROW = '(max-width: 440px)';

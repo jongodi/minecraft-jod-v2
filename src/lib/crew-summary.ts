@@ -1,8 +1,5 @@
-/* One line per member for the roll call and the crew's room: counts, the
-   newest thing pinned, the cover print and when they were last in the game.
-   Read on the server for /crew, so the posters and their prints are in the
-   page's markup at first paint, and by /api/crew for the room and for the
-   roll call's own refresh. Server only. */
+/* One line per member, for /api/crew: counts, the newest thing pinned, the
+   cover print and when they were last in the game. Server only. */
 import { readAllProfiles, allPhotos, coverPhoto } from '@/lib/crew';
 import { readLastSeen } from '@/lib/crew-seen';
 

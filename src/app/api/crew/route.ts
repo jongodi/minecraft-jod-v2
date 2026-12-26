@@ -3,7 +3,7 @@ import { crewSummaries } from '@/lib/crew-summary';
 
 export const dynamic = 'force-dynamic';
 
-/** One line per member for the roll call and the room (src/lib/crew-summary.ts). */
+/** One line per member (src/lib/crew-summary.ts). */
 export type { CrewSummary } from '@/lib/crew-summary';
 
 export async function GET() {

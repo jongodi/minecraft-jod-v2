@@ -70,7 +70,7 @@ export default async function CrewWallPage({ params, searchParams }: Props) {
      home, the no-shows, the firsts), read once for the poster and for where
      they stand on the board: which charges they are the outlaw of, so an
      alias on their poster is one the board gives them, and the charge they
-     stand highest on, so its bounty is the roll call's from the first paint,
+     stand highest on, so it says what the room does from the first paint,
      not their play time swapped for it when the live numbers come. */
   const charged = snapshot ? await withCharges(snapshot.players).catch(() => snapshot.players) : null;
   const mine = charged?.find(p => sameUser(p.username, profile.username));

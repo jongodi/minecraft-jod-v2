@@ -8,7 +8,7 @@
 
 .w-page { --w-gap: clamp(1.5rem, 4vw, 2.5rem); display: grid; gap: var(--w-gap); }
 /* From 1024 px the wall is two columns: the member's poster on the left, the
-   same portrait poster the roll call hangs, only larger, so the poster pressed
+   same head on its plaque the room hangs, only larger, so the head pressed
    is the poster arrived at; and everything they pinned in a column beside it,
    where a wide poster used to leave two thirds of its paper empty. The poster
    spans the rows of however many things stand beside it; the rows it spans
@@ -25,13 +25,10 @@
 }
 /* a slip of paper laid over the top of the page: what the site has to say to the one who is in */
 .w-welcome { position: relative; max-width: 52rem; width: 100%; margin-inline: auto; padding: var(--sp-4) var(--sp-7) var(--sp-4) var(--sp-4); background: var(--bladid); box-shadow: var(--skuggi); color: var(--ink); --focus: var(--lantern-ink); font-size: var(--fs-md); line-height: 1.5; }
-.w-welcome > button:last-child:not(.w-welcome__act):not(.w-welcome__go) { position: absolute; right: 0; top: 0; display: grid; place-items: center; width: var(--tap); height: 100%; min-height: var(--tap); color: var(--lantern-ink); }
-.w-welcome > button:last-child:not(.w-welcome__act):not(.w-welcome__go) svg { width: 0.875rem; height: 0.875rem; }
-@media (hover: hover) { .w-welcome > button:last-child:not(.w-welcome__act):not(.w-welcome__go):hover { color: var(--ink); } }
+.w-welcome > button:last-child:not(.w-welcome__act) { position: absolute; right: 0; top: 0; display: grid; place-items: center; width: var(--tap); height: 100%; min-height: var(--tap); color: var(--lantern-ink); }
+.w-welcome > button:last-child:not(.w-welcome__act) svg { width: 0.875rem; height: 0.875rem; }
+@media (hover: hover) { .w-welcome > button:last-child:not(.w-welcome__act):hover { color: var(--ink); } }
 .w-welcome .w-welcome__act { font: inherit; color: var(--lantern-ink); text-decoration: underline; text-underline-offset: 0.2em; }
-/* the slip a sign-in link opens: its words and the one press side by side, the press under them on a phone */
-.w-welcome--link { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-5); padding-right: var(--sp-4); }
-.w-welcome--link > span { flex: 1 1 18rem; }
 @media (hover: hover) { .w-welcome .w-welcome__act:hover { color: var(--ink); } }
 
 /* ─── the poster ────────────────────────────────────────────── */
@@ -86,6 +83,7 @@
     linear-gradient(180deg, rgb(from var(--paper) r g b / 0.35), rgb(from var(--paper) r g b / 0.7) 60%, rgb(from var(--paper) r g b / 0.85)),
     radial-gradient(60% 40% at 90% 10%, rgb(from var(--tc-brown) r g b / 0.12), transparent 70%),
     repeating-linear-gradient(90deg, rgb(from var(--tc-brown) r g b / 0.025) 0 1px, transparent 1px 3px); }
+
 /* up over the paper's edge by the clear strip, less a hand's breadth */
 .w-poster__haus { position: relative; z-index: 1; width: 11rem; margin-top: calc(var(--yfir) * -1 - clamp(1.75rem, 4vw, 2.75rem) + 0.5rem); margin-left: -0.5rem; } @media (min-width: 1024px) { .w-poster__haus { margin-top: calc(var(--yfir) * -1); margin-left: 0; } }
 .w-poster__haus img { display: block; width: 100%; height: auto; aspect-ratio: 34 / 39; image-rendering: auto; object-fit: contain; background: url('/sneid/rum/platti.webp') 0 0 / 100% 100% no-repeat; filter: drop-shadow(0 3px 2px rgb(0 0 0 / 0.4)) drop-shadow(0 12px 12px rgb(0 0 0 / 0.42)); }
@@ -112,10 +110,10 @@
   text-overflow: ellipsis;
   color: var(--ink);
 }
-/* What they are wanted for, under the name, in the roll call's own lines
+/* What they are wanted for, under the name
    (PosterCharge.tsx): the alias in red or their place, the charge, then the
    bounty, to the paper's side beside the skin and centred on the portrait
-   poster. A long alias breaks at its soft hyphen, as on the roll call. */
+   poster. A long alias breaks at its soft hyphen. */
 .w-poster__wanted { margin-top: var(--sp-2); display: grid; justify-items: start; }
 .w-poster__wanted > :first-child { margin-top: 0; }
 .w-poster__wanted .b-poster__alias { white-space: normal; overflow: visible; text-overflow: clip; hyphens: manual; text-wrap: balance; }
@@ -432,8 +430,8 @@
 .w-reply__input::placeholder { color: var(--sign-soft); }
 .w-reply__input:focus { border-bottom-color: var(--sign-lantern); }
 
-/* ─── the roll call and the strip: signs away from the wall ─── */
-/* a small sign on the room's strip and on the board on /crew, on shorter chains */
+/* ─── the strip: signs away from the wall ─── */
+/* a small sign on the room's strip, on shorter chains */
 .w-strip { list-style: none; }
 .w-note-card { --hang: 1.75rem; --bar-h: calc(var(--px) * 4); --bar-out: calc(var(--px) * 2); --chain-x: 18%; flex: 0 0 11rem; scroll-snap-align: start; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; align-content: start; gap: var(--sp-2); padding: var(--sp-3); color: var(--sign-ink); text-decoration: none; }
 .w-note-card > :first-child:not(.w-note-card__pic) { grid-row: 2; }
@@ -455,14 +453,6 @@
 
 /* the label type on the wall, as on the other sheets: the bitmap face on what can be pressed and what is counted, the text face on every word */
 .w-print__actions button, .w-tool, .w-lantern, .w-reply__when button { font-family: var(--font-data); font-weight: 400; }
-
-/* the roll call: a member's cover print faded behind their poster */
-.b-poster--crew.has-cover { overflow: hidden; }
-/* the board on /crew: every wall's newest things, as cards */
-.w-board { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4) var(--sp-3); }
-@media (min-width: 640px) { .w-board { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); } }
-@media (min-width: 900px) { .w-board { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-.w-board .w-note-card { flex: none; height: calc(100% - var(--hang)); }
 /* the notice strip in the room */
 .w-strip__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-2) var(--sp-4); margin-bottom: var(--sp-3); }
 .w-strip__title { font-family: var(--font-display); font-weight: 400; font-size: var(--fs-lg); color: var(--paper); }

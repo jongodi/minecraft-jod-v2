@@ -15,7 +15,7 @@ const hasCharge = (p: PlayerStat) => p.drawMs > 0 || p.firsts > 0 || p.bounties 
 export const dynamic = 'force-dynamic';
 
 /* A fallback answer is kept a minute at the CDN: while exaroton is failing,
-   every view of the home page, a wall or the roll call asked it again. */
+   every view of the home page, or a wall asked it again. */
 const FALLBACK = { headers: { 'Cache-Control': 's-maxage=60, stale-while-revalidate=60' } };
 
 /* The game's files as last read, kept a minute in this instance. The CDN

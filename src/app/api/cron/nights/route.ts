@@ -6,7 +6,7 @@ import { cronAuthorised } from '@/lib/cron';
 
    The status is asked live, as a page's poll asks it, so what the status
    check notes is noted while the crew plays with the site closed: who came
-   to a fire, each member's "síðast inni" on the roll call, when the server
+   to a fire, when each member was last in, when the server
    last burned, and a new version of the game. It used to be noted only while
    someone had a page open. It also keeps two live answers no more than five
    minutes apart, which is what tells the lantern the server went out

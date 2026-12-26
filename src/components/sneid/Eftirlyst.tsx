@@ -11,6 +11,7 @@ import { sinceAt } from '@/components/badlands/night';
 import { formatDaySpan } from '@/lib/format';
 import type { WeekPlayer } from '@/app/api/stats/route';
 import Herbergi from './Herbergi';
+import Tengill from './Tengill';
 
 /* The charges that can be counted for a week, from the daily copies: a
    running total's rise between two days. */
@@ -40,6 +41,7 @@ export default function Eftirlyst({ server, onClose }: { server: ServerState; on
   });
   return (
     <Herbergi id="eftirlyst" onClose={onClose}>
+      <Tengill />
       <ul className="sn-hausar" aria-label="Hópurinn">
         {CREW.map(n => {
           const on = lower.includes(n.toLowerCase());

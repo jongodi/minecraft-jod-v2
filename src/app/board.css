@@ -1,9 +1,5 @@
-/* The wanted posters and the roll call they hang in (/crew), and the older parts of the crew's room that the walls share. */
-/* Wide enough for the longest value the board posts, a stretch of game time
-   like "1 d. 14 klst.", on one line beside the leader's head and again beside
-   a name in the two rows under the rule; two posters still fit a phone. */
-.b-poster { display: grid; align-content: start; justify-items: center; text-align: center; padding: var(--sp-5) var(--sp-3) var(--sp-3); container-type: inline-size; }
-.b-poster > * { min-width: 0; max-width: 100%; }
+/* What the board and the walls share: the lines said of a member under their name, and the older parts of the crew's room. */
+
 /* The masthead: the one word every wanted poster leads with, in the sign
    painter's slab across the top, sized to the poster it is printed on, over
    a double rule the way a letterpress poster sets its heading off. */
@@ -15,7 +11,7 @@
   font-family: var(--font-display);
   font-weight: 400;
   /* the word is 6.43 em wide in the slab, so an eighth of the poster's width keeps it to 80 %;
-     the floor is the smallest size in the scale, for the narrowest roll-call cards */
+     the floor is the smallest size in the scale */
   font-size: clamp(var(--fs-sm), 12.5cqi, var(--fs-xl));
   line-height: 1;
   color: var(--ink);
@@ -26,134 +22,22 @@
 .b-poster__charge { margin-top: var(--px); font-size: var(--fs-sm); line-height: 1.4; color: var(--ink-soft); text-wrap: balance; }
 .b-poster__bounty { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 0 var(--sp-2); margin-top: var(--sp-2); }
 .b-poster__bounty .b-poster__val { margin-top: 0; }
-/* the outlaw: the face large in a wooden frame, the name in the slab under it */
-.b-poster__img { width: 3rem; padding: calc(var(--px) * 2); background: var(--wood); box-shadow: inset 0 0 0 var(--px) var(--wood-light); transition: box-shadow var(--dur-2) var(--ease-out); }
-.b-poster__img img { width: 100%; aspect-ratio: 1; object-fit: cover; image-rendering: pixelated; display: block; }
-/* the outlaw's name is the poster's title, in the slab and its own casing; the numbers are the server's, in the bitmap face */
-.b-poster__name { width: 100%; margin-top: var(--sp-2); font-family: var(--font-display); font-weight: 400; font-size: clamp(var(--fs-sm), 14cqi, var(--fs-lg)); line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* the numbers are the server's, in the bitmap face */
 .b-poster__val { margin-top: var(--px); font-family: var(--font-data); font-size: var(--fs-data); line-height: 1.3; color: var(--tc-red); white-space: nowrap; font-variant-numeric: tabular-nums; }
-/* The full width, as its label and the ranked rows above are: the poster
-   centres what it holds, and the week's row stood shrunk in the middle, off
-   every edge above it. The rank's column is a fixed width so the week's
-   head and name stand in the same columns as the ranked ones, with no rank. */
 .b-empty { padding: var(--sp-4) 0; font-size: var(--fs-md); color: var(--text-faint); }
 .b-paper .b-empty { color: var(--ink-faint); }
-
-/* ─── the shelf: crates behind the counter ────────────────────── */
-
-/* Paper hung on a nail swings when it is put up: each wanted poster as the
-   crew's room opens, and the roll call's posters as the board is reached,
-   one after another, a damped swing about the nail at the top. */
-@keyframes b-swing {
-  0%   { transform: rotate(-5deg); }
-  28%  { transform: rotate(3.2deg); }
-  52%  { transform: rotate(-1.6deg); }
-  74%  { transform: rotate(0.7deg); }
-  100% { transform: rotate(0deg); }
-}
-.b-rollcall > .b-hang { transform-origin: 50% 0.75rem; animation: b-swing 1.3s var(--ease-out) both; }
-.b-rollcall > .b-hang:nth-child(2) { animation-delay: calc(var(--stagger) * 1); }
-.b-rollcall > .b-hang:nth-child(3) { animation-delay: calc(var(--stagger) * 2); }
-.b-rollcall > .b-hang:nth-child(4) { animation-delay: calc(var(--stagger) * 3); }
-.b-rollcall > .b-hang:nth-child(5) { animation-delay: calc(var(--stagger) * 4); }
-.b-rollcall > .b-hang:nth-child(6) { animation-delay: calc(var(--stagger) * 5); }
-.b-rollcall > .b-hang:nth-child(n + 7) { animation-delay: calc(var(--stagger) * 6); }
-@media (prefers-reduced-motion: reduce) { .b-rollcall > .b-hang { animation: none; } }
 
 /* ─── crew pages ──────────────────────────────────────────────────
    The frame of a page (.b-page), the night sky behind the top of the
    crew's pages and the death screen are in badlands.css: the 404 and the
    error screen draw them too, and a sheet imported by the root's not-found
    boundary is preloaded on every page, used or not. ── */
-.b-page__night { margin-top: var(--sp-4); }
+
 .b-page__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--sp-4) var(--sp-6); margin: var(--sp-4) 0 var(--sp-6); }
-/* The notice board: the eight posters hang on one long board of planks,
-   capped along its top and held up by a post at each end that runs down
-   past it into the ground, standing in front of the far ridge under the
-   stars. Each poster stands off the boards by its hard shadow (.b-hang). */
-.b-rollcall {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--sp-5) var(--sp-3);
-  padding: var(--sp-5) var(--sp-3) var(--sp-6);
-  background: var(--plank);
-  background-size: 100% 2.75rem;
-  box-shadow: 0 calc(var(--px) * -4) 0 var(--wood-dark), inset 0 0 0 var(--px) rgb(from var(--night) r g b / 0.35), 0 calc(var(--px) * 3) 0 rgb(from var(--night) r g b / 0.45);
-}
-.b-rollcall::before, .b-rollcall::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  top: calc(var(--sp-4) * -1);
-  bottom: calc(var(--sp-8) * -1);
-  width: calc(var(--px) * 7);
-  background: var(--plank-up);
-}
-.b-rollcall::before { left: calc(var(--px) * -4); }
-.b-rollcall::after { right: calc(var(--px) * -4); }
-@media (min-width: 640px) {
-  .b-rollcall { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-6) var(--sp-5); padding: var(--sp-6) var(--sp-5) var(--sp-7); }
-  .b-rollcall::before, .b-rollcall::after { width: calc(var(--px) * 9); }
-  .b-rollcall::before { left: calc(var(--px) * -6); }
-  .b-rollcall::after { right: calc(var(--px) * -6); }
-}
-.b-rollcall > .b-hang { display: grid; position: relative; }
-/* the lantern's light on the board round the poster: a pool painted once
-   behind it, not a blurred shadow filtered on every frame the poster swings */
-.b-rollcall > .b-hang.is-in { isolation: isolate; }
-.b-rollcall > .b-hang.is-in::before { content: ''; position: absolute; inset: -2.5rem -2rem; z-index: -1; background: radial-gradient(closest-side, rgb(from var(--lantern) r g b / 0.4), rgb(from var(--lantern) r g b / 0.12) 60%, transparent); pointer-events: none; }
-.b-poster--crew { padding: var(--sp-6) var(--sp-3) var(--sp-4); text-decoration: none; }
-/* the torn edge cuts off a ring drawn outside the poster, so it is drawn inside, clear of the tears */
-.b-poster--crew:focus-visible { outline: calc(var(--px) * 2) solid var(--lantern-ink); outline-offset: calc(var(--px) * -6); }
-.b-poster--crew .b-poster__img { margin-top: var(--sp-4); width: min(100%, 7.5rem); }
-.b-poster--crew .b-poster__name { margin-top: var(--sp-3); }
 .b-poster__reward { font-size: var(--fs-sm); font-weight: 600; color: var(--ink-faint); }
-.b-poster__meta { margin-top: var(--sp-2); font-size: var(--fs-sm); color: var(--ink-faint); }
-/* when a member was last in the game: small print in the faint ink, as the meta line is */
-.b-poster__seen { margin-top: var(--sp-2); font-size: var(--fs-sm); color: var(--ink-faint); }
-.b-poster__note { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; text-wrap: balance; }
-/* what a member is wanted for, under their name on the roll call: as the room's board sets it, a little smaller.
-   The alias is the poster's headline, so it is never cut short: too long for
-   a narrow poster (a 360 px phone, a tablet's four columns), it breaks at the
-   soft hyphen its name carries, Ræningja-baninn, in two even lines. The
-   alias is known at first paint, so a poster never grows under the visitor. */
-.b-poster--crew .b-poster__alias { font-size: var(--fs-sm); white-space: normal; overflow: visible; text-overflow: clip; hyphens: manual; text-wrap: balance; }
 /* one who is not a charge's outlaw: their place on it, where the alias would stand, in the paper's soft ink */
 .b-poster__place { margin-top: var(--sp-1); font-size: var(--fs-sm); font-weight: 600; line-height: 1.3; color: var(--ink-faint); }
-/* the three lines held open while the numbers come */
-.b-poster__held { display: grid; justify-items: center; visibility: hidden; }
-.b-poster--crew .b-poster__bounty { margin-top: var(--sp-1); }
-.b-poster--crew .b-poster__charge + .b-poster__bounty + .b-poster__note { margin-top: var(--sp-2); }
-
-/* Harðasti hausinn (RollCall.tsx): whoever holds the most records hangs first,
-   twice the size of the rest, two columns and two rows of the board on a
-   wide screen and its whole width on a phone; the board's one hierarchy,
-   and it is earned in the game. The name is at a title's size, and under it
-   what their records have them called. */
-.b-rollcall > .b-rollcall__most { grid-column: 1 / -1; }
-@media (min-width: 640px) { .b-rollcall > .b-rollcall__most { grid-column: span 2; grid-row: span 2; } }
-.b-poster--most { display: flex; flex-direction: column; align-items: center; padding: var(--sp-6) var(--sp-5) var(--sp-4); }
-.b-poster__kicker { margin-top: var(--sp-4); font-family: var(--font-data); font-size: var(--fs-data); line-height: 1.3; color: var(--tc-red); }
-.b-poster--most .b-poster__name { margin-top: var(--sp-3); font-size: clamp(var(--fs-lg), 12cqi, var(--fs-2xl)); }
-.b-poster__aliases { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 var(--sp-3); margin-top: var(--sp-2); font-weight: 600; font-size: var(--fs-lg); line-height: 1.3; color: var(--tc-red); }
-.b-poster--most .b-poster__charge { margin-top: var(--sp-1); font-size: var(--fs-md); }
-.b-poster--most .b-poster__note { margin-top: var(--sp-4); font-size: var(--fs-md); }
-/* one column held to the ledger's own width: an implicit track sized itself
-   to the longest charge, and on a phone the bounties ran off the paper */
-.b-poster__ledger { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); width: min(100% - var(--sp-4), 22rem); margin-top: var(--sp-4); padding-top: var(--sp-3); border-top: var(--px) solid var(--ink-faint); text-align: left; }
-.b-poster__ledger li { display: flex; align-items: baseline; gap: var(--sp-2); font-size: var(--fs-sm); line-height: 1.4; color: var(--ink-soft); }
-.b-poster__ledgerwhat { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* the run of dots between a charge and its bounty, as a printed list leads the eye across */
-.b-poster__ledger li::after { content: ''; order: 1; flex: 1 1 1rem; min-width: 1rem; border-bottom: var(--px) dotted var(--ink-faint); transform: translateY(-0.3em); }
-.b-poster__ledger .b-poster__val { order: 2; margin-top: 0; }
-.b-poster__ledger li.b-poster__ledgermore { justify-content: flex-end; color: var(--ink-faint); }
-.b-poster__ledger li.b-poster__ledgermore::after { content: none; }
-
-/* the newest thing pinned on any wall, nailed up in the space the board has left beside the posters */
-.b-rollcall__news { grid-column: 1 / -1; display: grid; justify-items: start; gap: 1.5rem; margin-top: 1rem; }
-.b-rollcall__news h2 { font: 400 1.5rem/2rem var(--font-jod); color: #fff; text-shadow: 3px 3px 0 #26262a; }
-.b-rollcall__news .w-note-card { flex: none; width: min(100%, 36rem); }
 /* A member's charges on their wall (Wall.tsx), set as a printed poster sets
    its rewards: one line each, the charge, a run of dots, the number in the
    bitmap face, the dots meeting the number on the label's last line. What

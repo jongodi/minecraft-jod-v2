@@ -825,7 +825,7 @@
 @media (prefers-reduced-motion: reduce) { .b-subs__line { animation: none; } }
 
 /* ─── the pages: their frame, the night behind their top, and off the trail ──
-   The crew's pages (RollCall.tsx, Wall.tsx, BoardPage.tsx) and the death
+   The crew's pages (Wall.tsx, BoardPage.tsx) and the death
    screen (OffTrail.tsx: the 404 and a page that broke) share these. Here
    rather than in board.css: OffTrail is the root's not-found boundary,
    and a sheet it imports is preloaded on every page, used or not. */

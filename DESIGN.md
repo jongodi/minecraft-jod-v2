@@ -78,7 +78,7 @@ The parts are the game's own, each used for what the game uses it for. A thing t
 - **Front page, desktop.** Four things in the corners and nothing more: chat, who is in and Meira, the address, the hour.
 - **Front page, phone.** Who is in and Meira, the narrow block, the address, the six rooms, the hour. Chat is opened from Meira.
 - **Close up.** The same words, each on its strip, and a way back out.
-- **Taflan, the walls, a wall.** One has gone down over the edge: the town stands on the horizon in the light of the hour, grass on the edge before it, and the page scrolls down through the soil into the rock. The words over the town are white with a black edge, so they read on a roof as on the sky. The roll call hangs the same heads as the room, each with its board under it. On a member's own wall the plaque is nailed over the top of a sheet of hide, which carries what they wrote and their numbers.
+- **Taflan, the walls, a wall.** One has gone down over the edge: the town stands on the horizon in the light of the hour, grass on the edge before it, and the page scrolls down through the soil into the rock. The words over the town are white with a black edge, so they read on a roof as on the sky. On a member's own wall the plaque is nailed over the top of a sheet of hide, which carries what they wrote and their numbers.
 - **Back** always leads up to the world, however many rooms were looked in. Every room has a hash, every place an address (`/stadur/<id>`), and a night's address opens the night. One entry in the history for a visit underground and one for a look at the places (`skref` in `rum.ts`).
 
 ## What things are made of
@@ -167,3 +167,4 @@ A phone's first load is 375 to 425 kB in all, by how sharp its screen is: one pi
 - 2026-12-24 | JOÐcraft | approved | the words "Harðhausar": Harðhausar, Taka mið, heads on plaques, Kjúklingur, Kind, Úlfur, Dreki, Beinagrindin, Hjálparinn, Járnþjarkinn | picked from three sets; they take the place of the western ones
 - 2026-12-25 | JOÐcraft | asked for | the same titles in the game and on the site: five of the heads in Harðhausar are the titles of the pack JOÐ Titlar, by its names, its rule and its holders. Járnþjarkinn is Verndarinn, and Þyrnirós and Berserkurinn are new | his own words: "Same titles in game and on the site"; the game's names win, since they were there first
 - 2026-12-26 | JOÐcraft | rejected | two boards, a room with the newest and a page with all of it | "there are 2 different taflan pages, always use this one": the page stays, every door leads to it, and the room is gone
+- 2026-12-26 | JOÐcraft | rejected | Harðhausar twice, the room with the records and the page at /crew with the crew on boards | "use the #eftirlyst page": the room stays, and /crew opens it

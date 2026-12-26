@@ -1,10 +1,7 @@
-/* What a wanted poster posts against a member, in one place for the two
-   posters that print it: the roll call's (RollCall.tsx) and the member's own,
-   larger, at the top of their wall (Wall.tsx). DESIGN.md has the poster
-   pressed be the poster arrived at; when each file worked the bounty out for
-   itself, the wall went on printing play time after the roll call had moved
-   to the charge a member stands highest on, and the two disagreed. Both read
-   the same standing (outlaws.ts) through here, so they cannot drift again. */
+/* What is said of a member under their name at the top of their wall
+   (Wall.tsx): the record they hold, or the one they stand highest on. It is
+   read from the same standing (outlaws.ts) as the plaques in the crew's room,
+   so the head pressed there and the wall arrived at say the same. */
 import { STAT_TABS, type StatKey } from '@/components/badlands/data';
 import { outlaws, type Charge, type Outlaw, type StatRow } from '@/components/badlands/outlaws';
 import type { Holders } from '@/lib/titlar';
@@ -31,15 +28,15 @@ export function posted(best: Charge): Posted {
 }
 
 /** Where a member stands on the board, read off the crew's numbers the way
-    the roll call reads them: the server reads it from the last snapshot, so
-    a wall's first paint already posts the bounty the roll call posts (even
+    the room reads them: the server reads it from the last snapshot, so
+    a wall's first paint already says it (even
     for one who leads nothing, whose standing only the others' numbers can
     say), and the wall reads it again from the live numbers when they come. */
 export function standingOf(players: StatRow[], username: string, holders?: Holders | null): Outlaw | undefined {
-  return outlaws(players, holders).byName.get(username.toLowerCase());
+  return outlaws(players, holders).get(username.toLowerCase());
 }
 
-/** What a member's own poster posts under their name: the roll call's lines,
+/** What a member's own poster posts under their name:
     from the standing the server reads for the first paint and the live
     numbers confirm. Where the numbers in hand carry no standing for them,
     their play time under its own charge, so the bounty is never a bare

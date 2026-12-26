@@ -43,6 +43,12 @@ describe('what a hash opens', () => {
     expect(opensAt('', '/kvold/abc')).toBe('kvold');
     expect(opensAt('#taflan', '/kvold')).toBe('taflan');
   });
+  it('opens the crew\'s room on /crew, but not on a wall', () => {
+    expect(opensAt('', '/crew')).toBe('eftirlyst');
+    expect(opensAt('', '/crew/')).toBe('eftirlyst');
+    expect(opensAt('#kvold', '/crew')).toBe('kvold');
+    expect(opensAt('', '/crew/joenana')).toBeNull();
+  });
   it('opens nothing for no hash, one it does not know, or the world, which is the page itself', () => {
     for (const h of ['', '#', '#top', '#heimur', '#vistfang', '#%E0']) expect(opensAt(h, '/')).toBeNull();
   });
@@ -96,7 +102,7 @@ describe('how the address follows the visitor', () => {
     expect(w.back()).toBe('/');
   });
   it('never leaves the site from a link that was arrived at', () => {
-    for (const [link, up] of [['/stadur/6', '/'], ['/?stadur=7', '/'], ['/kvold', '/'], ['/kvold/abc?svar=ja#hopur', '/'], ['/#taflan', '/'], ['/stadur/6#taflan', '/stadur/6']]) {
+    for (const [link, up] of [['/stadur/6', '/'], ['/?stadur=7', '/'], ['/kvold', '/'], ['/crew', '/'], ['/crew?lykill=abc&felagi=joenana', '/'], ['/kvold/abc?svar=ja#hopur', '/'], ['/#taflan', '/'], ['/stadur/6#taflan', '/stadur/6']]) {
       const w = walk(link);
       expect(w.go(null), link).toBe(up);
       expect(w.depth()).toBe(0);

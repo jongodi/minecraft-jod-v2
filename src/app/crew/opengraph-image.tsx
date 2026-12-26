@@ -2,7 +2,7 @@ import { CREW } from '@/components/badlands/data';
 import { hausar } from '@/lib/felagi';
 import { Letters, behind, card, sheet } from '@/lib/card';
 
-/* The roll call's card is its wall: the crew's heads, each on its plaque.
+/* The card of Harðhausar is its wall: the crew's heads, each on its plaque.
    A wall (./[username]) draws a card of its own. */
 export const revalidate = 300;
 

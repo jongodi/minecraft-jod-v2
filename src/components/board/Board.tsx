@@ -433,7 +433,7 @@ function Board({ room = false, open = true, initial = null, initialFilter = 'all
             <button type="button" className="b-btn b-btn--small" onClick={() => setReveal(r => r + STEP)}>Sýna eldra · {total - reveal} í viðbót</button>
           </div>
         )}
-        {data !== null && total > 0 && reveal >= total && <p className="b-note t-board__end">Eldra hangir á veggjum hvers og eins. <Link href="/crew" className="b-link">Veggir hópsins</Link></p>}
+        {data !== null && total > 0 && reveal >= total && <p className="b-note t-board__end">Eldra hangir á veggjum hvers og eins. <Link href="/#eftirlyst" className="b-link">Veggir hópsins</Link></p>}
       </div>
 
       {/* Á döfinni: what is asking something of the crew right now, pinned beside the board */}

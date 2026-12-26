@@ -7,7 +7,7 @@ The site of the private JOÐcraft Minecraft server: the front page is a real pie
 - To check on a real phone: that the way through the portal runs at sixty frames a second. It could not be measured here, without a graphics card.
 - Then: let `map-sync` redraw the block after a new copy of the world (`scripts/sneid/teikna.sh` reads the town off the site's own 3D map); the town on it is that of the last copy, 2026-10-04. Then refactor the places the React Compiler lint rules warn about, then make those rules errors again.
 - Decisions (newest first, ten at most):
-  - There is one board, `/taflan`: its door on the block, key 1 and the old `/#taflan` all lead there (`SIDA`, `rum.ts`). Never a room of its own beside it again.
+  - There is one board, `/taflan`: its door on the block, key 1 and the old `/#taflan` all lead there (`SIDA`, `rum.ts`). And there is one Harðhausar, the room: `/crew` opens it, with the slip of a sign-in link in it (`Tengill.tsx`). Never two of either again.
   - The five titles of the pack JOÐ Titlar are one and the same in the game and in Harðhausar: one name, one rule, one holder. The rule is in `src/lib/titlar.ts` and in the pack; change both or neither.
   - Ids, addresses and stored data keep their old names (`eftirlyst`, `einvigi`, `#flug`, `outlaws.ts`, `b-poster`); only what a visitor sees changed. New visible words come from the game, the rock or friends' talk, never the old west.
   - Nothing that moves on the way through the portal is drawn by the page's own thread: the camera is one run of Web Animations, the swirl a worker's canvas.
