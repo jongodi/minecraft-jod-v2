@@ -112,7 +112,10 @@
 @media (hover: hover) { .sn-svid:not(.er-nar) .sn-nafn:not(.er-heitt, :hover, :focus-visible, [aria-pressed='true']) { opacity: 0; } }
 .er-seint-breid { display: none; } .er-nar .er-seint-breid { display: block; }
 .er-bara-mjo { display: none !important; }
-.sn-inni { display: grid; justify-items: center; z-index: 2; } .sn-inni b { color: #a6ff8a; }
+.sn-inni { display: grid; justify-items: center; z-index: 2; }
+/* a few together have one label from afar, and one each when the visitor is near, every name on a line of its own */
+.sn-inni { --r: var(--br, 0); } .sn-inni b { transform: translate(calc(var(--o, 0) * var(--e)), calc(var(--r) * -1.25rem)); }
+.sn-inni--saman { text-align: center; } .sn-inni__rod { display: inline-flex; gap: 4px; } .er-nar .sn-inni--saman { display: none !important; } .sn-svid:not(.er-nar) .er-saman-breid { display: none; } .sn-inni b { color: #a6ff8a; }
 .sn-inni img { width: 24px; height: 24px; image-rendering: pixelated; box-shadow: 0 0 0 2px #000; margin-top: 2px; }
 
 /* the game's own tooltip, by the pointer over a door */
@@ -275,7 +278,7 @@
   .sn-gattglod { --u: var(--mu); --v: var(--mv); }
   .sn-svid :is(.sn-op, .sn-nafn, .sn-inni) { --u: var(--mu); --v: var(--mv); --l: var(--ml, 0); --o: var(--mo, 0); } .sn-svid .sn-op { --w: var(--mw); --h: var(--mh); --p: var(--mp); } .sn-op .a-breid, .sn-nytt { display: none; } .sn-op .a-mjo { display: block; }
   .sn .sn-nafn { padding-top: 0.75rem; }
-  .er-bara-breid { display: none !important; } .er-bara-mjo { display: block !important; }
+  .er-bara-breid { display: none !important; } .er-bara-mjo { display: block !important; } .sn-svid:not(.er-nar) .er-saman-breid { display: grid; } .sn-svid:not(.er-nar) .er-saman-mjo { display: none; } .sn-inni { --r: var(--mr, 0); }
   .er-seint-breid { display: block; } .er-seint-mjo { display: none !important; } .er-nar .er-seint-mjo { display: block !important; }
   .sn-horn { left: 1rem; top: calc(0.75rem + var(--safe-top)); display: block; } .sn .sn-horn > .sn-hnappur { position: absolute; right: 0; top: 0; margin-right: 0; } .sn-stada, .sn-stada a { justify-items: start; text-align: left; }
   /* what is said is short enough to stand beside the button, and the night is on one line under both */

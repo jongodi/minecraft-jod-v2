@@ -9,7 +9,7 @@ import { useLivePlayers } from '@/components/badlands/livePlayers';
 import { dypt } from '@/effects/dypt';
 import { svif, type Syn, type Svif } from '@/effects/svif';
 import Himinn from './Himinn';
-import { LJOS, RUM, TEIKNING, TILE, gattin, hittir, innan, kassi, mal, nofn, op, varpa, type Flotur, type Ljos, type RumId, type Snid, type Stadur } from './rum';
+import { LJOS, RUM, TEIKNING, TILE, gattin, hittir, inni, kassi, mal, nofn, op, varpa, type Flotur, type Ljos, type RumId, type Snid, type Stadur } from './rum';
 
 const Hraun = dynamic(() => import('@/effects/Hraun').catch(lostEffect), { ssr: false });
 
@@ -159,15 +159,15 @@ function Kubbur({ places, chosen, lights, weight, onLight, online, onPlace, onRo
     return [one('h', 'b'), one('b', 'h')];
   }, [onLight]);
 
+  const players = useLivePlayers(online, CREW);
+  const inn = useMemo(() => SNID.map(s => inni(s, players)), [players]), each = useMemo(() => SNID.map(s => inni(s, players, false)), [players]);
   const names = useMemo(() => {
-    const [b, m] = SNID.map(s => new Map(nofn(s, places).map(n => [n.id, n])));
+    const [b, m] = SNID.map((s, i) => new Map(nofn(s, places, inn[i].map(p => p.reitur)).map(n => [n.id, n])));
     return places.flatMap((p, i) => {
       const w = b.get(p.id), t = m.get(p.id);
       return w || t ? [{ p, i, w, t }] : [];
     });
-  }, [places]);
-  const players = useLivePlayers(online, CREW);
-  const inn = players.filter(p => innan('breid', p));
+  }, [places, inn]);
 
   /* the game's tooltip, by the pointer, over a door */
   const [door, setDoor] = useState<RumId | 'gatt' | null>(null);
@@ -218,14 +218,19 @@ function Kubbur({ places, chosen, lights, weight, onLight, online, onPlace, onRo
             <b>{p.name}</b>
           </button>
         ))}
-        {inn.map(p => {
-          const b = varpa('breid', p), m = innan('mjo', p) ? varpa('mjo', p) : null;
+        {each[0].map((b, i) => {
+          const name = b.names[0], m = each[1].find(p => p.says === name), [wide, tall] = inn.map(c => c.find(g => g.names.length > 1 && g.names.includes(name))?.names.indexOf(name) ?? -1);
           return (
-            <span key={p.name} className={`sn-inni${m ? '' : ' er-bara-breid'}`} style={vars({ '--bu': px(b.u), '--bv': px(b.v), '--mu': m ? px(m.u) : undefined, '--mv': m ? px(m.v) : undefined })}>
-              <b>{p.name}</b><PlayerHead name={p.name} size={24} alt="" />
+            <span key={name} className={`sn-inni${m ? '' : ' er-bara-breid'}${wide < 0 ? '' : ' er-saman-breid'}${tall < 0 ? '' : ' er-saman-mjo'}`} style={vars({ '--bu': b.u, '--bv': b.v, '--bo': b.o || undefined, '--br': wide > 0 ? wide : undefined, '--mu': m?.u, '--mv': m?.v, '--mo': m?.o || undefined, '--mr': tall > 0 ? tall : undefined, zIndex: 2 + each[0].length - i })}>
+              <b>{name}</b><PlayerHead name={name} size={24} alt="" />
             </span>
           );
         })}
+        {inn.flatMap((cut, i) => cut.filter(g => g.names.length > 1).map(g => (
+          <span key={`${i}${g.names.join()}`} className={`sn-inni sn-inni--saman ${i ? 'er-bara-mjo' : 'er-bara-breid'}`} style={vars(i ? { '--mu': g.u, '--mv': g.v, '--mo': g.o || undefined } : { '--bu': g.u, '--bv': g.v, '--bo': g.o || undefined })}>
+            <b>{g.says}</b><span className="sn-inni__rod">{g.names.map(n => <PlayerHead key={n} name={n} size={24} alt="" />)}</span>
+          </span>
+        )))}
         {children}
       </div>
       {door && <p key={door} ref={lay} className="sn-abending" aria-hidden="true"><b>{door === 'gatt' ? 'Gáttin' : RUM.find(r => r.id === door)!.name}</b>{door === 'gatt' ? 'heimurinn í þrívídd' : lines[door]}</p>}

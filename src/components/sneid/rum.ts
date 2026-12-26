@@ -244,17 +244,53 @@ const LINA: Record<Snid, { letter: number; pad: number; tall: number; sky: numbe
 const upp = (s: Snid, p: Stadur & { world: Punktur }): number => Math.max(5, varpa(s, p.world).v - varpa(s, { ...p.world, y: p.roof ?? p.world.y }).v + 3);
 const aBlokkinni = (s: Snid, places: readonly Stadur[]) => places.filter((p): p is Stadur & { world: Punktur } => !!p.world && innan(s, p.world));
 
+/** What a label covers of the picture: from side to side, its foot, and how tall it is. */
+interface Reitur { a: number; b: number; t: number; h: number }
+const laust = (put: readonly Reitur[], r: Reitur): boolean => put.every(o => r.b < o.a || r.a > o.b || r.t - r.h > o.t || r.t < o.t - o.h);
+const breidd = (s: Snid, name: string, u: number, least = 0) => {
+  const { letter, pad } = LINA[s], half = Math.max(name.length * letter + pad, least) / 2, mid = Math.min(mal(s).pw - half - 3, Math.max(half + 3, u));
+  return { a: mid - half, b: mid + half, o: +(mid - u).toFixed(1) };
+};
+/* a head with its frame, in blocks, on the screens each cut is laid out for */
+const HAUS: Record<Snid, number> = { breid: 13, mjo: 18 };
+/** Those who are in the game and stand on the block: one, or a few so close that they have one label from afar. */
+export interface Inni { names: string[]; says: string; u: number; v: number; o: number; reitur: Reitur }
+/** Where those who are in stand in the picture, whoever is nearest first: the
+    head at their feet and the name over it. Those whose labels would lie over
+    each other stand together, until the visitor is near and sees them each on
+    their own (`saman` false). */
+export function inni(s: Snid, players: readonly (Punktur & { name: string })[], saman = true): Inni[] {
+  const h = HAUS[s] + LINA[s].tall;
+  const midi = (names: string[], u: number, v: number): Inni => {
+    /* two names are half the width of a phone, and would reach those who stand well off */
+    const says = names.length > (s === 'breid' ? 2 : 1) ? `${names.length} saman` : names.join(' og ');
+    const { a, b, o } = breidd(s, says, u, names.length * HAUS[s]);
+    return { names, says, u: +u.toFixed(1), v: +v.toFixed(1), o, reitur: { a, b, t: v, h } };
+  };
+  const out = players.filter(p => innan(s, p)).map(p => ({ name: p.name, ...varpa(s, p) }))
+    .sort((x, y) => y.v - x.v || x.name.localeCompare(y.name)).map(p => midi([p.name], p.u, p.v));
+  /* a label grows as another joins it, so it is asked again until none are left */
+  for (let i = 0; saman && i < out.length; i++) {
+    const j = out.findIndex((o, k) => k > i && !laust([out[i].reitur], o.reitur));
+    if (j < 0) continue;
+    const [far] = out.splice(j, 1), near = out[i];
+    out[i] = midi([...near.names, ...far.names], near.u, near.v);
+    i = -1;
+  }
+  return out;
+}
+
 /** Where the names stand: each right over the roofs of its place, a step
-    higher if another is there already, and kept back if that is not enough. */
-export function nofn(s: Snid, places: readonly Stadur[]): Nafn[] {
-  const { letter, pad, tall, sky } = LINA[s], g = mal(s), out: Nafn[] = [], put: { a: number; b: number; t: number }[] = [];
+    higher if another is there already, and kept back if that is not enough.
+    Those who are in the game come before the houses (`taken`). */
+export function nofn(s: Snid, places: readonly Stadur[], taken: readonly Reitur[] = []): Nafn[] {
+  const { tall, sky } = LINA[s], out: Nafn[] = [], put: Reitur[] = [...taken];
   for (const p of [...aBlokkinni(s, places)].sort((a, b) => a.id - b.id)) {
     const foot = varpa(s, p.world), up = upp(s, p);
-    const half = (p.name.length * letter + pad) / 2, mid = Math.min(g.pw - half - 3, Math.max(half + 3, foot.u));
-    const clear = (l: number) => put.every(o => mid + half < o.a || mid - half > o.b || Math.abs(foot.v - l - o.t) > tall);
-    const lift = [up, up + 7].find(l => foot.v - l > tall + sky && clear(l));
-    out.push({ id: p.id, u: +foot.u.toFixed(1), v: +foot.v.toFixed(1), l: +(lift ?? up).toFixed(1), o: +(mid - foot.u).toFixed(1), late: lift === undefined });
-    if (lift !== undefined) put.push({ a: mid - half, b: mid + half, t: foot.v - lift });
+    const { a, b, o } = breidd(s, p.name, foot.u);
+    const lift = [up, up + 7].find(l => foot.v - l > tall + sky && laust(put, { a, b, t: foot.v - l, h: tall }));
+    out.push({ id: p.id, u: +foot.u.toFixed(1), v: +foot.v.toFixed(1), l: +(lift ?? up).toFixed(1), o, late: lift === undefined });
+    if (lift !== undefined) put.push({ a, b, t: foot.v - lift, h: tall });
   }
   return out;
 }

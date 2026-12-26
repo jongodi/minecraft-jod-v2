@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_CONFIG } from '@/lib/map-types';
 import { PLATES } from '@/components/badlands/data';
 import { hourIn, roofAt } from '@/lib/home-data';
-import { birta, himinn, hittir, innan, kassi, klukka, LJOS, ljosin, ljosNu, LJOS_STRAX, mal, midja, namedIn, nofn, op, opensAt, RUM, type Snid, stadir, TILE, varpa, skref, type Spor, way } from '../rum';
+import { birta, himinn, hittir, inni, innan, kassi, klukka, LJOS, ljosin, ljosNu, LJOS_STRAX, mal, midja, namedIn, nofn, op, opensAt, RUM, type Snid, stadir, TILE, varpa, skref, type Spor, way } from '../rum';
 
 const CUTS: Snid[] = ['breid', 'mjo'];
 /* the town's own places, as the map's editor has them */
@@ -182,6 +182,41 @@ describe('the names over the roofs', () => {
         expect(a.mid - a.half).toBeGreaterThanOrEqual(0);
         expect(a.mid + a.half).toBeLessThanOrEqual(mal(s).pw);
         for (const b of shown) if (a.n.id !== b.n.id) expect(Math.abs(a.mid - b.mid) >= a.half + b.half || Math.abs(a.top - b.top) >= 10, `${s}: ${a.n.id} and ${b.n.id}`).toBe(true);
+      }
+    }
+  });
+});
+
+describe('those who are in the game', () => {
+  const at = (name: string, x: number, z: number, y = 66) => ({ name, x, y, z });
+  /* by more than the rounding of where they are drawn */
+  const over = (a: { a: number; b: number; t: number; h: number }, b: typeof a, d = 0.2) => a.b >= b.a + d && a.a <= b.b - d && a.t - a.h <= b.t - d && a.t >= b.t - b.h + d;
+
+  it('stand on the block where they stand in the world, and nobody who is off it', () => {
+    const [one, ...rest] = inni('breid', [at('joenana', -6860, -8880), at('AmmaGaur', -7062, -8910), at('Gamla123', -881, -1120)]);
+    expect(rest).toEqual([]);
+    const v = varpa('breid', { x: -6860, y: 66, z: -8880 });
+    expect(one).toMatchObject({ names: ['joenana'], says: 'joenana', u: +v.u.toFixed(1), v: +v.v.toFixed(1) });
+  });
+
+  it('have one label when they stand together, and one each when the visitor is near', () => {
+    const crew = ['stebbias', 'AmmaGaur', 'joenana', 'ingunnbirta', 'eikibleiki'].map((n, i) => at(n, -6880 + i * 3, -8860 + i));
+    for (const s of CUTS) {
+      expect(inni(s, crew).map(g => [g.says, g.names.length])).toEqual([['5 saman', 5]]);
+      expect(inni(s, crew.slice(0, 2)).map(g => g.says)).toEqual([s === 'breid' ? 'stebbias og AmmaGaur' : '2 saman']);
+      expect(inni(s, crew, false).map(g => g.says).sort()).toEqual(crew.map(p => p.name).sort());
+    }
+  });
+
+  it('never lie over each other, nor the names of the houses over them, wherever they stand', () => {
+    for (const s of CUTS) for (let k = 0; k < 200; k++) {
+      const crew = ['stebbias', 'AmmaGaur', 'joenana', 'ingunnbirta', 'eikibleiki'].map((n, i) => at(n, -6990 + ((k * 37 + i * i * 53) % 360), -9068 + ((k * 61 + i * 97) % 280)));
+      const seen = inni(s, crew), tall = s === 'breid' ? 10 : 14;
+      expect(seen.flatMap(g => g.names)).toHaveLength(crew.filter(p => innan(s, p)).length);
+      for (const a of seen) for (const b of seen) if (a !== b) expect(over(a.reitur, b.reitur), `${s} ${k}: ${a.says} and ${b.says}`).toBe(false);
+      for (const n of nofn(s, all, seen.map(p => p.reitur)).filter(x => !x.late)) {
+        const half = all.find(p => p.id === n.id)!.name.length * (s === 'breid' ? 4.4 : 6.2) / 2, mid = n.u + n.o;
+        for (const p of seen) expect(over({ a: mid - half, b: mid + half, t: n.v - n.l, h: tall }, p.reitur), `${s} ${k}: house ${n.id} and ${p.says}`).toBe(false);
       }
     }
   });

@@ -4,6 +4,9 @@ import { hasSnapshot, inSnapshot, mainCopy } from '@/lib/bluemap-snapshot';
 import { baseCopyFor } from '@/lib/bluemap-bases';
 import { readCopy } from '@/lib/bluemap-copy';
 import { discard, fetchFile, isMissing, isOnline, resolveServerId } from '@/lib/bluemap-server';
+import { playersOnMap } from '@/lib/bluemap-players';
+import type { MapBounds } from '@/lib/base-links';
+import viewerFiles from '@/lib/bluemap-viewer.json';
 
 /* The BlueMap viewer and its map data, read straight off the Minecraft server.
    BlueMap renders into bluemap/web on the exaroton server, and this route serves
@@ -40,6 +43,8 @@ const SNAPSHOT_ROOT = '/bluemap-data';
 
 const LIVE     = /^maps\/[^/]+\/live\//;
 const PLAYERS  = /^maps\/[^/]+\/live\/players\.json$/;
+const MAIN_PLAYERS = 'maps/world/live/players.json';
+const BOUNDS   = (viewerFiles as { bounds?: MapBounds | null }).bounds ?? null;
 const MARKERS  = /^maps\/[^/]+\/live\/markers\.json$/;
 /* BlueMap's live event stream; exaroton's file API can't carry one, and the
    viewer falls back to polling the moment it is refused. Refused with a 204,
@@ -284,6 +289,7 @@ async function serve(req: Request, segments: string[]): Promise<Response> {
     'Content-Type': contentType(path),
     'Cache-Control': cacheControl(path, true),
   };
+  if (path === MAIN_PLAYERS && !packed) return new Response(playersOnMap(await file.text(), BOUNDS), { headers });
   if (packed) headers['Content-Encoding'] = 'gzip';
   return new Response(file.body, { headers });
 }
