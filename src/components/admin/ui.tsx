@@ -1,31 +1,39 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useBackCloses, useBackdropClose, useDialogFocus, useScrollLock } from '@/components/badlands/hooks';
+import { KLEFI } from './Klefi';
 
-/* The small vocabulary every admin panel is built from. */
+/* The small vocabulary every admin panel is built from. What something lies on
+   decides the colour of the words on it (admin.css): the game's grey window,
+   its black field, a board of spruce or paper. */
 
-export function Panel({ title, sub, tools, children }: { title: string; sub?: ReactNode; tools?: ReactNode; children: ReactNode }) {
+/** A window as the game opens one over a chest or a table: what is worked on
+    lies in it. The room's own name is on the beam, so a window needs a title
+    only where there is more than one. */
+export function Panel({ title, sub, tools, className, children }: { title?: string; sub?: ReactNode; tools?: ReactNode; className?: string; children: ReactNode }) {
   return (
-    <section className="a-panel">
-      <div className="a-panel__head">
-        <div>
-          <h2 className="a-panel__title">{title}</h2>
-          {sub && <p className="a-panel__sub">{sub}</p>}
+    <section className={`a-gluggi${className ? ` ${className}` : ''}`}>
+      {(title || sub || tools) && (
+        <div className="a-gluggi__haus">
+          <div>
+            {title && <h3 className="a-gluggi__heiti">{title}</h3>}
+            {sub && <p className="a-gluggi__um">{sub}</p>}
+          </div>
+          {tools && <div className="a-inline">{tools}</div>}
         </div>
-        {tools && <div className="a-panel__tools">{tools}</div>}
-      </div>
+      )}
       {children}
     </section>
   );
 }
 
-type Tone = 'default' | 'primary' | 'ghost' | 'danger';
-export function Button({ tone = 'default', small, icon, on, className, type = 'button', ...rest }:
-  React.ButtonHTMLAttributes<HTMLButtonElement> & { tone?: Tone; small?: boolean; icon?: boolean; on?: boolean }) {
-  const cls = ['a-btn', tone !== 'default' ? `a-btn--${tone}` : '', small ? 'a-btn--small' : '', icon ? 'a-btn--icon' : '', on ? 'is-on' : '', className ?? ''].filter(Boolean).join(' ');
+/** The one kind of button there is, the site's own stone one. */
+export function Button({ icon, on, className, type = 'button', ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement> & { icon?: boolean; on?: boolean }) {
+  const cls = ['a-btn', icon ? 'a-btn--icon' : '', className ?? ''].filter(Boolean).join(' ');
   /* a button that is on or off says so, not only in its colour (the gallery's filters, the map's tools) */
-  return <button type={type} className={cls} aria-pressed={on === undefined ? undefined : on} {...rest} />;
+  return <button type={type} className={cls} aria-pressed={on} {...rest} />;
 }
 
 export function Field({ label, help, children }: { label: string; help?: ReactNode; children: ReactNode }) {
@@ -46,6 +54,25 @@ export function Toggle({ checked, onChange, label, name, disabled }: { checked: 
       <span className="a-toggle__box" aria-hidden="true" />
       <span>{label}</span>
     </label>
+  );
+}
+
+export type StadaTonn = 'online' | 'offline' | 'busy';
+/** How something stands: a square of its colour, and the word for it. */
+export function Stada({ tone, children }: { tone: StadaTonn; children: ReactNode }) { return <span className={`a-stada a-stada--${tone}`}>{children}</span>; }
+
+/** What is known of a thing, a line to each: what it is on the left, how it stands on the right. */
+export function Tolur({ rows }: { rows: readonly (readonly [string, ReactNode] | null | false | undefined)[] }) {
+  return <dl className="a-tolur">{rows.map(r => r && <div key={r[0]}><dt>{r[0]}</dt><dd>{r[1]}</dd></div>)}</dl>;
+}
+
+/** What was run last, newest first, with the way to its log. */
+export function Keyrslur({ label, runs }: { label: string; runs: readonly { id: number; tone: StadaTonn; state: string; text: ReactNode; url: string }[] }) {
+  if (runs.length === 0) return null;
+  return (
+    <ul className="a-keyrslur" aria-label={label}>
+      {runs.map(r => <li key={r.id}><Stada tone={r.tone}>{r.state}</Stada><span>{r.text}</span><a href={r.url} target="_blank" rel="noreferrer">GitHub</a></li>)}
+    </ul>
   );
 }
 
@@ -71,17 +98,19 @@ export function Modal({ title, onClose, width, children, foot }: { title: string
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
-  return (
+  /* over the room and the bar both, so it is put beside them and not in the room it was opened from */
+  return createPortal(
     <div className="a-modal" {...backdrop} role="dialog" aria-modal="true" aria-label={title}>
-      <div ref={box} tabIndex={-1} className="a-modal__box" style={width ? ({ '--w': width } as React.CSSProperties) : undefined}>
+      <div ref={box} tabIndex={-1} className="a-modal__box a-blad" style={width ? ({ '--w': width } as React.CSSProperties) : undefined}>
         <div className="a-modal__head">
           <h3 className="a-modal__title">{title}</h3>
-          <Button tone="ghost" small icon onClick={onClose} aria-label="Loka">✕</Button>
+          <Button onClick={onClose}>Loka</Button>
         </div>
         {children}
         {foot && <div className="a-modal__foot">{foot}</div>}
       </div>
-    </div>
+    </div>,
+    document.getElementById(KLEFI) ?? document.body,
   );
 }
 

@@ -18,14 +18,14 @@ interface Plan { toWebp: SwapItem[]; toPng: SwapItem[] }
 
 function Rows({ items }: { items: SwapItem[] }) {
   return (
-    <ul className="a-list">
+    <ul className="a-skrar a-svart">
       {items.map(i => (
-        <li key={i.id} className="a-list__item">
-          <span className="a-row__name">{i.title || i.id}</span>
-          <span className="a-data a-muted">
+        <li key={i.id}>
+          <b>{i.title || i.id}</b>
+          <span className="a-muted a-brjota">
             {i.from.replace('/screenshots/', '')} → {i.to.replace('/screenshots/', '')}
           </span>
-          {!i.ready && <span className="a-tag">{i.reason}</span>}
+          {!i.ready && <span className="a-vara">{i.reason}</span>}
         </li>
       ))}
     </ul>
@@ -67,26 +67,24 @@ export default function ScreenshotFormat({ onChanged }: { onChanged: () => void 
   const items    = pending ? toWebp : toPng;
   const ready    = items.filter(i => i.ready).length;
 
+  const list = <Button onClick={() => setOpen(o => !o)}>{open ? 'Fela listann' : `Sjá ${items.length} ${plural(items.length, 'mynd', 'myndir')}`}</Button>;
   return (
     <div className="a-stack">
-      <Notice
-        tone={pending ? 'warn' : 'ok'}
-        text={pending
-          ? `${toWebp.length} ${plural(toWebp.length, 'mynd sækir', 'myndir sækja')} enn PNG-frumritin. WebP-útgáfurnar eru nákvæmlega sömu myndir og margfalt léttari; þegar safnið sækir þær má eyða frumritunum úr public/screenshots.`
-          : `Safnið sækir WebP-útgáfurnar. Eftir að þú hefur séð allar myndirnar birtast á vefnum má eyða PNG-frumritunum úr public/screenshots.`}
-      />
-      <div className="a-inline">
-        <Button tone="ghost" small onClick={() => setOpen(o => !o)}>
-          {open ? 'Fela listann' : `Sjá hvaða ${items.length} ${plural(items.length, 'mynd', 'myndir')}`}
-        </Button>
-        {pending
-          ? <Button tone="primary" small disabled={busy || ready === 0} onClick={() => run('webp')}>
-              {busy ? 'Færi…' : `Skipta ${ready} ${plural(ready, 'mynd', 'myndum')} yfir í WebP`}
-            </Button>
-          : <Button tone="ghost" small disabled={busy || ready === 0} onClick={() => run('png')}>
-              {busy ? 'Færi…' : 'Til baka í PNG'}
-            </Button>}
-      </div>
+      {pending ? (
+        <>
+          <Notice tone="warn" text={`${toWebp.length} ${plural(toWebp.length, 'mynd er enn sótt', 'myndir eru enn sóttar')} sem PNG. WebP-útgáfurnar eru sömu myndir og margfalt léttari.`} />
+          <div className="a-inline">
+            {list}
+            <Button disabled={busy || ready === 0} onClick={() => run('webp')}>{busy ? 'Færi…' : `Skipta ${ready} ${plural(ready, 'mynd', 'myndum')} yfir í WebP`}</Button>
+          </div>
+        </>
+      ) : (
+        /* nothing is asked for once they are moved, so then it is one line with the way back */
+        <div className="a-inline a-inline--gleitt">
+          <p className="a-help">Safnið sækir WebP. Frumritunum (PNG) má eyða úr public/screenshots.</p>
+          <div className="a-inline">{list}<Button disabled={busy || ready === 0} onClick={() => run('png')}>{busy ? 'Færi…' : 'Til baka í PNG'}</Button></div>
+        </div>
+      )}
       {open && <Rows items={items} />}
       <Notice text={msg} />
     </div>

@@ -32,12 +32,8 @@ export default function MapPanel() {
   }, []);
 
   return (
-    <Panel
-      title="Landakort"
-      sub="Það sem þú sérð hér er það sem gestir sjá. Dragðu staði og svæði til, smelltu til að breyta þeim, og vistaðu þegar þú ert sátt."
-      tools={<Button tone="ghost" small onClick={() => setHistory(true)}>Saga</Button>}
-    >
-      {error ? <Notice text={error} /> : config ? <MapEditor key={editorKey} initialConfig={config} /> : <p className="a-muted">Sæki kortið</p>}
+    <Panel>
+      {error ? <Notice text={error} /> : config ? <MapEditor key={editorKey} initialConfig={config} onHistory={() => setHistory(true)} /> : <p className="a-muted">Sæki kortið</p>}
       {history && <MapHistory onClose={() => setHistory(false)} onRestored={restored} />}
     </Panel>
   );
@@ -77,19 +73,19 @@ function MapHistory({ onClose, onRestored }: { onClose: () => void; onRestored: 
       {!versions && !error && <p className="a-muted">Sæki söguna</p>}
       {versions && versions.length === 0 && <p className="a-muted">Engin saga enn. Hún byrjar við næstu vistun.</p>}
       {versions && versions.length > 0 && (
-        <div className="a-rows">
+        <ul className="a-radir">
           {versions.map((v, i) => (
-            <div key={v.id} className="a-row a-row--history">
-              <span className="a-row__meta">{when(v.at)}</span>
-              <span className="a-row__name a-row__name--wrap">{v.summary}</span>
-              <span className="a-row__actions">
+            <li key={v.id} className="a-saga">
+              <span className="a-muted">{when(v.at)}</span>
+              <span>{v.summary}</span>
+              <span>
                 {i === 0
                   ? <span className="a-muted">Núna</span>
-                  : <Button small tone="ghost" disabled={busy !== null} onClick={() => restore(v)}>{busy === v.id ? 'Endurheimti' : 'Endurheimta'}</Button>}
+                  : <Button disabled={busy !== null} onClick={() => restore(v)}>{busy === v.id ? 'Endurheimti' : 'Endurheimta'}</Button>}
               </span>
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </Modal>
   );

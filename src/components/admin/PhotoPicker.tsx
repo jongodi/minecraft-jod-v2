@@ -30,25 +30,25 @@ export default function PhotoPicker({ photos, locations, currentId, pin, error, 
       <div className="a-stack">
         <div className="a-inline">
           <input className="a-input" style={{ flex: 1, minWidth: '10rem' }} value={query} onChange={e => setQuery(e.target.value)} placeholder="Leita eftir titli" aria-label="Leita að mynd eftir titli" autoFocus />
-          <label className="a-btn a-btn--small" style={{ cursor: uploading ? 'wait' : 'pointer' }}>
+          <label className="a-btn" style={{ cursor: uploading ? 'wait' : 'pointer' }}>
             {uploading ? 'Hleð upp' : 'Hlaða upp nýrri'}
             <input type="file" accept="image/*" disabled={uploading} className="a-sr" onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onUpload(f); }} />
           </label>
         </div>
-        {error && <p className="a-update--err">{error}</p>}
+        {error && <p className="a-villa">{error}</p>}
         {!error && photos.length === 0 && <p className="a-muted">Engar myndir í safninu enn. Hladdu upp mynd hér að ofan.</p>}
         {photos.length > 0 && shown.length === 0 && <p className="a-muted">Engin mynd passar við leitina.</p>}
-        <div className="a-picker">
+        <div className="a-val">
           {shown.map(p => {
             const holder = pinByPhoto.get(p.id);
             const elsewhere = holder && holder.id !== pin.id ? holder : null;
             return (
-              <button key={p.id} type="button" className={`a-picker__item${p.id === currentId ? ' is-current' : ''}${p.active ? '' : ' is-off'}`} onClick={() => onPick(p.id)} title={p.title}>
+              <button key={p.id} type="button" className={`a-val__mynd${p.id === currentId ? ' er-valin' : ''}${p.active ? '' : ' er-falin'}`} onClick={() => onPick(p.id)} title={p.title}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={p.filename} alt={p.title} loading="lazy" />
-                <span className="a-picker__cap">
-                  {p.title}
-                  <small className={elsewhere ? 'is-warn' : ''}>{elsewhere ? `nú á stað ${elsewhere.id}, ${elsewhere.label}` : !p.active ? 'falin á vefnum' : p.sublabel || ' '}</small>
+                <span>
+                  <b>{p.title}</b>
+                  <small className={elsewhere ? 'a-vara' : 'a-muted'}>{elsewhere ? `nú á stað ${elsewhere.id}, ${elsewhere.label}` : !p.active ? 'falin á vefnum' : p.sublabel || ' '}</small>
                 </span>
               </button>
             );

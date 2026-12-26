@@ -1,7 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button, Notice, Panel, api, errText } from './ui';
+import { Mark } from '@/components/badlands/Bits';
+import PlayerHead from '@/components/badlands/PlayerHead';
+import { formatClock } from '@/lib/format';
+import { Button, Notice, Panel, Stada, api, errText, type StadaTonn } from './ui';
 
 interface ServerInfo {
   name: string; status: number; address?: string; motd?: string;
@@ -12,7 +15,7 @@ interface ServerInfo {
 
 const REFRESH_MS = 30_000;
 /* Exaroton status codes */
-const STATUS: Record<number, { label: string; tone: 'online' | 'offline' | 'busy' }> = {
+const STATUS: Record<number, { label: string; tone: StadaTonn }> = {
   0: { label: 'Slökkt', tone: 'offline' }, 1: { label: 'Í gangi', tone: 'online' }, 2: { label: 'Ræsist', tone: 'busy' },
   3: { label: 'Stöðvast', tone: 'busy' }, 4: { label: 'Endurræsist', tone: 'busy' }, 5: { label: 'Vistar', tone: 'busy' },
   6: { label: 'Hleður', tone: 'busy' }, 7: { label: 'Hrundi', tone: 'offline' }, 8: { label: 'Bíður', tone: 'busy' }, 10: { label: 'Undirbýr', tone: 'busy' },
@@ -26,7 +29,17 @@ const ACTIONS = [
   { id: 'stop',    label: 'Stöðva',     confirm: 'Stöðva þjóninn? Allir sem eru inni detta út.' },
 ] as const;
 
-export default function ServerPanel() {
+/** The bars at the end of a server's line in the game's own list: all of them when it answers, a cross when it does not, and one after another while it is on its way. */
+function Samband({ tone }: { tone: StadaTonn }) {
+  return (
+    <svg className={`a-samband a-samband--${tone}`} viewBox="0 0 10 8" aria-hidden="true">
+      {[0, 1, 2, 3, 4].map(i => <rect key={i} x={i * 2} y={6 - i} width="1" height={i + 2} />)}
+      {tone === 'offline' && <path d="M1 0h2v1h1v1h2V1h1V0h2v1H8v1H7v1H6v1h1v1h1v1h1v1H7V6H6V5H4v1H3v1H1V6h1V5h1V4h1V3H3V2H2V1H1z" />}
+    </svg>
+  );
+}
+
+export default function ServerPanel({ onLook }: { onLook: () => void }) {
   const [info, setInfo] = useState<ServerInfo | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -81,31 +94,34 @@ export default function ServerPanel() {
   const busy = st?.tone === 'busy';
 
   return (
-    <Panel
-      title="Þjónninn"
-      sub={checkedAt ? `Exaroton. Síðast athugað ${checkedAt.toLocaleTimeString('is-IS', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}, uppfærist á hálfrar mínútu fresti.` : 'Exaroton'}
-      tools={<Button tone="ghost" small onClick={load} disabled={loading || refreshing}>{refreshing && !loading ? 'Athuga…' : 'Endurhlaða'}</Button>}
-    >
+    <Panel className="a-saman__stor" title="Staðan" tools={<Button onClick={() => { load(); onLook(); }} disabled={loading || refreshing}>{refreshing && !loading ? 'Athuga…' : 'Endurhlaða'}</Button>}>
       {loading ? <p className="a-muted">Sæki upplýsingar um þjóninn</p> : error ? <Notice text={error} /> : info && st && (
         <div className="a-stack">
-          <div className="a-facts">
-            <span className={`a-status a-status--${st.tone}`}>{st.label}</span>
-            {info.address && <div className="a-fact"><span className="a-fact__k">Vistfang</span><span className="a-fact__v">{info.address}</span></div>}
-            {info.players && <div className="a-fact"><span className="a-fact__k">Inni</span><span className="a-fact__v">{info.players.count} / {info.players.max}</span></div>}
-            {info.software && <div className="a-fact"><span className="a-fact__k">Hugbúnaður</span><span className="a-fact__v">{info.software.name} {info.software.version}</span></div>}
-            {info.ram && <div className="a-fact"><span className="a-fact__k">Minni</span><span className="a-fact__v">{info.ram} GB</span></div>}
+          {/* as the game lists a server: its picture, its name, what it runs, how many are in and how well it is heard */}
+          <div className="a-thjonn a-svart">
+            <Mark />
+            <div>
+              <b>JOÐcraft</b>
+              {info.software && <span>{info.software.name} {info.software.version}{info.ram ? `, ${info.ram} GB minni` : ''}</span>}
+              {info.address && <span>{info.address}</span>}
+            </div>
+            <div className="a-thjonn__h">
+              <p>{info.players && <span>{info.players.count}/{info.players.max}</span>}<Samband tone={st.tone} /></p>
+              <Stada tone={st.tone}>{st.label}</Stada>
+            </div>
           </div>
           {info.players?.list && info.players.list.length > 0 && (
-            <div className="a-tags" aria-label="Leikmenn inni">{info.players.list.map(n => <span key={n} className="a-tag">{n}</span>)}</div>
+            <ul className="a-inni" aria-label="Leikmenn inni">{info.players.list.map(n => <li key={n}><span className="a-holf"><PlayerHead name={n} size={32} alt="" /></span>{n}</li>)}</ul>
           )}
           <div className="a-inline">
             {ACTIONS.map(a => (
-              <Button key={a.id} tone={a.id === 'stop' ? 'danger' : a.id === 'start' ? 'primary' : 'default'} disabled={!!acting || busy || (a.id === 'start' ? st.tone === 'online' : st.tone === 'offline')} onClick={() => run(a)}>
+              <Button key={a.id} disabled={!!acting || busy || (a.id === 'start' ? st.tone === 'online' : st.tone === 'offline')} onClick={() => run(a)}>
                 {acting === a.id ? 'Sendi' : a.label}
               </Button>
             ))}
           </div>
           <Notice text={msg} />
+          {checkedAt && <p className="a-muted">Athugað kl. {formatClock(checkedAt)}, og aftur á hálfrar mínútu fresti.</p>}
         </div>
       )}
     </Panel>

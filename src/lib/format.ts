@@ -50,6 +50,11 @@ export function formatMoment(iso: string): string {
   return `${d.getUTCDate()}.${NB}${MONTHS[d.getUTCMonth()]} kl.${NB}${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')}`;
 }
 
+/** The time to the second, "16:05:09": Iceland's own, whatever clock the reader's machine is on. */
+export function formatClock(d: Date): string {
+  return [d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds()].map(n => String(n).padStart(2, '0')).join(':');
+}
+
 /** Two days (YYYY-MM-DD) as a stretch of time: "4. til 11. okt.", or
     "28. sep. til 5. okt." across a month. */
 export function formatDaySpan(from: string, to: string): string {

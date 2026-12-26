@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import type { MapSyncRun, MapSyncState } from '@/app/api/admin/map-sync/route';
 import { MAP_POSTER } from '@/components/badlands/data';
 import { formatMoment } from '@/lib/format';
-import { Button, Notice, Panel, api, errText } from './ui';
+import { Button, Keyrslur, Notice, Panel, Tolur, api, errText, type StadaTonn } from './ui';
 
 /* Starts the map copy (the "Map sync" GitHub Action) and follows its runs.
    While a run is under way the list is checked every ten seconds. */
@@ -13,15 +13,15 @@ const WATCH_MS = 10_000;
 
 const when = formatMoment;
 
-function runState(run: MapSyncRun): { label: string; tone: 'online' | 'offline' | 'busy' } {
-  if (run.status === 'queued' || run.status === 'waiting' || run.status === 'pending' || run.status === 'requested') return { label: 'Í biðröð', tone: 'busy' };
-  if (run.status !== 'completed') return { label: 'Afritar', tone: 'busy' };
-  if (run.conclusion === 'success') return { label: 'Lokið', tone: 'online' };
-  if (run.conclusion === 'cancelled') return { label: 'Hætt við', tone: 'offline' };
-  return { label: 'Mistókst', tone: 'offline' };
+function runState(run: MapSyncRun): { state: string; tone: StadaTonn } {
+  if (run.status === 'queued' || run.status === 'waiting' || run.status === 'pending' || run.status === 'requested') return { state: 'Í biðröð', tone: 'busy' };
+  if (run.status !== 'completed') return { state: 'Afritar', tone: 'busy' };
+  if (run.conclusion === 'success') return { state: 'Lokið', tone: 'online' };
+  if (run.conclusion === 'cancelled') return { state: 'Hætt við', tone: 'offline' };
+  return { state: 'Mistókst', tone: 'offline' };
 }
 
-export default function MapSyncPanel() {
+export default function MapSyncPanel({ look }: { look: number }) {
   const [state, setState] = useState<MapSyncState | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -39,7 +39,7 @@ export default function MapSyncPanel() {
     }
   }, []);
 
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(); }, [load, look]);
 
   const running = state?.runs.some(r => r.status !== 'completed') ?? false;
   useEffect(() => {
@@ -64,46 +64,24 @@ export default function MapSyncPanel() {
 
   return (
     <Panel
+      className="a-saman__litill"
       title="Þrívíddarkortið"
-      sub="Afritar kortið af þjóninum yfir á vefinn. Hafi BlueMap engu breytt síðan síðast er ekkert gert."
-      tools={<Button tone="ghost" small onClick={load} disabled={loading}>Endurhlaða</Button>}
+      sub="Afritar kortið af þjóninum yfir á vefinn, hafi það breyst."
     >
       {loading ? <p className="a-muted">Sæki stöðu afritunarinnar</p> : error ? <Notice text={error} /> : state && (
         <div className="a-stack">
-          <div className="a-facts">
-            <div className="a-fact">
-              <span className="a-fact__k">Afritið á vefnum</span>
-              <span className="a-fact__v">{state.syncedAt ? when(state.syncedAt) : 'ekkert enn'}</span>
-            </div>
-          </div>
-          {/* the still the home page opens on; each copy that changes the map takes a new one */}
+          {/* a still of it; each copy that changes the map takes a new one */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="a-poster" src={MAP_POSTER} alt="Kyrrmyndin af kortinu sem forsíðan opnar á" width={1920} height={1080} loading="lazy" />
+          <img className="a-poster" src={MAP_POSTER} alt="Kyrrmynd af kortinu" width={1920} height={1080} loading="lazy" />
+          <Tolur rows={[['Afritið á vefnum', state.syncedAt ? when(state.syncedAt) : 'ekkert enn']]} />
           <div className="a-inline">
-            <Button tone="primary" onClick={start} disabled={starting || running}>
+            <Button onClick={start} disabled={starting || running}>
               {starting ? 'Sendi' : running ? 'Afritun í gangi' : 'Afrita kortið núna'}
             </Button>
           </div>
-          <p className="a-help">
-            Þjónninn má vera slökktur: skrárnar koma jafn hratt af honum og meðan hann er í gangi. Það sem ræður hraðanum er hve oft Exaroton leyfir að spurt sé.
-          </p>
           <Notice text={msg} />
-          {state.runs.length > 0 && (
-            <div className="a-rows" aria-label="Síðustu afritanir">
-              {state.runs.map(run => {
-                const st = runState(run);
-                return (
-                  <div key={run.id} className="a-row a-row--sync">
-                    <span className={`a-status a-status--${st.tone}`}>{st.label}</span>
-                    <span className="a-row__meta">{when(run.createdAt)}{run.offline && ', af slökktum þjóni'}</span>
-                    <span className="a-row__actions">
-                      <a className="a-btn a-btn--ghost a-btn--small" href={run.url} target="_blank" rel="noreferrer">Skoða á GitHub</a>
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          )}
+          <Keyrslur label="Síðustu afritanir" runs={state.runs.map(r => ({ id: r.id, ...runState(r), url: r.url, text: `${when(r.createdAt)}${r.offline ? ', af slökktum þjóni' : ''}` }))} />
+          <p className="a-help">Þjónninn má vera slökktur á meðan. Það tekur jafn langan tíma.</p>
         </div>
       )}
     </Panel>

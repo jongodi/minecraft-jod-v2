@@ -8,7 +8,7 @@ import herbergi as H
 H.WARM=np.array([1,.77,.52])
 from ljomi import ljomi, yfir
 from herbergi import Smidur, chest, shelfful, cave, HANG, STAND, hung, hung_flat, ofn, stedji, hlutur
-WARM=H.WARM; GLUGG=np.array([1,.86,.70])
+R_=os.path.dirname(os.path.abspath(__file__))+'/'; WARM=H.WARM; GLUGG=np.array([1,.86,.70])
 from PIL import Image
 # V blocks of the wall from top to bottom of the picture, of which `low` lie under the floor's edge and `high` over the beam's
 SN={'breitt':dict(V=10.5,low=1.45,high=1.32,asp=2.5,px=1280,W=30),'hatt':dict(V=13.,low=1.7,high=1.75,asp=.7,px=1800,W=14)}
@@ -123,7 +123,73 @@ def kvold(b,c,wide,logar=True):
     L=[(fx-3.1,fz-.1,1.0),(fx+2.1,fz-.1,1.0)] if wide else [(-2.9,fz+.1,.8),(2.1,fz+.1,.8)]
     for i,k,l in L: b.beam((i,0,k-l),(i+.85,.75,k+l),'spruce_log','spruce_log_top')
     if wide: b.stand(fx-6.2,0,D-2.2,6); b.model('bench',fx+3.6,0,D-2.4,1); b.model('candle',fx+3.6,1,D-2.4)
+def skipun(b,i,j,k,t,on=True):
+    """a command block that looks into the room"""
+    b.box((i,j,k),(i+1,j+1,k+1),{'f':t+'command_block_front','u':t+'command_block_side','l':t+'command_block_side','r':t+'command_block_side'},'fulr')
+def lampi(b,i,j,k,on=True):
+    b.box((i,j,k),(i+1,j+1,k+1),'redstone_lamp_on' if on else 'redstone_lamp','fulr')
+    if on: b.lamp(i+.5,j+.5,k-.5,5,(1,.66,.34),.3)
+def lever(b,i,j,k,up):
+    """on the face of a block at depth k, thrown up or down"""
+    b.box((i+5/16,j+4/16,k-3/16),(i+11/16,j+12/16,k),'cobblestone','fudlr')
+    for q in range(6): y=j+.5+(.06+q*.075)*(1 if up else -1); b.box((i+7/16,y,k-(3.4+q*.75)/16),(i+9/16,y+.08,k-(1.6+q*.75)/16),'spruce_log','fudlr')
+RAUTT=(255,46,22)
+def thradur(b,i0,i1,k):
+    """redstone along the floor, lit, with a repeater at every fourth block"""
+    for n,i in enumerate(np.arange(i0,i1)):
+        if n%4==2:
+            b.box((i,0,k),(i+1,.125,k+1),{'u':'repeater_on','f':'smooth_stone','l':'smooth_stone','r':'smooth_stone'},'fulr',uv={'u':(0,16,16,0)},rot=1)
+            for o in (.2,.62): b.box((i+o,.125,k+.44),(i+o+.125,.45,k+.565),'redstone_block','fulr',col=(255,150,130))
+            b.lamp(i+.5,.7,k+.4,1.6,(1,.3,.16),.12)
+        else: b.box((i,.012,k+.38),(i+1,.02,k+.62),'redstone_block','u',col=RAUTT); b.box((i+.3,.012,k+.3),(i+.55,.022,k+.7),'redstone_block','u',col=RAUTT)
+        if n%4==0: b.lamp(i+.5,.5,k+.5,1.1,(1,.16,.08),.2)
+def velar(b,c,wide):
+    """where the server is run from: command blocks, lamps and levers, and redstone between them over the floor"""
+    room(b,c,[('tuff_bricks',1)],[('polished_tuff',1)],[('dark_oak_planks',1)],skirt=('waxed_oxidized_cut_copper','waxed_exposed_cut_copper')); fill(b,11,wide)
+    K=['','chain_','repeating_']; z=D-1.35
+    def bank(x,cols,rows,seed):
+        r=np.random.default_rng(seed)
+        for p in range(cols):
+            for q in range(rows):
+                t=(p*2+q+seed)%5
+                if t in (0,3): lampi(b,x+p,q,z,bool((p+q+seed)%4))
+                else: skipun(b,x+p,q,z,K[(p+q*2)%3]); 
+                if t==2: lever(b,x+p,q,z,bool(r.integers(2)))
+    if wide:
+        for s in (-1,1): b.beam((s*9.35-.4,0,D-.62),(s*9.35+.4,c['V'],D),'waxed_oxidized_copper','waxed_oxidized_copper'); hang(b,s*8.6,2.6,6.3,18)
+        bank(-8.9,3,2,1); skipun(b,-8.4,2,z,'repeating_'); lampi(b,-7.4,2,z)
+        bank(-12.4,2,4,2)
+        thradur(b,-5.8,5.2,D-1.55)
+        b.box((5.3,0,z),(6.3,1,z+1),{'f':'observer_front','u':'observer_top','l':'observer_side','r':'observer_side'},'fulr'); b.box((6.3,0,z),(7.3,1,z+1),{'f':'crafter_north','u':'crafter_top','l':'crafter_east','r':'crafter_west'},'fulr'); b.box((7.3,0,z),(8.3,1,z+1),{'f':'dispenser_front','s':'furnace_side','u':'furnace_top'},'fulr'); lampi(b,6.8,1,z); b.box((7.8,1,z),(8.8,2,z+1),{'f':'note_block','s':'note_block','u':'note_block'},'fulr')
+        bank(10.3,2,4,3)
+    else:
+        bank(-3.35,1,3,1); skipun(b,-2.35,0,z,'repeating_'); lever(b,-2.35,0,z,True); thradur(b,-1.3,1.7,D-1.55)
+        b.box((1.75,0,z),(2.75,1,z+1),{'f':'crafter_north','u':'crafter_top','l':'crafter_east','r':'crafter_west'},'fulr'); lampi(b,2.1,1,z)
+def landakort():
+    """the town seen from above, as the game draws it on a map: one of its few colours to a pixel, on its brown paper"""
+    d=np.load(R_+'heimur.npz'); col=d['col'][430:716,476:872].astype(np.float32); h=d['h'][430:716,476:872].astype(int)
+    im=np.asarray(Image.fromarray(np.clip(col,0,255).astype(np.uint8)).resize((192,128),Image.BOX)).astype(float); q=np.asarray(Image.fromarray(np.clip(h,0,255).astype(np.uint8)).resize((192,128),Image.BOX)).astype(int)
+    up=np.sign(np.diff(q,axis=0,prepend=q[:1])); im=np.clip(im*1.12*np.choose(up+1,[.78,.9,1.04])[...,None],0,255); im=(im//20*20+8).clip(0,255)
+    for x in range(3):
+        for y in range(2): H.pic(f'kort{x}{y}',Image.fromarray(im[y*64:y*64+64,x*64:x*64+64].astype(np.uint8)))
+def kort(b,c,wide):
+    """where the map is drawn: a cartography table, a stand to read at, and the town in six frames"""
+    landakort(); room(b,c,[('stripped_birch_log',0),('birch_planks',1)],[('spruce_planks',1)],[('dark_oak_planks',1)],skirt=('dark_oak_planks','stripped_dark_oak_log')); fill(b,11,wide); z=D-1.5
+    def table_(i): b.box((i,0,z),(i+1,1,z+1),{'f':'cartography_table_side3','u':'minecraft:custom_textures/cartography_table/cartography_table_top','l':'cartography_table_side3','r':'minecraft:custom_textures/cartography_table/cartography_table_side1'},'fulr')
+    def books(i,j,t='bookshelf'): b.box((i,j,z+.2),(i+1,j+1,z+1.2),{'f':t,'s':'oak_planks','u':'oak_planks'},'fulr')
+    def frames(i,j,s,cols=3,rows=2):
+        for x in range(cols):
+            for y in range(rows): hung(b,f'kort{x}{rows-1-y}',i+x*s+.07*s,j+y*s+.07*s,s*.86,s*.86,D,.05,'birch_planks' if 0 else 'spruce_planks')
+    if wide:
+        for s in (-1,1): b.beam((s*9.2-.4,0,D-.62),(s*9.2+.4,c['V'],D)); hang(b,s*8.6,2.6,6.3,20)
+        rug(b,-5.2,5.2,D-3.4,D-1.2,'green_wool')
+        frames(9.75,3.3,1.5); frames(-14.25,3.3,1.5)
+        table_(-7.4); books(-8.6,0,'chiseled_bookshelf_occupied'); books(-8.6,1); b.stand(-7.0,1.0,z+.5,9); hung_flat(b,'kort11',-6.95,1.012,z+.12,.62,.62)
+        chest(b,5.4,0,D-2.2,False); books(7.6,0); books(7.6,1,'chiseled_bookshelf_occupied'); books(6.6,0,'chiseled_bookshelf_occupied'); b.model('candle',6.6,1,z+.2); b.lamp(7.1,1.6,z+.5,4)
+    else:
+        rug(b,-1.7,1.7,D-3.4,D-1.2,'green_wool'); table_(-3.0); b.stand(-2.6,1.0,z+.5,9); books(1.95,0,'chiseled_bookshelf_occupied'); books(1.95,1)
 RM=dict(taflan=taflan,eftirlyst=eftirlyst,hillan=hillan,myndir=myndir,einvigi=einvigi,kvold=kvold)
+RM_STJORN=dict(velar=velar,kort=kort)   # the two rooms only the panel has (src/app/admin)
 RM_BREF=dict(slokkt=lambda b,c,wide: kvold(b,c,wide,False))   # the cave when no night is planned, on the page and in the letters (src/lib/mail-scene.ts)
 def bal(n):
     """one of the fire's eight frames"""
@@ -133,7 +199,7 @@ def bal(n):
 def gera(k,snid,scale=1.,ss=4):
     c=SN[snid]
     if not svid.EXTRA.get('mid0'): H.papers()
-    berg.setex(16); svid.Tx[tid('campfire_fire')]['emit']=208; s=Svid(c['W']+60,24,30,1); f=Fr(1,-berg.GO-16+s.G[0]/2,berg.YB+3,1); f.D=20; b=Smidur(s,f,False,3); (RM|RM_BREF)[k](b,c,snid=='breitt'); fn=f'opin-{k}-{snid}.bin'; s.write(fn)
+    berg.setex(16); svid.Tx[tid('campfire_fire')]['emit']=208; s=Svid(c['W']+60,24,30,1); f=Fr(1,-berg.GO-16+s.G[0]/2,berg.YB+3,1); f.D=20; b=Smidur(s,f,False,3); (RM|RM_BREF|RM_STJORN)[k](b,c,snid=='breitt'); fn=f'opin-{k}-{snid}.bin'; s.write(fn)
     cy=c['V']/2-c['low']; e=f((0,cy,D-Z)); t=f((0,cy,D)); px=int(c['px']*scale); w=int(round(px*c['asp'])); fov=2*np.degrees(np.arctan(c['V']/2/Z)); th={'kvold':2.6,'slokkt':2.6,'einvigi':1.2,'hillan':1.45}.get(k,.4)
     subprocess.run(['./ljos',fn,f'opin/{k}-{snid}',str(w),str(px),str(-fov),*[str(v) for v in (*e,*t)],str(ss),str(Z-th),str(3+.02 if k not in ('kvold','slokkt') else 3+.3)],check=True,stderr=subprocess.DEVNULL); return w,px
 def lesa(k,snid,h,w):

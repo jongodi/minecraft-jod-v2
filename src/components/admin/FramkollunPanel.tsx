@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { MyndavelView } from '@/app/api/admin/myndavel/route';
 import { formatNumber } from '@/lib/format';
-import { Button, Notice, Panel, api, errText } from './ui';
+import { Button, Notice, Panel, Stada, Tolur, api, errText } from './ui';
 
 const REFRESH_MS = 60_000;
 /* heard from within this long, Framköllun is running: it speaks every five minutes */
@@ -27,14 +27,12 @@ function ago(ms: number): string {
 
 /** The Myndavél's chain from the game to the board: how Framköllun on the NAS
     last said it was doing, and how many photos wait on the game server. */
-export default function FramkollunPanel() {
+export default function FramkollunPanel({ look }: { look: number }) {
   const [view, setView] = useState<MyndavelView | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
 
   const load = useCallback(async () => {
-    setRefreshing(true);
     try {
       setView(await api<MyndavelView>('/api/admin/myndavel'));
       setError('');
@@ -42,7 +40,6 @@ export default function FramkollunPanel() {
       setError(errText(e, 'Ekki tókst að sækja stöðu Framköllunar.'));
     } finally {
       setLoading(false);
-      setRefreshing(false);
     }
   }, []);
 
@@ -50,7 +47,7 @@ export default function FramkollunPanel() {
     load();
     const id = setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS);
     return () => clearInterval(id);
-  }, [load]);
+  }, [load, look]);
 
   const s = view?.status ?? null;
   const age = view && s ? Date.parse(view.now) - Date.parse(s.at) : null;
@@ -65,21 +62,21 @@ export default function FramkollunPanel() {
 
   return (
     <Panel
+      className="a-saman__litill"
       title="Framköllun"
-      sub="Myndavélin: myndir úr leiknum framkallast á NAS-inu og fara þaðan á vegginn. Framköllun lætur vita af sér á fimm mínútna fresti."
-      tools={<Button tone="ghost" small onClick={load} disabled={loading || refreshing}>{refreshing && !loading ? 'Athuga…' : 'Endurhlaða'}</Button>}
+      sub="Myndir úr leiknum eru framkallaðar á NAS-inu og fara þaðan á vegginn."
+      tools={!error && state && <Stada tone={state.tone}>{state.label}</Stada>}
     >
       {loading ? <p className="a-muted">Sæki stöðu Framköllunar</p> : error ? <Notice text={error} /> : view && state && (
         <div className="a-stack">
-          <div className="a-facts">
-            <span className={`a-status a-status--${state.tone}`}>{state.label}</span>
-            <div className="a-fact"><span className="a-fact__k">Síðast heyrt</span><span className="a-fact__v">{age !== null ? ago(age) : 'aldrei'}</span></div>
-            <div className="a-fact"><span className="a-fact__k">Bíða á þjóninum</span><span className="a-fact__v">{view.waiting ?? 'óvíst'}</span></div>
-            {s && <div className="a-fact"><span className="a-fact__k">Á leið á vefinn</span><span className="a-fact__v">{s.outbox}</span></div>}
-            {s && <div className="a-fact"><span className="a-fact__k">Lagðar til hliðar</span><span className="a-fact__v">{s.failed + s.skipped}</span></div>}
-            {s?.lastDevelopMs != null && <div className="a-fact"><span className="a-fact__k">Síðasta framköllun</span><span className="a-fact__v">{formatNumber(s.lastDevelopMs / 1000, { max: 1 })} sek.</span></div>}
-            {s && fresh && <div className="a-fact"><span className="a-fact__k">Stjórnborð þjónsins</span><span className="a-fact__v">{s.console ? 'heyrist' : 'heyrist ekki'}</span></div>}
-          </div>
+          <Tolur rows={[
+            ['Síðast heyrt', age !== null ? ago(age) : 'aldrei'],
+            ['Bíða á þjóninum', view.waiting ?? 'óvíst'],
+            s && ['Á leið á vefinn', s.outbox],
+            s && ['Lagðar til hliðar', s.failed + s.skipped],
+            s?.lastDevelopMs != null && ['Síðasta framköllun', `${formatNumber(s.lastDevelopMs / 1000, { max: 1 })} sek.`],
+            s && fresh && ['Samband við þjóninn', s.console ? 'já' : 'nei'],
+          ]} />
           {!view.connected && <Notice tone="warn" text="MYNDAVEL_INGEST_SECRET er ekki stilltur, svo vefurinn tekur ekki við myndum úr leiknum." />}
           {stuck && <Notice tone="err" text={`✗ ${view.waiting} ${view.waiting === 1 ? 'mynd bíður' : 'myndir bíða'} á þjóninum og Framköllun hefur ekki látið heyra í sér. Athugaðu hvort hún sé í gangi á NAS-inu.`} />}
           {s && fresh && !s.ok && <Notice tone="warn" text={`Framköllun er í vandræðum: ${(s.troubleCode && TROUBLE[s.troubleCode]) ?? s.trouble ?? 'eitthvað er að'}.`} />}

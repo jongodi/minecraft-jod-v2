@@ -24,6 +24,11 @@ for k in ('eftirlyst','hillan','myndir','einvigi','kvold'):
 # the cave with its fire out: the room as it is with no play night ahead. What stands before its wall is the same, so it has no mask of its own
 for s,(n,H) in S.items():
     for i,h in enumerate(H): small(Image.open(f'opin/slokkt-{s}.png').convert('RGB'),h).save(f'{OUT}slokkt-{n}{i+1}.avif',quality=[58,50][i],speed=4)
+# the panel's rooms (src/components/admin/Klefi.tsx): two of its own, and the board's, whose writing desk it uses. What is worked on lies over them, so they have no masks
+for k in ('velar','kort','taflan'):
+    for s,(n,H) in S.items():
+        for i,h in enumerate(H):
+            if (k,n,i)!=('taflan','b',1): small(Image.open(f'opin/{k}-{s}.png').convert('RGB'),h).save(f'{OUT}{k}-{n}{i+1}.avif',quality=[56,48][i],speed=4)
 for s,(n,H) in S.items():
     if os.path.exists(f'opin/bal-{s}.png'): logar(Image.open(f'opin/bal-{s}.png')).save(f'{OUT}bal-{n}.avif',quality=60,speed=4)
 Image.open('opin/skotmark.png').save(OUT+'skotmark.webp',quality=88,method=6)

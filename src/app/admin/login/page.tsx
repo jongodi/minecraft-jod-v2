@@ -1,9 +1,9 @@
 'use client';
 
-import '../admin.css';
 import { Suspense, useEffect, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Mark } from '@/components/badlands/Bits';
+import Klefi from '@/components/admin/Klefi';
 import { Button, Field, Notice } from '@/components/admin/ui';
 import { SERVER_IP } from '@/components/badlands/data';
 import { safeNext } from '@/lib/safe-next';
@@ -35,12 +35,12 @@ function LoginForm() {
   }
 
   return (
-    <div className="a a-login">
-      <form className="a-panel a-login__box" onSubmit={submit}>
-        <div className="a-login__mark">
+    <Klefi id="velar">
+      <form className="a-skilti a-fjol" onSubmit={submit}>
+        <div className="a-skilti__haus">
           <Mark />
           <div>
-            <h1 className="a-panel__title">Stjórnborð</h1>
+            <h1>Stjórnborð</h1>
             <p className="a-muted">{SERVER_IP}</p>
           </div>
         </div>
@@ -49,10 +49,10 @@ function LoginForm() {
             <input ref={inputRef} className="a-input" type="password" value={token} onChange={e => setToken(e.target.value)} autoComplete="current-password" />
           </Field>
           <Notice text={error} />
-          <Button type="submit" tone="primary" disabled={loading || !token}>{loading ? 'Staðfesti' : 'Skrá inn'}</Button>
+          <Button type="submit" disabled={loading || !token}>{loading ? 'Staðfesti' : 'Skrá inn'}</Button>
         </div>
       </form>
-    </div>
+    </Klefi>
   );
 }
 

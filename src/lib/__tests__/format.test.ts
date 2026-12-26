@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { STAT_TABS } from '@/components/badlands/data';
-import { andList, formatDate, formatDaySpan, formatMoment, formatNumber, plural } from '@/lib/format';
+import { andList, formatClock, formatDate, formatDaySpan, formatMoment, formatNumber, plural } from '@/lib/format';
 
 const plain = (s: string) => s.replace(/\u00A0/g, ' ');
 
 describe('dates written as in Iceland', () => {
+  it('writes the clock over twenty-four hours, to the second', () => {
+    expect(formatClock(new Date('2026-12-26T02:07:05Z'))).toBe('02:07:05');
+    expect(formatClock(new Date('2026-12-26T16:40:00Z'))).toBe('16:40:00');
+  });
+
   it('writes the day, the short month and the year, whatever the browser carries', () => {
     expect(plain(formatDate('2026-10-10T14:34:00Z'))).toBe('10. okt. 2026');
     expect(plain(formatDate('2026-03-19'))).toBe('19. mar. 2026');

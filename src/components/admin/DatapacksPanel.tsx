@@ -8,7 +8,7 @@ import type { PackView } from '@/lib/datapacks-store';
 import { categoryLabel } from '@/lib/icelandic';
 import Mynd from '@/components/sneid/Mynd';
 import { GENERIC_GLYPHS, PACK_GLYPHS, glyphFor } from '@/components/badlands/packGlyphs';
-import { Button, Field, Kbd, Modal, Notice, Panel, Toggle, api, errText } from './ui';
+import { Button, Field, Modal, Notice, Panel, Toggle, api, errText } from './ui';
 import { setUnsaved } from './unsaved';
 
 const CATEGORIES = ['BUILD', 'COMBAT', 'SURVIVAL', 'QOL', 'STRUCTURE', 'SOCIAL', 'LOOT', 'TRADE', 'CRAFT', 'WORLD'];
@@ -152,65 +152,67 @@ export default function DatapacksPanel() {
   return (
     <>
       <Panel
-        title="Gagnapakkar"
-        sub={<>Það sem er sýnt í kaupfélaginu á vefnum, hvaða útgáfa er uppsett og hvort nýrri sé til. {visible} af {packs.length} {plural(visible, 'sýnilegur', 'sýnilegir')}{available ? `, ${available} með uppfærslu` : ''}.</>}
+        title={loading ? 'Sæki pakkana' : `${visible} af ${packs.length} á hillunni`}
+        sub={available ? `Ný útgáfa er til af ${available} ${plural(available, 'pakka', 'pökkum')}.` : undefined}
         tools={<>
-          <Button tone="ghost" small onClick={check} disabled={checking}>{checking ? 'Athuga' : 'Athuga uppfærslur'}</Button>
-          <Button tone="ghost" small onClick={syncServer} disabled={syncing}>{syncing ? 'Samstilli' : 'Lesa af þjóninum'}</Button>
-          <Button tone="primary" small onClick={() => setEditing({ pack: null })}>Nýr pakki</Button>
+          <Button onClick={check} disabled={checking}>{checking ? 'Athuga' : 'Athuga uppfærslur'}</Button>
+          <Button onClick={syncServer} disabled={syncing}>{syncing ? 'Samstilli' : 'Lesa af þjóninum'}</Button>
+          <Button onClick={() => setEditing({ pack: null })}>Nýr pakki</Button>
         </>}
       >
-        {loading ? <p className="a-muted">Sæki pakkana</p> : (
+        {!loading && (
           <div className="a-stack">
-            <div className="a-rows">
+            <Notice text={msg} />
+            {sync && (
+              <div className="a-stack">
+                <p className="a-ok">Skrár á þjóninum: {sync.scanned.length}. Þekktar: {sync.matched.length}. Útgáfur uppfærðar: {sync.updated}.</p>
+                {sync.unmatched.length > 0 && (
+                  <>
+                    <p>Óþekktar skrár. Bættu þeim við svo þær fari á hilluna:</p>
+                    <ul className="a-radir">
+                      {sync.unmatched.map(f => <li key={f} className="a-inline a-inline--gleitt"><span className="a-brjota">{f}</span><Button onClick={() => setEditing({ pack: null, filename: f })}>Bæta við</Button></li>)}
+                    </ul>
+                  </>
+                )}
+              </div>
+            )}
+            <ul className="a-radir">
               {packs.map((p, i) => {
                 const u = updates[p.id];
                 const dirty = (versions[p.id] ?? '') !== (p.currentVersion ?? '');
                 return (
-                  <div key={p.id} className={`a-row${p.hidden ? ' is-hidden' : ''}`}>
-                    <span className="a-row__glyph" aria-hidden="true"><Mynd n={glyphFor(p)} /></span>
-                    <div>
-                      <div className="a-row__name">{p.name} {p.isCustom && <span className="a-tag">eigin</span>}</div>
-                      <div className="a-row__meta">{categoryLabel(p.category)}, {SOURCES.find(s => s.id === p.source)?.label}{p.serverFile ? `, skrá: ${p.serverFile}` : ''}. {p.description}</div>
+                  <li key={p.id} className={`a-pakki${p.hidden ? ' er-falinn' : ''}`}>
+                    <span className="a-holf a-holf--stort" aria-hidden="true"><Mynd n={glyphFor(p)} /></span>
+                    <div className="a-pakki__um">
+                      <b>{p.name}</b>
+                      <p>{p.description}</p>
+                      <p className="a-muted">{categoryLabel(p.category)}, {p.isCustom ? 'eigin pakki' : SOURCES.find(s => s.id === p.source)?.label}{p.serverFile ? `, ${p.serverFile}` : ''}</p>
                     </div>
-                    <div className="a-field">
-                      <input className={`a-input a-input--short a-input--data${dirty ? ' is-changed' : ''}`} value={versions[p.id] ?? ''} onChange={e => setVersions(v => ({ ...v, [p.id]: e.target.value }))} placeholder="útgáfa" aria-label={`Uppsett útgáfa af ${p.name}`} />
-                      <span className="a-update">
-                        {u?.updateAvailable ? <span className="a-update--new">{u.latestVersion} er til {u.downloadUrl && <a className="b-link" href={u.downloadUrl} target="_blank" rel="noopener noreferrer">sækja</a>}</span>
-                          : u?.latestVersion ? <span className="a-update--ok">nýjasta</span>
-                          : u?.error ? <span className="a-update--err" title={u.error}>athugun brást</span>
+                    <div className="a-pakki__utgafa">
+                      <input className={`a-input${dirty ? ' is-changed' : ''}`} value={versions[p.id] ?? ''} onChange={e => setVersions(v => ({ ...v, [p.id]: e.target.value }))} placeholder="útgáfa" aria-label={`Uppsett útgáfa af ${p.name}`} />
+                      <span>
+                        {u?.updateAvailable ? <span className="a-vara">{u.latestVersion} er til {u.downloadUrl && <a className="a-tengill" href={u.downloadUrl} target="_blank" rel="noopener noreferrer">sækja</a>}</span>
+                          : u?.latestVersion ? <span className="a-ok">nýjasta</span>
+                          : u?.error ? <span className="a-villa" title={u.error}>athugun brást</span>
                           : p.source === 'manual' ? <span className="a-muted">handvirkt</span> : null}
                       </span>
                     </div>
-                    <div className="a-row__actions">
-                      <Toggle checked={!p.hidden} onChange={v => setHidden(p, !v)} label={p.hidden ? 'Falinn' : 'Sýndur'} name={`Sýna ${p.name} á vefnum`} disabled={shelving} />
-                      <Button tone="ghost" small icon onClick={() => move(p, -1)} disabled={shelving || i === 0} aria-label={`Færa ${p.name} ofar`}>↑</Button>
-                      <Button tone="ghost" small icon onClick={() => move(p, 1)} disabled={shelving || i === packs.length - 1} aria-label={`Færa ${p.name} neðar`}>↓</Button>
-                      <Button tone="ghost" small onClick={() => setEditing({ pack: p })}>{p.isCustom ? 'Breyta' : 'Mynd'}</Button>
-                      {p.isCustom && <Button tone="danger" small onClick={() => remove(p)}>Eyða</Button>}
+                    <div className="a-inline a-pakki__takkar">
+                      <Toggle checked={!p.hidden} onChange={v => setHidden(p, !v)} label="Sýndur" name={`Sýna ${p.name} á vefnum`} disabled={shelving} />
+                      <Button icon onClick={() => move(p, -1)} disabled={shelving || i === 0} aria-label={`Færa ${p.name} ofar`}>↑</Button>
+                      <Button icon onClick={() => move(p, 1)} disabled={shelving || i === packs.length - 1} aria-label={`Færa ${p.name} neðar`}>↓</Button>
+                      <Button onClick={() => setEditing({ pack: p })} aria-label={`Breyta ${p.name}`}>Breyta</Button>
+                      {p.isCustom && <Button onClick={() => remove(p)} aria-label={`Eyða ${p.name}`}>Eyða</Button>}
                     </div>
-                  </div>
+                  </li>
                 );
               })}
-            </div>
-            <div className="a-inline">
-              <Button tone="primary" onClick={saveVersions} disabled={saving || changed.length === 0}>{saving ? 'Vista' : `Vista útgáfur${changed.length ? ` (${changed.length})` : ''}`}</Button>
-              <span className="a-muted">Útgáfan er borin saman við Modrinth eða GitHub. „Lesa af þjóninum“ les skráarheitin í world/datapacks og fyllir inn það sem það þekkir.</span>
-            </div>
-            <Notice text={msg} />
-            {sync && (
-              <div className="a-notice a-notice--ok">
-                <p>Skrár á þjóninum: {sync.scanned.length}. Þekktar: {sync.matched.length}. Útgáfur uppfærðar: {sync.updated}.</p>
-                {sync.unmatched.length > 0 && (
-                  <div className="a-stack" style={{ marginTop: 'var(--sp-3)' }}>
-                    <p className="a-muted">Óþekktar skrár. Bættu þeim við sem pökkum svo þær birtist á vefnum:</p>
-                    {sync.unmatched.map(f => (
-                      <div key={f} className="a-inline"><span className="a-data" style={{ overflowWrap: 'anywhere' }}>{f}</span><Button small onClick={() => setEditing({ pack: null, filename: f })}>Bæta við</Button></div>
-                    ))}
-                  </div>
-                )}
-              </div>
+            </ul>
+            {/* typed versions wait here, at the foot of the window wherever in the list one is */}
+            {changed.length > 0 && (
+              <div className="a-vista"><Button onClick={saveVersions} disabled={saving}>{saving ? 'Vista' : `Vista ${changed.length} ${plural(changed.length, 'útgáfu', 'útgáfur')}`}</Button></div>
             )}
+            <p className="a-help">Útgáfurnar eru bornar saman við Modrinth og GitHub. „Lesa af þjóninum“ les skráarheitin í world/datapacks og fyllir inn það sem það þekkir.</p>
           </div>
         )}
       </Panel>
@@ -264,7 +266,7 @@ function PackModal({ pack, filename, onClose, onSaved }: { pack: PackView | null
   return (
     <Modal title={pack ? (seedOnly ? `${pack.name}: mynd og birting` : `Breyta: ${pack.name}`) : 'Nýr gagnapakki'} onClose={onClose} width="38rem">
       <form onSubmit={submit} className="a-stack" id="pack-form">
-        {filename && <p className="a-help">Úr skránni <span className="a-data">{filename}</span>. Nafn og útgáfa eru ágiskun, lagaðu þau.</p>}
+        {filename && <p className="a-help">Úr skránni <b className="a-brjota">{filename}</b>. Nafn og útgáfa eru ágiskun, lagaðu þau.</p>}
         {!seedOnly && (
           <>
             <div className="a-form-row">
@@ -273,40 +275,39 @@ function PackModal({ pack, filename, onClose, onSaved }: { pack: PackView | null
                 <select className="a-select" value={form.category} onChange={e => set('category', e.target.value)}>{CATEGORIES.map(c => <option key={c} value={c}>{categoryLabel(c)}</option>)}</select>
               </Field>
             </div>
-            <Field label="Lýsing" help="Ein setning, birtist undir nafninu í kaupfélaginu."><input className="a-input" value={form.description} onChange={e => set('description', e.target.value)} required maxLength={120} /></Field>
+            <Field label="Lýsing" help="Ein setning, hún stendur undir nafninu í kistunni."><input className="a-input" value={form.description} onChange={e => set('description', e.target.value)} required maxLength={120} /></Field>
             <div className="a-form-row">
               <Field label="Uppruni" help="Hvar er leitað að nýrri útgáfu.">
                 <select className="a-select" value={form.source} onChange={e => set('source', e.target.value as Source)}>{SOURCES.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}</select>
               </Field>
-              {form.source === 'modrinth' && <Field label="Auðkenni á Modrinth" help="Síðasti hluti slóðarinnar á modrinth.com/datapack/…"><input className="a-input a-input--data" value={form.modrinthSlug} onChange={e => set('modrinthSlug', e.target.value)} placeholder="minn-pakki" /></Field>}
-              {form.source === 'github' && <Field label="GitHub-safn" help="eigandi/safn"><input className="a-input a-input--data" value={form.githubRepo} onChange={e => set('githubRepo', e.target.value)} placeholder="eigandi/safn" /></Field>}
+              {form.source === 'modrinth' && <Field label="Auðkenni á Modrinth" help="Síðasti hluti slóðarinnar á modrinth.com/datapack/…"><input className="a-input" value={form.modrinthSlug} onChange={e => set('modrinthSlug', e.target.value)} placeholder="minn-pakki" /></Field>}
+              {form.source === 'github' && <Field label="GitHub-safn" help="eigandi/safn"><input className="a-input" value={form.githubRepo} onChange={e => set('githubRepo', e.target.value)} placeholder="eigandi/safn" /></Field>}
             </div>
             <div className="a-form-row">
-              <Field label="Útgáfa leiks"><input className="a-input a-input--data" value={form.gameVersion} onChange={e => set('gameVersion', e.target.value)} placeholder="26.1" /></Field>
-              <Field label="Uppsett útgáfa"><input className="a-input a-input--data" value={form.currentVersion} onChange={e => set('currentVersion', e.target.value)} placeholder="1.0" /></Field>
-              <Field label="Auðkenni skrár á þjóni" help="Sá hluti skráarheitisins sem er alltaf eins, án útgáfunúmers."><input className="a-input a-input--data" value={form.serverFile} onChange={e => set('serverFile', e.target.value)} /></Field>
+              <Field label="Útgáfa leiks"><input className="a-input" value={form.gameVersion} onChange={e => set('gameVersion', e.target.value)} placeholder="26.1" /></Field>
+              <Field label="Uppsett útgáfa"><input className="a-input" value={form.currentVersion} onChange={e => set('currentVersion', e.target.value)} placeholder="1.0" /></Field>
             </div>
+            <Field label="Skráin á þjóninum" help="Sá hluti af heiti hennar sem breytist ekki milli útgáfna."><input className="a-input" value={form.serverFile} onChange={e => set('serverFile', e.target.value)} /></Field>
           </>
         )}
         {seedOnly && (
-          <Field label="Uppsett útgáfa"><input className="a-input a-input--data a-input--short" value={form.currentVersion} onChange={e => set('currentVersion', e.target.value)} /></Field>
+          <Field label="Uppsett útgáfa"><input className="a-input a-input--short" value={form.currentVersion} onChange={e => set('currentVersion', e.target.value)} /></Field>
         )}
-        <Field label="Mynd á kassanum" help="Pakkar með eigin teikningu nota hana sjálfkrafa. Aðrir fá kistuna nema annað sé valið.">
+        <Field label="Mynd í kistunni" help="Pakkar með eigin teikningu nota hana sjálfkrafa. Aðrir fá kistuna nema annað sé valið.">
           <div className="a-inline">
-            <span className="a-row__glyph" aria-hidden="true"><Mynd n={glyphFor({ name: form.name, glyph: form.glyph })} /></span>
-            <select className="a-select" style={{ width: 'auto', flex: 1 }} value={form.glyph} onChange={e => set('glyph', e.target.value)}>
+            <span className="a-holf" aria-hidden="true"><Mynd n={glyphFor({ name: form.name, glyph: form.glyph })} /></span>
+            <select className="a-select" style={{ width: 'auto', flex: 1, minWidth: 0 }} value={form.glyph} onChange={e => set('glyph', e.target.value)}>
               <option value="">Sjálfgefið</option>
               {glyphChoices.map(g => <option key={g} value={g}>{g}</option>)}
             </select>
           </div>
         </Field>
-        <Toggle checked={!form.hidden} onChange={v => set('hidden', !v)} label="Sýna í kaupfélaginu á vefnum" />
+        <Toggle checked={!form.hidden} onChange={v => set('hidden', !v)} label="Sýna á hillunni" />
         <Notice text={error} />
-        <p className="a-help"><Kbd>Esc</Kbd> lokar án þess að vista.</p>
       </form>
       <div className="a-modal__foot">
-        <Button tone="ghost" onClick={onClose}>Hætta við</Button>
-        <Button tone="primary" type="submit" form="pack-form" disabled={saving}>{saving ? 'Vista' : pack ? 'Vista' : 'Bæta við'}</Button>
+        <Button onClick={onClose}>Hætta við</Button>
+        <Button type="submit" form="pack-form" disabled={saving}>{saving ? 'Vista' : pack ? 'Vista' : 'Bæta við'}</Button>
       </div>
     </Modal>
   );
