@@ -211,9 +211,9 @@ export function indexHtml({ script, style, version }, map, page = {}) {
         <meta property="og:image:width" content="1920">
         <meta property="og:image:height" content="1080">
         <meta name="twitter:card" content="summary_large_image">
-        <link rel="icon" href="/icon.svg" type="image/svg+xml">
-        <link rel="icon" href="/icon-32.png" sizes="32x32" type="image/png">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+        <link rel="icon" href="/icon.svg?v=j" type="image/svg+xml">
+        <link rel="icon" href="/icon-32.png?v=j" sizes="32x32" type="image/png">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=j">
         <link rel="manifest" href="/manifest.webmanifest">
 ${preload.map((href) => `        <link rel="preload" href="${esc(href)}" as="fetch" crossorigin>`).join('\n')}
         <link rel="preload" href="/bluemap-jod/fonts/jodletur.woff2" as="font" type="font/woff2" crossorigin>

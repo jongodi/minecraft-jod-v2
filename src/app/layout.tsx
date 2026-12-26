@@ -29,14 +29,16 @@ export const metadata: Metadata = {
   title: { default: TITLE, template: TITLE_TEMPLATE },
   description: DESCRIPTION,
   keywords: ['Minecraft', 'lífsbarátta', 'einkaþjónn', 'JOÐ', 'JOÐcraft', 'gagnapakkar'],
+  /* browsers hold on to an icon by its address: the mark drawn anew needs a new ?v,
+     here, in manifest.ts and in the map's page (scripts/bluemap-brand.mjs) */
   icons: {
     icon: [
-      { url: '/icon.svg', type: 'image/svg+xml' },
-      { url: '/icon-32.png', sizes: '32x32', type: 'image/png' },
-      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon.svg?v=j', type: 'image/svg+xml' },
+      { url: '/icon-32.png?v=j', sizes: '32x32', type: 'image/png' },
+      { url: '/icon-192.png?v=j', sizes: '192x192', type: 'image/png' },
     ],
-    shortcut: '/icon.svg',
-    apple: '/apple-touch-icon.png',
+    shortcut: '/icon.svg?v=j',
+    apple: '/apple-touch-icon.png?v=j',
   },
   openGraph: {
     title: TITLE,
