@@ -17,7 +17,7 @@ Letrið er Joðletur, ein skrá sem er 3 kB, teiknuð á átta pixla rist með �
 | Herbergi | Lykill | Það sem er þar |
 |---|---|---|
 | Taflan | 1, `/taflan` | Tilkynningataflan, á síðu út af fyrir sig (sjá **Taflan sem síða**). Dyrnar á kubbnum, takkinn 1 og gamla slóðin `/#taflan` leiða allar þangað. Fjöldinn við dyrnar er það sem þú hefur ekki séð. |
-| Harðhausar | 2, `/#eftirlyst` eða `/crew` | Hópurinn (hausarnir leiða á veggina, þau sem eru inni eru græn) og haus á platta fyrir hvert met í leiknum: sá sem á metið, og á fjölinni við hliðina talan stór, viðurnefnið, þau tvö sem koma næst og sá sem bætti mestu við sig í vikunni. Fimm þeirra eru titlarnir úr leiknum (sjá **Titlarnir**). |
+| Harðhausar | 2, `/#eftirlyst` eða `/crew` | Hópurinn (hausarnir leiða á veggina, þau sem eru inni eru græn) og haus á platta fyrir hvert met í leiknum: sá sem á metið, og á fjölinni við hliðina talan stór, viðurnefnið, þau tvö sem koma næst og sá sem bætti mestu við sig í vikunni. Fremst og stærst hangir *Harðasti hausinn á JOÐ*, sá sem á flest metin, með öllum viðurnefnum sínum (`hardest`, `outlaws.ts`). Fimm þeirra eru titlarnir úr leiknum (sjá **Titlarnir**). |
 | Spilakvöld | 3, `/#kvold` | Hellirinn með bálinu: kveikja, svara, velja tíma, kveikja á þjóninum, setja í dagatalið. Við eldinn sitja þau sem komast á næsta kvöld, eða þau sem eru inni núna sé ekkert framundan (`src/lib/felagi.ts`). Innar er annállinn. |
 | Á hillunni | 4, `/#hillan` | Kista með gagnapökkunum, einum í hólfi, hver með sinn hlut (`packGlyphs.ts`; hlutirnir eru teiknaðir í `scripts/sneid/hlutir.py`), og textareitur leiksins um hvern. |
 | Myndir | 5, `/#myndir` | Skjámyndirnar á vegg, og listi yfir staðina í heiminum sem leiðir út að hverjum. |

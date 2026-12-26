@@ -15,6 +15,8 @@ export interface Outlaw {
   best: Charge | null;
   /** the charges they are the outlaw of, in the board's order */
   led: StatKey[];
+  /** how many charges they are in the top three of */
+  top3: number;
 }
 
 export type StatRow = { username: string } & Partial<Record<StatKey, number>>;
@@ -25,15 +27,27 @@ export const orderOn = (id: StatKey, players: readonly StatRow[], holders?: Hold
 
 /** Every member's standing, by name in lower case. */
 export function outlaws(players: StatRow[], holders?: Holders | null): Map<string, Outlaw> {
-  const byName = new Map<string, Outlaw>(players.map(p => [p.username.toLowerCase(), { name: p.username, best: null, led: [] }]));
+  const byName = new Map<string, Outlaw>(players.map(p => [p.username.toLowerCase(), { name: p.username, best: null, led: [], top3: 0 }]));
   for (const tab of STAT_TABS) {
     orderOn(tab.id, players, holders).forEach((r, i) => {
       const o = byName.get(r.name.toLowerCase());
       if (!o) return;
       const rank = i + 1;
       if (rank === 1) o.led.push(tab.id);
+      if (rank <= 3) o.top3++;
       if (!o.best || rank < o.best.rank) o.best = { id: tab.id, rank, value: r.value };
     });
   }
   return byName;
+}
+
+/** Harðasti hausinn á JOÐ: whoever holds the most records, then has the most
+    places in a top three, then comes first in the crew. Nobody, while no
+    record is held. */
+export function hardest(standings: ReadonlyMap<string, Outlaw>): Outlaw | null {
+  let most: Outlaw | null = null;
+  for (const o of standings.values()) {
+    if (o.led.length && (!most || o.led.length > most.led.length || (o.led.length === most.led.length && o.top3 > most.top3))) most = o;
+  }
+  return most;
 }

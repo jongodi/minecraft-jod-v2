@@ -5,7 +5,7 @@ import '@/app/herbergi.css';
 import Link from 'next/link';
 import PlayerHead from '@/components/badlands/PlayerHead';
 import { CREW, STAT_TABS, type StatKey } from '@/components/badlands/data';
-import { orderOn } from '@/components/badlands/outlaws';
+import { hardest, orderOn, outlaws } from '@/components/badlands/outlaws';
 import { useStats, type ServerState } from '@/components/badlands/hooks';
 import { sinceAt } from '@/components/badlands/night';
 import { formatDaySpan } from '@/lib/format';
@@ -29,7 +29,9 @@ function Tala({ children }: { children: string }) {
 /** Harðhausar: the crew's heads along the wall, each the way to their own
     wall, and under them a head on a plaque for every record of the game's:
     whoever holds it, and on the sign beside it the number, as large as it
-    comes, what they are called for it, and the two who come after. */
+    comes, what they are called for it, and the two who come after. Whoever
+    holds the most of them hangs first and largest, with all they are called:
+    Harðasti hausinn á JOÐ. */
 export default function Eftirlyst({ server, onClose }: { server: ServerState; onClose: () => void }) {
   const stats = useStats();
   const lower = server.online ? server.list.map(n => n.toLowerCase()) : [];
@@ -39,6 +41,8 @@ export default function Eftirlyst({ server, onClose }: { server: ServerState; on
     const week = key && stats.week ? stats.week.players.map(p => ({ name: p.username, val: p[key] as number })).filter(r => r.val > 0).sort((a, b) => b.val - a.val)[0] ?? null : null;
     return top.length ? [{ tab, first: top[0], rest: top.slice(1), week }] : [];
   });
+  const top = hardest(outlaws(stats.players, stats.titles));
+  const held = top ? rows.filter(r => top.led.includes(r.tab.id)) : [];
   return (
     <Herbergi id="eftirlyst" onClose={onClose}>
       <Tengill />
@@ -52,6 +56,17 @@ export default function Eftirlyst({ server, onClose }: { server: ServerState; on
         <p className="sn-tomt" role="status">{stats.source === null && !stats.failed ? 'Sæki tölurnar…' : 'Engar tölur úr leiknum í augnablikinu.'}</p>
       ) : (
         <ol className="sn-spjold" data-hengt>
+          {top && (
+            <li className="sn-hardhaus sn-hardhaus--mestur">
+              <Link href={`/crew/${top.name}`}>
+                <PlayerHead name={top.name} size={85} platti alt="" />
+                <strong>Harðasti hausinn á{'\u00A0'}JOÐ</strong>
+                <span className="sn-hardhaus__nafn">{top.name}</span>
+                <b>{held.length} met af {rows.length}</b>
+              </Link>
+              <p>{held.map(({ tab, first }) => <span key={tab.id}><span>{tab.nick}</span> <i>{tab.unit(first.value)}</i></span>)}</p>
+            </li>
+          )}
           {rows.map(({ tab, first, rest, week }) => (
             <li key={tab.id} className="sn-hardhaus">
               <Link href={`/crew/${first.name}`}>
